@@ -19,6 +19,11 @@ class ProfilePage(BasePage):
         h2 = self.find_visible(By.XPATH, f"//main//h2[normalize-space()={xp(heading)}]")
         return h2.find_element(By.XPATH, "./ancestor::section[1] | ./../..").text
 
+    def data_section(self, lang=None):
+        """The "Your data" section: how to ask for a copy of the stored data."""
+        title = xp(t("profile.yourData.title", lang=lang))
+        return self.find_visible(By.XPATH, f"//main//section[h2[normalize-space()={title}]]")
+
     def edit_section(self, heading):
         self.click(By.XPATH, f"//main//h2[normalize-space()={xp(heading)}]/following::a[1]")
 

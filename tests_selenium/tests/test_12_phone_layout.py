@@ -402,6 +402,31 @@ class TestTheLayoutChecksCatchProblems:
         problems = mobile.tap_problems(phone, submit, reveal=False)
         assert any("covered by <div#test-cover" in p for p in problems), problems
 
+    def test_a_wrapped_link_passes_until_one_of_its_lines_is_covered(self, phone):
+        BasePage(phone).open("/login")
+        phone.execute_script(
+            "const p = document.createElement('p');"
+            "p.style.cssText = 'position:fixed;top:120px;left:16px;width:200px;margin:0;z-index:9000;"
+            "font:16px/24px monospace;background:white';"
+            "p.innerHTML = 'Some text before <a id=\"test-wrap\" href=\"#x\">a link long enough to wrap</a>';"
+            "document.body.appendChild(p);"
+        )
+        anchor = phone.find_element(By.ID, "test-wrap")
+        assert phone.execute_script("return arguments[0].getClientRects().length", anchor) > 1
+        assert mobile.tap_problems(phone, anchor, reveal=False) == []
+
+        phone.execute_script(
+            "const lines = arguments[0].getClientRects(); const r = lines[lines.length - 1];"
+            "const cover = document.createElement('div');"
+            "cover.id = 'test-cover';"
+            "Object.assign(cover.style, {position: 'fixed', zIndex: 9999, background: 'red',"
+            " left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px'});"
+            "document.body.appendChild(cover);",
+            anchor,
+        )
+        problems = mobile.tap_problems(phone, anchor, reveal=False)
+        assert any("covered by <div#test-cover" in p for p in problems), problems
+
     def test_a_button_under_the_keyboard_is_reported(self, phone):
         page = BasePage(phone).open("/login")
         phone.execute_script(

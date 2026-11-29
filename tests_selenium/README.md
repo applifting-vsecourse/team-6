@@ -2,7 +2,7 @@
 
 Browser tests (Python, pytest, Selenium, headless Chrome) that click through the running app:
 registration, onboarding, the feed, voting, leaving, chat, profile, account deletion, the admin
-overview, the landing page and public pages, on a desktop and on phones.
+overview, the landing page, public pages and the privacy notice, on a desktop and on phones.
 
 ## Run
 
@@ -128,3 +128,4 @@ and it would otherwise cover the bottom-left corner.
 | `test_11_info_pages_theme_and_language.py` | Info pages, 404, theme, language, the public phone menu                                                                |
 | `test_12_phone_layout.py`                  | Phone layout: every screen, menus, bottom sheets and swipe (#113), keyboard (#115), chat, tour                         |
 | `test_13_ios_keyboard.py`                  | Opt-in: the real iOS keyboard in Safari on the iOS Simulator (sign-in, sign-up, start sheet, chat, note)               |
+| `test_14_privacy_and_data_request.py`      | "Your data" on the profile, the privacy notice and its links, no export endpoint; desktop and phones (#178)            |
