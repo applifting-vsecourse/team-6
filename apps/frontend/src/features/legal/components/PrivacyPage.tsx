@@ -6,7 +6,7 @@ import { SUPPORT_EMAIL } from "@/config/support"
 import { formatCalendarDate } from "@/lib/date"
 
 // Move this forward whenever the text of the notice changes.
-const LAST_UPDATED = new Date(2026, 10, 28)
+const LAST_UPDATED = new Date(2026, 10, 29)
 
 const DATA_KINDS = ["account", "profile", "kvintet", "matching", "security", "support"] as const
 const VISIBILITY = ["feed", "forming", "started", "hidden", "admin", "operators"] as const
@@ -54,6 +54,9 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
  * The privacy notice (GDPR Art. 13). Every sentence describes what the code does today: a change
  * to what is stored, who sees it, how long it stays or which outside service is called updates the
  * `privacy.*` texts of every locale file in the same PR (see docs/ARCHITECTURE.md).
+ *
+ * The Czech `privacy.*` texts address the reader formally (vykání, capitalised "Vy / Váš"), unlike
+ * the rest of the app, because this is a legal notice. Keep it that way.
  */
 export function PrivacyPage() {
   const { t } = useTranslation()
