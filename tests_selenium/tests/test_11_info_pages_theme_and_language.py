@@ -1,5 +1,7 @@
 """Info pages and 404 (#110), theme (#55), language (#31) and the phone menu (#88, #113)."""
 
+import time
+
 from selenium.webdriver.common.by import By
 
 from ..helpers.i18n import t, xp
@@ -60,6 +62,7 @@ class TestPhoneMenu:
         page.click(By.CSS_SELECTOR, f"header button[aria-label={xp(t('layout.openMenu'))}]")
 
         sheet = page.find_visible(By.XPATH, DIALOG)
+        time.sleep(0.6)  # the sheet slides in; a tap on a moving row lands on its neighbour
         for href in ("/signup", "/login", "/how-it-works", "/code-of-conduct"):
             assert sheet.find_elements(*link(href, scope="."))
 
