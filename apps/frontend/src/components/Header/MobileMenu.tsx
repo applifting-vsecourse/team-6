@@ -29,7 +29,7 @@ type MobileMenuProps = {
 }
 
 const ROW =
-  "group flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-compact font-medium text-foreground"
+  "group flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-compact font-medium text-foreground short:py-2"
 const DOT = "size-2 shrink-0 rounded-full bg-input"
 const META_LABEL = "font-mono text-meta tracking-meta text-muted-foreground uppercase"
 
@@ -99,7 +99,7 @@ export function MobileMenu({
           </SheetClose>
         </div>
 
-        <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4 pt-4 pb-4">
+        <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4 pt-4 pb-4 short:gap-2 short:pt-2 short:pb-2">
           {top}
 
           {hasNav ? (
@@ -175,18 +175,18 @@ export function MobileMenu({
           <section className="flex flex-col gap-1.5">
             <p className={META_LABEL}>{t("layout.settings")}</p>
             <div className="flex flex-col divide-y divide-border rounded-lg border border-border">
-              <div className="flex items-center justify-between px-3.5 py-2.5">
+              <div className="flex items-center justify-between px-3.5 py-2.5 short:py-1.5">
                 <span className="text-compact text-foreground">{t("common.language")}</span>
                 <LanguageSwitcher variant="pills" />
               </div>
-              <div className="flex items-center justify-between px-3.5 py-2.5">
+              <div className="flex items-center justify-between px-3.5 py-2.5 short:py-1.5">
                 <span className="text-compact text-foreground">{t("common.theme")}</span>
                 <ThemeSwitcher variant="pills" />
               </div>
             </div>
           </section>
 
-          <div className="mt-auto flex flex-col gap-3 pt-3">
+          <div className="mt-auto flex flex-col gap-3 pt-3 short:gap-2 short:pt-0">
             {bottom}
             <div className="flex justify-center gap-5 text-sm text-muted-foreground">
               <SheetClose asChild>

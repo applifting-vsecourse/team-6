@@ -7,6 +7,8 @@
 
 /* Dark theme is a `.dark` class on <html> (see lib/theme.ts), not the OS media query. */
 @custom-variant dark (&:where(.dark, .dark *));
+/* Very short screens (a 320×568 phone): the mobile menu tightens its spacing to fit without scrolling. */
+@custom-variant short (@media (max-height: 600px));
 
 @theme inline {
   --color-background: var(--background);
