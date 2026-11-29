@@ -1,5 +1,6 @@
 // Story #177: e-mail addresses never reach the logs, which are shared across the course.
-// Everything that logs an error or a third-party message goes through here.
+// They are redacted once, where the process writes its output (`redactProcessOutput`, installed
+// by main.ts), so no logger or console call has to remember to do it.
 
 // A real address: RFC 5322 "atext" characters in the local part (so `o'brien@` and `a+b@` match in
 // full), Unicode letters allowed (IDN domains, `jürgen@bücher.de`), and a dotted domain ending in a
@@ -21,39 +22,49 @@ export const maskEmail = (email: string): string => {
   return `${email[0]}***@${email.slice(at + 1)}`;
 };
 
+// What `maskEmail` produces. It is not an address, so it stays readable in the output.
+const MASKED = /^.\*\*\*@/u;
+
 /** Replaces every e-mail address in the text. */
 export const redactEmails = (text: string): string =>
-  text.replace(EMAIL, REDACTED_EMAIL);
+  text.replace(EMAIL, (match) => (MASKED.test(match) ? match : REDACTED_EMAIL));
 
-/** What to write to the log for a thrown value: its stack (or message), without e-mail addresses. */
-export const redactedError = (error: unknown): string => {
-  if (error instanceof Error) {
-    return redactEmails(error.stack ?? `${error.name}: ${error.message}`);
-  }
-  if (typeof error === 'string') return redactEmails(error);
-  try {
-    return redactEmails(JSON.stringify(error) ?? String(error));
-  } catch {
-    return '[unserialisable error]';
-  }
+// Colour codes sit right against the text they colour, and would otherwise be read as part of an
+// address (`ESC[32mjan@…`), so only what lies between them is redacted.
+// eslint-disable-next-line no-control-regex
+const ANSI_CODE = /(\u001b\[[0-9;]*m)/;
+
+const redactChunk = (chunk: unknown): unknown => {
+  const isBytes = chunk instanceof Uint8Array;
+  if (typeof chunk !== 'string' && !isBytes) return chunk;
+  const text = isBytes ? Buffer.from(chunk).toString('utf8') : chunk;
+  // No "@", no address: skips the pattern for almost every line.
+  if (!text.includes('@')) return chunk;
+  const redacted = text.split(ANSI_CODE).map(redactEmails).join('');
+  if (redacted === text) return chunk;
+  return isBytes ? Buffer.from(redacted, 'utf8') : redacted;
 };
 
-/** Redacts anything better-auth passes to its logger (messages and extra arguments). */
-export const redactedLogLine = (message: string, args: unknown[]): string =>
-  redactEmails(
-    [message, ...args]
-      .map((part) => (typeof part === 'string' ? part : redactedError(part)))
-      .join(' '),
-  );
+type Output = Pick<NodeJS.WriteStream, 'write'>;
 
-/** better-auth's `logger.log`: writes each line to the console with e-mail addresses redacted. */
-export const redactingAuthLog = (
-  level: string,
-  message: string,
-  ...args: unknown[]
-): void => {
-  const line = redactedLogLine(message, args);
-  if (level === 'error') console.error(line);
-  else if (level === 'warn') console.warn(line);
-  else console.log(line);
+/**
+ * Redacts everything written to the given streams, by default stdout and stderr: the Nest logger,
+ * `console`, and libraries that log on their own (better-auth, the Resend SDK) all end up there.
+ * Returns a function that undoes it.
+ */
+export const redactProcessOutput = (
+  streams: Output[] = [process.stdout, process.stderr],
+): (() => void) => {
+  const restore = streams.map((stream) => {
+    const original = stream.write;
+    stream.write = ((chunk: unknown, ...rest: unknown[]): boolean =>
+      Reflect.apply(original, stream, [
+        redactChunk(chunk),
+        ...rest,
+      ]) as boolean) as Output['write'];
+    return (): void => {
+      stream.write = original;
+    };
+  });
+  return () => restore.forEach((undo) => undo());
 };

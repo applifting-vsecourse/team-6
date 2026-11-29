@@ -1,4 +1,4 @@
-import { redactedError } from '@/shared/logging/redact';
+import { redactProcessOutput } from '@/shared/logging/redact';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { toNodeHandler } from 'better-auth/node';
@@ -15,6 +15,9 @@ import { createValidationPipe } from './shared/errors/validation.pipe';
  * Initializes and configures the NestJS application
  */
 async function main(): Promise<void> {
+  // First, so that nothing logged from here on can contain an e-mail address (story #177).
+  redactProcessOutput();
+
   // Create NestJS application instance
   const app = await NestFactory.create(AppModule, { bufferLogs: false });
 
@@ -92,6 +95,4 @@ async function main(): Promise<void> {
 }
 
 // Execute the main function
-main().catch((error) =>
-  console.error('Application error:', redactedError(error)),
-);
+main().catch((error) => console.error('Application error:', error));

@@ -1,10 +1,7 @@
-import {
-  maskEmail,
-  redactedError,
-  redactedLogLine,
-  redactEmails,
-  redactingAuthLog,
-} from './redact';
+import { Console } from 'node:console';
+import { Writable } from 'node:stream';
+import { Logger } from '@nestjs/common';
+import { maskEmail, redactEmails, redactProcessOutput } from './redact';
 
 describe('redactEmails', () => {
   it('replaces addresses wherever they appear', () => {
@@ -55,58 +52,95 @@ describe('maskEmail', () => {
   });
 });
 
-describe('redactedError', () => {
-  it('redacts the stack of an Error', () => {
-    const error = new Error('Recipient address rejected: jan@example.com');
-    const text = redactedError(error);
-    expect(text).toContain('Recipient address rejected: [redacted-email]');
-    expect(text).not.toContain('jan@example.com');
-  });
+describe('redactProcessOutput', () => {
+  const capture = (): { stream: Writable; text: () => string } => {
+    const chunks: string[] = [];
+    const stream = new Writable({
+      write(chunk, _encoding, done): void {
+        chunks.push(String(chunk));
+        done();
+      },
+    });
+    return { stream, text: () => chunks.join('') };
+  };
 
-  it('redacts strings and plain objects', () => {
-    expect(redactedError('failed for jan@example.com')).not.toContain('jan@');
-    expect(redactedError({ to: 'jan@example.com' })).not.toContain('jan@');
-  });
-
-  it('survives values that cannot be serialised', () => {
-    const circular: Record<string, unknown> = {};
-    circular.self = circular;
-    expect(redactedError(circular)).toBe('[unserialisable error]');
-  });
-});
-
-describe('redactedLogLine', () => {
-  it('joins the message and arguments and redacts the lot', () => {
-    const line = redactedLogLine('Failed for jan@example.com', [
-      { email: 'jan@example.com' },
-      'again jan@example.com',
-    ]);
-    expect(line).not.toContain('jan@example.com');
-    expect(line).toContain('Failed for [redacted-email]');
-  });
-});
-
-describe('redactingAuthLog (what better-auth logs through)', () => {
   afterEach(() => jest.restoreAllMocks());
 
-  it.each([
-    ['error', 'error'],
-    ['warn', 'warn'],
-    ['info', 'log'],
-    ['debug', 'log'],
-  ] as const)(
-    'writes a %s line with console.%s and no e-mail address',
-    (level, method) => {
-      const write = jest.spyOn(console, method).mockImplementation();
+  it('redacts what the Nest logger writes, with no help from the caller', () => {
+    const written = jest.fn().mockReturnValue(true);
+    jest.spyOn(process.stdout, 'write').mockImplementation(written);
+    jest.spyOn(process.stderr, 'write').mockImplementation(written);
+    const restore = redactProcessOutput();
+    const logger = new Logger('Test');
 
-      redactingAuthLog(level, 'Sign-up failed for jan@example.com', {
-        email: 'jan@example.com',
-      });
+    logger.log('signed up jan@example.com');
+    logger.warn({ email: 'jan@example.com' });
+    logger.error(new Error('Recipient rejected: jan@example.com'));
+    restore();
 
-      expect(write).toHaveBeenCalledTimes(1);
-      const line = String(write.mock.calls[0][0]);
-      expect(line).toContain('Sign-up failed for [redacted-email]');
-      expect(line).not.toContain('jan@example.com');
-    },
-  );
+    const output = written.mock.calls.map((call) => String(call[0])).join('');
+    expect(output).toContain('signed up ');
+    expect(output).toContain('[redacted-email]');
+    expect(output).toContain('Recipient rejected: [redacted-email]');
+    expect(output).not.toContain('jan@example.com');
+  });
+
+  it('redacts console calls, including objects and the cause of an error', () => {
+    const out = capture();
+    const err = capture();
+    const restore = redactProcessOutput([out.stream, err.stream]);
+    const log = new Console({ stdout: out.stream, stderr: err.stream });
+
+    log.log('user', { email: 'jan@example.com' });
+    log.error(
+      Object.assign(new Error('send failed'), {
+        cause: new Error('mailbox eva@example.com is full'),
+      }),
+    );
+    restore();
+
+    expect(out.text()).toContain('[redacted-email]');
+    expect(err.text()).toContain('mailbox [redacted-email] is full');
+    expect(out.text() + err.text()).not.toMatch(/(jan|eva)@example\.com/);
+  });
+
+  it('keeps colour codes intact around an address', () => {
+    const out = capture();
+    redactProcessOutput([out.stream]);
+
+    out.stream.write('\u001b[32mjan@example.com\u001b[39m');
+
+    expect(out.text()).toBe('\u001b[32m[redacted-email]\u001b[39m');
+  });
+
+  it('redacts bytes as well as strings', () => {
+    const out = capture();
+    redactProcessOutput([out.stream]);
+
+    out.stream.write(Buffer.from('to jan@example.com\n'));
+
+    expect(out.text()).toBe('to [redacted-email]\n');
+  });
+
+  it('leaves a masked recipient and a line without an address as they are', () => {
+    const out = capture();
+    redactProcessOutput([out.stream]);
+
+    out.stream.write('failed for j***@example.com in better-call@4.6.7/x.ts');
+
+    expect(out.text()).toBe(
+      'failed for j***@example.com in better-call@4.6.7/x.ts',
+    );
+  });
+
+  it('still calls the write callback, and can be undone', async () => {
+    const out = capture();
+    const restore = redactProcessOutput([out.stream]);
+
+    await new Promise((done) => out.stream.write('a', done));
+    restore();
+    out.stream.write(' jan@example.com');
+
+    expect(out.text()).toBe('a jan@example.com');
+  });
 });

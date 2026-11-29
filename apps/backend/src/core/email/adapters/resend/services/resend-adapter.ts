@@ -1,6 +1,6 @@
 import { ResendConfig } from '@/core/email/adapters/resend/interfaces/resend-config.interface';
 import { EmailService } from '@/core/email/interfaces/email-service.interface';
-import { maskEmail, redactEmails } from '@/shared/logging/redact';
+import { maskEmail } from '@/shared/logging/redact';
 import { Injectable, Logger } from '@nestjs/common';
 import { Resend } from 'resend';
 
@@ -22,12 +22,12 @@ export class ResendAdapter implements EmailService {
     });
 
     if (error) {
-      // The provider's message can quote the recipient, so redact it before it is logged or thrown.
-      const reason = redactEmails(error.message);
+      // The masked recipient says which send failed. If the provider's message quotes the address,
+      // it is redacted where the output is written (shared/logging/redact.ts).
       this.logger.error(
-        `Resend delivery failed for ${maskEmail(to)}: ${error.name}: ${reason}`,
+        `Resend delivery failed for ${maskEmail(to)}: ${error.name}: ${error.message}`,
       );
-      throw new Error(`Resend delivery failed: ${reason}`);
+      throw new Error(`Resend delivery failed: ${error.message}`);
     }
   }
 }
