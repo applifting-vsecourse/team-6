@@ -3,6 +3,12 @@ import type { MatchProfile, MatchReason } from '@/modules/matching/matching';
 
 export const KVINTET_CAPACITY = 5;
 
+/**
+ * The cover scene of a kvintet is named after its first category (reference order, so it is
+ * stable). Always set: a kvintet has 1-3 categories.
+ */
+export const coverOf = (categorySlugs: string[]): string => categorySlugs[0];
+
 /** What the feed may know about a member: no name, e-mail or user id. */
 export type MemberProfile = {
   position: string | null;
@@ -36,6 +42,8 @@ export type FeedItem = {
   title: string;
   description: string;
   categories: string[];
+  /** Category slug that names the cover scene (the first category). */
+  cover: string;
   capacity: number;
   memberCount: number;
   /** Set only when every member picked the same meeting frequency. */
@@ -112,6 +120,8 @@ export interface KvintetDetails {
   id: string;
   title: string;
   description: string;
+  /** Category slug that names the cover scene (the first category). */
+  cover: string;
   status: KvintetStatusType;
   createdAt: Date;
   activatedAt: Date | null;

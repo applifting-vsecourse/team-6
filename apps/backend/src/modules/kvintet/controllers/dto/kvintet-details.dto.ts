@@ -80,6 +80,12 @@ export class KvintetDetailsDto {
   @ApiProperty({ example: 'Sdílíme prompty, které nám šetří čas.' })
   description!: string;
 
+  @ApiProperty({
+    example: 'data-ai',
+    description: 'Category slug of the cover scene: the first category.',
+  })
+  cover!: string;
+
   @ApiProperty({ enum: ['FORMING', 'ACTIVE'], example: 'FORMING' })
   status!: 'FORMING' | 'ACTIVE';
 

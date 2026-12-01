@@ -34,6 +34,8 @@ export class FeedItemDto {
   description!: string;
   /** Category slugs, 1–3, in reference order. */
   categories!: string[];
+  /** Category slug of the cover scene: the first of `categories`. */
+  cover!: string;
   capacity!: number;
   memberCount!: number;
   /** Set only when every member picked the same meeting frequency. */

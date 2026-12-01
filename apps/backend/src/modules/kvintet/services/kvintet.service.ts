@@ -1,4 +1,5 @@
 import {
+  coverOf,
   Feed,
   FEED_REASONS,
   KVINTET_CAPACITY,
@@ -90,6 +91,7 @@ export class KvintetService {
           title: kvintet.title,
           description: kvintet.description,
           categories: kvintet.categories,
+          cover: coverOf(kvintet.categories),
           capacity: KVINTET_CAPACITY,
           memberCount: kvintet.members.length,
           // Only when every member agrees; null otherwise.
