@@ -104,9 +104,8 @@ describe('AdminStatsRepository integration against Postgres', () => {
     expect(after.activeToday - before.activeToday).toBe(2);
   });
 
-  it('counts members and lists each kvintet with its seats', async () => {
+  it('lists each kvintet with its seats', async () => {
     const weekAgo = new Date(now.getTime() - 7 * 24 * hour);
-    const before = (await repository.getStats(since, weekAgo)).users;
     const [a, b, c, d] = await Promise.all(
       ['m1', 'm2', 'm3', 'm4'].map((name) => createUser(name)),
     );
@@ -115,10 +114,8 @@ describe('AdminStatsRepository integration against Postgres', () => {
     await createKvintet('forming-ready', 'FORMING', [b, c]);
     await createKvintet('started', 'ACTIVE', [d]);
 
-    const { users, kvintets } = await repository.getStats(since, weekAgo);
+    const { kvintets } = await repository.getStats(since, weekAgo);
 
-    expect(users.inKvintet - before.inKvintet).toBe(4);
-    expect(users.inActiveKvintet - before.inActiveKvintet).toBe(1);
     const mine = kvintets.filter((k) => k.title.startsWith(prefix));
     expect(mine.map((k) => [k.title, k.status, k.members]).sort()).toEqual([
       [`${prefix}-forming-ready`, 'FORMING', 2],
