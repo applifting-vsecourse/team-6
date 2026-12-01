@@ -98,13 +98,13 @@ export function PollMessage({ pollId, kvintetId, currentUserId, members }: PollM
                 </span>
                 <span
                   aria-hidden="true"
-                  className="relative flex -space-x-1.5"
+                  className="relative flex gap-1"
                 >
                   {option.voterIds.map((userId) => (
                     <Blobatar
                       key={userId}
                       name={seedOf.get(userId) ?? userId}
-                      className="size-5 ring-2 ring-card"
+                      className="size-5 shrink-0"
                     />
                   ))}
                 </span>
