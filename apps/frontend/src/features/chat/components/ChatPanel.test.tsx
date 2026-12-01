@@ -32,6 +32,7 @@ vi.mock("@/lib/api-client", () => ({
 const message = (id: number, overrides: Partial<ChatMessage> = {}): ChatMessage => ({
   id,
   kind: "USER",
+  pollId: null,
   authorId: "u2",
   authorName: "Petr Svoboda",
   authorUsername: "petr",
@@ -49,6 +50,7 @@ const renderPanel = () => {
       <ChatPanel
         kvintetId="k1"
         currentUserId="u1"
+        members={[]}
       />
     </QueryClientProvider>,
   )

@@ -16,7 +16,9 @@ const UNREAD_POLL_INTERVAL_MS = 10_000
 
 export const messageSchema = z.object({
   id: z.number(),
-  kind: z.enum(["USER", "SYSTEM"]),
+  kind: z.enum(["USER", "SYSTEM", "POLL"]),
+  // Set on POLL messages, whose body is empty; the poll itself is read through pollApi.
+  pollId: z.number().nullable(),
   // Null for SYSTEM lines and for authors who deleted their account.
   authorId: z.string().nullable(),
   authorName: z.string().nullable(),
