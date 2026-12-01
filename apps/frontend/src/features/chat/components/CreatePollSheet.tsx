@@ -28,11 +28,12 @@ const DEFAULT_TIME = "18:00"
 const newRow = (key: number): Row => ({ key, date: undefined, time: DEFAULT_TIME })
 const initialRows = (): Row[] => [newRow(1), newRow(2)]
 
-/** The picked day and time on the caller's clock; undefined while either is missing. */
+/** The picked day and time on the caller's clock; undefined while either is missing or not a valid HH:MM. */
 const toDate = ({ date, time }: Row) => {
+  if (!date || !/^\d{2}:\d{2}$/.test(time)) return undefined
   const [hours, minutes] = time.split(":").map(Number)
-  if (!date || Number.isNaN(hours) || Number.isNaN(minutes)) return undefined
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate(), hours, minutes)
+  const picked = new Date(date.getFullYear(), date.getMonth(), date.getDate(), hours, minutes)
+  return Number.isNaN(picked.getTime()) ? undefined : picked
 }
 
 type CreatePollSheetProps = {
