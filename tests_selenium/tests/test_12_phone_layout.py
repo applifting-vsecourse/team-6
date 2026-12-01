@@ -324,6 +324,10 @@ class TestKvintetScreensOnPhone:
         overview.wait_for_text(t("overview.forming.canVoteTitle"))
         _sweep(phone)
 
+        # #171: the cover of the kvintet fits the screen width.
+        cover = phone.find_element(By.CSS_SELECTOR, "main [data-cover]")
+        assert cover.rect["x"] >= 0 and cover.rect["x"] + cover.rect["width"] <= phone.execute_script("return window.innerWidth")
+
         vote = phone.find_element(*button(t("overview.forming.voteButton"), scope="//main"))
         mobile.assert_tappable(phone, vote, "Start now")
         vote.click()

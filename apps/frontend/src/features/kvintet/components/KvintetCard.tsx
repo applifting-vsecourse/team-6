@@ -9,6 +9,7 @@ import { Card } from "@/components/ui/card"
 import { formatNumber } from "@/lib/date"
 
 import type { FeedKvintet, FeedReason } from "@/features/kvintet/api/kvintetFeedQueryOptions"
+import { FeedKvintetCover } from "@/features/kvintet/components/KvintetCover"
 import { KvintetDescription } from "@/features/kvintet/components/KvintetDescription"
 import { KvintetDetailsDialog } from "@/features/kvintet/components/KvintetDetailsDialog"
 import { useSlugLabel } from "@/features/kvintet/lib/useSlugLabel"
@@ -53,6 +54,12 @@ export function KvintetCard({ kvintet, isJoining, isDisabled, onJoin }: KvintetC
       aria-labelledby={titleId}
       className="gap-4.5 rounded-lg px-4.5 py-4.5 sm:px-6 sm:py-6"
     >
+      {/* Full bleed: Figma K1 / M8 put the cover edge to edge at the top of the card. */}
+      <FeedKvintetCover
+        kvintet={kvintet}
+        motion="hover"
+        className="-mx-4.5 -mt-4.5 h-40 rounded-t-lg sm:-mx-6 sm:-mt-6 sm:h-47.5"
+      />
       {/* Desktop: title, category pills, seat count on the right. Mobile: one mono line above the
           title ("TECHNOLOGY · 3 / 5"); `sm:contents` hands the pieces to the row on desktop. */}
       <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2.5">

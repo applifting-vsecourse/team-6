@@ -134,6 +134,11 @@ describe("OverviewPage - 4 States, Lifecycle, Gating and Actions", () => {
 
   beforeEach(() => {
     vi.clearAllMocks()
+    // jsdom has no layout: give the cover a size so it draws its seats.
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
+      width: 320,
+      height: 224,
+    } as DOMRect)
     profileData = { ...defaultProfile }
     myKvintetData = null
     feedData = { items: [], fallback: false }
@@ -233,6 +238,7 @@ describe("OverviewPage - 4 States, Lifecycle, Gating and Actions", () => {
             title: "AI at work",
             description: "We meet and learn together.",
             categories: ["software-development"],
+            cover: "software-development",
             capacity: 5,
             memberCount: 3,
             meetingFrequency: "BIWEEKLY",
@@ -249,6 +255,7 @@ describe("OverviewPage - 4 States, Lifecycle, Gating and Actions", () => {
             title: "Python for Data",
             description: "We meet and learn together.",
             categories: ["data-ai"],
+            cover: "data-ai",
             capacity: 5,
             memberCount: 2,
             meetingFrequency: "WEEKLY",
@@ -291,6 +298,7 @@ describe("OverviewPage - 4 States, Lifecycle, Gating and Actions", () => {
             title: "AI at work",
             description: "We swap prompts that save time.",
             categories: ["software-development", "business"],
+            cover: "software-development",
             capacity: 5,
             memberCount: 2,
             meetingFrequency: "BIWEEKLY",
@@ -322,6 +330,7 @@ describe("OverviewPage - 4 States, Lifecycle, Gating and Actions", () => {
             title: "Full Kvintet",
             description: "We meet and learn together.",
             categories: ["software-development"],
+            cover: "software-development",
             capacity: 5,
             memberCount: 4,
             meetingFrequency: null,
@@ -373,6 +382,7 @@ describe("OverviewPage - 4 States, Lifecycle, Gating and Actions", () => {
       id: "k-forming",
       title: "AI at work – what really works",
       description: "Prompts that actually help with everyday work.",
+      cover: "software-development",
       status: "FORMING",
       createdAt: "2026-10-25T10:00:00Z",
       activatedAt: null,
@@ -593,6 +603,7 @@ describe("OverviewPage - 4 States, Lifecycle, Gating and Actions", () => {
       id: "k-active",
       title: "AI at work – what really works",
       description: "Prompts that actually help with everyday work.",
+      cover: "software-development",
       status: "ACTIVE",
       createdAt: "2026-10-20T10:00:00Z",
       activatedAt: "2026-10-22T12:00:00Z",

@@ -16,6 +16,7 @@ import { formatNumber } from "@/lib/date"
 import { cn } from "@/lib/utils"
 
 import type { FeedKvintet } from "@/features/kvintet/api/kvintetFeedQueryOptions"
+import { FeedKvintetCover } from "@/features/kvintet/components/KvintetCover"
 import { roleLabel, useSlugLabel } from "@/features/kvintet/lib/useSlugLabel"
 
 type KvintetDetailsDialogProps = {
@@ -65,6 +66,12 @@ export function KvintetDetailsDialog({
         isBottomSheet
         className="max-sm:gap-4 max-sm:p-4 max-sm:pt-3"
       >
+        <FeedKvintetCover
+          kvintet={kvintet}
+          motion="hover"
+          className="h-36 rounded-md"
+        />
+
         <DialogHeader className="gap-1 text-left">
           <DialogDescription className="font-mono text-meta tracking-meta text-muted-foreground uppercase">
             {subtitle}

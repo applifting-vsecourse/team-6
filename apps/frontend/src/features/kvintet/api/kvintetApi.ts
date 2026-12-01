@@ -46,6 +46,8 @@ export const kvintetDetailsSchema = z.object({
   id: z.string(),
   title: z.string(),
   description: z.string(),
+  // Category slug that names the cover scene: the first category.
+  cover: z.string(),
   status: z.enum(["FORMING", "ACTIVE"]),
   createdAt: z.string(),
   activatedAt: z.string().nullable(),

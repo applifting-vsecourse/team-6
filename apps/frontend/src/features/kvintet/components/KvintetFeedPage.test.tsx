@@ -41,6 +41,7 @@ const kvintet = (id: string, title: string, overrides: Partial<FeedKvintet> = {}
   title,
   description: "We swap prompts that save time.",
   categories: ["software-development"],
+  cover: "software-development",
   capacity: 5,
   memberCount: 1,
   meetingFrequency: null,
@@ -181,6 +182,7 @@ describe("filters", () => {
       kvintet("k1", "Spanish", { categories: ["languages"], meetingFrequency: "WEEKLY" }),
       kvintet("k2", "Excel to Python", {
         categories: ["software-development", "business"],
+        cover: "software-development",
         meetingFrequency: "BIWEEKLY",
       }),
       kvintet("k3", "Sketching", { categories: ["leisure"], meetingFrequency: null }),
