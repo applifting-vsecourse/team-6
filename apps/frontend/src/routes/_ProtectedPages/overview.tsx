@@ -326,7 +326,7 @@ function OverviewPage() {
                         {t("overview.noKvintet.startYourOwnHint")}
                       </p>
                     </div>
-                    <div className="flex items-center gap-4">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                       <Button
                         variant="ghost"
                         asChild
