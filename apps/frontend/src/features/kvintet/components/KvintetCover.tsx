@@ -16,13 +16,18 @@ import type { FeedKvintet } from "@/features/kvintet/api/kvintetFeedQueryOptions
 import { coverLayout, SEAT_BOX } from "@/features/kvintet/lib/coverLayout"
 
 // One light and one dark scene per category slug, named `<slug>.<theme>.svg`.
-const scenes = import.meta.glob<string>("@/assets/covers/*.svg", {
+export const scenes = import.meta.glob<string>("@/assets/covers/*.svg", {
   eager: true,
   query: "?url",
   import: "default",
 })
-const sceneUrl = (cover: string, theme: "light" | "dark") =>
-  scenes[`/src/assets/covers/${cover}.${theme}.svg`]
+/** Scene shown for a slug that has no file of its own. */
+export const FALLBACK_COVER = "software-development"
+
+// The fallback files are bundled, so the lookup always succeeds.
+export const sceneUrl = (cover: string, theme: "light" | "dark"): string =>
+  (scenes[`/src/assets/covers/${cover}.${theme}.svg`] ??
+    scenes[`/src/assets/covers/${FALLBACK_COVER}.${theme}.svg`])!
 
 // Sky colour of every scene, so a very wide cover continues the picture sideways.
 const SKY = { light: "#e8eefc", dark: "#141d36" }
@@ -100,7 +105,7 @@ export function KvintetCover({ cover, members, motion, label, className }: Kvint
         style={{ backgroundColor: SKY[theme] }}
         className={cn("relative overflow-hidden", className)}
       >
-        {layout && light && dark ? (
+        {layout ? (
           <ThemedImage
             light={light}
             dark={dark}

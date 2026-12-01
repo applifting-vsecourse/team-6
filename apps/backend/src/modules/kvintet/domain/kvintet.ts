@@ -3,11 +3,15 @@ import type { MatchProfile, MatchReason } from '@/modules/matching/matching';
 
 export const KVINTET_CAPACITY = 5;
 
+/** The scene used when a kvintet has no category (should not happen; one bad row must not break the feed). */
+export const DEFAULT_COVER = 'software-development';
+
 /**
  * The cover scene of a kvintet is named after its first category (reference order, so it is
- * stable). Always set: a kvintet has 1-3 categories.
+ * stable). A kvintet has 1-3 categories; an empty list falls back to `DEFAULT_COVER`.
  */
-export const coverOf = (categorySlugs: string[]): string => categorySlugs[0];
+export const coverOf = (categorySlugs: string[]): string =>
+  categorySlugs[0] ?? DEFAULT_COVER;
 
 /** What the feed may know about a member: no name, e-mail or user id. */
 export type MemberProfile = {

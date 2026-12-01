@@ -1,7 +1,9 @@
 import { render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
-import { KvintetCover } from "./KvintetCover"
+import cs from "@/i18n/locales/cs.json"
+
+import { KvintetCover, scenes, sceneUrl } from "./KvintetCover"
 
 const members = [
   { seed: "a", anonymous: true },
@@ -29,6 +31,31 @@ describe("KvintetCover", () => {
     expect(container.querySelectorAll('[data-seat="member"]')).toHaveLength(2)
     expect(container.querySelectorAll('[data-seat="free"]')).toHaveLength(3)
     expect(container.querySelector("img")?.getAttribute("src")).toBeTruthy()
+  })
+
+  it("shows a fallback scene for a slug without art", () => {
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
+      width: 358,
+      height: 160,
+    } as DOMRect)
+
+    const { container } = render(
+      <KvintetCover
+        cover="unknown-slug"
+        members={members}
+      />,
+    )
+
+    expect(container.querySelector("img")?.getAttribute("src")).toBe(
+      sceneUrl("software-development", "light"),
+    )
+  })
+
+  it("has a light and a dark scene for every category the app knows", () => {
+    for (const slug of Object.keys(cs.categories)) {
+      expect(scenes[`/src/assets/covers/${slug}.light.svg`], `${slug} light`).toBeDefined()
+      expect(scenes[`/src/assets/covers/${slug}.dark.svg`], `${slug} dark`).toBeDefined()
+    }
   })
 
   it("draws nothing until it has a size", () => {
