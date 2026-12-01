@@ -1,5 +1,7 @@
 """Registration (#34, #89), sign in / sign out (#36, #90) and route protection."""
 
+import re
+
 from ..helpers.api_client import ApiClient
 from ..helpers.i18n import t
 from ..helpers.test_data import FRONTEND_URL, SEEDED_USERS, generate_random_user
@@ -135,7 +137,7 @@ class TestSignInAndOut:
         page.wait_for_url(r"/overview")
 
         page.sign_out()
-        page.wait_for_url(r"^http://localhost:3050/?($|\?|login)")
+        page.wait_for_url(rf"^{re.escape(FRONTEND_URL)}/?($|\?|login)")
 
         driver.get(f"{FRONTEND_URL}/overview")
         page.wait_for_url(r"/login")
