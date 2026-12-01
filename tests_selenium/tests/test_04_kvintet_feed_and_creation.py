@@ -32,7 +32,8 @@ class TestFeed:
         feed.toggle_category_filter("languages")
         feed.wait_for_url(r"category=.*languages")
         feed.wait_until_gone(*_title(data_ai["title"]))
-        assert "Spanish conversation over lunch" in feed.card_titles()
+        # The filtered list renders after the old cards leave; wait for it before reading titles.
+        feed.find_visible(*_title("Spanish conversation over lunch"))
 
         feed.toggle_category_filter("languages")  # off again
         feed.toggle_category_filter("data-ai")
