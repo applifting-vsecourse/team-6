@@ -20,14 +20,11 @@ const renderSheet = () =>
   )
 
 describe("CreatePollSheet", () => {
-  it("starts with two rows, adds up to five and never removes below two", async () => {
+  it("starts with two rows that cannot be removed, adds up to five", async () => {
     const user = userEvent.setup()
     renderSheet()
 
-    expect(screen.getAllByRole("button", { name: /Remove time/ })).toHaveLength(2)
-    for (const button of screen.getAllByRole("button", { name: /Remove time/ })) {
-      expect(button).toBeDisabled()
-    }
+    expect(screen.queryByRole("button", { name: /Remove time/ })).not.toBeInTheDocument()
     for (let i = 0; i < 3; i++) await user.click(screen.getByRole("button", { name: "Add a time" }))
 
     expect(screen.getAllByRole("button", { name: /Remove time/ })).toHaveLength(5)

@@ -153,17 +153,19 @@ export function CreatePollSheet({ kvintetId, isOpen, onOpenChange }: CreatePollS
                     onChange={(event) => update(row.key, { time: event.target.value })}
                   />
                 </div>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="size-11 shrink-0"
-                  disabled={rows.length <= POLL_MIN_OPTIONS}
-                  aria-label={t("chat.poll.sheet.remove", { number: index + 1 })}
-                  onClick={() => setRows((current) => current.filter((r) => r.key !== row.key))}
-                >
-                  <X aria-hidden="true" />
-                </Button>
+                {/* Two are the least a poll needs, so there is nothing to remove until a third is added. */}
+                {rows.length > POLL_MIN_OPTIONS ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="size-11 shrink-0"
+                    aria-label={t("chat.poll.sheet.remove", { number: index + 1 })}
+                    onClick={() => setRows((current) => current.filter((r) => r.key !== row.key))}
+                  >
+                    <X aria-hidden="true" />
+                  </Button>
+                ) : null}
               </li>
             ))}
           </ul>
