@@ -25,8 +25,15 @@ describe('AdminController', () => {
 
   it('returns the aggregated stats from the service', async () => {
     const stats = {
-      users: { registered: 1, onboarded: 1, activeToday: 1 },
-      kvintets: { total: 0, active: 0, formingSmall: 0, formingReady: 0 },
+      users: {
+        registered: 1,
+        registeredThisWeek: 1,
+        onboarded: 1,
+        activeToday: 1,
+        inKvintet: 0,
+        inActiveKvintet: 0,
+      },
+      kvintets: [],
     };
     service.getStats.mockResolvedValue(stats);
 
