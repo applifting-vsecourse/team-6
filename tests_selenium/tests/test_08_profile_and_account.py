@@ -1,5 +1,7 @@
 """Profile page (#97, #119, #152) and deleting the account (#65)."""
 
+import re
+
 from selenium.webdriver.common.by import By
 
 from ..helpers.api_client import ApiClient
@@ -86,7 +88,7 @@ class TestDeleteAccount:
         profile.open_delete_dialog()
         profile.confirm_delete()
 
-        profile.wait_for_url(r"^http://localhost:3050/?($|\?|login|signup)")
+        profile.wait_for_url(rf"^{re.escape(FRONTEND_URL)}/?($|\?|login|signup)")
         driver.get(f"{FRONTEND_URL}/overview")
         profile.wait_for_url(r"/login")
 
@@ -104,7 +106,7 @@ class TestDeleteAccount:
         profile = ProfilePage(driver).open().wait_loaded()
         profile.open_delete_dialog()
         profile.confirm_delete()
-        profile.wait_for_url(r"^http://localhost:3050/?($|\?|login|signup)")
+        profile.wait_for_url(rf"^{re.escape(FRONTEND_URL)}/?($|\?|login|signup)")
 
         members = people[0][1].get_my_kvintet().json()["members"]
         assert len(members) == 1
