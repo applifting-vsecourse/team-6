@@ -8,6 +8,7 @@ import { mock, type MockProxy } from 'jest-mock-extended';
 const message: ChatMessage = {
   id: 1,
   kind: 'USER',
+  pollId: null,
   authorId: 'u1',
   authorName: 'A',
   authorUsername: 'a',

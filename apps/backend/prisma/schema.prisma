@@ -91,6 +91,7 @@ model User {
   profile        Profile?
   kvintetMember  KvintetMember?
   messages       Message[]
+  createdPolls   KvintetPoll[]
   feedSnapshots  FeedSnapshot[]
   membershipLogs MembershipLog[]
 
@@ -215,6 +216,7 @@ model Kvintet {
   members     KvintetMember[]
   votes       KvintetVote[]
   messages    Message[]
+  polls       KvintetPoll[]
 
   @@index([status, createdAt])
   @@map("kvintet")
@@ -233,17 +235,18 @@ model KvintetCategory {
 }
 
 model KvintetMember {
-  kvintetId String       @db.Uuid
-  kvintet   Kvintet      @relation(fields: [kvintetId], references: [id], onDelete: Cascade)
-  userId    String       @unique
-  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  joinedAt  DateTime     @default(now())
+  kvintetId         String            @db.Uuid
+  kvintet           Kvintet           @relation(fields: [kvintetId], references: [id], onDelete: Cascade)
+  userId            String            @unique
+  user              User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  joinedAt          DateTime          @default(now())
   // Newest chat message this member has seen; everything after it from others counts as unread.
-  lastReadMessageId Int  @default(0)
+  lastReadMessageId Int               @default(0)
   // When this member first opened the "Kvintet begins" page; null until then. The UI sends
   // them there once, when the kvintet is ACTIVE and this is still null.
-  beginsSeenAt DateTime?
-  vote      KvintetVote?
+  beginsSeenAt      DateTime?
+  vote              KvintetVote?
+  pollVotes         KvintetPollVote[]
 
   @@id([kvintetId, userId])
   @@map("kvintet_member")
@@ -263,20 +266,24 @@ model KvintetVote {
 enum MessageKind {
   USER
   SYSTEM
+  POLL
 
   @@map("message_kind")
 }
 
 // authorId is NULL for SYSTEM lines and for messages whose author deleted their account.
 model Message {
-  id        Int         @id @default(autoincrement())
-  kvintetId String      @db.Uuid
-  kvintet   Kvintet     @relation(fields: [kvintetId], references: [id], onDelete: Cascade)
+  id        Int          @id @default(autoincrement())
+  kvintetId String       @db.Uuid
+  kvintet   Kvintet      @relation(fields: [kvintetId], references: [id], onDelete: Cascade)
   authorId  String?
-  author    User?       @relation(fields: [authorId], references: [id], onDelete: SetNull)
-  kind      MessageKind @default(USER)
-  body      String      @db.Text
-  createdAt DateTime    @default(now())
+  author    User?        @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  kind      MessageKind  @default(USER)
+  body      String       @db.Text
+  // The poll a POLL message shows; its body is empty.
+  pollId    Int?         @unique
+  poll      KvintetPoll? @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  createdAt DateTime     @default(now())
 
   @@index([kvintetId, id])
   @@map("message")
@@ -345,4 +352,56 @@ model KvintetLog {
   endedAt     DateTime?
 
   @@map("kvintet_log")
+}
+
+enum PollStatus {
+  OPEN
+  CLOSED
+
+  @@map("poll_status")
+}
+
+// A date poll in a kvintet chat (story #196). At most one OPEN per kvintet, enforced by the
+// kvintet row lock in the poll repository. `chosenStartsAt` is copied from the winning option
+// when the poll closes, so the result survives members (and their votes) leaving.
+model KvintetPoll {
+  id             Int                 @id @default(autoincrement())
+  kvintetId      String              @db.Uuid
+  kvintet        Kvintet             @relation(fields: [kvintetId], references: [id], onDelete: Cascade)
+  createdBy      String?
+  creator        User?               @relation(fields: [createdBy], references: [id], onDelete: SetNull)
+  status         PollStatus          @default(OPEN)
+  createdAt      DateTime            @default(now())
+  closedAt       DateTime?
+  chosenStartsAt DateTime?
+  options        KvintetPollOption[]
+  message        Message?
+
+  @@index([kvintetId, status])
+  @@map("kvintet_poll")
+}
+
+model KvintetPollOption {
+  id       Int               @id @default(autoincrement())
+  pollId   Int
+  poll     KvintetPoll       @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  startsAt DateTime
+  votes    KvintetPollVote[]
+
+  @@unique([pollId, startsAt])
+  @@map("kvintet_poll_option")
+}
+
+// Like kvintet_vote, a vote disappears with its member. kvintetId is only there for that foreign key.
+model KvintetPollVote {
+  optionId  Int
+  option    KvintetPollOption @relation(fields: [optionId], references: [id], onDelete: Cascade)
+  kvintetId String            @db.Uuid
+  userId    String
+  member    KvintetMember     @relation(fields: [kvintetId, userId], references: [kvintetId, userId], onDelete: Cascade)
+  createdAt DateTime          @default(now())
+
+  @@id([optionId, userId])
+  @@index([kvintetId, userId])
+  @@map("kvintet_poll_vote")
 }
