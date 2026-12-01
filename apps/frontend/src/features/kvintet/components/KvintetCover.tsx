@@ -9,6 +9,7 @@ import {
 import { SeatTooltip, type SeatMember } from "@/components/KvintetSeats"
 import { ThemedImage } from "@/components/ThemedImage"
 import { TooltipProvider } from "@/components/ui/tooltip"
+import { useTheme } from "@/lib/theme"
 import { cn } from "@/lib/utils"
 
 import type { FeedKvintet } from "@/features/kvintet/api/kvintetFeedQueryOptions"
@@ -22,6 +23,9 @@ const scenes = import.meta.glob<string>("@/assets/covers/*.svg", {
 })
 const sceneUrl = (cover: string, theme: "light" | "dark") =>
   scenes[`/src/assets/covers/${cover}.${theme}.svg`]
+
+// Sky colour of every scene, so a very wide cover continues the picture sideways.
+const SKY = { light: "#e8eefc", dark: "#141d36" }
 
 type KvintetCoverProps = {
   /** Category slug that names the scene: the `cover` field of the API. */
@@ -81,6 +85,7 @@ function useSize<T extends HTMLElement>() {
  */
 export function KvintetCover({ cover, members, motion, label, className }: KvintetCoverProps) {
   const [ref, { width, height }] = useSize<HTMLDivElement>()
+  const { theme } = useTheme()
   const light = sceneUrl(cover, "light")
   const dark = sceneUrl(cover, "dark")
   const layout = width > 0 && height > 0 ? coverLayout(width, height) : null
@@ -92,7 +97,8 @@ export function KvintetCover({ cover, members, motion, label, className }: Kvint
         role={label ? "img" : undefined}
         aria-label={label}
         data-cover={cover}
-        className={cn("relative overflow-hidden bg-muted", className)}
+        style={{ backgroundColor: SKY[theme] }}
+        className={cn("relative overflow-hidden", className)}
       >
         {layout && light && dark ? (
           <ThemedImage
