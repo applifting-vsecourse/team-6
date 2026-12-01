@@ -110,6 +110,22 @@ class ApiClient:
     def send_message(self, body):
         return self.session.post(self._url("/kvintets/mine/messages"), json={"body": body})
 
+    def create_poll(self, options):
+        return self.session.post(self._url("/kvintets/mine/polls"), json={"options": options})
+
+    def get_poll(self, poll_id):
+        resp = self.session.get(self._url(f"/kvintets/mine/polls/{poll_id}"))
+        resp.raise_for_status()
+        return resp.json()
+
+    def vote_poll(self, poll_id, option_ids):
+        return self.session.put(
+            self._url(f"/kvintets/mine/polls/{poll_id}/votes"), json={"optionIds": option_ids}
+        )
+
+    def close_poll(self, poll_id):
+        return self.session.post(self._url(f"/kvintets/mine/polls/{poll_id}/close"))
+
 
 def create_onboarded_user(prefix="py-user", tour_done=True):
     """Registers a fresh user through the API and completes onboarding.
