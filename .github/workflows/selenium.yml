@@ -1,0 +1,99 @@
+name: Selenium
+
+# Browser end-to-end suite (tests_selenium/) against the app running on the runner.
+# Runs on every PR when it is opened and on every push to it; can also be started by hand.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+# A new push makes the running suite stale.
+concurrency:
+  group: selenium-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  selenium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Same database as ci.yml and apps/backend/.env.example, which `env:check` copies.
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: quacker
+          POSTGRES_PASSWORD: quacker
+          POSTGRES_DB: quacker
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U quacker -d quacker"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: tests_selenium/requirements.txt
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # .env.example already has NODE_ENV=development and DISABLE_RATE_LIMIT=true, which the suite needs.
+      - name: Create env files
+        run: pnpm env:check
+
+      - name: Install Selenium requirements
+        run: pnpm test:selenium:setup
+
+      - name: Migrate and seed database
+        run: |
+          pnpm backend migrate
+          pnpm backend seed
+
+      # ubuntu-latest ships Google Chrome; Selenium Manager fetches the matching chromedriver.
+      - name: Start backend and frontend
+        run: |
+          mkdir -p tests_selenium/artifacts
+          nohup pnpm backend start > tests_selenium/artifacts/backend.log 2>&1 &
+          nohup pnpm frontend dev > tests_selenium/artifacts/frontend.log 2>&1 &
+
+      - name: Wait for the app
+        run: |
+          for _ in $(seq 1 90); do
+            if curl -fsS http://localhost:4050/api/health > /dev/null && curl -fsS http://localhost:3050 > /dev/null; then
+              echo "App is up"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "App did not start in 3 minutes"
+          tail -n 50 tests_selenium/artifacts/backend.log tests_selenium/artifacts/frontend.log
+          exit 1
+
+      - name: Run Selenium suite
+        run: pnpm test:selenium -m "not ios" -ra
+
+      # Screenshots of failed tests (saved by conftest.py) and the server logs.
+      - name: Upload artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: selenium-artifacts
+          path: tests_selenium/artifacts/
+          if-no-files-found: ignore
+          retention-days: 7

@@ -41,6 +41,14 @@ Google Chrome). Set environment variables first instead of in front of the comma
 `set HEADED=1` in cmd, `$env:HEADED = "1"` in PowerShell. The iOS Safari tests need macOS.
 When a test fails, a screenshot of its browser is saved to `tests_selenium/artifacts/` (ignored by git).
 
+## In CI
+
+`.github/workflows/selenium.yml` runs the suite (without the iOS tests) on every pull request,
+when it is opened and on every push to it, and can be started by hand from the Actions tab
+(_Selenium_ → _Run workflow_). It starts Postgres, migrates and seeds it, starts both apps from
+the `.env.example` files and runs `pnpm test:selenium` headless. When it fails, the screenshots
+and the server logs are attached to the run as the `selenium-artifacts` artifact.
+
 Before the tests start, a preflight check stops the run with a hint if the app is not up, the
 rate limit is still on, or the seeded demo users are no longer in their seeded state
 (fix that with `pnpm backend seed`).
