@@ -11,7 +11,6 @@
     "deleteSuccess": "Your account has been deleted successfully."
   },
   "admin": {
-    "description": "Only totals – never messages or numbers about one person.",
     "error": {
       "retry": "Try again",
       "title": "The numbers could not be loaded"
@@ -23,8 +22,6 @@
       "title": "Matching data",
       "users": "Time to first join"
     },
-    "eyebrow": "Admin · Pilot",
-    "footnote": "Messages and who is in which kvintet are never shown here. Only the admin can open this page.",
     "funnel": {
       "inActive": "In an active kvintet",
       "inKvintet": "In a kvintet",

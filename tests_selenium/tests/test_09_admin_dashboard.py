@@ -109,7 +109,7 @@ class TestAdminAccess:
         user_no_kvintet.get(f"{FRONTEND_URL}/admin")
         page = AdminPage(user_no_kvintet)
         page.wait_for_text(t("errors.pageNotFound"))
-        assert not page.has_text(t("admin.title"), timeout=1)
+        assert not page.has_text(t("admin.funnel.title"), timeout=1)
         assert not user_no_kvintet.find_elements("css selector", "header a[href='/admin']")
 
     @pytest.mark.parametrize("who, status", [("anonymous", 401), ("member", 403)])

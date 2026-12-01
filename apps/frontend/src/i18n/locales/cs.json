@@ -11,7 +11,6 @@
     "deleteSuccess": "Tvůj účet byl úspěšně smazán."
   },
   "admin": {
-    "description": "Jen součty – nikdy zprávy ani čísla o jednom člověku.",
     "error": {
       "retry": "Zkusit znovu",
       "title": "Čísla se nepodařilo načíst"
@@ -23,31 +22,29 @@
       "title": "Data o doporučování",
       "users": "Doby do prvního vstupu do Kvintetu"
     },
-    "eyebrow": "Admin · Pilot",
-    "footnote": "Zprávy ani to, kdo je v jakém kvintetu, se tu nikdy nezobrazují. Tuhle stránku otevře jen admin.",
     "funnel": {
-      "inActive": "V rozjetém kvintetu",
+      "inActive": "V aktivním kvintetu",
       "inKvintet": "V kvintetu",
       "onboarded": "Dokončili profil",
       "registered": "Registrovaní",
-      "title": "Od registrace k rozjetému kvintetu"
+      "title": "Od registrace k aktivnímu kvintetu"
     },
     "list": {
-      "age_one": "{{count}} den",
       "age_few": "{{count}} dny",
       "age_many": "{{count}} dne",
+      "age_one": "{{count}} den",
       "age_other": "{{count}} dní",
       "empty": "Žádné kvintety.",
       "filter": "Filtr kvintetů",
       "filters": {
-        "active": "Rozjeté {{n}}",
+        "active": "Aktivní {{n}}",
         "all": "Vše {{n}}",
         "canVote": "Mohou hlasovat {{n}}",
         "waiting": "Čekají {{n}}"
       },
       "seats": "Obsazeno {{taken}} z {{total}} míst",
       "status": {
-        "active": "Rozjetý",
+        "active": "Aktivní",
         "canVote": "Tvoří se · může hlasovat",
         "waiting": "Čeká na lidi"
       },
@@ -57,7 +54,7 @@
     "tiles": {
       "activeToday": "Dnes aktivní",
       "inKvintet": "V kvintetu",
-      "inStarted": "{{n}} v rozjetém",
+      "inStarted": "{{n}} v aktivním",
       "ofRegistered": "{{percent}} registrovaných",
       "onboarded": "Dokončili profil",
       "registered": "Registrovaní",

@@ -254,15 +254,7 @@ export function AdminStatsPage() {
   return (
     <div className="mx-auto flex w-full max-w-300 flex-col gap-6 px-4 py-7 md:gap-7 md:py-12">
       <div className="flex items-end justify-between gap-4">
-        <div className="flex flex-col gap-1.5">
-          <p className="font-mono text-meta tracking-meta text-highlight uppercase">
-            {t("admin.eyebrow")}
-          </p>
-          <h1 className="text-h1-mobile md:text-h1">{t("admin.title")}</h1>
-          <p className="text-compact text-muted-foreground md:text-lead">
-            {t("admin.description")}
-          </p>
-        </div>
+        <div className="flex flex-col gap-1.5"></div>
         {stats.dataUpdatedAt ? (
           <p className="shrink-0 text-small text-muted-foreground max-sm:hidden">
             {t("admin.updated", { time: formatTime(stats.dataUpdatedAt) })}
@@ -339,7 +331,6 @@ export function AdminStatsPage() {
         </>
       )}
 
-      <p className="text-small text-muted-foreground">{t("admin.footnote")}</p>
       <ExportGroup />
     </div>
   )
