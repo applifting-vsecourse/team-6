@@ -1,8 +1,22 @@
-import time
+import os
 import random
+import re
+import time
 
 FRONTEND_URL = "http://localhost:3050"
 BACKEND_URL = "http://localhost:4050"
+
+_SUPPORT_TS = os.path.join(
+    os.path.dirname(__file__), "..", "..", "apps", "frontend", "src", "config", "support.ts"
+)
+
+
+def support_email():
+    """The address the app tells people to write to, read from the frontend so it can change."""
+    with open(_SUPPORT_TS, encoding="utf-8") as f:
+        match = re.search(r'SUPPORT_EMAIL\s*=\s*"([^"]+)"', f.read())
+    assert match, "SUPPORT_EMAIL not found in apps/frontend/src/config/support.ts"
+    return match.group(1)
 
 SEEDED_USERS = {
     # Member of proposal "Using AI at work" (has voted to start)

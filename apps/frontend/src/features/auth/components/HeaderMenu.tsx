@@ -206,7 +206,7 @@ export function MobileAccount() {
     <SheetClose asChild>
       <Link
         to={ROUTES.profile}
-        className="flex items-center gap-4 rounded-lg border border-border bg-card p-4"
+        className="flex items-center gap-4 rounded-lg border border-border bg-card p-4 short:py-2.5"
       >
         <GazeBlobatar
           name={seedOf(user)}

@@ -71,7 +71,7 @@ def pytest_runtest_makereport(item, call):
         return
     os.makedirs(ARTIFACTS_DIR, exist_ok=True)
     name = re.sub(r"[^\w.-]", "_", item.nodeid.split("::", 1)[-1])
-    for fixture_name in ("driver", "mobile_driver", "phone", "ios_safari"):
+    for fixture_name in ("driver", "mobile_driver", "phone", "layout", "ios_safari"):
         drv = item.funcargs.get(fixture_name)
         if drv is not None:
             try:
@@ -191,6 +191,33 @@ def phone_login(phone):
             api = ApiClient()
             api.sign_in(user_or_api["email"], user_or_api["password"])
         inject_session(phone, api)
+        return api
+
+    return _login
+
+
+@pytest.fixture(
+    params=["desktop", *(pytest.param(name, marks=pytest.mark.mobile) for name in PHONES)]
+)
+def layout(request):
+    """One browser per layout, for tests that must hold on the desktop and on every phone.
+
+    `driver.layout` says which one it is: "desktop" or a key of PHONES.
+    """
+    name = request.param
+    drv = _chrome(1280, 900) if name == "desktop" else _chrome(*PHONES[name], mobile=True)
+    drv.layout = name
+    with _recorded(drv, request, name):
+        yield drv
+    drv.quit()
+
+
+@pytest.fixture
+def layout_login(layout):
+    """Signs the `layout` browser in with an already signed-in ApiClient."""
+
+    def _login(api):
+        inject_session(layout, api)
         return api
 
     return _login

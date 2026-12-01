@@ -57,6 +57,7 @@
     "passwordHint_few": "Alespoň {{count}} znaky",
     "passwordHint_one": "Alespoň {{count}} znak",
     "passwordHint_other": "Alespoň {{count}} znaků",
+    "privacyNote": "Jak nakládáme s tvými údaji: <privacy>ochrana soukromí</privacy>.",
     "signIn": "Přihlásit se",
     "signInDescription": "Přihlas se e-mailem a heslem.",
     "signInTitle": "Vítej zpět",
@@ -373,6 +374,7 @@
     "mainNavigation": "Hlavní navigace",
     "menu": "Menu",
     "openMenu": "Otevřít menu",
+    "privacy": "Soukromí",
     "rules": "Pravidla",
     "settings": "Nastavení",
     "support": "Podpora",
@@ -649,6 +651,102 @@
     "subtitleMember": "Jsi v kvintetu. Podívej se, jak se mu daří.",
     "title": "Domů"
   },
+  "privacy": {
+    "browser": {
+      "text": "Při přihlášení se uloží cookies, které jsou potřeba k udržení přihlášení. Jazyk a barevný motiv se ukládají v prohlížeči, dokud jeho data nesmažete.",
+      "title": "Cookies a úložiště prohlížeče"
+    },
+    "complaint": {
+      "text": "Pokud si myslíte, že s Vašimi údaji nakládáme špatně, můžete podat stížnost u Úřadu pro ochranu osobních údajů (ÚOOÚ), Pplk. Sochora 27, 170 00 Praha 7, <uoou>uoou.gov.cz</uoou>, nebo u úřadu pro ochranu údajů v zemi EU, kde bydlíte nebo pracujete.",
+      "title": "Stížnosti"
+    },
+    "controller": {
+      "contact": "Do té doby nám s jakýmkoli dotazem nebo žádostí ohledně Vašich údajů pište na <email>{{email}}</email>.",
+      "placeholder": "[Doplnit před spuštěním: jméno, adresa a kontaktní e-mail správce]",
+      "placeholderTitle": "Správce údajů zatím není určen",
+      "title": "Kdo za údaje odpovídá"
+    },
+    "data": {
+      "account": {
+        "title": "Účet",
+        "what": "Jméno, uživatelské jméno, e-mail a otisk hesla (nikdy samotné heslo), kdy účet vznikl a kdy se změnil a kdy a v jaké verzi proběhl Váš souhlas s pravidly komunity.",
+        "why": "Pro Vaše přihlášení a vedení Vašeho účtu. Právní základ: smlouva s Vámi o používání Kvintetu (čl. 6 odst. 1 písm. b GDPR)."
+      },
+      "kvintet": {
+        "title": "Kvintety a chat",
+        "what": "Ve kterém kvintetu jste a od kdy, Váš hlas, kam až máte přečtený chat, zda se Vám už ukázalo, že Váš kvintet začal, téma a popis, které napíšete při založení kvintetu, a Vaše zprávy v chatu.",
+        "why": "Aby Váš kvintet fungoval. Právní základ: smlouva s Vámi (čl. 6 odst. 1 písm. b)."
+      },
+      "matching": {
+        "title": "Záznamy o párování",
+        "what": "Které otevřené kvintety se Vám ukázaly v nabídce, v jakém pořadí, s jakým skóre shody a kdy. U každého kvintetu, který založíte nebo do kterého se přidáte: od kdy do kdy v něm jste a jaké měl pořadí a skóre ve Vaší nabídce. Záznamy ukládáme s interním identifikátorem Vašeho účtu.",
+        "why": "Abychom ověřovali a zlepšovali, jak kvintety doporučujeme. Právní základ: náš oprávněný zájem na lepších doporučeních (čl. 6 odst. 1 písm. f). Můžete vznést námitku."
+      },
+      "profile": {
+        "title": "Profil",
+        "what": "Vaše role, s čím poradíte, co se chcete naučit a co Vás zajímá, kdy a jak často se můžete scházet, co očekáváte, bod vybraný na mapě a okruh hledání, Vaše poznámka a kdy proběhlo dokončení dotazníku a prohlídky. Bod ukládáme s přesností asi 10 metrů, takže pokud nechcete prozradit přesnou adresu, vyberte místo poblíž. „Použít moji polohu“ převezme bod z Vašeho zařízení poté, co se Vás prohlížeč zeptá.",
+        "why": "Abychom Vám navrhli vhodné kvintety a ukázali, co mají členové společného. Právní základ: smlouva s Vámi (čl. 6 odst. 1 písm. b)."
+      },
+      "required": "Pro účet musíte zadat jméno, uživatelské jméno, e-mail a heslo. Pro procházení kvintetů a přidání se k nim musíte doplnit také roli, dny, denní dobu, místo a jak často se chcete scházet. Témata, očekávání a poznámka jsou nepovinné.",
+      "security": {
+        "title": "Přihlášení a bezpečnost",
+        "what": "U každého přihlášení Vaše IP adresa, údaje o prohlížeči a časy. Server také krátce počítá požadavky z jedné IP adresy a vede technické záznamy, které mohou obsahovat Vaši IP adresu, požadované adresy a podrobnosti o chybách.",
+        "why": "Pro udržení Vašeho přihlášení (smlouva s Vámi) a abychom chránili účty, bránili zneužití a opravovali chyby (náš oprávněný zájem na bezpečné a funkční službě, čl. 6 odst. 1 písm. f)."
+      },
+      "support": {
+        "title": "Když nám napíšete",
+        "what": "Vaše e-mailová adresa a to, co napíšete.",
+        "why": "Abychom Vám odpověděli. Právní základ: náš oprávněný zájem pomáhat lidem, kteří Kvintet používají (čl. 6 odst. 1 písm. f); u žádostí o Vaše údaje naše právní povinnost (čl. 6 odst. 1 písm. c)."
+      },
+      "title": "Co uchováváme, proč a na jakém právním základě"
+    },
+    "ranking": {
+      "effect": "Rozhoduje to jen o tom, co a v jakém pořadí nabídka ukáže. Do kterého kvintetu se přidáte, vybíráte Vy. Žádné rozhodnutí, které by pro Vás mělo právní nebo podobně závažné účinky, se nedělá automaticky.",
+      "how": "Nabídka porovnává Váš profil se členy každého otevřeného kvintetu (témata, s čím poradíte a co se chcete naučit, dny a časy, vzdálenost, četnost, očekávání a role) a řadí kvintety podle shody. Ty se slabou shodou vynechá, pokud se aspoň některý hodí dobře.",
+      "title": "Jak se kvintety doporučují"
+    },
+    "retention": {
+      "account": "Účet a profil: dokud účet nesmažete. Nepoužívané účty se automaticky nemažou.",
+      "deletion": "Smazáním účtu se odstraní účet, profil, záznamy o přihlášení, Vaše místo v kvintetu a hlas. Zprávy v chatu a popisy kvintetů zůstanou, dokud kvintet existuje, a to včetně všeho, co do nich napíšete; u zpráv se už neukazuje Vaše jméno. Záznamy o párování zůstanou bez identifikátoru účtu, jména a e-mailu, zatím bez časového omezení. Ve spojení s tím, co si pamatují ostatní, na Vás mohou ve výjimečných případech stále ukazovat.",
+      "kvintet": "Vaše místo v kvintetu: dokud neodejdete. Váš hlas: dokud neodejdete; dokud se kvintet skládá, také jen do změny členů. Kvintet, jeho popis a chat: dokud neodejde poslední člen.",
+      "matching": "Záznamy o párování: uchováváme jen 50 posledních podob Vaší nabídky. Záznam o tom, kdy proběhlo Vaše přidání do kvintetu a odchod z něj, zatím nemá časové omezení.",
+      "other": "Pro záznamy serveru, e-maily podpoře a případné zálohy zatím není stanovená doba uchování a smazání účtu je neodstraní.",
+      "sessions": "Záznamy o přihlášení: přihlášení platí jeden den. Přihlášení vytvořené spolu s novým účtem platí sedm dní a při používání se prodlužuje. Odhlášením se záznam smaže. Záznam, kterému vypršela platnost, může zůstat, dokud nesmažete účet.",
+      "title": "Jak dlouho údaje uchováváme"
+    },
+    "rights": {
+      "access": "Získat kopii svých údajů, i jako strojově čitelný soubor, který si můžete odnést jinam: napište na <email>{{email}}</email> z e-mailové adresy svého účtu.",
+      "answer": "Žádosti jsou zdarma. V aplikaci není žádné stahování dat: každou žádost vyřizuje ručně administrátor, a to do jednoho měsíce. U složité žádosti se lhůta může prodloužit až o dva měsíce a během prvního měsíce Vám sdělíme důvod.",
+      "correct": "Opravit je: odpovědi v profilu upravíte na stránce profilu. Kvůli změně jména, uživatelského jména nebo e-mailu nám napište.",
+      "erase": "Smazat je: účet smažete na stránce profilu. Pokud chcete vymazat i to, co po smazání zůstává, napište nám.",
+      "object": "Požádat nás, abychom používání Vašich údajů omezili, nebo vznést námitku proti tomu, co děláme na základě oprávněného zájmu, třeba proti záznamům o párování: napište nám.",
+      "title": "Vaše práva"
+    },
+    "sensitive": {
+      "text": "Do poznámky, popisu kvintetu ani do chatu prosím nepište zdravotní údaje, víru, politické názory ani jiné citlivé informace, o sobě ani o nikom jiném. Kvintet je nepotřebuje.",
+      "title": "Co nepsat"
+    },
+    "services": {
+      "email": "Momentálně není nastavený žádný poskytovatel e-mailu, takže Kvintet žádné e-maily neposílá. Potvrzovací zpráva, kterou připraví při registraci, s Vaší e-mailovou adresou a potvrzovacím odkazem, se místo toho zapíše do záznamů serveru.",
+      "hosting": "Aplikace a její databáze běží na hostingu v EU.",
+      "logs": "Záznamy serveru jsou sdílené v rámci kurzu, který pilot hostuje, takže je mohou vidět i další lidé z kurzu.",
+      "map": "Mapu, na které vybíráte místo, poskytuje OpenStreetMap. Váš prohlížeč se k jeho serverům připojuje přímo, takže získají Vaši IP adresu, údaje o prohlížeči a zařízení, adresu tohoto webu, čas a část mapy, kterou si prohlížíte. OpenStreetMap Foundation sídlí ve Spojeném království a mapu doručují servery po celém světě, které mohou být i mimo EU. Přečtěte si jejich <osm>zásady ochrany soukromí</osm>.",
+      "title": "Kam se Vaše údaje dostávají",
+      "tracking": "Kvintet nepoužívá reklamu, analytické ani sledovací nástroje a písma načítá z vlastního serveru."
+    },
+    "subtitle": "Co o Vás Kvintet uchovává, proč, kdo to vidí a o co nás můžete požádat.",
+    "title": "Ochrana soukromí",
+    "updated": "Naposledy upraveno {{date}}",
+    "visibility": {
+      "admin": "Administrátor aplikace vidí souhrnné počty a může si stáhnout záznamy o párování, ve kterých identifikátor Vašeho účtu nahrazuje kód. Stejný kód je u všech Vašich řádků, takže soubory jsou pseudonymní, ne anonymní.",
+      "feed": "Přihlášení lidé s vyplněným profilem vidí u každého otevřeného kvintetu téma a popis a role a témata jeho členů, bez jmen. Vidí také dny, denní doby a četnost setkávání, na kterých se všichni členové shodnou. V malé komunitě může i tak neobvyklá kombinace prozradit, o koho jde.",
+      "forming": "Dokud se Váš kvintet skládá, jeho členové vidí Vaši roli, Vaše témata a to, zda od Vás přišel hlas pro start, ale ne Vaše jméno ani uživatelské jméno.",
+      "hidden": "Ostatním se neukazuje Váš e-mail, bod na mapě ani poznámka.",
+      "operators": "Lidé, kteří provozují Kvintet a jeho server, mají technický přístup k databázi a záznamům. Kdo vyřizuje adresu podpory, čte, co na ni pošlete.",
+      "started": "Jakmile začne, vidí také Vaše jméno, uživatelské jméno a zprávy v chatu. Pokud kvintet opustíte, Vaše zprávy v něm zůstanou i se jménem.",
+      "title": "Kdo Vaše údaje vidí"
+    }
+  },
   "productVideo": {
     "heading": "Podívej se, jak to funguje",
     "posterSubtitle": "Tvůj příběh · s komentářem",
@@ -692,7 +790,13 @@
     "when": {
       "allDays": "Všední dny i víkendy"
     },
-    "withinRadius": "v okruhu {{count}} km"
+    "withinRadius": "v okruhu {{count}} km",
+    "yourData": {
+      "privacyNote": "Co o tobě uchováváme a proč: <privacy>ochrana soukromí</privacy>.",
+      "request": "Chceš kopii dat, která o tobě ukládáme? Napiš na <email>{{email}}</email> z e-mailové adresy svého účtu.",
+      "terms": "Je to zdarma. Odpovíme do jednoho měsíce a data pošleme ve strojově čitelném souboru.",
+      "title": "Tvoje data"
+    }
   },
   "roles": {
     "account-manager": "Account manažer",

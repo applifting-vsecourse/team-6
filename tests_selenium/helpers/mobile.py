@@ -174,10 +174,14 @@ function kvCheck(el, reveal) {
     problems.push(`is not fully on screen (${where}, ${screen})`);
   }
   // Sample the middle and four inner points; each must hit the element or something inside it.
+  // A link that wraps has one box per line, and the rectangle around them all also holds text
+  // that is not the link, so every line's box is sampled on its own.
   const inset = (a, b) => Math.min(6, (b - a) / 4);
-  const xs = [r.left + inset(r.left, r.right), (r.left + r.right) / 2, r.right - inset(r.left, r.right)];
-  const ys = [r.top + inset(r.top, r.bottom), (r.top + r.bottom) / 2, r.bottom - inset(r.top, r.bottom)];
-  const points = [[xs[1], ys[1]], [xs[0], ys[0]], [xs[2], ys[0]], [xs[0], ys[2]], [xs[2], ys[2]]];
+  const points = [...el.getClientRects()].filter((b) => b.width >= 1 && b.height >= 1).flatMap((b) => {
+    const xs = [b.left + inset(b.left, b.right), (b.left + b.right) / 2, b.right - inset(b.left, b.right)];
+    const ys = [b.top + inset(b.top, b.bottom), (b.top + b.bottom) / 2, b.bottom - inset(b.top, b.bottom)];
+    return [[xs[1], ys[1]], [xs[0], ys[0]], [xs[2], ys[0]], [xs[0], ys[2]], [xs[2], ys[2]]];
+  });
   const coveredBy = new Set();
   for (const [x, y] of points) {
     if (x < 0 || x >= vw || y < visible.top || y >= visible.bottom) continue;
