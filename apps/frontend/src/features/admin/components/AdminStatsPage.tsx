@@ -253,8 +253,8 @@ export function AdminStatsPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-300 flex-col gap-6 px-4 py-7 md:gap-7 md:py-12">
-      <div className="flex items-end justify-between gap-4">
-        <div className="flex flex-col gap-1.5"></div>
+      <div className="flex items-end justify-end gap-4">
+        <h1 className="sr-only">{t("admin.title")}</h1>
         {stats.dataUpdatedAt ? (
           <p className="shrink-0 text-small text-muted-foreground max-sm:hidden">
             {t("admin.updated", { time: formatTime(stats.dataUpdatedAt) })}

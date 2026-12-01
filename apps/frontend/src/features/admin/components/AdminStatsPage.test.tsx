@@ -65,6 +65,15 @@ describe("AdminStatsPage", () => {
     ).toEqual(["Registered48", "Finished onboarding24", "In a kvintet29", "In an active kvintet22"])
   })
 
+  it("has a top-level heading for assistive technology", async () => {
+    respondWith(() => Promise.resolve(stats))
+    renderPage()
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Pilot overview" }),
+    ).toBeInTheDocument()
+  })
+
   it("lists every kvintet with its seats and age and filters it by the chips", async () => {
     respondWith(() => Promise.resolve(stats))
     renderPage()
