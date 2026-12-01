@@ -11,7 +11,6 @@ import {
   Get,
   HttpCode,
   Param,
-  ParseIntPipe,
   Post,
   Put,
   UseGuards,
@@ -27,6 +26,7 @@ import {
 } from '@nestjs/swagger';
 import { SkipThrottle, Throttle } from '@nestjs/throttler';
 import { CreatePollDto, PollDto, VotePollDto } from './dto/poll.dto';
+import { PollIdPipe } from './poll-id.pipe';
 
 const toDto = (poll: Poll, userId: string): PollDto => ({
   id: poll.id,
@@ -88,7 +88,7 @@ export class PollController {
   })
   async get(
     @User() user: Identity,
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', PollIdPipe) id: number,
   ): Promise<PollDto> {
     return toDto(await this.service.get(user.id, id), user.id);
   }
@@ -108,7 +108,7 @@ export class PollController {
   })
   async vote(
     @User() user: Identity,
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', PollIdPipe) id: number,
     @Body() dto: VotePollDto,
   ): Promise<PollDto> {
     return toDto(await this.service.vote(user.id, id, dto.optionIds), user.id);
@@ -132,7 +132,7 @@ export class PollController {
   })
   async close(
     @User() user: Identity,
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', PollIdPipe) id: number,
   ): Promise<PollDto> {
     return toDto(await this.service.close(user.id, id), user.id);
   }

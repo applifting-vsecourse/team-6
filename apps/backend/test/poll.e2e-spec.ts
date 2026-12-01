@@ -292,6 +292,27 @@ describe('date poll against a real Postgres', () => {
     });
   });
 
+  describe('poll id', () => {
+    it('answers an id beyond the integer range with 404 poll_not_found, never a 500', async () => {
+      const members = await five();
+      await kvintetOf(members);
+      const huge = 2_147_483_648;
+
+      const responses = await Promise.all([
+        call(members[0], 'GET', `/kvintets/mine/polls/${huge}`),
+        call(members[0], 'PUT', `/kvintets/mine/polls/${huge}/votes`, {
+          optionIds: [],
+        }),
+        call(members[0], 'POST', `/kvintets/mine/polls/${huge}/close`),
+      ]);
+
+      for (const res of responses) {
+        expect(res.status).toBe(404);
+        expect(await res.json()).toMatchObject({ code: 'poll_not_found' });
+      }
+    });
+  });
+
   describe('vote', () => {
     it('ticks several options and shows them as mine, with voters', async () => {
       const members = await five();
