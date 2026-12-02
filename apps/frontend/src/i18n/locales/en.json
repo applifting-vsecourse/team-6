@@ -403,6 +403,7 @@
   },
   "nav": {
     "admin": "Admin",
+    "kvintet": "Kvintet",
     "kvintetFeed": "Kvintets",
     "kvintetFeedDisabled": "You're already in a kvintet, so you can't browse others.",
     "overview": "Home",

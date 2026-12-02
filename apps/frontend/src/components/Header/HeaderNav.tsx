@@ -3,16 +3,22 @@ import { useTranslation } from "react-i18next"
 import { ROUTES } from "@/app/routes"
 import { DisabledNavItem } from "@/components/Header/DisabledNavItem"
 import { HeaderNavLink } from "@/components/Header/HeaderNavLink"
-import { NAV_ITEMS, type NavDisabled } from "@/components/Header/nav"
+import { navItemsFor, type NavDisabled } from "@/components/Header/nav"
 import { cn } from "@/lib/utils"
 
 type HeaderNavProps = {
   className?: string
   disabledItems?: NavDisabled
   isAdmin?: boolean
+  isMember?: boolean
 }
 
-export function HeaderNav({ className, disabledItems, isAdmin = false }: HeaderNavProps) {
+export function HeaderNav({
+  className,
+  disabledItems,
+  isAdmin = false,
+  isMember = false,
+}: HeaderNavProps) {
   const { t } = useTranslation()
 
   return (
@@ -20,7 +26,7 @@ export function HeaderNav({ className, disabledItems, isAdmin = false }: HeaderN
       aria-label={t("layout.mainNavigation")}
       className={cn("items-center gap-1", className)}
     >
-      {NAV_ITEMS.map((item) => {
+      {navItemsFor(isMember).map((item) => {
         const reason = disabledItems?.[item.to]
         return reason ? (
           <DisabledNavItem

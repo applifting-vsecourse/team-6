@@ -411,6 +411,7 @@
   },
   "nav": {
     "admin": "Admin",
+    "kvintet": "Kvintet",
     "kvintetFeed": "Kvintety",
     "kvintetFeedDisabled": "Už jsi v kvintetu, proto nemůžeš procházet další.",
     "overview": "Domů",

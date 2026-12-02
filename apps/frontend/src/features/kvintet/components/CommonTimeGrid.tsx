@@ -24,7 +24,8 @@ export function CommonTimeGrid({ prefs, peopleCount }: CommonTimeGridProps) {
     { commonAvailability: prefs, meetingFrequency: prefs.meetingFrequency },
     t,
   )
-  const name = (key: string) => String(t(`kvintet.preferences.${key}`))
+  const name = (key: (typeof GRID_DAYS)[number] | (typeof GRID_PARTS)[number]) =>
+    String(t(`kvintet.preferences.${key}`))
 
   return (
     <div className="flex flex-col gap-3">

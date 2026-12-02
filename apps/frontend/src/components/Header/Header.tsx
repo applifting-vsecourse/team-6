@@ -13,6 +13,8 @@ type HeaderProps = {
   hasNav?: boolean
   // Adds the "Admin" link to the navigation.
   isAdmin?: boolean
+  // In a kvintet: the navigation gets the "Kvintet" page.
+  isMember?: boolean
   // Items that stay visible but can't be used right now, with the reason for a tooltip.
   navDisabled?: NavDisabled
   // Onboarding: shows "Step 1 of 3" next to the logo.
@@ -31,6 +33,7 @@ type HeaderProps = {
 export function Header({
   hasNav = false,
   isAdmin = false,
+  isMember = false,
   navDisabled,
   step,
   chat,
@@ -62,6 +65,7 @@ export function Header({
             className="hidden md:flex"
             disabledItems={navDisabled}
             isAdmin={isAdmin}
+            isMember={isMember}
           />
         ) : null}
         <div className="ml-auto flex items-center gap-3 md:gap-4.5">
@@ -71,6 +75,7 @@ export function Header({
           <MobileMenu
             hasNav={hasNav}
             isAdmin={isAdmin}
+            isMember={isMember}
             navDisabled={navDisabled}
             chat={chat}
             hasLearnMore={hasLearnMore}

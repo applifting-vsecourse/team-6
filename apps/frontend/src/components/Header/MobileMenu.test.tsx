@@ -41,6 +41,22 @@ describe("MobileMenu", () => {
     expect(nav.getByText("3 unread messages")).toBeInTheDocument()
   })
 
+  it("lists the Kvintet page for a member, between Home and the feed", async () => {
+    const menu = await open(
+      <MobileMenu
+        hasNav
+        isMember
+      />,
+    )
+
+    const nav = within(menu.getByRole("navigation", { name: "Main navigation" }))
+    expect(nav.getAllByRole("link").map((link) => link.textContent)).toEqual([
+      "Home",
+      "Kvintet",
+      "Kvintets",
+    ])
+  })
+
   it("omits the chat until the kvintet has one", async () => {
     const menu = await open(<MobileMenu hasNav />)
 

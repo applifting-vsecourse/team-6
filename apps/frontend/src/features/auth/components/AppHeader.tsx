@@ -18,6 +18,8 @@ import { useSession } from "@/features/auth/hooks/useSession"
 type AppHeaderProps = {
   // The sign-in page leaves the "Sign in" link out (it would be noise) and offers "Sign up" instead.
   hasAccount?: boolean
+  // The user is in a kvintet, so the nav gets its page (decided by the layout, like `navDisabled`).
+  isMember?: boolean
   // Nav items to show as unavailable, decided by the page layout (features can't import each other).
   navDisabled?: NavDisabled
   // Onboarding: swaps the nav for the step counter and a sign-out link.
@@ -28,6 +30,7 @@ type AppHeaderProps = {
 
 export function AppHeader({
   hasAccount = true,
+  isMember = false,
   navDisabled,
   onboardingStep,
   chat,
@@ -57,6 +60,7 @@ export function AppHeader({
     <Header
       hasNav={Boolean(user) && !isOnboarding}
       isAdmin={user?.role === "admin"}
+      isMember={isMember}
       navDisabled={navDisabled}
       step={isOnboarding ? onboardingStep : undefined}
       chat={chat}

@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next"
 import { ROUTES } from "@/app/routes"
 import { DisabledNavItem } from "@/components/Header/DisabledNavItem"
 import { LanguageSwitcher } from "@/components/Header/LanguageSwitcher"
-import { NAV_ITEMS, type NavDisabled } from "@/components/Header/nav"
+import { navItemsFor, type NavDisabled } from "@/components/Header/nav"
 import { ThemeSwitcher } from "@/components/Header/ThemeSwitcher"
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { Wordmark } from "@/components/Wordmark"
@@ -17,6 +17,8 @@ import { cn } from "@/lib/utils"
 type MobileMenuProps = {
   hasNav?: boolean
   isAdmin?: boolean
+  // In a kvintet: the list gets the "Kvintet" page.
+  isMember?: boolean
   navDisabled?: NavDisabled
   // Present when the user's kvintet has a chat; adds "Group chat" with the unread badge.
   chat?: { unreadCount: number }
@@ -66,6 +68,7 @@ function MenuLink({
 export function MobileMenu({
   hasNav = false,
   isAdmin = false,
+  isMember = false,
   navDisabled,
   chat,
   hasLearnMore = false,
@@ -108,7 +111,7 @@ export function MobileMenu({
               className="flex flex-col gap-1"
             >
               <p className={cn(META_LABEL, "pb-1")}>{t("layout.goTo")}</p>
-              {NAV_ITEMS.map((item) => {
+              {navItemsFor(isMember).map((item) => {
                 const reason = navDisabled?.[item.to]
                 return reason ? (
                   <DisabledNavItem
