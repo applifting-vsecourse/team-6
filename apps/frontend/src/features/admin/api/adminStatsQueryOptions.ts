@@ -12,6 +12,7 @@ const adminStatsSchema = z.object({
     inKvintet: z.number(),
     inActiveKvintet: z.number(),
   }),
+  kvintetsTotal: z.number(),
   kvintets: z.array(
     z.object({
       id: z.string(),

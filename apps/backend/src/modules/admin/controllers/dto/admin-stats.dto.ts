@@ -53,6 +53,12 @@ export class AdminStatsDto {
   @ApiProperty({ type: AdminUserStatsDto })
   users!: AdminUserStatsDto;
 
+  @ApiProperty({
+    example: 250,
+    description: 'All kvintets; `kvintets` is capped at the newest 200',
+  })
+  kvintetsTotal!: number;
+
   @ApiProperty({ type: [AdminKvintetDto], description: 'Newest first' })
   kvintets!: AdminKvintetDto[];
 }

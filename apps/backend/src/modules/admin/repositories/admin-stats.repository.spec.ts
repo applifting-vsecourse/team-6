@@ -117,7 +117,10 @@ describe('AdminStatsRepository integration against Postgres', () => {
     await createKvintet('forming-ready', 'FORMING', [b, c]);
     await createKvintet('started', 'ACTIVE', [d]);
 
-    const { kvintets } = await repository.getStats(since, weekAgo);
+    const { kvintets, kvintetsTotal } = await repository.getStats(
+      since,
+      weekAgo,
+    );
 
     const mine = kvintets.filter((k) => k.title.startsWith(prefix));
     expect(mine.map((k) => [k.title, k.status, k.members]).sort()).toEqual([
@@ -130,5 +133,6 @@ describe('AdminStatsRepository integration against Postgres', () => {
     const times = kvintets.map((k) => k.createdAt.getTime());
     expect(times).toEqual([...times].sort((x, y) => y - x));
     expect(kvintets.length).toBeLessThanOrEqual(MAX_KVINTETS);
+    expect(kvintetsTotal).toBeGreaterThanOrEqual(kvintets.length);
   });
 });

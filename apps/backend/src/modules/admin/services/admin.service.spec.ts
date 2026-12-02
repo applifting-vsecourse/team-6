@@ -19,6 +19,7 @@ describe('AdminService', () => {
         inKvintet: 9,
         inActiveKvintet: 5,
       },
+      kvintetsTotal: 0,
       kvintets: [],
     };
     repository.getStats.mockResolvedValue(stats);

@@ -33,6 +33,7 @@ describe('AdminController', () => {
         inKvintet: 0,
         inActiveKvintet: 0,
       },
+      kvintetsTotal: 0,
       kvintets: [],
     };
     service.getStats.mockResolvedValue(stats);

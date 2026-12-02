@@ -17,6 +17,7 @@ export class AdminStatsRepository {
       activeToday,
       inKvintet,
       inActiveKvintet,
+      kvintetsTotal,
       kvintets,
     ] = await Promise.all([
       this.prisma.user.count(),
@@ -34,6 +35,7 @@ export class AdminStatsRepository {
       this.prisma.kvintetMember.count({
         where: { kvintet: { status: 'ACTIVE' } },
       }),
+      this.prisma.kvintet.count(),
       this.prisma.kvintet.findMany({
         orderBy: { createdAt: 'desc' },
         take: MAX_KVINTETS,
@@ -61,6 +63,7 @@ export class AdminStatsRepository {
         inKvintet,
         inActiveKvintet,
       },
+      kvintetsTotal,
       kvintets: kvintets.map((kvintet) => ({
         id: kvintet.id,
         title: kvintet.title,

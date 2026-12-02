@@ -27,6 +27,7 @@ const stats = {
     inKvintet: 29,
     inActiveKvintet: 22,
   },
+  kvintetsTotal: 3,
   kvintets: [
     kvintet("a", "ACTIVE", 5, "AI at work"),
     kvintet("b", "FORMING", 3, "Public speaking"),
@@ -112,6 +113,7 @@ describe("AdminStatsPage", () => {
           inKvintet: 0,
           inActiveKvintet: 0,
         },
+        kvintetsTotal: 0,
         kvintets: [],
       }),
     )
@@ -119,6 +121,13 @@ describe("AdminStatsPage", () => {
 
     expect(await screen.findByText("0% of registered")).toBeInTheDocument()
     expect(screen.getByText("No kvintets here.")).toBeInTheDocument()
+  })
+
+  it("tells the admin when the list is cut short", async () => {
+    respondWith(() => Promise.resolve({ ...stats, kvintetsTotal: 250 }))
+    renderPage()
+
+    expect(await screen.findByText(/Showing the newest 3 of 250 kvintets/)).toBeInTheDocument()
   })
 
   it("says the numbers failed to load and retries on request", async () => {

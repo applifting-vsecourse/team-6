@@ -47,7 +47,8 @@
         "waiting": "Waiting for people"
       },
       "title": "Kvintets",
-      "today": "today"
+      "today": "today",
+      "truncated": "Showing the newest {{shown}} of {{total}} kvintets; the counts above cover only these."
     },
     "tiles": {
       "activeToday": "Active today",

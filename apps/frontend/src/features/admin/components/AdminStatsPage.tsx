@@ -163,7 +163,7 @@ function KvintetRow({ kvintet, now }: { kvintet: AdminKvintet; now: number }) {
   )
 }
 
-function KvintetList({ kvintets }: { kvintets: AdminKvintet[] }) {
+function KvintetList({ kvintets, total }: { kvintets: AdminKvintet[]; total: number }) {
   const { t } = useTranslation()
   const [now] = useState(() => Date.now())
   const [filter, setFilter] = useState<Group | "all">("all")
@@ -197,6 +197,14 @@ function KvintetList({ kvintets }: { kvintets: AdminKvintet[] }) {
           ))}
         </ToggleGroup>
       </div>
+      {total > kvintets.length ? (
+        <p className="border-b px-5 py-3 text-small text-muted-foreground">
+          {t("admin.list.truncated", {
+            shown: formatNumber(kvintets.length),
+            total: formatNumber(total),
+          })}
+        </p>
+      ) : null}
       {shown.length === 0 ? (
         <p className="px-5 py-6 text-muted-foreground">{t("admin.list.empty")}</p>
       ) : (
@@ -324,7 +332,10 @@ export function AdminStatsPage() {
             <Skeleton className="h-52 w-full rounded-xl" />
           )}
           {stats.data ? (
-            <KvintetList kvintets={stats.data.kvintets} />
+            <KvintetList
+              kvintets={stats.data.kvintets}
+              total={stats.data.kvintetsTotal}
+            />
           ) : (
             <Skeleton className="h-80 w-full rounded-xl" />
           )}

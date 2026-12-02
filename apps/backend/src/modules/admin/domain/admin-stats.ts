@@ -19,5 +19,7 @@ export type AdminStats = {
     inKvintet: number;
     inActiveKvintet: number;
   };
+  /** Every kvintet there is; `kvintets` holds only the newest ones. */
+  kvintetsTotal: number;
   kvintets: AdminKvintet[];
 };
