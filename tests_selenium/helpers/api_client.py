@@ -55,7 +55,12 @@ class ApiClient:
         resp.raise_for_status()
         return resp.json()
 
-    def complete_onboarding(self, roles=None, frequency="WEEKLY"):
+    def reference(self):
+        resp = self.session.get(self._url("/reference"))
+        resp.raise_for_status()
+        return resp.json()
+
+    def complete_onboarding(self, roles=None, frequency="WEEKLY", **extra):
         resp = self.session.put(
             self._url("/me/profile"),
             json={
@@ -66,6 +71,7 @@ class ApiClient:
                 "radiusKm": 25,
                 "meetingFrequency": frequency,
                 "completeOnboarding": True,
+                **extra,
             },
         )
         resp.raise_for_status()

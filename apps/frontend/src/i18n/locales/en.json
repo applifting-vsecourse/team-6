@@ -278,10 +278,12 @@
     "loading": "Looking for kvintets that suit you…",
     "member": "Member",
     "members": {
-      "interestsLine": "interests {{list}}",
+      "interests": "Interests",
+      "noTopics": "No topics yet",
       "openSeat": "Open seat",
-      "teachesLine": "teaches {{list}}",
-      "wantsLine": "wants {{list}}",
+      "showAllTags": "+{{count}}, show all: {{heading}}",
+      "teaches": "Teaches",
+      "wantsToLearn": "Wants to learn",
       "you": "(you)"
     },
     "more": "+{{count}}",
@@ -295,8 +297,6 @@
       "loading": "Getting your kvintet ready",
       "membersTab": "Members ({{count}})",
       "overviewTab": "Overview",
-      "peopleSince_one": "{{count}} person · since {{date}}",
-      "peopleSince_other": "{{count}} people · since {{date}}",
       "seats": "{{seats}} of {{capacity}} seats"
     },
     "preferences": {

@@ -3,10 +3,10 @@ import { useTranslation } from "react-i18next"
 import { AnonymousBlobatar, Face } from "@/components/AnonymousBlobatar"
 import { SeatTooltip } from "@/components/KvintetSeats"
 import { TooltipProvider } from "@/components/ui/tooltip"
-import { formatList } from "@/lib/date"
 
 import type { KvintetDetails } from "@/features/kvintet/api/kvintetApi"
 import { ClampedText } from "@/features/kvintet/components/ClampedText"
+import { MemberTags } from "@/features/kvintet/components/MemberTags"
 import { seatSeed, youFirst } from "@/features/kvintet/lib/memberSeats"
 import { roleLabel, useSlugLabel } from "@/features/kvintet/lib/useSlugLabel"
 
@@ -15,7 +15,6 @@ export function MemberRows({ kvintet, ownSeed }: { kvintet: KvintetDetails; ownS
   const { t } = useTranslation()
   const label = useSlugLabel()
   const isActive = kvintet.status === "ACTIVE"
-  const list = (slugs: string[]) => formatList(slugs.map((slug) => label("tags", slug)))
 
   return (
     <TooltipProvider>
@@ -31,17 +30,6 @@ export function MemberRows({ kvintet, ownSeed }: { kvintet: KvintetDetails; ownS
           // Names are hidden while the kvintet forms, so the role leads; once it is active the name does.
           const title =
             (isActive ? (name ?? role) : (role ?? name)) ?? t("kvintet.members.openSeat")
-          const exchange = [
-            member.teachTags.length
-              ? t("kvintet.members.teachesLine", { list: list(member.teachTags) })
-              : null,
-            member.learnTags.length
-              ? t("kvintet.members.wantsLine", { list: list(member.learnTags) })
-              : null,
-          ]
-            .filter(Boolean)
-            .join(" · ")
-
           return (
             <li
               key={member.userId}
@@ -67,7 +55,8 @@ export function MemberRows({ kvintet, ownSeed }: { kvintet: KvintetDetails; ownS
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <ClampedText
                   text={`${title}${member.isCurrentUser ? ` ${t("kvintet.members.you")}` : ""}`}
-                  clamp="line-clamp-1"
+                  // While forming the title is the role, and a member may have up to twenty.
+                  clamp={isActive ? "line-clamp-1" : "line-clamp-2"}
                   className="text-compact font-medium text-foreground"
                 />
                 {isActive && name && role ? (
@@ -77,20 +66,7 @@ export function MemberRows({ kvintet, ownSeed }: { kvintet: KvintetDetails; ownS
                     className="text-small text-muted-foreground"
                   />
                 ) : null}
-                {exchange ? (
-                  <ClampedText
-                    text={exchange}
-                    clamp="line-clamp-2"
-                    className="text-small text-muted-foreground"
-                  />
-                ) : null}
-                {member.interestTags.length ? (
-                  <ClampedText
-                    text={t("kvintet.members.interestsLine", { list: list(member.interestTags) })}
-                    clamp="line-clamp-2"
-                    className="text-small text-muted-foreground"
-                  />
-                ) : null}
+                <MemberTags member={member} />
               </div>
             </li>
           )

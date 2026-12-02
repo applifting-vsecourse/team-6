@@ -6,7 +6,7 @@ import { ROUTES } from "@/app/routes"
 import { Seo } from "@/components/Seo"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { formatDayAndMonth, formatNumber } from "@/lib/date"
+import { formatNumber } from "@/lib/date"
 import { useMediaQuery } from "@/lib/useMediaQuery"
 
 import type { KvintetDetails } from "@/features/kvintet/api/kvintetApi"
@@ -98,28 +98,19 @@ export function KvintetPageLayout({
               />
             </h1>
           </div>
-          <div className="flex shrink-0 items-center gap-2.5 lg:flex-col lg:items-end lg:gap-1.5">
-            {isActive ? (
+          {isActive ? null : (
+            <div className="flex shrink-0 items-center gap-2.5 lg:flex-col lg:items-end lg:gap-1.5">
+              <p className="rounded-full border border-highlight bg-highlight-soft px-3 py-1.5 text-small text-highlight">
+                {t("kvintet.page.forming")}
+              </p>
               <p className="text-compact text-muted-foreground">
-                {t("kvintet.page.peopleSince", {
-                  count,
-                  date: formatDayAndMonth(kvintet.activatedAt ?? kvintet.createdAt),
+                {t("kvintet.page.seats", {
+                  seats: formatNumber(count),
+                  capacity: formatNumber(kvintet.capacity),
                 })}
               </p>
-            ) : (
-              <>
-                <p className="rounded-full border border-highlight bg-highlight-soft px-3 py-1.5 text-small text-highlight">
-                  {t("kvintet.page.forming")}
-                </p>
-                <p className="text-compact text-muted-foreground">
-                  {t("kvintet.page.seats", {
-                    seats: formatNumber(count),
-                    capacity: formatNumber(kvintet.capacity),
-                  })}
-                </p>
-              </>
-            )}
-          </div>
+            </div>
+          )}
         </div>
         {kvintet.description ? <KvintetDescription text={kvintet.description} /> : null}
       </div>

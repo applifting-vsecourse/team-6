@@ -48,3 +48,13 @@ Phone bottom tab bar (#197). Any backend change. A new details dialog.
 ## Tests
 
 Vitest for the route, begins page, leave dialog, clamping and `formatRelative`. Selenium: only `test_05`, `test_06`, and the `/kvintet` cases of `test_03`, `test_04` and `test_12`. Final check `pnpm check-all`.
+
+## Update: member tags (Figma section 4, KP2f, MKP2mf and "Member tags - rules")
+
+Added to the #174 and #175 comments after the first build; it replaces the single "teaches · wants" line.
+
+- Each member has three labelled chip rows (`MemberTags`): Teaches, Wants to learn, Interests. Three tags, then "+N", which opens that row only; "Show less" closes it. Empty categories are hidden; none at all reads "No topics yet".
+- Roles are clamped to 2 lines, also where they are the row's title (forming).
+- The active page header is the title alone: "N people · since <date>" is gone.
+- No backend change: `GET /kvintets/mine` already returns `interestTags`.
+- Not done here: rule 6 of the board (the same rows in the feed and Home details dialog).

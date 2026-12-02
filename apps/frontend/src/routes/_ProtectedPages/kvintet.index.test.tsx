@@ -309,7 +309,8 @@ describe("KvintetPage - forming and active kvintet, voting, leaving, chat", () =
       expect(screen.getByTestId("common-time-summary")).toHaveTextContent(
         "evenings · weekdays · every week",
       )
-      expect(screen.getByText(/teaches react · wants python/i)).toBeInTheDocument()
+      expect(screen.getByRole("list", { name: "Teaches" })).toHaveTextContent(/react/i)
+      expect(screen.getByRole("list", { name: "Wants to learn" })).toHaveTextContent(/python/i)
     })
 
     it("names only you on hover while the kvintet forms, never the others", async () => {
@@ -524,7 +525,8 @@ describe("KvintetPage - forming and active kvintet, voting, leaving, chat", () =
       renderWithClient(<KvintetPage />)
 
       expect(await findPage()).toBeInTheDocument()
-      expect(screen.getByText("2 people · since October 22")).toBeInTheDocument()
+      // Figma: the active header is the title alone.
+      expect(screen.queryByText(/since October 22/)).not.toBeInTheDocument()
       expect(screen.getByText("Prompts that actually help with everyday work.")).toBeInTheDocument()
       expect(await screen.findByText("Looking forward to our first meeting!")).toBeInTheDocument()
       expect(screen.getAllByText("Petr").length).toBeGreaterThanOrEqual(1)
@@ -578,7 +580,8 @@ describe("KvintetPage - forming and active kvintet, voting, leaving, chat", () =
       expect(screen.getByTestId("common-time-summary")).toHaveTextContent(
         "evenings · weekdays · every week",
       )
-      expect(screen.getByText(/teaches react · wants python/i)).toBeInTheDocument()
+      expect(screen.getByRole("list", { name: "Teaches" })).toHaveTextContent(/react/i)
+      expect(screen.getByRole("list", { name: "Wants to learn" })).toHaveTextContent(/python/i)
     })
 
     it("names each member's blobatar on hover and shows their role under the name", async () => {

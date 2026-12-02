@@ -284,10 +284,12 @@
     "loading": "Hledáme kvintety, které ti sednou…",
     "member": "Člen",
     "members": {
-      "interestsLine": "zájmy: {{list}}",
+      "interests": "Zájmy",
+      "noTopics": "Zatím žádná témata",
       "openSeat": "Volné místo",
-      "teachesLine": "poradí s: {{list}}",
-      "wantsLine": "chce se naučit: {{list}}",
+      "showAllTags": "+{{count}}, zobrazit vše: {{heading}}",
+      "teaches": "Poradí s",
+      "wantsToLearn": "Chce se naučit",
       "you": "(ty)"
     },
     "more": "+{{count}}",
@@ -301,10 +303,6 @@
       "loading": "Připravujeme tvůj kvintet",
       "membersTab": "Členové ({{count}})",
       "overviewTab": "Přehled",
-      "peopleSince_few": "{{count}} lidé · od {{date}}",
-      "peopleSince_many": "{{count}} lidí · od {{date}}",
-      "peopleSince_one": "{{count}} člověk · od {{date}}",
-      "peopleSince_other": "{{count}} lidí · od {{date}}",
       "seats": "{{seats}} z {{capacity}} míst"
     },
     "preferences": {
