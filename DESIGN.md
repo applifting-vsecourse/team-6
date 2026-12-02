@@ -26,7 +26,7 @@ The app has **two themes: light and dark**, switched in the header (`ThemeSwitch
 - **Never nest a card inside a card.** If content needs grouping inside a card, use spacing and a hairline divider.
 - **A page is not a card.** Page content sits on `background` in a centred column (`max-w-105` for the sign-in form, `max-w-120` for other forms, `max-w-160` for the onboarding steps, `max-w-180` for the community rules, `max-w-2xl` for reading, `max-w-4xl` for wide layouts), not inside a floating panel.
 - **Every page keeps the app chrome.** The header and footer (`PageLayout`) are present on every route, including login and sign-up. Pages never render as standalone islands.
-- Forbidden by default: the centred-hero-plus-three-feature-cards layout, carousels, and any section whose only purpose is to look full.
+- Forbidden by default: the centred-hero-plus-three-feature-cards layout, carousels, and any section whose only purpose is to look full. One exception from the Figma (M4): on a phone, Home without a kvintet is a swipe deck of the kvintets that fit you, one card at a time. On Home the hero (H2, H1, H6 and the forming/active frames) is one card with its picture bleeding to the edge, and what sits under it (`InfoBlocks`) is a row of hairline-separated blocks, never cards.
 
 ## Spacing
 

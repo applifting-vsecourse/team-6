@@ -706,17 +706,10 @@
     },
     "noKvintet": {
       "empty": "Zatím tu nejsou žádné kvintety.",
-      "join": "Přidat se",
-      "joining": "Připojování…",
-      "lead": "Vyber si kvintet – tyhle se k tobě hodí nejvíc.",
-      "leadAfterLeave": "Vyber si nový kvintet – tyhle se k tobě hodí nejvíc.",
       "leadBest": "Tenhle kvintet se k tobě hodí nejvíc.",
       "leftNotice": "Opustil jsi „{{title}}“",
       "leftNoticeHint": "Můžeš se kdykoli přidat k jinému kvintetu.",
-      "nothingFits": "Nic nesedí?",
-      "seeAll": "Zobrazit všechny",
-      "startOwn": "Založit vlastní",
-      "startYourOwnHint": "Založ vlastní – ostatní se přidají."
+      "startOwn": "Založit vlastní"
     },
     "profileCard": {
       "badge": "TVŮJ PROFIL",

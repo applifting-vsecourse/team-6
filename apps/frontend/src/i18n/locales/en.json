@@ -686,17 +686,10 @@
     },
     "noKvintet": {
       "empty": "No kvintets to join right now.",
-      "join": "Join",
-      "joining": "Joining…",
-      "lead": "Pick a kvintet – these fit you best.",
-      "leadAfterLeave": "Pick a new kvintet – these fit you best.",
       "leadBest": "This Kvintet suits you the best.",
       "leftNotice": "You left “{{title}}”",
       "leftNoticeHint": "You can join another kvintet any time.",
-      "nothingFits": "Nothing fits?",
-      "seeAll": "See all",
-      "startOwn": "Start your own",
-      "startYourOwnHint": "Start your own – others will join."
+      "startOwn": "Start your own"
     },
     "profileCard": {
       "badge": "YOUR PROFILE",
