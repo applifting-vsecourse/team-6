@@ -126,7 +126,7 @@ describe("SwipeDeck", () => {
     expect(screen.getByRole("heading", { name: "That’s all for now" })).toHaveFocus()
   })
 
-  it("opens the details sheet with 'See details' and on a tap on the card", async () => {
+  it("opens the details sheet with its button and on a tap on the card", async () => {
     renderDeck()
 
     await userEvent.click(screen.getByRole("button", { name: "View AI at work" }))
@@ -151,6 +151,63 @@ describe("SwipeDeck", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Go through them again" }))
     expect(screen.getByText("1 OF 3")).toBeInTheDocument()
+  })
+
+  it("keeps the Details button inside the card, and one press opens the sheet once", async () => {
+    renderDeck()
+    const card = screen.getByRole("article")
+
+    await userEvent.click(within(card).getByRole("button", { name: "View AI at work" }))
+
+    expect(await screen.findByRole("dialog")).toBeInTheDocument()
+  })
+
+  it("uncovers the next kvintet under a card dragged left, the previous one dragged right", () => {
+    renderDeck()
+    const under = () => document.querySelector("[data-under-card]")
+    const hold = (from: number, to: number) => {
+      const card = screen.getByRole("article")
+      fireEvent.pointerDown(card, { clientX: from, clientY: 100, pointerId: 1 })
+      fireEvent.pointerMove(card, { clientX: to, clientY: 100, pointerId: 1 })
+    }
+    expect(under()).toBeNull()
+
+    hold(300, 250)
+    expect(under()).toHaveTextContent("From Excel to Python")
+    fireEvent.pointerCancel(screen.getByRole("article"))
+    expect(under()).toBeNull()
+
+    // Nothing before the first card.
+    hold(100, 150)
+    expect(under()).toBeNull()
+    fireEvent.pointerCancel(screen.getByRole("article"))
+
+    drag(300, 180)
+    hold(100, 150)
+    expect(under()).toHaveTextContent("AI at work")
+  })
+
+  it("uncovers the end of the deck under the last card", () => {
+    renderDeck(items.slice(0, 1))
+    const card = screen.getByRole("article")
+
+    fireEvent.pointerDown(card, { clientX: 300, clientY: 100, pointerId: 1 })
+    fireEvent.pointerMove(card, { clientX: 220, clientY: 100, pointerId: 1 })
+
+    expect(document.querySelector("[data-under-card]")).toHaveTextContent("That’s all for now")
+  })
+
+  it("does not move the card for a drag inside the open details sheet", async () => {
+    renderDeck()
+    await userEvent.click(screen.getByRole("button", { name: "View AI at work" }))
+    const sheet = await screen.findByRole("dialog")
+
+    fireEvent.pointerDown(sheet, { clientX: 300, clientY: 100, pointerId: 1 })
+    fireEvent.pointerMove(sheet, { clientX: 100, clientY: 100, pointerId: 1 })
+    fireEvent.pointerUp(sheet, { clientX: 100, clientY: 100, pointerId: 1 })
+
+    expect(screen.getByText("1 OF 3")).toBeInTheDocument()
+    expect(document.querySelector("[data-under-card]")).toBeNull()
   })
 
   it("with one kvintet it reads 1 OF 1 and the next swipe is the end card", () => {

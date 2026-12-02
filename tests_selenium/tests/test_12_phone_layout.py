@@ -306,6 +306,55 @@ class TestBottomSheets:
         overview.wait_until_gone(By.XPATH, DIALOG)
         assert people[0][1].get_my_kvintet().status_code == 200, "dismissing must not leave the kvintet"
 
+    @pytest.mark.parametrize("from_top", [10, 45, 200], ids=["handle", "title", "middle"])
+    def test_swipe_down_dismisses_the_create_sheet(self, phone, phone_login, scenario, from_top):
+        _, api = scenario.user("py-phone-create-swipe")
+        phone_login(api)
+        home = OverviewPage(phone).open()
+        home.click(*button(t("overview.noKvintet.startOwn"), scope="//main"))
+        home.find_visible(By.XPATH, DIALOG)
+        time.sleep(0.6)
+
+        mobile.swipe_down(phone, _visible_dialog(phone), 220, from_top=from_top)
+
+        home.wait_until_gone(By.XPATH, DIALOG)
+
+    def test_a_tall_details_sheet_leaves_the_page_showing_and_keeps_join_in_reach(self, phone, phone_login, scenario):
+        """The sheet stops short of the top, only its body scrolls, and the handle always pulls it down."""
+        scenario.forming_kvintet(4, "py-phone-tall")
+        _, api = scenario.user("py-phone-tall-me")
+        phone_login(api)
+        home = OverviewPage(phone).open()
+        title = home.find_visible(By.CSS_SELECTOR, "main article h2").text
+        home.open_details(title)
+        time.sleep(0.6)
+        sheet = _visible_dialog(phone)
+
+        gap = phone.execute_script("return arguments[0].getBoundingClientRect().top / window.innerHeight", sheet)
+        assert gap >= 0.1, f"the sheet covers the page up to {gap:.0%} from the top"
+        scrolled = phone.execute_script(
+            "const body = [...arguments[0].children].find(e => getComputedStyle(e).overflowY === 'auto');"
+            "body.scrollTop = 120; return body.scrollTop",
+            sheet,
+        )
+        assert scrolled > 0, "the details of a four-member kvintet should scroll"
+        join = sheet.find_element(*button(t("kvintet.details.join"), scope="."))
+        mobile.assert_tappable(phone, join, "Join, with the details scrolled")
+
+        mobile.swipe_down(phone, sheet, 220)
+        home.wait_until_gone(By.XPATH, DIALOG)
+
+    def test_swipe_down_dismisses_the_phone_menu(self, signed_in_phone):
+        phone, _, _ = signed_in_phone
+        page = BasePage(phone).open("/overview")
+        page.click(By.CSS_SELECTOR, f"header button[aria-label={t('layout.openMenu')!r}]")
+        page.find_visible(By.XPATH, DIALOG)
+        time.sleep(0.8)
+
+        mobile.swipe_down(phone, _visible_dialog(phone), 220, from_top=24)
+
+        page.wait_until_gone(By.XPATH, DIALOG)
+
     def test_leave_sheet_buttons_are_tappable(self, phone, phone_login, scenario):
         _, _, people = scenario.forming_kvintet(2)
         phone_login(people[0][1])
@@ -370,8 +419,17 @@ class TestKvintetScreensOnPhone:
         cover = phone.find_element(By.CSS_SELECTOR, "main article [data-cover]")
         assert cover.rect["x"] >= 0 and cover.rect["x"] + cover.rect["width"] <= phone.execute_script("return window.innerWidth")
 
+        card = phone.find_element(By.CSS_SELECTOR, "main article")
+        assert card.find_elements(*button(t("kvintet.details.open"), scope=".")), "Details belongs inside the card"
+
+        # Held halfway, the card uncovers the next kvintet; let go early and it springs back.
+        held = mobile.hold_swipe(phone, card, -60)
+        under = phone.find_element(By.CSS_SELECTOR, "main [data-under-card] h2").text
+        held()
+
         mobile.swipe_left(phone, phone.find_element(By.CSS_SELECTOR, "main article"), 200)
         home.wait_for_text(t("overview.deck.counter", current=2, total=total))
+        assert phone.find_element(By.CSS_SELECTOR, "main article h2").text == under
 
         title = phone.find_element(By.CSS_SELECTOR, "main article h2").text
         home.open_details(title)

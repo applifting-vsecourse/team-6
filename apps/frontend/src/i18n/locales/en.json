@@ -618,7 +618,6 @@
       "nothingCaught": "Nothing caught your eye?",
       "previous": "Previous kvintet",
       "seeAsList": "See as list",
-      "seeDetails": "See details",
       "startOwnHint": "Start your own – others will join."
     },
     "error": {
@@ -710,18 +709,6 @@
     "profileNotFinished": {
       "button": "Finish profile",
       "description": "Two short steps left – about 2 minutes.",
-      "hint1": {
-        "text": "We compare what you can teach with what you want to learn.",
-        "title": "Matched by topic"
-      },
-      "hint2": {
-        "text": "A kvintet is you and up to four others – never a crowd.",
-        "title": "Five seats, no more"
-      },
-      "hint3": {
-        "text": "Your days and times decide who you are matched with.",
-        "title": "Meets when it suits you"
-      },
       "lead": "Almost there!",
       "stepBadge": "STEP 1 OF 3 DONE",
       "steps": {

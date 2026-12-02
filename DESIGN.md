@@ -111,6 +111,15 @@ One yellow blobatar, seed `jana` (the "you" of the landing animation), guides a 
 - **It looks away from a password.** While a password field has focus on sign-up its eyes shut (`isEyesClosed`, the `sleepy` pose) and look the other way from the cursor.
 - **Words and motion.** The face is `aria-hidden`; the words are `role="status"`. Copy comes from `landing.mascot.*`, `auth.mascot.*` and `tour.*`, in the first person, and never names the mascot. Movement is a spring flight with `motion`; under `prefers-reduced-motion` it only appears on its target.
 
+## Modals
+
+- **One component.** Every modal is `Dialog` + `DialogContent` from `components/ui/dialog.tsx`, with `isBottomSheet`: a centred dialog from `sm` up, a bottom sheet on a phone. Do not hand-roll an overlay, and do not use `Sheet` for a new modal.
+- **A modal on a phone can always be swiped down to close.** `isBottomSheet` does it. A swipe that starts on the handle always works; elsewhere it works when the content is scrolled to the top, and never from a text field or a slider, which keep their own gestures.
+- **The page stays visible above it.** A sheet is at most 88 % of the visible height, so it reads as something stacked on the screen. A taller one scrolls inside; when it has a main action, only the body scrolls and the footer with the action stays put (see `KvintetDetailsDialog`).
+- **Leave the sheet's phone layout alone.** The handle is sticky at the very top, so do not add top padding on a phone (`max-sm:pt-*`) or override its height there.
+- **The one other overlay is the phone menu** (`components/Header/MobileMenu.tsx`, a full-height `Sheet` from the top). It closes with the same swipe through `lib/useSwipeDownDismiss.ts`; anything else that has to be a `Sheet` on a phone uses that hook too.
+- A dropdown, a select list or a tooltip is not a modal.
+
 ## Every list has three states
 
 Loading, empty, and error — all three, always. An empty list renders an empty state with one sentence saying what would appear here, not a blank area. An error renders the message and a way to retry.

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent } from "react"
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react"
 import { Link } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 
@@ -28,7 +28,65 @@ const SWIPE_DISTANCE = 80
 /** A press that moves less than this (px) is a tap. */
 const TAP_DISTANCE = 8
 
-type Drag = { startX: number; startY: number; dx: number; dy: number }
+type Drag = { startX: number; startY: number }
+
+const CARD = "overflow-hidden rounded-lg border border-border bg-card"
+
+/** What a deck card shows, for the one in your hand and for the one uncovered under it. */
+function DeckCardContent({
+  kvintet,
+  titleId,
+  motion,
+  action,
+}: {
+  kvintet: FeedKvintet
+  titleId?: string
+  motion?: "hover"
+  action: ReactNode
+}) {
+  const { t } = useTranslation()
+  const label = useSlugLabel()
+
+  return (
+    <>
+      <FeedKvintetCover
+        kvintet={kvintet}
+        motion={motion}
+        className="h-48 w-full shrink-0"
+      />
+      <div className="flex min-w-0 flex-1 flex-col gap-3 px-4.5">
+        <div className="flex items-center justify-between gap-3">
+          {kvintet.categories[0] ? (
+            <span className="max-w-3/4 truncate rounded-full border border-border bg-card px-3.5 py-1.5 text-small text-foreground">
+              {label("categories", kvintet.categories[0])}
+            </span>
+          ) : null}
+          <span className="ml-auto shrink-0 font-mono text-meta tracking-meta text-muted-foreground">
+            {t("kvintet.seatCount", {
+              filled: formatNumber(kvintet.members.length),
+              total: formatNumber(kvintet.capacity),
+            })}
+          </span>
+        </div>
+        <h2
+          id={titleId}
+          className="line-clamp-2 text-h2 font-semibold wrap-anywhere text-foreground"
+        >
+          {kvintet.title}
+        </h2>
+        <p className="line-clamp-2 text-compact wrap-anywhere text-muted-foreground">
+          {kvintet.description}
+        </p>
+        <WhoIsIn kvintet={kvintet} />
+        <ReasonChips kvintet={kvintet} />
+        <p className="truncate text-small text-muted-foreground">
+          {formatSharedPreferences(kvintet, t)}
+        </p>
+        <div className="mt-auto pt-1">{action}</div>
+      </div>
+    </>
+  )
+}
 
 /**
  * The phone Home (Figma M4): one kvintet at a time, swiped left for the next and right to go
@@ -37,7 +95,6 @@ type Drag = { startX: number; startY: number; dx: number; dy: number }
  */
 export function SwipeDeck({ items, joiningId, onJoin, onStartOwn }: SwipeDeckProps) {
   const { t } = useTranslation()
-  const label = useSlugLabel()
   const isReducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)")
   const rootRef = useRef<HTMLDivElement>(null)
   const dragRef = useRef<Drag | null>(null)
@@ -56,15 +113,17 @@ export function SwipeDeck({ items, joiningId, onJoin, onStartOwn }: SwipeDeckPro
   const go = (next: number) => setIndex(Math.min(Math.max(next, 0), total))
 
   const handlePointerDown = (event: PointerEvent<HTMLElement>) => {
-    dragRef.current = { startX: event.clientX, startY: event.clientY, dx: 0, dy: 0 }
-    event.currentTarget.setPointerCapture(event.pointerId)
+    // The details sheet is portalled, but its events still bubble here through React.
+    if (!event.currentTarget.contains(event.target as Node)) return
+    dragRef.current = { startX: event.clientX, startY: event.clientY }
   }
   const handlePointerMove = (event: PointerEvent<HTMLElement>) => {
     const drag = dragRef.current
     if (!drag) return
-    drag.dx = event.clientX - drag.startX
-    drag.dy = event.clientY - drag.startY
-    setDx(drag.dx)
+    const moveX = event.clientX - drag.startX
+    // Captured only once it is a drag: capturing on press would swallow the button's click.
+    if (Math.abs(moveX) >= TAP_DISTANCE) event.currentTarget.setPointerCapture(event.pointerId)
+    setDx(moveX)
   }
   const handlePointerUp = (event: PointerEvent<HTMLElement>) => {
     const drag = dragRef.current
@@ -74,7 +133,11 @@ export function SwipeDeck({ items, joiningId, onJoin, onStartOwn }: SwipeDeckPro
     const moveX = event.clientX - drag.startX
     const moveY = event.clientY - drag.startY
     if (Math.abs(moveX) >= SWIPE_DISTANCE) go(index + (moveX < 0 ? 1 : -1))
-    else if (Math.abs(moveX) < TAP_DISTANCE && Math.abs(moveY) < TAP_DISTANCE) {
+    else if (
+      Math.abs(moveX) < TAP_DISTANCE &&
+      Math.abs(moveY) < TAP_DISTANCE &&
+      !(event.target as Element).closest("button")
+    ) {
       // The sheet's own button opens it, so focus returns there when it closes.
       rootRef.current?.querySelector<HTMLButtonElement>("[data-details-trigger]")?.click()
     }
@@ -83,6 +146,9 @@ export function SwipeDeck({ items, joiningId, onJoin, onStartOwn }: SwipeDeckPro
     dragRef.current = null
     setDx(0)
   }
+  // What the drag is uncovering: left shows the next card (or the end), right the previous one.
+  const underIndex = dx < 0 ? index + 1 : dx > 0 && index > 0 ? index - 1 : null
+  const under = underIndex === null ? undefined : items[underIndex]
   const counter = isEnd
     ? t("overview.deck.counterDone", { total: formatNumber(total) })
     : t("overview.deck.counter", { current: formatNumber(index + 1), total: formatNumber(total) })
@@ -152,14 +218,39 @@ export function SwipeDeck({ items, joiningId, onJoin, onStartOwn }: SwipeDeckPro
       ) : (
         <>
           <div className="relative pb-2">
-            {/* The next card peeking out from behind this one. */}
-            {index < total - 1 ? (
+            {underIndex !== null ? (
+              <div
+                aria-hidden
+                inert
+                data-under-card
+                className={cn("absolute inset-x-0 top-0 bottom-2 flex flex-col gap-3 pb-4.5", CARD)}
+              >
+                {under ? (
+                  <DeckCardContent
+                    kvintet={under}
+                    action={<Button className="w-full">{t("kvintet.details.open")}</Button>}
+                  />
+                ) : (
+                  <div className="flex flex-col gap-3.5 p-5">
+                    <p className="text-h2 font-semibold text-foreground">
+                      {t("overview.deck.endTitle")}
+                    </p>
+                    <p className="text-compact text-muted-foreground">
+                      {t("overview.deck.endText", { count: total })}
+                    </p>
+                  </div>
+                )}
+              </div>
+            ) : index < total - 1 ? (
+              /* At rest, the edge of the next card peeks out from behind this one. */
               <div
                 aria-hidden
                 className="absolute inset-x-3 top-2 -bottom-0 rounded-lg border border-border bg-card"
               />
             ) : null}
             <article
+              // A card of its own per kvintet, so the next one does not glide in from the swipe.
+              key={kvintet.id}
               aria-labelledby={`deck-${kvintet.id}`}
               onPointerDown={handlePointerDown}
               onPointerMove={handlePointerMove}
@@ -167,54 +258,29 @@ export function SwipeDeck({ items, joiningId, onJoin, onStartOwn }: SwipeDeckPro
               onPointerCancel={handlePointerCancel}
               style={{ transform: `translateX(${dx}px) rotate(${dx / 20}deg)` }}
               className={cn(
-                "relative flex touch-pan-y flex-col gap-3 overflow-hidden rounded-lg border border-border bg-card pb-4.5 select-none",
+                "relative flex touch-pan-y flex-col gap-3 pb-4.5 select-none",
+                CARD,
                 !isReducedMotion && dx === 0 && "transition-transform duration-200",
               )}
             >
-              <FeedKvintetCover
+              <DeckCardContent
                 kvintet={kvintet}
+                titleId={`deck-${kvintet.id}`}
                 motion="hover"
-                className="h-48 w-full shrink-0"
+                action={
+                  <KvintetDetailsDialog
+                    kvintet={kvintet}
+                    isJoining={joiningId === kvintet.id}
+                    isDisabled={Boolean(joiningId)}
+                    onJoin={onJoin}
+                    triggerLabel={t("kvintet.details.open")}
+                    triggerVariant="default"
+                    triggerClassName="w-full"
+                  />
+                }
               />
-              <div className="flex min-w-0 flex-col gap-3 px-4.5">
-                <div className="flex items-center justify-between gap-3">
-                  {kvintet.categories[0] ? (
-                    <span className="max-w-3/4 truncate rounded-full border border-border bg-card px-3.5 py-1.5 text-small text-foreground">
-                      {label("categories", kvintet.categories[0])}
-                    </span>
-                  ) : null}
-                  <span className="ml-auto shrink-0 font-mono text-meta tracking-meta text-muted-foreground">
-                    {t("kvintet.seatCount", {
-                      filled: formatNumber(kvintet.members.length),
-                      total: formatNumber(kvintet.capacity),
-                    })}
-                  </span>
-                </div>
-                <h2
-                  id={`deck-${kvintet.id}`}
-                  className="line-clamp-2 text-h2 font-semibold wrap-anywhere text-foreground"
-                >
-                  {kvintet.title}
-                </h2>
-                <p className="line-clamp-2 text-compact wrap-anywhere text-muted-foreground">
-                  {kvintet.description}
-                </p>
-                <WhoIsIn kvintet={kvintet} />
-                <ReasonChips kvintet={kvintet} />
-                <p className="truncate text-small text-muted-foreground">
-                  {formatSharedPreferences(kvintet, t)}
-                </p>
-              </div>
             </article>
           </div>
-          <KvintetDetailsDialog
-            kvintet={kvintet}
-            isJoining={joiningId === kvintet.id}
-            isDisabled={Boolean(joiningId)}
-            onJoin={onJoin}
-            triggerLabel={t("overview.deck.seeDetails")}
-            triggerClassName="w-full"
-          />
           <p className="text-center text-small text-muted-foreground">{t("overview.deck.hint")}</p>
           {/* Same destination as the swipes, for keyboard and screen reader users. */}
           <div className="sr-only focus-within:not-sr-only focus-within:flex focus-within:gap-3">

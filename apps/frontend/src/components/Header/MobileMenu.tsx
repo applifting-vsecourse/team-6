@@ -12,6 +12,7 @@ import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/com
 import { Wordmark } from "@/components/Wordmark"
 import { SUPPORT_EMAIL } from "@/config/support"
 import { formatNumber } from "@/lib/date"
+import { useSwipeDownDismiss } from "@/lib/useSwipeDownDismiss"
 import { cn } from "@/lib/utils"
 
 type MobileMenuProps = {
@@ -77,6 +78,8 @@ export function MobileMenu({
 }: MobileMenuProps) {
   const { t } = useTranslation()
 
+  const { closeRef, handlers } = useSwipeDownDismiss(true)
+
   return (
     <Sheet>
       <SheetTrigger
@@ -90,7 +93,15 @@ export function MobileMenu({
         showCloseButton={false}
         aria-describedby={undefined}
         className="h-svh gap-0 border-0"
+        {...handlers}
       >
+        {/* What a swipe down presses. */}
+        <SheetClose
+          ref={closeRef}
+          aria-hidden
+          tabIndex={-1}
+          className="hidden"
+        />
         <SheetTitle className="sr-only">{t("layout.menu")}</SheetTitle>
         <div className="flex h-14 shrink-0 items-center justify-between border-b border-border px-4">
           <Wordmark />

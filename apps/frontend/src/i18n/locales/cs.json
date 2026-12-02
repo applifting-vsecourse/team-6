@@ -636,7 +636,6 @@
       "nothingCaught": "Nic tě nezaujalo?",
       "previous": "Předchozí kvintet",
       "seeAsList": "Zobrazit jako seznam",
-      "seeDetails": "Zobrazit detail",
       "startOwnHint": "Založ vlastní – ostatní se přidají."
     },
     "error": {
@@ -730,18 +729,6 @@
     "profileNotFinished": {
       "button": "Dokončit profil",
       "description": "Zbývají dva krátké kroky – asi 2 minuty.",
-      "hint1": {
-        "text": "Porovnáváme, co umíš naučit, s tím, co se chceš naučit.",
-        "title": "Podle tématu"
-      },
-      "hint2": {
-        "text": "Kvintet jsi ty a nejvýš čtyři další – nikdy dav.",
-        "title": "Pět míst, ne víc"
-      },
-      "hint3": {
-        "text": "O tom, s kým tě spárujeme, rozhodují tvoje dny a časy.",
-        "title": "Sejdete se, kdy se hodí"
-      },
       "lead": "Už skoro!",
       "stepBadge": "1. KROK ZE 3 HOTOVÝ",
       "steps": {

@@ -324,10 +324,12 @@ def tap(driver, element, fx=0.5, fy=0.5):
     tap_at(driver, box["left"] + (box["right"] - box["left"]) * fx, box["top"] + (box["bottom"] - box["top"]) * fy)
 
 
-def swipe_down(driver, element, distance, steps=8):
-    """A one-finger downward swipe starting near the top of `element` (real touch events, via CDP)."""
+def swipe_down(driver, element, distance, steps=8, from_top=10):
+    """A one-finger downward swipe starting `from_top` px under the top of `element` (real touch events, via CDP)."""
     x, y = driver.execute_script(
-        "const r = arguments[0].getBoundingClientRect(); return [r.left + r.width / 2, r.top + 10]", element
+        "const r = arguments[0].getBoundingClientRect(); return [r.left + r.width / 2, r.top + arguments[1]]",
+        element,
+        from_top,
     )
     driver.execute_cdp_cmd("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x, "y": y}]})
     for i in range(1, steps + 1):
@@ -336,6 +338,23 @@ def swipe_down(driver, element, distance, steps=8):
             {"type": "touchMove", "touchPoints": [{"x": x, "y": y + distance * i / steps}]},
         )
     driver.execute_cdp_cmd("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+
+
+def hold_swipe(driver, element, dx, steps=6):
+    """Drags `element` sideways by `dx` and keeps the finger down. Returns the function that lifts it."""
+    x, y = driver.execute_script(
+        "const r = arguments[0].getBoundingClientRect();"
+        "const top = Math.max(r.top, 0) + 10, bottom = Math.min(r.bottom, window.innerHeight) - 10;"
+        "return [r.left + r.width / 2, (top + bottom) / 2]",
+        element,
+    )
+    driver.execute_cdp_cmd("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x, "y": y}]})
+    for i in range(1, steps + 1):
+        driver.execute_cdp_cmd(
+            "Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": x + dx * i / steps, "y": y}]}
+        )
+    _settle(driver)
+    return lambda: driver.execute_cdp_cmd("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
 
 
 def swipe_left(driver, element, distance, steps=8):

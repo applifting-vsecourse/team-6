@@ -28,12 +28,4 @@ describe("ProfileNotFinishedHome", () => {
     expect(steps.getByText("Your days and times").closest("li")).toHaveTextContent("About 1 minute")
     expect(steps.getByText("Your expectations").closest("li")).not.toHaveTextContent("Done")
   })
-
-  it("explains the three ideas of Kvintet below the hero", () => {
-    render(<ProfileNotFinishedHome seed="jana" />)
-
-    for (const title of ["Matched by topic", "Five seats, no more", "Meets when it suits you"]) {
-      expect(screen.getByRole("heading", { level: 3, name: title })).toBeInTheDocument()
-    }
-  })
 })
