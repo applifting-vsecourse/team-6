@@ -655,7 +655,11 @@
     },
     "subtitle": "You are not in a kvintet yet. Start by picking one.",
     "subtitleMember": "You are in a kvintet. See how it's going.",
-    "title": "Home"
+    "title": "Home",
+    "blocks": {
+      "commonTime": "Common time",
+      "commonTimeFor": "for all {{count}} of you"
+    }
   },
   "privacy": {
     "browser": {

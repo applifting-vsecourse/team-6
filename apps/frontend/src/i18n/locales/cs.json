@@ -667,7 +667,11 @@
     },
     "subtitle": "Zatím nejsi v žádném kvintetu. Začni tím, že si jeden vybereš.",
     "subtitleMember": "Jsi v kvintetu. Podívej se, jak se mu daří.",
-    "title": "Domů"
+    "title": "Domů",
+    "blocks": {
+      "commonTime": "Společný čas",
+      "commonTimeFor": "pro všech {{count}} z vás"
+    }
   },
   "privacy": {
     "browser": {
