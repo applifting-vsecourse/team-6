@@ -48,3 +48,18 @@ export function formatDayAndMonth(date: string | number | Date) {
     month: "long",
   }).format(new Date(date))
 }
+
+// "10 min. ago" / "před 10 min"; a week and older reads as the date.
+export function formatRelative(date: string | number | Date, now = Date.now()) {
+  const minutes = Math.floor((now - new Date(date).getTime()) / 60_000)
+  if (minutes >= 7 * 24 * 60) return formatDayAndMonth(date)
+  const format = new Intl.RelativeTimeFormat(i18n.resolvedLanguage, {
+    numeric: "auto",
+    style: "short",
+  })
+  // A clock a little ahead of ours still reads as "now".
+  if (minutes < 1) return format.format(0, "second")
+  if (minutes < 60) return format.format(-minutes, "minute")
+  if (minutes < 24 * 60) return format.format(-Math.floor(minutes / 60), "hour")
+  return format.format(-Math.floor(minutes / (24 * 60)), "day")
+}
