@@ -9,7 +9,6 @@ import { api } from "@/lib/api-client"
 
 import type { FeedKvintet } from "@/features/kvintet/api/kvintetFeedQueryOptions"
 import { KvintetFeedPage } from "@/features/kvintet/components/KvintetFeedPage"
-import type { Frequency } from "@/features/kvintet/lib/frequencies"
 
 const navigate = vi.fn()
 
@@ -72,18 +71,15 @@ const serve = (feed: () => Promise<unknown>, isFallback = false) =>
   )
 
 const onCategoryChange = vi.fn()
-const onFrequencyChange = vi.fn()
 
-const renderPage = (filters: { category?: string[]; frequency?: Frequency[] } = {}) =>
+const renderPage = (filters: { category?: string[] } = {}) =>
   render(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
     >
       <KvintetFeedPage
         category={filters.category ?? []}
-        frequency={filters.frequency ?? []}
         onCategoryChange={onCategoryChange}
-        onFrequencyChange={onFrequencyChange}
       />
     </QueryClientProvider>,
   )
@@ -155,7 +151,8 @@ describe("KvintetFeedPage", () => {
     serve(() => Promise.resolve([kvintet("k1", "From Excel to Python")]))
     renderPage()
 
-    await userEvent.click(await screen.findByRole("button", { name: "Join" }))
+    await userEvent.click(await screen.findByRole("button", { name: /^View / }))
+    await userEvent.click(await screen.findByRole("button", { name: "Join this kvintet" }))
 
     expect(api.post).toHaveBeenCalledWith("kvintets/k1/members")
     await waitFor(() => expect(navigate).toHaveBeenCalledWith({ to: "/overview" }))
@@ -167,7 +164,8 @@ describe("KvintetFeedPage", () => {
     vi.mocked(api.post).mockRejectedValue(apiError(409, "kvintet_not_open"))
     renderPage()
 
-    await userEvent.click(await screen.findByRole("button", { name: "Join" }))
+    await userEvent.click(await screen.findByRole("button", { name: /^View / }))
+    await userEvent.click(await screen.findByRole("button", { name: "Join this kvintet" }))
 
     await waitFor(() =>
       expect(toast.error).toHaveBeenCalledWith("This kvintet is full or has already started."),
@@ -220,20 +218,34 @@ describe("filters", () => {
     expect(screen.getByText("2 kvintets · best match first")).toBeInTheDocument()
   })
 
-  it("keeps kvintets with any of the picked frequencies, and hides those without one", async () => {
-    serve(feed)
-    renderPage({ frequency: ["WEEKLY", "BIWEEKLY"] })
-
+  it("narrows the list with the search, in the title and the description", async () => {
+    serve(() =>
+      Promise.resolve([
+        kvintet("k1", "Spanish", { description: "Coffee and talk." }),
+        kvintet("k2", "Excel to Python", { description: "Scripts, one real task." }),
+      ]),
+    )
+    renderPage()
     await screen.findByRole("heading", { name: "Spanish" })
 
-    expect(titles()).toEqual(["Spanish", "Excel to Python"])
+    await userEvent.type(screen.getByRole("searchbox", { name: "Search kvintets" }), "SCRIPTS")
+    expect(titles()).toEqual(["Excel to Python"])
+
+    await userEvent.clear(screen.getByRole("searchbox", { name: "Search kvintets" }))
+    await userEvent.type(screen.getByRole("searchbox", { name: "Search kvintets" }), "spani")
+    expect(titles()).toEqual(["Spanish"])
   })
 
-  it("needs both a category and a frequency to match", async () => {
+  it("says so when the search finds nothing, and clears it with the filter", async () => {
     serve(feed)
-    renderPage({ category: ["languages"], frequency: ["BIWEEKLY"] })
+    renderPage()
+    await screen.findByRole("heading", { name: "Spanish" })
 
+    await userEvent.type(screen.getByRole("searchbox", { name: "Search kvintets" }), "zzz")
     expect(await screen.findByText("Nothing for these filters")).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole("button", { name: "Clear filter" }))
+    expect(titles()).toEqual(["Spanish", "Excel to Python", "Sketching"])
   })
 
   it("ignores a category from the URL that does not exist", async () => {
@@ -245,27 +257,23 @@ describe("filters", () => {
     expect(titles()).toEqual(["Spanish", "Excel to Python", "Sketching"])
   })
 
-  it("reports the picked chip and the picked frequency", async () => {
+  it("reports the picked chip", async () => {
     serve(feed)
     renderPage({ category: ["languages"] })
 
     const topic = await screen.findByRole("group", { name: "Topic" })
     await userEvent.click(within(topic).getByRole("button", { name: "Business" }))
     expect(onCategoryChange).toHaveBeenLastCalledWith(["languages", "business"])
-
-    await userEvent.click(screen.getByRole("button", { name: "Once a month" }))
-    expect(onFrequencyChange).toHaveBeenLastCalledWith(["MONTHLY"])
   })
 
-  it("says so when the filters leave nothing, and clears both of them", async () => {
-    serve(feed)
-    renderPage({ category: ["leisure"], frequency: ["WEEKLY"] })
+  it("says so when the filters leave nothing, and clears them", async () => {
+    serve(() => Promise.resolve([kvintet("k1", "Spanish", { categories: ["languages"] })]))
+    renderPage({ category: ["leisure", "business"] })
 
     expect(await screen.findByText("Nothing for these filters")).toBeInTheDocument()
     await userEvent.click(screen.getByRole("button", { name: "Clear filter" }))
 
     expect(onCategoryChange).toHaveBeenCalledWith([])
-    expect(onFrequencyChange).toHaveBeenCalledWith([])
   })
 
   it("names the topic when one is picked and nothing is in it", async () => {

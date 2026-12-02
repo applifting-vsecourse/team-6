@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react"
+import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 
@@ -58,11 +58,23 @@ describe("KvintetCard", () => {
     expect(document.querySelector("[data-cover]")).toHaveAttribute("data-cover", "business")
   })
 
-  it("offers the sheet with the people on a phone next to Join (CSS shows one of the two)", () => {
+  it("has a Details button instead of Join; joining happens in the details view", () => {
     renderCard()
 
-    expect(screen.getByRole("button", { name: /^View / })).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: "Join" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: /^View / })).toHaveTextContent("Details")
+    expect(screen.queryByRole("button", { name: "Join" })).not.toBeInTheDocument()
+  })
+
+  it("opens the details view from the button and from a click on the card", async () => {
+    renderCard()
+
+    await userEvent.click(screen.getByRole("button", { name: /^View / }))
+    expect(await screen.findByRole("dialog", { name: "Using AI at work" })).toBeInTheDocument()
+    await userEvent.keyboard("{Escape}")
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument())
+
+    await userEvent.click(screen.getByText("We swap prompts that save time."))
+    expect(await screen.findByRole("dialog", { name: "Using AI at work" })).toBeInTheDocument()
   })
 
   it("shows the topic, every category and how many seats are taken", () => {
@@ -74,20 +86,32 @@ describe("KvintetCard", () => {
     expect(screen.getByText("2 / 5")).toBeInTheDocument()
   })
 
-  it("shows the description", () => {
+  it("clamps the title to two lines and the description to three, with no Show more", () => {
     renderCard()
 
-    expect(screen.getByText("We swap prompts that save time.")).toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: "Using AI at work" })).toHaveClass("line-clamp-2")
+    expect(screen.getByText("We swap prompts that save time.")).toHaveClass("line-clamp-3")
+    expect(screen.queryByText("Show more")).not.toBeInTheDocument()
   })
 
-  it("says why the kvintet suits the user, in one line with translated tags and categories", () => {
+  it("shows at most two topic chips and the rest as +N", () => {
+    renderCard({
+      categories: ["software-development", "business", "languages", "leisure"],
+      reasons: [],
+    })
+
+    expect(screen.getByText("Software development")).toBeInTheDocument()
+    expect(screen.getByText("Business")).toBeInTheDocument()
+    expect(screen.queryByText("Languages")).not.toBeInTheDocument()
+    expect(screen.getByText("+2")).toBeInTheDocument()
+  })
+
+  it("says why the kvintet suits the user in one chip, the others as +N", () => {
     renderCard()
 
-    expect(
-      screen.getByText(
-        "Someone here teaches Python · Your topic: Data & AI · Same meeting frequency",
-      ),
-    ).toBeInTheDocument()
+    expect(screen.getByText("Someone here teaches Python")).toBeInTheDocument()
+    expect(screen.queryByText("Your topic: Data & AI")).not.toBeInTheDocument()
+    expect(screen.getByText("+2")).toBeInTheDocument()
   })
 
   it("shows no reasons when there are none", () => {
@@ -96,37 +120,29 @@ describe("KvintetCard", () => {
     expect(screen.queryByText("Why it suits you:")).not.toBeInTheDocument()
   })
 
-  it("shows each member by role only, then the free seats, five in total", () => {
+  it("names each member by role on one line, with the free seats kept at the end", () => {
     renderCard()
 
-    const seats = within(screen.getByRole("list")).getAllByRole("listitem")
-    expect(seats.map((seat) => seat.textContent)).toEqual([
-      "Backend developer",
-      // A member without a role yet still gets a seat, never a name.
-      "Member",
-      "Free",
-      "Free",
-      "Free",
-    ])
-    // A member's tags are not on the card.
-    expect(screen.queryByText(/Teaches/)).not.toBeInTheDocument()
+    // A member without a role yet still counts, as "Member", never by name.
+    expect(screen.getByText("Who is in")).toBeInTheDocument()
+    expect(screen.getByText("Backend developer · Member")).toHaveClass("truncate")
+    expect(screen.getByText("· 3 free seats")).toHaveClass("shrink-0", "text-muted-foreground")
   })
 
-  it("cuts a long role with an ellipsis and a tooltip, and gives the fallback label none", () => {
-    const position = "Accountant & financial controller"
+  it("does not mention free seats when the kvintet is full", () => {
     renderCard({
+      capacity: 2,
       members: [
-        { position, teach: [], learn: [], interests: [] },
-        { position: null, teach: [], learn: [], interests: [] },
+        { position: "Designer", teach: [], learn: [], interests: [] },
+        { position: "Analyst", teach: [], learn: [], interests: [] },
       ],
     })
 
-    expect(screen.getByText(position)).toHaveAttribute("title", position)
-    expect(screen.getByText(position)).toHaveClass("truncate")
-    expect(screen.getByText("Member")).not.toHaveAttribute("title")
+    expect(screen.getByText("Designer · Analyst")).toBeInTheDocument()
+    expect(screen.queryByText(/free seat/)).not.toBeInTheDocument()
   })
 
-  it("shows the shared meeting frequency only when there is one", () => {
+  it("shows what the members share, only when there is something", () => {
     const { unmount } = render(
       <KvintetCard
         kvintet={kvintet}
@@ -135,22 +151,32 @@ describe("KvintetCard", () => {
         onJoin={vi.fn()}
       />,
     )
-    expect(screen.getByText("Every two weeks")).toBeInTheDocument()
+    expect(screen.getByText("every two weeks")).toBeInTheDocument()
     unmount()
 
     renderCard({ meetingFrequency: null })
-    expect(screen.queryByText("Every two weeks")).not.toBeInTheDocument()
+    expect(screen.queryByText("every two weeks")).not.toBeInTheDocument()
   })
 
-  it("joins with the kvintet id", async () => {
+  it("joins from the details view with the kvintet id", async () => {
     const onJoin = renderCard()
 
-    await userEvent.click(screen.getByRole("button", { name: "Join" }))
+    await userEvent.click(screen.getByRole("button", { name: /^View / }))
+    await userEvent.click(await screen.findByRole("button", { name: "Join this kvintet" }))
 
     expect(onJoin).toHaveBeenCalledWith("k1")
   })
 
-  it("disables joining while another join is in flight", () => {
+  it("closes the details view with Close, without reopening it", async () => {
+    renderCard()
+
+    await userEvent.click(screen.getByRole("button", { name: /^View / }))
+    await userEvent.click(await screen.findByRole("button", { name: "Close" }))
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument())
+  })
+
+  it("disables joining in the details view while another join is in flight", async () => {
     render(
       <KvintetCard
         kvintet={kvintet}
@@ -160,6 +186,23 @@ describe("KvintetCard", () => {
       />,
     )
 
-    expect(screen.getByRole("button", { name: "Join" })).toBeDisabled()
+    await userEvent.click(screen.getByRole("button", { name: /^View / }))
+
+    expect(await screen.findByRole("button", { name: "Join this kvintet" })).toBeDisabled()
+  })
+
+  it("keeps long strings from widening or lengthening the card", () => {
+    const long = "Supercalifragilisticexpialidocious".repeat(4)
+    renderCard({
+      title: long,
+      description: long.repeat(2),
+      members: [{ position: long, teach: [], learn: [], interests: [] }],
+    })
+
+    const title = screen.getByRole("heading", { name: long })
+    expect(title.closest("[aria-labelledby]")).toHaveClass("min-w-0", "h-full")
+    expect(title).toHaveClass("wrap-anywhere", "line-clamp-2")
+    expect(screen.getByText(long.repeat(2))).toHaveClass("wrap-anywhere", "line-clamp-3")
+    expect(screen.getByText(long, { selector: "span" })).toHaveClass("truncate")
   })
 })

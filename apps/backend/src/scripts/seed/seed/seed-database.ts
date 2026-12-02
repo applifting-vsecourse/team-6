@@ -408,6 +408,451 @@ export const seedDatabase = async (
         },
       ],
     },
-    // No demo kvintet in personal-development, so that filter shows the empty state.
+  ]);
+
+  // Fillers so the feed has enough cards to judge the grid: every category, one to four members,
+  // short and long titles and descriptions. Nobody signs in as these people.
+  console.log('Creating feed filler kvintets');
+
+  const fillerNames = [
+    ['Barbora Němcová', 'BarboraNemcova'],
+    ['Tomáš Kovář', 'TomasKovar'],
+    ['Veronika Krátká', 'VeronikaKratka'],
+    ['Michal Procházka', 'MichalProchazka'],
+    ['Adéla Havlová', 'AdelaHavlova'],
+    ['Radek Fiala', 'RadekFiala'],
+    ['Simona Kolářová', 'SimonaKolarova'],
+    ['Lukáš Urban', 'LukasUrban'],
+    ['Klára Vacková', 'KlaraVackova'],
+    ['Štěpán Černý', 'StepanCerny'],
+    ['Markéta Sedláčková', 'MarketaSedlackova'],
+    ['Vojtěch Hájek', 'VojtechHajek'],
+    ['Nikola Jelínková', 'NikolaJelinkova'],
+    ['Patrik Zeman', 'PatrikZeman'],
+    ['Eliška Navrátilová', 'EliskaNavratilova'],
+    ['Jiří Kopecký', 'JiriKopecky'],
+    ['Hana Blažková', 'HanaBlazkova'],
+    ['Ondřej Doležal', 'OndrejDolezal'],
+    ['Tereza Poláková', 'TerezaPolakova'],
+    ['Filip Mareš', 'FilipMares'],
+    ['Alena Kučerová', 'AlenaKucerova'],
+    ['Daniel Soukup', 'DanielSoukup'],
+  ];
+  const fillers = await Promise.all(
+    fillerNames.map(([name, username]) =>
+      createUser(prisma, auth, {
+        email: `${username.toLowerCase()}@example.com`,
+        password: 'passwordos',
+        name,
+        username,
+      }),
+    ),
+  );
+  let next = 0;
+  // The next `count` filler users as members; `base` is what they all have in common.
+  const crew = (
+    count: number,
+    base: Pick<DemoMember, 'meetingFrequency'> & Partial<DemoMember>,
+    people: Pick<DemoMember, 'position' | 'teach' | 'learn' | 'interests'>[],
+  ): DemoMember[] =>
+    people.slice(0, count).map((person) => ({
+      ...base,
+      ...person,
+      userId: fillers[next++].id,
+    }));
+
+  await createDemoKvintets(prisma, [
+    {
+      title: 'Kubernetes without tears',
+      description:
+        'Small clusters, real deployments and the mistakes we made the first time. We work through one manifest each session and keep a shared cheat sheet.',
+      categories: ['cloud-security', 'software-development'],
+      members: crew(2, { meetingFrequency: 'BIWEEKLY' }, [
+        {
+          position: 'devops-engineer',
+          teach: ['docker'],
+          learn: ['kubernetes'],
+          interests: ['cycling'],
+        },
+        {
+          position: 'backend-developer',
+          teach: ['nestjs'],
+          learn: ['terraform'],
+          interests: ['coffee'],
+        },
+      ]),
+    },
+    {
+      title: 'Design critique over coffee',
+      description:
+        'Bring one screen you are unsure about. We give kind, specific feedback and leave with a list of small fixes.',
+      categories: ['design-product'],
+      members: crew(3, { meetingFrequency: 'WEEKLY' }, [
+        {
+          position: 'ux-ui-designer',
+          teach: ['figma'],
+          learn: ['react'],
+          interests: ['photography'],
+        },
+        {
+          position: 'graphic-designer',
+          teach: ['ux-design'],
+          learn: ['html-css'],
+          interests: ['coffee'],
+        },
+        {
+          position: 'product-manager',
+          teach: ['roadmapping'],
+          learn: ['figma'],
+          interests: ['reading'],
+        },
+      ]),
+    },
+    {
+      title: 'Public speaking without stress',
+      description: 'Short talks, kind feedback, no slides required.',
+      categories: ['personal-development'],
+      members: crew(4, { meetingFrequency: 'MONTHLY' }, [
+        {
+          position: 'sales-representative',
+          teach: ['negotiation'],
+          learn: ['public-speaking'],
+          interests: ['yoga'],
+        },
+        {
+          position: 'ux-ui-designer',
+          teach: ['figma'],
+          learn: ['public-speaking'],
+          interests: ['reading'],
+        },
+        {
+          position: 'project-manager',
+          teach: ['leadership'],
+          learn: ['public-speaking'],
+          interests: ['running'],
+        },
+        {
+          position: 'backend-developer',
+          teach: ['git'],
+          learn: ['public-speaking'],
+          interests: ['board-games'],
+        },
+      ]),
+    },
+    {
+      title: 'Cheap cloud, safe cloud',
+      description:
+        'Keeping cloud bills small without skipping security basics.',
+      categories: ['cloud-security'],
+      members: crew(2, { meetingFrequency: 'BIWEEKLY' }, [
+        {
+          position: 'security-engineer',
+          teach: ['cybersecurity'],
+          learn: ['terraform'],
+          interests: ['bouldering'],
+        },
+        {
+          position: 'devops-engineer',
+          teach: ['linux'],
+          learn: ['cybersecurity'],
+          interests: ['gaming'],
+        },
+      ]),
+    },
+    {
+      title: 'Saturday hikes near Prague',
+      description: 'Easy half-day hikes, a pub at the end.',
+      categories: ['leisure'],
+      members: crew(
+        3,
+        {
+          meetingFrequency: 'BIWEEKLY',
+          availability: { weekends: true, mornings: true },
+        },
+        [
+          {
+            position: 'teacher',
+            teach: ['hiking'],
+            learn: ['photography'],
+            interests: ['travel'],
+          },
+          {
+            position: 'graphic-designer',
+            teach: ['photography'],
+            learn: ['cooking'],
+            interests: ['hiking'],
+          },
+          {
+            position: 'data-analyst',
+            teach: ['sql'],
+            learn: ['hiking'],
+            interests: ['cycling'],
+          },
+        ],
+      ),
+    },
+    {
+      title: 'Learning French one aperitif at a time',
+      description:
+        'Beginners welcome. Ten minutes of grammar, the rest is talking about food, trips and anything else we can say.',
+      categories: ['languages', 'leisure'],
+      members: crew(1, { meetingFrequency: 'WEEKLY' }, [
+        {
+          position: 'copywriter',
+          teach: ['copywriting'],
+          learn: ['french'],
+          interests: ['cooking'],
+        },
+      ]),
+    },
+    {
+      title: 'Data storytelling for non-analysts',
+      description:
+        'Turn a spreadsheet into one clear chart and one honest sentence. We practise on real numbers from our own jobs.',
+      categories: ['data-ai', 'business'],
+      members: crew(4, { meetingFrequency: 'WEEKLY' }, [
+        {
+          position: 'data-analyst',
+          teach: ['sql'],
+          learn: ['public-speaking'],
+          interests: ['reading'],
+        },
+        {
+          position: 'accountant',
+          teach: ['excel'],
+          learn: ['python'],
+          interests: ['hiking'],
+        },
+        {
+          position: 'marketing-specialist',
+          teach: ['copywriting'],
+          learn: ['sql'],
+          interests: ['coffee'],
+        },
+        {
+          position: 'project-manager',
+          teach: ['agile'],
+          learn: ['excel'],
+          interests: ['yoga'],
+        },
+      ]),
+    },
+    {
+      title: 'Starting a side business while employed',
+      description: 'Honest talk about time, money and the first customer.',
+      categories: ['business', 'personal-development'],
+      members: crew(1, { meetingFrequency: 'MONTHLY' }, [
+        {
+          position: 'entrepreneur',
+          teach: ['startups'],
+          learn: ['negotiation'],
+          interests: ['running'],
+        },
+      ]),
+    },
+    {
+      title: 'Rust for curious TypeScript developers',
+      description:
+        'We read the book together, one chapter every two weeks, and build a small command line tool as we go.',
+      categories: ['software-development'],
+      members: crew(2, { meetingFrequency: 'BIWEEKLY' }, [
+        {
+          position: 'fullstack-developer',
+          teach: ['typescript'],
+          learn: ['rust'],
+          interests: ['gaming'],
+        },
+        {
+          position: 'backend-developer',
+          teach: ['postgresql'],
+          learn: ['rust'],
+          interests: ['cycling'],
+        },
+      ]),
+    },
+  ]);
+
+  // Edge cases for the layout: the longest title and description the form allows, a single word
+  // that cannot wrap, the shortest ones, line breaks and unicode, three long category names and
+  // members with very long names and roles. Remove before a real pilot.
+  console.log('Creating edge-case kvintets');
+
+  const edgeNames = [
+    [
+      'Bartholomeus-Maximilian Vandenbergh-Oosterhuis',
+      'BartholomeusVandenberghOo',
+    ],
+    [
+      'Wolfeschlegelsteinhausenbergerdorff Junior',
+      'WolfeschlegelsteinhausenJr',
+    ],
+    ['Ng', 'ng_edge'],
+    ['Ælfwynn Þórsdóttir-Øverland', 'AelfwynnThorsdottirOv'],
+    [
+      'Maria de la Concepción Fernández de Córdoba y Alvarez',
+      'MariaConcepcionFernandez',
+    ],
+    ['Zdeněk Přibyslavský-Žlutohorský', 'ZdenekPribyslavskyZlut'],
+    ['Li', 'li_x'],
+    [
+      'Alexandra Katharina von Hohenzollern-Sigmaringen',
+      'AlexandraKatharinaHohenz',
+    ],
+    ['Jan', 'jan_edge'],
+    ['Přemysl Otakar Šťastný Žižka z Trocnova', 'PremyslOtakarSZizka'],
+    ['Kvetoslava Šťavnatá', 'KvetoslavaStavnata'],
+    ['Radomír Žák', 'RadomirZak'],
+    ['Dobromila Čermáková', 'DobromilaCermakova'],
+    ['Ctibor Vlček', 'CtiborVlcek'],
+  ];
+  const edgeUsers = await Promise.all(
+    edgeNames.map(([name, username]) =>
+      createUser(prisma, auth, {
+        email: `${username.toLowerCase()}@example.com`,
+        password: 'passwordos',
+        name,
+        username,
+      }),
+    ),
+  );
+  let edgeNext = 0;
+  const edgeCrew = (
+    base: Pick<DemoMember, 'meetingFrequency'> & Partial<DemoMember>,
+    people: Pick<DemoMember, 'position' | 'teach' | 'learn' | 'interests'>[],
+  ): DemoMember[] =>
+    people.map((person) => ({
+      ...base,
+      ...person,
+      userId: edgeUsers[edgeNext++].id,
+    }));
+
+  await createDemoKvintets(prisma, [
+    {
+      title:
+        'Learning to run a calm, honest and genuinely useful retrospective with a team that has never agreed on anything at all',
+      description:
+        'We meet to practise the hard parts of facilitation: opening a session so quiet people speak, closing a loop on action items that everyone forgets, handling the one person who dominates, and writing notes that someone actually reads a week later. Bring one real case.',
+      categories: ['cloud-security', 'design-product', 'personal-development'],
+      members: edgeCrew({ meetingFrequency: 'BIWEEKLY' }, [
+        {
+          position: 'machine-learning-engineer',
+          teach: ['python'],
+          learn: ['public-speaking'],
+          interests: ['hiking'],
+        },
+        {
+          position: 'sre',
+          teach: ['kubernetes'],
+          learn: ['leadership'],
+          interests: ['cycling'],
+        },
+        {
+          position: 'entrepreneur',
+          teach: ['startups'],
+          learn: ['negotiation'],
+          interests: ['coffee'],
+        },
+      ]),
+    },
+    {
+      title:
+        'SupercalifragilisticexpialidociousSupercalifragilisticexpialidociousSupercalifragilisticexpialidociousSupercalifragilist',
+      description:
+        'PneumonoultramicroscopicsilicovolcanoconiosisPneumonoultramicroscopicsilicovolcanoconiosisPneumonoultramicroscopicsilicovolcanoconiosisPneumonoultramicroscopicsilicovolcanoconiosisPneumonoultramicroscopicsilicovolcanoconiosisPneumonoultramicroscopicsilicovolcanoconiosisPneumonoul',
+      categories: ['software-development', 'data-ai', 'business'],
+      members: edgeCrew({ meetingFrequency: 'MONTHLY' }, [
+        {
+          position:
+            'systems-administrator, cloud-architect, security-engineer, devops-engineer',
+          teach: ['linux'],
+          learn: ['terraform'],
+          interests: ['gaming'],
+        },
+      ]),
+    },
+    {
+      title: 'Go',
+      description: 'Ten chars.',
+      categories: ['leisure'],
+      members: edgeCrew({ meetingFrequency: 'WEEKLY' }, [
+        {
+          position: 'qa-engineer',
+          teach: ['git'],
+          learn: ['cooking'],
+          interests: ['reading'],
+        },
+        {
+          position: 'ux-designer',
+          teach: ['figma'],
+          learn: ['sql'],
+          interests: ['yoga'],
+        },
+      ]),
+    },
+    {
+      title: 'Line breaks, ünïcödé & emoji 🚀 in the description',
+      description:
+        'First line of the description.\n\nSecond paragraph with ünïcödé, diacritics (ěščřžýáíé) and an emoji 🚀.\nThird paragraph that keeps going so that the clamp has to cut it and a Show more button must appear for the reader to expand it fully.',
+      categories: ['languages', 'personal-development'],
+      members: edgeCrew({ meetingFrequency: 'WEEKLY' }, [
+        {
+          position: 'copywriter',
+          teach: ['copywriting'],
+          learn: ['german'],
+          interests: ['travel'],
+        },
+        {
+          position: 'teacher',
+          teach: ['spanish'],
+          learn: ['french'],
+          interests: ['reading'],
+        },
+        {
+          position: 'researcher',
+          teach: ['english'],
+          learn: ['spanish'],
+          interests: ['music'],
+        },
+        {
+          position: 'copywriter',
+          teach: ['copywriting'],
+          learn: ['german'],
+          interests: ['board-games'],
+        },
+      ]),
+    },
+    {
+      // Four of five seats taken, so a single free seat is left to read "+ 1 free seat".
+      title: 'Almost full: one seat left',
+      description:
+        'Everyone here has a very long name, but the feed never shows names.',
+      categories: ['business'],
+      members: edgeCrew({ meetingFrequency: 'BIWEEKLY' }, [
+        {
+          position: 'sales-representative',
+          teach: ['negotiation'],
+          learn: ['excel'],
+          interests: ['running'],
+        },
+        {
+          position: 'marketing-specialist',
+          teach: ['copywriting'],
+          learn: ['sql'],
+          interests: ['coffee'],
+        },
+        {
+          position: 'accountant',
+          teach: ['excel'],
+          learn: ['negotiation'],
+          interests: ['hiking'],
+        },
+        {
+          position: 'project-manager',
+          teach: ['agile'],
+          learn: ['startups'],
+          interests: ['yoga'],
+        },
+      ]),
+    },
   ]);
 };

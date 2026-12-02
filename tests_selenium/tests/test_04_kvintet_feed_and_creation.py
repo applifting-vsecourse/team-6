@@ -17,7 +17,7 @@ class TestFeed:
         assert cards, "the seeded feed has forming kvintets"
         for card in cards:
             assert "/ 5" in card.text, f"seat count missing on card: {card.text!r}"
-            assert t("kvintet.join") in card.text
+            assert t("kvintet.details.open") in card.text
 
     def test_cards_show_the_cover_of_their_first_category(self, user_no_kvintet, scenario):
         """#171: the cover scene is named after the first category and shows five seats."""
@@ -50,10 +50,50 @@ class TestFeed:
         feed.find_visible(*_title(data_ai["title"]))
         assert "Spanish conversation over lunch" not in feed.card_titles()
 
-    def test_filter_without_results_shows_empty_state(self, user_no_kvintet):
+    def test_long_content_cannot_break_the_card(self, user_no_kvintet, scenario):
+        """#173: the card is a teaser (KE1 rules); the details view carries the whole text."""
+        title = ("Supercalifragilisticexpialidocious" * 4)[:120]
+        description = ("Pneumonoultramicroscopicsilicovolcanoconiosis" * 7)[:280]
+        _, api = scenario.user("py-long")
+        api.create_kvintet(title, description, ["data-ai", "software-development", "business"])
+
         feed = FeedPage(user_no_kvintet).open().wait_loaded()
-        feed.toggle_category_filter("cloud-security")
-        feed.wait_for_text(t("kvintet.emptyFiltered.title", filter=t("categories.cloud-security")))
+        card = feed.card(title)
+        sizes = feed.driver.execute_script(
+            "const c = arguments[0], h = c.querySelector('h2');"
+            "return {cardOverflow: c.scrollWidth - c.clientWidth,"
+            " pageOverflow: document.documentElement.scrollWidth - window.innerWidth,"
+            " titleLines: h.clientHeight / parseFloat(getComputedStyle(h).lineHeight)};",
+            card.find_element(By.XPATH, "./*[@aria-labelledby]"),
+        )
+        assert sizes["cardOverflow"] <= 1, "the card is wider than its column"
+        assert sizes["pageOverflow"] <= 1, "the page scrolls sideways"
+        assert sizes["titleLines"] <= 2.1, "the title is longer than two lines"
+
+        dialog = feed.open_details(title)
+        assert dialog.find_element(By.XPATH, ".//h2").text == title, "the details show the whole title"
+        assert description in dialog.text, "the details show the whole description"
+        feed.driver.switch_to.active_element.send_keys("\ue00c")  # Escape
+        feed.wait_until_gone(By.XPATH, DIALOG)
+
+    def test_search_narrows_the_feed_by_title_and_description(self, user_no_kvintet, scenario):
+        """#173: the search box filters the loaded kvintets as you type."""
+        _, proposal, _ = scenario.forming_kvintet(1, prefix="py-search")
+        feed = FeedPage(user_no_kvintet).open().wait_loaded()
+        feed.find_visible(*_title(proposal["title"]))
+
+        feed.search(proposal["title"])
+        feed.wait_until_gone(*_title("Spanish conversation over lunch"))
+        assert feed.card_titles() == [proposal["title"]]
+
+        feed.search("zzz-nothing-matches")
+        feed.wait_for_text(t("kvintet.emptyFiltered.titleMany"))
+
+    def test_filter_without_results_shows_empty_state(self, user_no_kvintet):
+        # Every category has demo kvintets, so an empty result comes from a search nothing matches.
+        feed = FeedPage(user_no_kvintet).open().wait_loaded()
+        feed.search("zzz-nothing-matches")
+        feed.wait_for_text(t("kvintet.emptyFiltered.titleMany"))
 
     def test_joining_from_the_feed_makes_you_a_member(self, driver, fresh_user, scenario):
         """#40: Join puts you in the kvintet and shows it on Home."""

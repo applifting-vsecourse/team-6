@@ -214,6 +214,16 @@
       "showLess": "Show less",
       "showMore": "Show more"
     },
+    "details": {
+      "join": "Join this kvintet",
+      "open": "Details",
+      "seats": "{{filled}} / {{total}} seats",
+      "teaches": "Teaches",
+      "wantsToLearn": "Wants to learn",
+      "whenWhere": "When and where",
+      "whoIsIn": "Who is in",
+      "whyFits": "Why it fits"
+    },
     "diagram": {
       "memberNumber": "Member {{number}}"
     },
@@ -258,9 +268,10 @@
     "fallback": "Nothing fits your profile closely yet, so here are all open kvintets, closest first.",
     "filter": {
       "all": "All",
-      "frequency": "How often",
       "topic": "Topic"
     },
+    "freeSeats_one": "{{count}} free seat",
+    "freeSeats_other": "{{count}} free seats",
     "frequency": {
       "BIWEEKLY": "Every two weeks",
       "MONTHLY": "Once a month",
@@ -277,6 +288,7 @@
       "wantsToLearn": "Wants to learn",
       "you": "(you)"
     },
+    "more": "+{{count}}",
     "preferences": {
       "afternoons": "Afternoons",
       "evenings": "Evenings",
@@ -293,6 +305,10 @@
       "roleMix": "Roles different from yours",
       "teach": "Someone here wants to learn {{tag}}",
       "topic": "Your topic: {{category}}"
+    },
+    "search": {
+      "label": "Search kvintets",
+      "placeholder": "Search titles and descriptions"
     },
     "seatCount": "{{filled}} / {{total}}",
     "startOwn": {

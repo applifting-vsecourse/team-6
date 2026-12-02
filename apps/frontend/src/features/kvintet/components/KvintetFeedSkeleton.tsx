@@ -10,30 +10,29 @@ export function KvintetFeedSkeleton() {
   return (
     <div
       role="status"
-      className="flex flex-col gap-5 sm:gap-3.5"
+      className="flex flex-col gap-3.5"
     >
-      {Array.from({ length: 3 }, (_, index) => (
-        <Card
-          key={index}
-          aria-hidden
-          // A phone fits two cards.
-          className={cn(
-            "gap-4 rounded-lg px-4.5 py-4.5 sm:px-6 sm:py-6",
-            index === 2 && "max-sm:hidden",
-          )}
-        >
-          <Skeleton className="h-3.5 w-80 max-w-full" />
-          <div className="flex gap-3.5 sm:gap-7">
-            {Array.from({ length: 5 }, (_, seat) => (
-              <Skeleton
-                key={seat}
-                className="size-12 rounded-full"
-              />
-            ))}
-          </div>
-          <Skeleton className="h-3.5 w-45 max-w-full" />
-        </Card>
-      ))}
+      <ul
+        aria-hidden
+        className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
+      >
+        {Array.from({ length: 3 }, (_, index) => (
+          <li
+            key={index}
+            // A phone fits one card, a tablet two.
+            className={cn(index === 1 && "max-sm:hidden", index === 2 && "max-lg:hidden")}
+          >
+            <Card className="gap-3.5 overflow-hidden rounded-lg px-4.5 py-0 pb-4.5">
+              <Skeleton className="-mx-4.5 h-40 rounded-none sm:h-47.5" />
+              <Skeleton className="h-6 w-24 rounded-full" />
+              <Skeleton className="h-5 w-4/5" />
+              <Skeleton className="h-3.5 w-full" />
+              <Skeleton className="h-3.5 w-3/5" />
+              <Skeleton className="h-11 w-full" />
+            </Card>
+          </li>
+        ))}
+      </ul>
       <p className="text-small text-muted-foreground">{t("kvintet.loading")}</p>
     </div>
   )

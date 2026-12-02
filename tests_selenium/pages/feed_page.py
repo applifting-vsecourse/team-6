@@ -19,16 +19,27 @@ class FeedPage(BasePage):
     def card(self, title):
         return self.find_visible(By.XPATH, f"//main//li[.//h2[normalize-space()={xp(title)}]]")
 
+    def open_details(self, title):
+        """The details view (dialog on a desktop, sheet on a phone) of the card with `title`."""
+        self.click_element(self.card(title).find_element(*button(t("kvintet.details.open"), scope=".")))
+        return self.find_visible(By.XPATH, DIALOG)
+
     def join(self, title):
-        self.click_element(self.card(title).find_element(*button(t("kvintet.join"), scope=".")))
+        """Joining happens in the details view, not on the card."""
+        dialog = self.open_details(title)
+        self.click_element(dialog.find_element(*button(t("kvintet.details.join"), scope=".")))
 
     # --- filters ----------------------------------------------------------
 
     def category_filter(self, slug):
-        return self.find(By.CSS_SELECTOR, f"main button[role='checkbox'][id$='-{slug}']")
+        label = t(f"categories.{slug}")
+        return self.find(By.XPATH, f"//main//button[@data-slot='toggle-group-item'][normalize-space()={xp(label)}]")
 
     def toggle_category_filter(self, slug):
         self.click_element(self.category_filter(slug))
+
+    def search(self, text):
+        self.type(By.XPATH, f"//main//input[@type='search'][@aria-label={xp(t('kvintet.search.label'))}]", text)
 
     # --- start dialog -----------------------------------------------------
 

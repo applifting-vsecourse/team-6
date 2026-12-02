@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
+import { Search } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 
@@ -8,6 +9,7 @@ import { ROUTES } from "@/app/routes"
 import { StateAlert } from "@/components/StateAlert"
 import { StateCard } from "@/components/StateCard"
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 import { formatNumber } from "@/lib/date"
 
 import { kvintetFeedQueryOptions } from "@/features/kvintet/api/kvintetFeedQueryOptions"
@@ -18,29 +20,21 @@ import { KvintetFeedSkeleton } from "@/features/kvintet/components/KvintetFeedSk
 import { StartKvintetDialog } from "@/features/kvintet/components/StartKvintetDialog"
 import { useJoinKvintet } from "@/features/kvintet/hooks/useJoinKvintet"
 import { isApiError } from "@/features/kvintet/lib/apiError"
-import type { Frequency } from "@/features/kvintet/lib/frequencies"
 import { useSlugLabel } from "@/features/kvintet/lib/useSlugLabel"
 
 type KvintetFeedPageProps = {
   /** Category slugs from the URL; ones that are not known categories are ignored. */
   category: string[]
-  frequency: Frequency[]
   onCategoryChange: (category: string[]) => void
-  onFrequencyChange: (frequency: Frequency[]) => void
   /** Seed of the signed-in person's blobatar (username, else id), shown in the start dialog. */
   avatarSeed?: string
 }
 
-export function KvintetFeedPage({
-  category,
-  frequency,
-  onCategoryChange,
-  onFrequencyChange,
-  avatarSeed,
-}: KvintetFeedPageProps) {
+export function KvintetFeedPage({ category, onCategoryChange, avatarSeed }: KvintetFeedPageProps) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const [isStartOpen, setIsStartOpen] = useState(false)
+  const [search, setSearch] = useState("")
   const reference = useQuery(referenceQueryOptions())
   const categories = reference.data?.categories
   const kvintets = useQuery(kvintetFeedQueryOptions())
@@ -59,28 +53,27 @@ export function KvintetFeedPage({
   const activeCategories = categories
     ? category.filter((slug) => categories.some((item) => item.slug === slug))
     : category
-  // Within a group any pick matches; a kvintet without a common frequency never matches a
-  // frequency filter.
+  // Any picked topic matches; the search looks in the title and the description.
+  const needle = search.trim().toLowerCase()
   const visible = items?.filter(
     (kvintet) =>
       (!activeCategories.length ||
         kvintet.categories.some((slug) => activeCategories.includes(slug))) &&
-      (!frequency.length ||
-        (kvintet.meetingFrequency !== null && frequency.includes(kvintet.meetingFrequency))),
+      (!needle || `${kvintet.title} ${kvintet.description}`.toLowerCase().includes(needle)),
   )
   const isFilteredEmpty = Boolean(items?.length) && visible?.length === 0
 
-  // "Nothing in Languages" when one topic is picked; a generic line for any other mix.
+  // "Nothing in Languages" when only one topic is picked; a generic line for any other mix.
   const [onlyCategory] = activeCategories
   const filteredTitle =
-    onlyCategory && activeCategories.length === 1 && !frequency.length
+    onlyCategory && activeCategories.length === 1 && !needle
       ? t("kvintet.emptyFiltered.title", { filter: label("categories", onlyCategory) })
       : t("kvintet.emptyFiltered.titleMany")
 
   const openStart = () => setIsStartOpen(true)
   const clearFilters = () => {
     onCategoryChange([])
-    onFrequencyChange([])
+    setSearch("")
   }
 
   return (
@@ -100,82 +93,94 @@ export function KvintetFeedPage({
           </Button>
         </header>
 
-        <div className="flex flex-col gap-5 md:flex-row md:gap-8">
-          {categories ? (
-            <div className="md:w-57.5 md:shrink-0">
-              <FeedFilters
-                categories={categories}
-                category={activeCategories}
-                frequency={frequency}
-                onCategoryChange={onCategoryChange}
-                onFrequencyChange={onFrequencyChange}
+        {categories ? (
+          <div className="flex flex-col gap-3.5">
+            <div className="relative">
+              <Search
+                aria-hidden
+                className="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2 text-muted-foreground"
+              />
+              <Input
+                type="search"
+                aria-label={t("kvintet.search.label")}
+                placeholder={t("kvintet.search.placeholder")}
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                className="h-11.5 pl-10 md:h-12"
               />
             </div>
+            <FeedFilters
+              categories={categories}
+              category={activeCategories}
+              onCategoryChange={onCategoryChange}
+            />
+          </div>
+        ) : null}
+
+        <div className="flex flex-col gap-3.5">
+          {kvintets.isPending ? <KvintetFeedSkeleton /> : null}
+
+          {kvintets.isError && !isMember ? (
+            <StateAlert
+              seed="seat-5"
+              title={t("kvintet.error.title")}
+              text={t("kvintet.error.text")}
+            >
+              <Button
+                variant="outline"
+                className="bg-card text-foreground max-sm:w-full"
+                onClick={() => void kvintets.refetch()}
+              >
+                {t("kvintet.error.retry")}
+              </Button>
+            </StateAlert>
           ) : null}
 
-          <div className="flex min-w-0 flex-1 flex-col gap-3.5">
-            {kvintets.isPending ? <KvintetFeedSkeleton /> : null}
-
-            {kvintets.isError && !isMember ? (
-              <StateAlert
-                seed="seat-5"
-                title={t("kvintet.error.title")}
-                text={t("kvintet.error.text")}
-              >
+          {items?.length === 0 || isFilteredEmpty ? (
+            <StateCard
+              title={isFilteredEmpty ? filteredTitle : t("kvintet.empty.title")}
+              text={isFilteredEmpty ? t("kvintet.emptyFiltered.text") : t("kvintet.empty.text")}
+            >
+              <Button onClick={openStart}>{t("kvintet.startOwn.button")}</Button>
+              {isFilteredEmpty ? (
                 <Button
-                  variant="outline"
-                  className="bg-card text-foreground max-sm:w-full"
-                  onClick={() => void kvintets.refetch()}
+                  variant="ghost"
+                  onClick={clearFilters}
                 >
-                  {t("kvintet.error.retry")}
+                  {t("kvintet.emptyFiltered.showAll")}
                 </Button>
-              </StateAlert>
-            ) : null}
+              ) : null}
+            </StateCard>
+          ) : null}
 
-            {items?.length === 0 || isFilteredEmpty ? (
-              <StateCard
-                title={isFilteredEmpty ? filteredTitle : t("kvintet.empty.title")}
-                text={isFilteredEmpty ? t("kvintet.emptyFiltered.text") : t("kvintet.empty.text")}
-              >
-                <Button onClick={openStart}>{t("kvintet.startOwn.button")}</Button>
-                {isFilteredEmpty ? (
-                  <Button
-                    variant="ghost"
-                    onClick={clearFilters}
+          {visible?.length ? (
+            <>
+              <p className="font-mono text-meta tracking-meta text-muted-foreground uppercase">
+                {t("kvintet.count", {
+                  count: visible.length,
+                  formatted: formatNumber(visible.length),
+                })}
+              </p>
+              {kvintets.data?.fallback ? (
+                <p className="text-sm text-body">{t("kvintet.fallback")}</p>
+              ) : null}
+              <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {visible.map((kvintet) => (
+                  <li
+                    key={kvintet.id}
+                    className="min-w-0"
                   >
-                    {t("kvintet.emptyFiltered.showAll")}
-                  </Button>
-                ) : null}
-              </StateCard>
-            ) : null}
-
-            {visible?.length ? (
-              <>
-                {/* The design drops this line on a phone; screen readers keep it. */}
-                <p className="font-mono text-meta tracking-meta text-muted-foreground uppercase max-md:sr-only">
-                  {t("kvintet.count", {
-                    count: visible.length,
-                    formatted: formatNumber(visible.length),
-                  })}
-                </p>
-                {kvintets.data?.fallback ? (
-                  <p className="text-sm text-body">{t("kvintet.fallback")}</p>
-                ) : null}
-                <ul className="flex flex-col gap-5 sm:gap-3.5">
-                  {visible.map((kvintet) => (
-                    <li key={kvintet.id}>
-                      <KvintetCard
-                        kvintet={kvintet}
-                        isJoining={join.isPending && join.variables === kvintet.id}
-                        isDisabled={join.isPending}
-                        onJoin={join.mutate}
-                      />
-                    </li>
-                  ))}
-                </ul>
-              </>
-            ) : null}
-          </div>
+                    <KvintetCard
+                      kvintet={kvintet}
+                      isJoining={join.isPending && join.variables === kvintet.id}
+                      isDisabled={join.isPending}
+                      onJoin={join.mutate}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : null}
         </div>
       </div>
 

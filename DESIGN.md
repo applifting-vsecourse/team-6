@@ -136,6 +136,8 @@ The UI uses one name for one thing, in every locale file (`cs.json`, `en.json`).
 | Starting with three or four people | vote to start        | hlasovat pro start  | —                                    |
 | A free place in a kvintet          | free seat / Free     | volné místo / Volné | spot                                 |
 | The rules everyone agrees to       | community rules      | pravidla komunity   | code of conduct, kodex               |
+| What a member can help others with | Teaches              | Poradí s            | Učí                                  |
+| What a member wants to learn       | Wants to learn       | Chce se naučit      | —                                    |
 
 "Group" / "skupina" appears only in fixed phrases about the people in a kvintet ("group chat", "message the group", "tip for the group"), never as another name for the kvintet. Every screen says in one or two plain sentences what it is for and what to do next; error and empty states say what happened and what to do, with the words above.
 

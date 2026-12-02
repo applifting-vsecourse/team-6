@@ -218,6 +218,16 @@
       "showLess": "Zobrazit méně",
       "showMore": "Zobrazit více"
     },
+    "details": {
+      "join": "Přidat se ke kvintetu",
+      "open": "Detail",
+      "seats": "{{filled}} / {{total}} míst",
+      "teaches": "Poradí s",
+      "wantsToLearn": "Chce se naučit",
+      "whenWhere": "Kdy a kde",
+      "whoIsIn": "Členové",
+      "whyFits": "Proč to sedí"
+    },
     "diagram": {
       "memberNumber": "Člen {{number}}"
     },
@@ -262,9 +272,12 @@
     "fallback": "Tvému profilu zatím žádný kvintet přesně neodpovídá, proto ukazujeme všechny otevřené, nejbližší první.",
     "filter": {
       "all": "Vše",
-      "frequency": "Jak často",
       "topic": "Téma"
     },
+    "freeSeats_few": "{{count}} volná místa",
+    "freeSeats_many": "{{count}} volného místa",
+    "freeSeats_one": "{{count}} volné místo",
+    "freeSeats_other": "{{count}} volných míst",
     "frequency": {
       "BIWEEKLY": "Jednou za 14 dní",
       "MONTHLY": "Jednou za měsíc",
@@ -281,6 +294,7 @@
       "wantsToLearn": "Chce se naučit",
       "you": "(ty)"
     },
+    "more": "+{{count}}",
     "preferences": {
       "afternoons": "Odpoledne",
       "evenings": "Večery",
@@ -297,6 +311,10 @@
       "roleMix": "Jiné role než tvoje",
       "teach": "Někdo se tu chce naučit: {{tag}}",
       "topic": "Tvoje téma: {{category}}"
+    },
+    "search": {
+      "label": "Hledat kvintety",
+      "placeholder": "Hledej v názvech a popisech"
     },
     "seatCount": "{{filled}} / {{total}}",
     "startOwn": {
@@ -635,7 +653,7 @@
       "interests": "Zájmy",
       "learns": "Chce se naučit",
       "noPosition": "Pozice nevyplněna",
-      "teaches": "Učí",
+      "teaches": "Poradí s",
       "timeAfternoons": "odpoledne",
       "timeEvenings": "večery",
       "timeMornings": "dopoledne"

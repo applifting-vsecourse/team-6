@@ -13,7 +13,8 @@ import { useTheme } from "@/lib/theme"
 import { cn } from "@/lib/utils"
 
 import type { FeedKvintet } from "@/features/kvintet/api/kvintetFeedQueryOptions"
-import { coverLayout, SEAT_BOX } from "@/features/kvintet/lib/coverLayout"
+import { blobBottom } from "@/features/kvintet/lib/blobBottom"
+import { coverLayout, memberOfSeat, SEAT_BOX, SEAT_ORDER } from "@/features/kvintet/lib/coverLayout"
 
 // One light and one dark scene per category slug, named `<slug>.<theme>.svg`.
 export const scenes = import.meta.glob<string>("@/assets/covers/*.svg", {
@@ -113,57 +114,66 @@ export function KvintetCover({ cover, members, motion, label, className }: Kvint
             style={layout.scene}
           />
         ) : null}
-        {layout?.seats.map((seat, i) => {
-          const member = members[i]
+        {/* Drawn in member order (then the free seats), so the tab and reading order follow it. */}
+        {SEAT_ORDER.map((i) => {
+          const seat = layout?.seats[i]
+          if (!seat) return null
+          const member = members[memberOfSeat(i)]
           const box = seat.box
           const unit = box / SEAT_BOX
           return (
             <Fragment key={i}>
-              {/* The soft shadow under the feet is part of the scene (Figma), not a UI shadow. */}
-              <span
-                aria-hidden="true"
-                className="absolute rounded-full bg-black/10"
-                style={{
-                  left: seat.x - box * 0.36,
-                  top: seat.foot + 2 * unit - 3.5 * unit,
-                  width: box * 0.72,
-                  height: 7 * unit,
-                }}
-              />
               {member ? (
-                <span
-                  data-seat="member"
-                  className="absolute"
-                  style={{
-                    left: seat.x - box / 2,
-                    top: seat.foot - 0.78 * box,
-                    width: box,
-                    height: box,
-                  }}
-                >
-                  <SeatTooltip text={member.tooltip}>
-                    {member.anonymous ? (
-                      <AnonymousBlobatar
-                        seed={member.seed}
-                        motion={motion}
-                        className="size-full"
-                      />
-                    ) : (
-                      <Face
-                        seed={member.seed}
-                        motion={motion}
-                        className="size-full"
-                      />
-                    )}
-                  </SeatTooltip>
-                </span>
+                <>
+                  {/* Joined seats only: the flat ellipse under the feet is part of the scene (Figma), not a UI
+                  shadow. A free seat is just the dashed circle. */}
+                  <span
+                    aria-hidden="true"
+                    className="absolute bg-black/12"
+                    style={{
+                      left: seat.x - box * 0.36,
+                      // Under the body of this very avatar, so the shadow is never above or below its feet.
+                      top: seat.foot - 0.78 * box + blobBottom(member.seed) * box - 2.9 * unit,
+                      width: box * 0.72,
+                      height: 7 * unit,
+                      // A true ellipse like Figma's; `rounded-full` on a 7px bar makes a pill.
+                      borderRadius: "50%",
+                    }}
+                  />
+                  <span
+                    data-seat="member"
+                    className="absolute"
+                    style={{
+                      left: seat.x - box / 2,
+                      top: seat.foot - 0.78 * box,
+                      width: box,
+                      height: box,
+                    }}
+                  >
+                    <SeatTooltip text={member.tooltip}>
+                      {member.anonymous ? (
+                        <AnonymousBlobatar
+                          seed={member.seed}
+                          motion={motion}
+                          className="size-full"
+                        />
+                      ) : (
+                        <Face
+                          seed={member.seed}
+                          motion={motion}
+                          className="size-full"
+                        />
+                      )}
+                    </SeatTooltip>
+                  </span>
+                </>
               ) : (
                 <span
                   data-seat="free"
                   className="absolute"
                   style={{
                     left: seat.x - box * 0.33,
-                    top: seat.foot - box * 0.635 - box * 0.33,
+                    top: seat.foot - box * 0.635,
                     width: box * 0.66,
                     height: box * 0.66,
                   }}
