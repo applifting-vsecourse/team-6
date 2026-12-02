@@ -5,19 +5,21 @@ import { formatNumber } from "@/lib/date"
 import { cn } from "@/lib/utils"
 
 import type { CommonPreferences } from "@/features/kvintet/api/kvintetApi"
-import { formatSharedPreferences } from "@/features/kvintet/lib/formatPreferences"
 import { commonTimeGrid, GRID_DAYS, GRID_PARTS } from "@/features/kvintet/lib/commonTimeGrid"
+import { formatSharedPreferences } from "@/features/kvintet/lib/formatPreferences"
 
 type CommonTimeGridProps = {
   prefs: CommonPreferences
   /** How many members the overlap holds for. */
   peopleCount: number
+  /** Leave the heading out where the page already titles the block (Home). */
+  hasHeader?: boolean
 }
 
 const metaLabel = "font-mono text-meta tracking-meta text-muted-foreground uppercase"
 
 /** When everyone can meet (Figma "Common time"): days down, parts of the day across. */
-export function CommonTimeGrid({ prefs, peopleCount }: CommonTimeGridProps) {
+export function CommonTimeGrid({ prefs, peopleCount, hasHeader = true }: CommonTimeGridProps) {
   const { t } = useTranslation()
   const cells = commonTimeGrid(prefs)
   const summary = formatSharedPreferences(
@@ -29,12 +31,14 @@ export function CommonTimeGrid({ prefs, peopleCount }: CommonTimeGridProps) {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-baseline justify-between gap-3">
-        <h3 className={metaLabel}>{t("overview.blocks.commonTime")}</h3>
-        <p className="text-small text-muted-foreground">
-          {t("overview.blocks.commonTimeFor", { count: formatNumber(peopleCount) })}
-        </p>
-      </div>
+      {hasHeader ? (
+        <div className="flex items-baseline justify-between gap-3">
+          <h3 className={metaLabel}>{t("overview.blocks.commonTime")}</h3>
+          <p className="text-small text-muted-foreground">
+            {t("overview.blocks.commonTimeFor", { count: formatNumber(peopleCount) })}
+          </p>
+        </div>
+      ) : null}
       <table className="w-full table-fixed border-separate border-spacing-1.5 text-small">
         <thead>
           <tr>

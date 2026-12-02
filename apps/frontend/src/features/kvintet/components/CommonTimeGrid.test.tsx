@@ -44,11 +44,7 @@ describe("CommonTimeGrid", () => {
 
     const weekdays = screen.getByRole("row", { name: /Weekdays/ })
     const cells = within(weekdays).getAllByRole("cell")
-    expect(cells.map((cell) => cell.getAttribute("data-common"))).toEqual([
-      "false",
-      "true",
-      "true",
-    ])
+    expect(cells.map((cell) => cell.getAttribute("data-common"))).toEqual(["false", "true", "true"])
     expect(within(cells[1]!).getByText("Afternoons, Weekdays")).toHaveClass("sr-only")
   })
 
@@ -60,18 +56,39 @@ describe("CommonTimeGrid", () => {
       />,
     )
 
-    expect(screen.getByText("afternoons · evenings · weekdays · every two weeks")).toBeInTheDocument()
+    expect(
+      screen.getByText("afternoons · evenings · weekdays · every two weeks"),
+    ).toBeInTheDocument()
   })
 
   it("draws no common cell and no summary when nothing is shared", () => {
     const { container } = render(
       <CommonTimeGrid
-        prefs={prefs({ weekdays: false, afternoons: false, evenings: false, meetingFrequency: null })}
+        prefs={prefs({
+          weekdays: false,
+          afternoons: false,
+          evenings: false,
+          meetingFrequency: null,
+        })}
         peopleCount={3}
       />,
     )
 
     expect(container.querySelectorAll('[data-common="true"]')).toHaveLength(0)
     expect(screen.queryByTestId("common-time-summary")).not.toBeInTheDocument()
+  })
+
+  it("can leave out its own heading when the page already titles the block", () => {
+    render(
+      <CommonTimeGrid
+        prefs={prefs({})}
+        peopleCount={5}
+        hasHeader={false}
+      />,
+    )
+
+    expect(screen.queryByText("Common time")).not.toBeInTheDocument()
+    expect(screen.queryByText("for all 5 of you")).not.toBeInTheDocument()
+    expect(screen.getByRole("columnheader", { name: "Evenings" })).toBeInTheDocument()
   })
 })

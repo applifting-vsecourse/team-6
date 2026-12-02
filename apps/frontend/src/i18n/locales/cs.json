@@ -591,11 +591,29 @@
       "tip": {
         "body": "Každý sdílí jeden cíl na příští 3 měsíce.",
         "label": "Tip pro skupinu"
-      }
+      },
+      "waitingSubtitle": "Tvůj kvintet na tebe čeká."
     },
     "blocks": {
       "commonTime": "Společný čas",
-      "commonTimeFor": "pro všech {{count}} z vás"
+      "commonTimeFor": "pro všech {{count}} z vás",
+      "lastMessage": "Poslední zpráva",
+      "lastMessageMeta_few": "{{when}} · {{count}} nové zprávy",
+      "lastMessageMeta_many": "{{when}} · {{count}} nové zprávy",
+      "lastMessageMeta_one": "{{when}} · {{count}} nová zpráva",
+      "lastMessageMeta_other": "{{when}} · {{count}} nových zpráv",
+      "members": "Členové",
+      "membersSince_few": "{{count}} lidé od {{date}}",
+      "membersSince_many": "{{count}} lidí od {{date}}",
+      "membersSince_one": "{{count}} člověk od {{date}}",
+      "membersSince_other": "{{count}} lidí od {{date}}",
+      "nextStep": "Další krok",
+      "nextStepVote": "Otevři kvintet a hlasuj",
+      "nextStepWait": "Čekáme na další lidi",
+      "seats": "Místa",
+      "seatsTaken": "obsazeno {{filled}} z {{capacity}}",
+      "voting": "Hlasování",
+      "votingCount": "{{voted}} z {{total}} chce začít"
     },
     "commonTime": "Všem vyhovuje:",
     "error": {
@@ -622,6 +640,7 @@
       "heading": "Tvůj kvintet se skládá",
       "leaveKvintet": "Opustit kvintet",
       "seatsStatus": "{{seats}} Z {{capacity}} MÍST · {{voted}} ZE {{total}} CHCE ZAČÍT",
+      "subtitle": "Tvůj kvintet se sestavuje.",
       "voteButton": "Začít hned",
       "voteHint": "Ostatní uvidí jen to, že jsi hlasoval.",
       "votedDescription": "Hlasoval jsi pro start. Čeká se na ostatní.",
@@ -635,6 +654,21 @@
     },
     "greeting": "Ahoj, {{name}}",
     "greetingAnonymous": "Ahoj",
+    "hero": {
+      "activeText": "{{author}}: „{{body}}“",
+      "activeTextEmpty": "Domluvte si společně další schůzku.",
+      "bestMatch": "NEJLEPŠÍ SHODA PRO TEBE",
+      "details": "Podrobnosti",
+      "eyebrowActive": "TVŮJ KVINTET · AKTIVNÍ",
+      "eyebrowForming": "TVŮJ KVINTET · SE SESTAVUJE",
+      "formingText": "Obsazeno je {{seats}} z {{capacity}} míst a {{voted}} z {{total}} chce začít. Otevři svůj kvintet, abys hlasoval(a) nebo viděl(a), kdo v něm je.",
+      "formingTextWaiting": "Obsazeno je {{seats}} z {{capacity}} míst. Otevři svůj kvintet a podívej se, kdo v něm je.",
+      "openKvintet": "Otevřít tvůj kvintet",
+      "unreadSentence_few": "Máš {{count}} nové zprávy.",
+      "unreadSentence_many": "Máš {{count}} nové zprávy.",
+      "unreadSentence_one": "Máš {{count}} novou zprávu.",
+      "unreadSentence_other": "Máš {{count}} nových zpráv."
+    },
     "loading": "Připravujeme tvůj přehled…",
     "nextStep": {
       "badge": "TVŮJ DALŠÍ KROK",
