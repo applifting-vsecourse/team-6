@@ -73,7 +73,8 @@ class TestVoting:
         newcomer_api.join_kvintet(kvintet_id)
 
         page = _signed_in_kvintet(driver, login_as, people[0][1])
-        page.wait_for_text(t("overview.forming.canVoteTitle"))
+        # Four now, so the question is about the fifth.
+        page.wait_for_text(t("overview.forming.canVoteTitleLast"))
         assert page.can_vote()
         assert people[0][1].get_my_kvintet().json()["voteStatus"]["votedCount"] == 0
 
