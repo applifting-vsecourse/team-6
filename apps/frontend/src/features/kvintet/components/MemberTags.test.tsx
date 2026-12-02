@@ -1,23 +1,28 @@
 import { render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { describe, expect, it, vi } from "vitest"
-
-import { makeMember } from "@/test/fixtures"
+import { describe, expect, it } from "vitest"
 
 import { MemberTags } from "@/features/kvintet/components/MemberTags"
 
-vi.mock("@/features/kvintet/lib/useSlugLabel", () => ({
-  useSlugLabel: () => (_kind: string, slug: string) => slug,
-}))
-
+// Unknown slugs show as themselves, so made-up ones need no translation.
 const many = (prefix: string, count: number) =>
   Array.from({ length: count }, (_, index) => `${prefix}-${index + 1}`)
+
+const renderTags = (tags: { teach?: string[]; learn?: string[]; interests?: string[] } = {}) =>
+  render(
+    <MemberTags
+      teach={[]}
+      learn={[]}
+      interests={[]}
+      {...tags}
+    />,
+  )
 
 const row = (name: string) => screen.getByRole("list", { name })
 
 describe("MemberTags", () => {
   it("shows three tags of a row and the number of the rest", () => {
-    render(<MemberTags member={makeMember({ teachTags: many("teach", 50) })} />)
+    renderTags({ teach: many("teach", 50) })
 
     expect(within(row("Teaches")).getByText("teach-3")).toBeInTheDocument()
     expect(screen.queryByText("teach-4")).not.toBeInTheDocument()
@@ -25,11 +30,7 @@ describe("MemberTags", () => {
   })
 
   it("expands only the row that was asked for, and closes it again", async () => {
-    render(
-      <MemberTags
-        member={makeMember({ teachTags: many("teach", 5), learnTags: many("learn", 5) })}
-      />,
-    )
+    renderTags({ teach: many("teach", 5), learn: many("learn", 5) })
 
     await userEvent.click(screen.getByRole("button", { name: "+2, show all: Teaches" }))
 
@@ -41,7 +42,7 @@ describe("MemberTags", () => {
   })
 
   it("has no button for three tags or fewer, and leaves empty categories out", () => {
-    render(<MemberTags member={makeMember({ interestTags: many("hobby", 3) })} />)
+    renderTags({ interests: many("hobby", 3) })
 
     expect(row("Interests")).toBeInTheDocument()
     expect(screen.queryByRole("list", { name: "Teaches" })).not.toBeInTheDocument()
@@ -50,7 +51,7 @@ describe("MemberTags", () => {
   })
 
   it("says so when a member has filled in no topics", () => {
-    render(<MemberTags member={makeMember()} />)
+    renderTags()
 
     expect(screen.getByText("No topics yet")).toBeInTheDocument()
     expect(screen.queryByRole("list")).not.toBeInTheDocument()

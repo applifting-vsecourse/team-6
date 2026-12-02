@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
-import type { KvintetMember } from "@/features/kvintet/api/kvintetApi"
 import { useSlugLabel } from "@/features/kvintet/lib/useSlugLabel"
 
 /** Tags a row shows before "+N" (Figma "Member tags - rules"). */
@@ -14,23 +13,25 @@ const CHIP = "rounded-full border px-3 py-1.5 text-small"
 
 const ROWS = [
   {
-    field: "teachTags",
+    field: "teach",
     headingKey: "kvintet.members.teaches",
     chip: "border-highlight bg-highlight-soft text-highlight",
   },
   {
-    field: "learnTags",
+    field: "learn",
     headingKey: "kvintet.members.wantsToLearn",
     chip: "border-border bg-card text-foreground",
   },
   {
-    field: "interestTags",
+    field: "interests",
     headingKey: "kvintet.members.interests",
     chip: "border-transparent bg-secondary text-foreground",
   },
 ] as const
 
-function TagRow({ heading, tags, chip }: { heading: string; tags: string[]; chip: string }) {
+type TagRowProps = { heading: string; tags: string[]; chip: string; hasSideLabel: boolean }
+
+function TagRow({ heading, tags, chip, hasSideLabel }: TagRowProps) {
   const { t } = useTranslation()
   const label = useSlugLabel()
   const headingId = useId()
@@ -38,11 +39,15 @@ function TagRow({ heading, tags, chip }: { heading: string; tags: string[]; chip
   const hiddenCount = tags.length - COLLAPSED_COUNT
 
   return (
-    // The label sits above the chips until the column is wide enough to put it beside them.
-    <div className="flex flex-col gap-1 lg:flex-row lg:items-start lg:gap-5">
+    <div
+      className={cn("flex flex-col gap-1", hasSideLabel && "lg:flex-row lg:items-start lg:gap-5")}
+    >
       <p
         id={headingId}
-        className="font-mono text-meta tracking-meta text-muted-foreground uppercase lg:w-28 lg:shrink-0 lg:pt-2"
+        className={cn(
+          "font-mono text-meta tracking-meta text-muted-foreground uppercase",
+          hasSideLabel && "lg:w-28 lg:shrink-0 lg:pt-2",
+        )}
       >
         {heading}
       </p>
@@ -88,24 +93,37 @@ function TagRow({ heading, tags, chip }: { heading: string; tags: string[]; chip
   )
 }
 
+type MemberTagsProps = {
+  /** Tag slugs. */
+  teach: string[]
+  learn: string[]
+  interests: string[]
+  /** Put each label beside its chips from `lg`; otherwise it sits above them. */
+  hasSideLabels?: boolean
+  className?: string
+}
+
 /** What a member teaches, wants to learn and is interested in; empty categories are left out. */
-export function MemberTags({ member }: { member: KvintetMember }) {
+export function MemberTags({ hasSideLabels = false, className, ...tags }: MemberTagsProps) {
   const { t } = useTranslation()
-  const rows = ROWS.filter((row) => member[row.field].length > 0)
+  const rows = ROWS.filter((row) => tags[row.field].length > 0)
 
   if (rows.length === 0) {
     return (
-      <p className="pt-2.5 text-small text-muted-foreground">{t("kvintet.members.noTopics")}</p>
+      <p className={cn("text-small text-muted-foreground", className)}>
+        {t("kvintet.members.noTopics")}
+      </p>
     )
   }
   return (
-    <div className="flex flex-col gap-2 pt-2.5">
+    <div className={cn("flex flex-col gap-2", className)}>
       {rows.map((row) => (
         <TagRow
           key={row.field}
           heading={t(row.headingKey)}
-          tags={member[row.field]}
+          tags={tags[row.field]}
           chip={row.chip}
+          hasSideLabel={hasSideLabels}
         />
       ))}
     </div>

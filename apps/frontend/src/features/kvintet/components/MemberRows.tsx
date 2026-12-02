@@ -66,7 +66,13 @@ export function MemberRows({ kvintet, ownSeed }: { kvintet: KvintetDetails; ownS
                     className="text-small text-muted-foreground"
                   />
                 ) : null}
-                <MemberTags member={member} />
+                <MemberTags
+                  teach={member.teachTags}
+                  learn={member.learnTags}
+                  interests={member.interestTags}
+                  className="pt-2.5"
+                  hasSideLabels
+                />
               </div>
             </li>
           )
