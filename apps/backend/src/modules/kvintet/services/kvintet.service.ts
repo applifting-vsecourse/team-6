@@ -5,9 +5,19 @@ import {
   KVINTET_CAPACITY,
   KvintetDetails,
   NewKvintet,
+  OpenKvintet,
+  Preview,
+  PREVIEW_ITEMS,
+  PreviewAnswers,
+  PreviewItem,
 } from '@/modules/kvintet/domain/kvintet';
 import { KvintetRepository } from '@/modules/kvintet/repositories/kvintet.repository';
-import { MATCH_THRESHOLD, scoreKvintet } from '@/modules/matching/matching';
+import {
+  MATCH_THRESHOLD,
+  scoreKvintet,
+  type MatchProfile,
+  type MatchResult,
+} from '@/modules/matching/matching';
 import { ValidationFailedException } from '@/shared/errors/validation.pipe';
 import {
   ConflictException,
@@ -22,6 +32,52 @@ const alreadyInKvintet = (): ConflictException =>
     code: 'already_in_kvintet',
     message: 'The user is already in a kvintet',
   });
+
+/** What the feed lists for a profile, best first. The feed and the onboarding preview share it. */
+function rankFeed(
+  me: MatchProfile,
+  kvintets: OpenKvintet[],
+): { fallback: boolean; listed: ({ kvintet: OpenKvintet } & MatchResult)[] } {
+  // Computed on every read: profile changes show on the next load. The repository lists
+  // newest first and the sort is stable, so equal scores stay newest first.
+  const ranked = kvintets
+    .map((kvintet) => ({
+      kvintet,
+      ...scoreKvintet(me, {
+        categories: kvintet.categories,
+        members: kvintet.members.map((member) => member.match),
+      }),
+    }))
+    .sort((a, b) => b.score - a.score);
+  const matching = ranked.filter((item) => item.score >= MATCH_THRESHOLD);
+  // A small pilot must never get an empty feed just because nothing fits well.
+  const fallback = matching.length === 0 && ranked.length > 0;
+
+  return { fallback, listed: fallback ? ranked : matching };
+}
+
+/** What the feed and the preview both say about a kvintet. */
+function teaserOf(kvintet: OpenKvintet): PreviewItem {
+  const frequencies = new Set(
+    kvintet.members.map((member) => member.meetingFrequency),
+  );
+  return {
+    id: kvintet.id,
+    title: kvintet.title,
+    cover: coverOf(kvintet.categories),
+    capacity: KVINTET_CAPACITY,
+    memberCount: kvintet.members.length,
+    // Only when every member agrees; null otherwise.
+    meetingFrequency: frequencies.size === 1 ? [...frequencies][0] : null,
+    commonAvailability: {
+      weekdays: kvintet.members.every(({ match }) => match.weekdays),
+      weekends: kvintet.members.every(({ match }) => match.weekends),
+      mornings: kvintet.members.every(({ match }) => match.mornings),
+      afternoons: kvintet.members.every(({ match }) => match.afternoons),
+      evenings: kvintet.members.every(({ match }) => match.evenings),
+    },
+  };
+}
 
 @Injectable()
 export class KvintetService {
@@ -49,22 +105,7 @@ export class KvintetService {
       this.repository.findOpenKvintets(categorySlug),
     ]);
 
-    // Computed on every read: profile changes show on the next load. The repository lists
-    // newest first and the sort is stable, so equal scores stay newest first.
-    const ranked = kvintets
-      .map((kvintet) => ({
-        kvintet,
-        ...scoreKvintet(me, {
-          categories: kvintet.categories,
-          members: kvintet.members.map((member) => member.match),
-        }),
-      }))
-      .sort((a, b) => b.score - a.score);
-    const matching = ranked.filter((item) => item.score >= MATCH_THRESHOLD);
-    // A small pilot must never get an empty feed just because nothing fits well.
-    const fallback = matching.length === 0 && ranked.length > 0;
-
-    const listed = fallback ? ranked : matching;
+    const { fallback, listed } = rankFeed(me, kvintets);
 
     // Data for tuning the weights (story #132). Analytics must never break the feed.
     try {
@@ -82,36 +123,40 @@ export class KvintetService {
 
     return {
       fallback,
-      items: listed.map(({ kvintet, reasons }) => {
-        const frequencies = new Set(
-          kvintet.members.map((member) => member.meetingFrequency),
-        );
-        return {
-          id: kvintet.id,
-          title: kvintet.title,
-          description: kvintet.description,
-          categories: kvintet.categories,
-          cover: coverOf(kvintet.categories),
-          capacity: KVINTET_CAPACITY,
-          memberCount: kvintet.members.length,
-          // Only when every member agrees; null otherwise.
-          meetingFrequency: frequencies.size === 1 ? [...frequencies][0] : null,
-          commonAvailability: {
-            weekdays: kvintet.members.every(({ match }) => match.weekdays),
-            weekends: kvintet.members.every(({ match }) => match.weekends),
-            mornings: kvintet.members.every(({ match }) => match.mornings),
-            afternoons: kvintet.members.every(({ match }) => match.afternoons),
-            evenings: kvintet.members.every(({ match }) => match.evenings),
-          },
-          members: kvintet.members.map((member) => ({
-            position: member.position,
-            teach: member.teach,
-            learn: member.learn,
-            interests: member.interests,
-          })),
-          reasons: reasons.slice(0, FEED_REASONS),
-        };
-      }),
+      items: listed.map(({ kvintet, reasons }) => ({
+        ...teaserOf(kvintet),
+        description: kvintet.description,
+        categories: kvintet.categories,
+        members: kvintet.members.map((member) => ({
+          position: member.position,
+          teach: member.teach,
+          learn: member.learn,
+          interests: member.interests,
+        })),
+        reasons: reasons.slice(0, FEED_REASONS),
+      })),
+    };
+  }
+
+  /**
+   * How many kvintets the feed would list for onboarding answers that may not be saved yet.
+   * Not a feed load: no snapshot is recorded.
+   */
+  async preview(userId: string, answers: PreviewAnswers): Promise<Preview> {
+    if (await this.repository.isMember(userId)) throw alreadyInKvintet();
+
+    const [me, kvintets] = await Promise.all([
+      this.repository.buildMatchProfile(answers),
+      this.repository.findOpenKvintets(),
+    ]);
+    const { fallback, listed } = rankFeed(me, kvintets);
+
+    return {
+      count: listed.length,
+      fallback,
+      items: listed
+        .slice(0, PREVIEW_ITEMS)
+        .map(({ kvintet }) => teaserOf(kvintet)),
     };
   }
 
