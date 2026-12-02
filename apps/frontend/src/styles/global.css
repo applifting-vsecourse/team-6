@@ -34,6 +34,7 @@
   --color-highlight-soft: var(--highlight-soft);
   --color-ok: var(--ok);
   --color-border: var(--border);
+  --color-seat-shadow: var(--seat-shadow);
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-track: var(--track);
@@ -163,6 +164,8 @@
   --ok: #1e8a5a;
   /* line */
   --border: #dde2ec;
+  /* The flat ellipse under a seated blobatar: part of the cover scene, black in both themes. */
+  --seat-shadow: rgb(0 0 0 / 0.12);
   /* line-strong */
   --input: #b8c0d3;
   --ring: #10172a;

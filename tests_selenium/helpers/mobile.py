@@ -372,6 +372,11 @@ def swipe_left(driver, element, distance, steps=8):
             "Input.dispatchTouchEvent",
             {"type": "touchMove", "touchPoints": [{"x": x - distance * i / steps, "y": y}]},
         )
+    # Rest before lifting. Released mid-flick, CI's Linux Chrome gave the next tap no click event.
+    time.sleep(0.2)
+    driver.execute_cdp_cmd(
+        "Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": x - distance, "y": y}]}
+    )
     driver.execute_cdp_cmd("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
 
 

@@ -81,7 +81,7 @@ function ErrorScene({ ownSeed }: { ownSeed: string }) {
         {/* The flat ellipse under your feet, as on a cover; part of the scene, not a UI shadow. */}
         <span
           aria-hidden
-          className="absolute top-[86.7%] left-[67.4%] h-[4.5%] w-[19%] rounded-[50%] bg-black/12"
+          className="absolute top-[86.7%] left-[67.4%] h-[4.5%] w-[19%] rounded-[50%] bg-seat-shadow"
         />
         <Face
           seed={ownSeed || "kvintet-error"}
