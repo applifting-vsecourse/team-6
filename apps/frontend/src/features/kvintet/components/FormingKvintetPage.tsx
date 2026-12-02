@@ -11,8 +11,8 @@ import { CommonTime } from "@/features/kvintet/components/CommonTime"
 import { KvintetCover } from "@/features/kvintet/components/KvintetCover"
 import { KvintetDescription } from "@/features/kvintet/components/KvintetDescription"
 import {
-  LEAVE_BUTTON_CLASS,
   LeaveKvintetDialog,
+  LeaveKvintetLink,
 } from "@/features/kvintet/components/LeaveKvintetDialog"
 import { MemberRows } from "@/features/kvintet/components/MemberRows"
 import { useLeftKvintet } from "@/features/kvintet/hooks/useLeftKvintet"
@@ -157,13 +157,10 @@ export function FormingKvintetPage({
                 />
               </div>
 
-              <button
-                type="button"
+              <LeaveKvintetLink
+                className="mt-1"
                 onClick={() => setIsLeaveDialogOpen(true)}
-                className={`mt-1 ${LEAVE_BUTTON_CLASS}`}
-              >
-                {t("overview.forming.leaveKvintet")}
-              </button>
+              />
             </div>
           </div>
 

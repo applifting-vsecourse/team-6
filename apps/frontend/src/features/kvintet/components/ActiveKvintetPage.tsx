@@ -12,8 +12,8 @@ import { CommonTime } from "@/features/kvintet/components/CommonTime"
 import { KvintetCover } from "@/features/kvintet/components/KvintetCover"
 import { KvintetDescription } from "@/features/kvintet/components/KvintetDescription"
 import {
-  LEAVE_BUTTON_CLASS,
   LeaveKvintetDialog,
+  LeaveKvintetLink,
 } from "@/features/kvintet/components/LeaveKvintetDialog"
 import { MemberRows } from "@/features/kvintet/components/MemberRows"
 import { useLeftKvintet } from "@/features/kvintet/hooks/useLeftKvintet"
@@ -152,13 +152,7 @@ export function ActiveKvintetPage({
                   </Button>
 
                   <div className="flex w-full flex-col items-start gap-1 border-t border-border pt-3.5">
-                    <button
-                      type="button"
-                      onClick={() => setIsLeaveDialogOpen(true)}
-                      className={LEAVE_BUTTON_CLASS}
-                    >
-                      {t("overview.forming.leaveKvintet")}
-                    </button>
+                    <LeaveKvintetLink onClick={() => setIsLeaveDialogOpen(true)} />
                     <p className="text-small text-muted-foreground">
                       {t("overview.active.leaveHint")}
                     </p>

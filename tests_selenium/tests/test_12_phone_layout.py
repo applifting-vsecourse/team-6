@@ -13,7 +13,6 @@ Covers the phone work in #88 (app shell and menu), #106/#113 (bottom sheets, swi
 import time
 
 import pytest
-from selenium.common.exceptions import TimeoutException
 from selenium.webdriver.common.by import By
 
 from ..helpers import mobile
@@ -41,35 +40,6 @@ def _sweep(driver, scope=None, skip=()):
 
 def _visible_dialog(driver):
     return BasePage(driver).find_visible(By.XPATH, DIALOG)
-
-
-# TMP: the sheet does not open after a swipe in CI only; remove with the fix.
-def _record_events(driver):
-    driver.execute_script(
-        "window.__ev = [];"
-        "for (const type of ['pointerdown','pointerup','pointercancel','mousedown','mouseup','click'])"
-        " document.addEventListener(type, e => window.__ev.push([type, e.pointerType || '', Math.round(e.clientX),"
-        "  Math.round(e.clientY), e.target.tagName, e.target.getAttribute('aria-label') || '', e.defaultPrevented]), true)"
-    )
-
-
-def _dump_details_failure(driver, title):
-    state = (
-        "const b = [...document.querySelectorAll('main button')]"
-        " .find(x => x.getAttribute('aria-label') === arguments[0]);"
-        "const r = b && b.getBoundingClientRect();"
-        "const hit = r && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);"
-        "return {events: window.__ev, rect: r && r.toJSON(), button: b && b.outerHTML.slice(0, 400),"
-        " hit: hit && hit.outerHTML.slice(0, 300), inner: [innerWidth, innerHeight, scrollY],"
-        " dialogs: [...document.querySelectorAll('[role=dialog]')].map(d => d.outerHTML.slice(0, 300)),"
-        " article: document.querySelector('main article').getAttribute('style')}"
-    )
-    label = t("kvintet.viewNamed", title=title)
-    print("DIAG browser", driver.capabilities.get("browserVersion"))
-    print("DIAG state", driver.execute_script(state, label))
-    driver.execute_script("window.__ev = []; document.querySelector('main [data-details-trigger]').click()")
-    time.sleep(1)
-    print("DIAG after js click", driver.execute_script(state, label))
 
 
 def _typing_in(driver, element):
@@ -462,12 +432,7 @@ class TestKvintetScreensOnPhone:
         assert phone.find_element(By.CSS_SELECTOR, "main article h2").text == under
 
         title = phone.find_element(By.CSS_SELECTOR, "main article h2").text
-        _record_events(phone)
-        try:
-            home.open_details(title)
-        except TimeoutException:
-            _dump_details_failure(phone, title)
-            raise
+        home.open_details(title)
         sheet = _visible_dialog(phone)
         _sweep(phone, scope=sheet)
         sheet.find_element(*button(t("kvintet.details.join"), scope=".")).click()

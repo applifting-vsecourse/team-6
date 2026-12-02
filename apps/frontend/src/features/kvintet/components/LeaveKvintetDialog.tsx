@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react"
 import { useTranslation } from "react-i18next"
 
 import { GazeBlobatar } from "@/components/GazeBlobatar"
@@ -10,10 +11,26 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { cn } from "@/lib/utils"
 
 /** The text link on a kvintet page that opens this dialog. */
-export const LEAVE_BUTTON_CLASS =
-  "self-start text-label font-medium text-destructive underline underline-offset-2 transition-opacity hover:opacity-80"
+export function LeaveKvintetLink({ className, ...props }: ComponentProps<typeof Button>) {
+  const { t } = useTranslation()
+
+  return (
+    <Button
+      type="button"
+      variant="link"
+      className={cn(
+        "h-auto self-start p-0 text-destructive underline underline-offset-2 hover:opacity-80",
+        className,
+      )}
+      {...props}
+    >
+      {t("overview.forming.leaveKvintet")}
+    </Button>
+  )
+}
 
 type LeaveKvintetDialogProps = {
   isOpen: boolean
