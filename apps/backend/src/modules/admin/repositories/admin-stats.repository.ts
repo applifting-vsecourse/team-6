@@ -2,6 +2,9 @@ import { PrismaService } from '@/core/prisma/prisma.service';
 import { AdminStats } from '@/modules/admin/domain/admin-stats';
 import { Injectable } from '@nestjs/common';
 
+// The list is not paginated: only the newest kvintets are sent, so the response stays bounded.
+export const MAX_KVINTETS = 200;
+
 @Injectable()
 export class AdminStatsRepository {
   constructor(private readonly prisma: PrismaService) {}
@@ -33,6 +36,7 @@ export class AdminStatsRepository {
       }),
       this.prisma.kvintet.findMany({
         orderBy: { createdAt: 'desc' },
+        take: MAX_KVINTETS,
         select: {
           id: true,
           title: true,

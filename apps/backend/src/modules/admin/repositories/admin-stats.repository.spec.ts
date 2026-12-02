@@ -1,5 +1,8 @@
 import { PrismaService } from '@/core/prisma/prisma.service';
-import { AdminStatsRepository } from '@/modules/admin/repositories/admin-stats.repository';
+import {
+  AdminStatsRepository,
+  MAX_KVINTETS,
+} from '@/modules/admin/repositories/admin-stats.repository';
 import 'dotenv/config';
 import { randomUUID } from 'node:crypto';
 
@@ -123,5 +126,9 @@ describe('AdminStatsRepository integration against Postgres', () => {
       [`${prefix}-started`, 'ACTIVE', 1],
     ]);
     expect(mine[0].category).toEqual(expect.any(String));
+    // Newest first, and never more than the cap.
+    const times = kvintets.map((k) => k.createdAt.getTime());
+    expect(times).toEqual([...times].sort((x, y) => y - x));
+    expect(kvintets.length).toBeLessThanOrEqual(MAX_KVINTETS);
   });
 });
