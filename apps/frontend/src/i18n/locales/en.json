@@ -582,6 +582,10 @@
       },
       "waitingSubtitle": "Your kvintet is waiting for you."
     },
+    "alsoForYou": {
+      "subtitle": "Your 2nd and 3rd best matches",
+      "title": "Also for you"
+    },
     "blocks": {
       "commonTime": "Common time",
       "commonTimeFor": "for all {{count}} of you",
@@ -642,7 +646,6 @@
       "activeText": "{{author}}: “{{body}}”",
       "activeTextEmpty": "Plan your next meeting together.",
       "bestMatch": "BEST MATCH FOR YOU",
-      "details": "Details",
       "eyebrowActive": "YOUR KVINTET · ACTIVE",
       "eyebrowForming": "YOUR KVINTET · FORMING",
       "formingText": "{{seats}} of {{capacity}} seats are taken and {{voted}} of {{total}} want to start. Open your kvintet to vote or see who is in.",
@@ -670,6 +673,7 @@
       "joining": "Joining…",
       "lead": "Pick a kvintet – these fit you best.",
       "leadAfterLeave": "Pick a new kvintet – these fit you best.",
+      "leadBest": "This Kvintet suits you the best.",
       "leftNotice": "You left “{{title}}”",
       "leftNoticeHint": "You can join another kvintet any time.",
       "nothingFits": "Nothing fits?",
@@ -721,7 +725,12 @@
     },
     "subtitle": "You are not in a kvintet yet. Start by picking one.",
     "subtitleMember": "You are in a kvintet. See how it's going.",
-    "title": "Home"
+    "title": "Home",
+    "topThree": {
+      "feed": "Open the kvintet feed",
+      "hint": "Want to see more? Browse every kvintet in the kvintet feed.",
+      "title": "Home shows your top 3 only"
+    }
   },
   "privacy": {
     "browser": {

@@ -594,6 +594,10 @@
       },
       "waitingSubtitle": "Tvůj kvintet na tebe čeká."
     },
+    "alsoForYou": {
+      "subtitle": "Tvá 2. a 3. nejlepší shoda",
+      "title": "Hodí se ti i tyhle"
+    },
     "blocks": {
       "commonTime": "Společný čas",
       "commonTimeFor": "pro všech {{count}} z vás",
@@ -658,7 +662,6 @@
       "activeText": "{{author}}: „{{body}}“",
       "activeTextEmpty": "Domluvte si společně další schůzku.",
       "bestMatch": "NEJLEPŠÍ SHODA PRO TEBE",
-      "details": "Podrobnosti",
       "eyebrowActive": "TVŮJ KVINTET · AKTIVNÍ",
       "eyebrowForming": "TVŮJ KVINTET · SE SESTAVUJE",
       "formingText": "Obsazeno je {{seats}} z {{capacity}} míst a {{voted}} z {{total}} chce začít. Otevři svůj kvintet, abys hlasoval(a) nebo viděl(a), kdo v něm je.",
@@ -688,6 +691,7 @@
       "joining": "Připojování…",
       "lead": "Vyber si kvintet – tyhle se k tobě hodí nejvíc.",
       "leadAfterLeave": "Vyber si nový kvintet – tyhle se k tobě hodí nejvíc.",
+      "leadBest": "Tenhle kvintet se k tobě hodí nejvíc.",
       "leftNotice": "Opustil jsi „{{title}}“",
       "leftNoticeHint": "Můžeš se kdykoli přidat k jinému kvintetu.",
       "nothingFits": "Nic nesedí?",
@@ -739,7 +743,12 @@
     },
     "subtitle": "Zatím nejsi v žádném kvintetu. Začni tím, že si jeden vybereš.",
     "subtitleMember": "Jsi v kvintetu. Podívej se, jak se mu daří.",
-    "title": "Domů"
+    "title": "Domů",
+    "topThree": {
+      "feed": "Otevřít feed kvintetů",
+      "hint": "Chceš vidět víc? Projdi všechny kvintety ve feedu kvintetů.",
+      "title": "Domů se vejdou jen první tři"
+    }
   },
   "privacy": {
     "browser": {

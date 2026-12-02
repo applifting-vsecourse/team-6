@@ -1,0 +1,174 @@
+import { useEffect, useState } from "react"
+import { useQuery } from "@tanstack/react-query"
+import { Link } from "@tanstack/react-router"
+import { useTranslation } from "react-i18next"
+
+import { ROUTES } from "@/app/routes"
+import { Blobatar } from "@/components/ui/blobatar"
+import { Button } from "@/components/ui/button"
+
+import { kvintetFeedQueryOptions } from "@/features/kvintet/api/kvintetFeedQueryOptions"
+import { AlsoForYou } from "@/features/kvintet/components/home/AlsoForYou"
+import { HomeError } from "@/features/kvintet/components/home/HomeError"
+import { HomeHero } from "@/features/kvintet/components/home/HomeHero"
+import { HomeLoading } from "@/features/kvintet/components/home/HomeLoading"
+import { OverviewHeading } from "@/features/kvintet/components/home/OverviewHeading"
+import { ReasonChips, WhoIsIn } from "@/features/kvintet/components/home/TeaserFacts"
+import { FeedKvintetCover } from "@/features/kvintet/components/KvintetCover"
+import { KvintetDetailsDialog } from "@/features/kvintet/components/KvintetDetailsDialog"
+import { StartKvintetDialog } from "@/features/kvintet/components/StartKvintetDialog"
+import { useJoinKvintet } from "@/features/kvintet/hooks/useJoinKvintet"
+import { useLeftKvintet } from "@/features/kvintet/hooks/useLeftKvintet"
+import { formatSharedPreferences } from "@/features/kvintet/lib/formatPreferences"
+
+type NoKvintetHomeProps = {
+  firstName?: string
+  /** The seed of your own face, for the start dialog. */
+  ownSeed: string
+}
+
+/** Home for someone who is onboarded and in no kvintet (Figma H2, H2b, H5, H6, M4 deck). */
+export function NoKvintetHome({ firstName, ownSeed }: NoKvintetHomeProps) {
+  const { t } = useTranslation()
+  const feedQuery = useQuery(kvintetFeedQueryOptions())
+  const joinKvintet = useJoinKvintet()
+  const { title: remembered, clear } = useLeftKvintet()
+  // Read once: the cache entry is cleared when Home is left, but a strict-mode remount keeps this.
+  const [leftTitle] = useState(remembered)
+  const [joiningId, setJoiningId] = useState<string | null>(null)
+  const [isStartOpen, setIsStartOpen] = useState(false)
+
+  useEffect(
+    () => () => {
+      clear()
+    },
+    [clear],
+  )
+
+  const handleJoin = (id: string) => {
+    setJoiningId(id)
+    joinKvintet.mutate(id, { onSettled: () => setJoiningId(null) })
+  }
+
+  const heading = (
+    <OverviewHeading
+      firstName={firstName}
+      subtitle={t("overview.noKvintet.leadBest")}
+    />
+  )
+
+  if (feedQuery.isLoading) {
+    return (
+      <div className="flex flex-col gap-7">
+        {heading}
+        <HomeLoading />
+      </div>
+    )
+  }
+  if (feedQuery.isError) {
+    return (
+      <div className="flex flex-col gap-7">
+        {heading}
+        <HomeError onRetry={() => void feedQuery.refetch()} />
+      </div>
+    )
+  }
+
+  const [best, ...others] = feedQuery.data?.items ?? []
+  const alsoForYou = others.slice(0, 2)
+
+  return (
+    <div className="flex flex-col gap-7">
+      {heading}
+
+      {leftTitle ? (
+        <div className="flex items-center gap-3.5 rounded-lg border border-highlight bg-highlight-soft p-4.5">
+          <div className="size-11 shrink-0 overflow-hidden rounded-full">
+            <Blobatar
+              name="left-notice-seat"
+              className="size-11"
+            />
+          </div>
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <p className="text-compact font-medium wrap-anywhere text-foreground">
+              {t("overview.noKvintet.leftNotice", { title: leftTitle })}
+            </p>
+            <p className="text-small text-muted-foreground">
+              {t("overview.noKvintet.leftNoticeHint")}
+            </p>
+          </div>
+        </div>
+      ) : null}
+
+      {best ? (
+        <HomeHero
+          eyebrow={t("overview.hero.bestMatch")}
+          title={best.title}
+          actions={
+            <KvintetDetailsDialog
+              kvintet={best}
+              isJoining={joiningId === best.id}
+              isDisabled={Boolean(joiningId)}
+              onJoin={handleJoin}
+              triggerLabel={t("kvintet.details.open")}
+              triggerClassName="max-sm:w-full"
+            />
+          }
+          media={
+            <FeedKvintetCover
+              kvintet={best}
+              motion="hover"
+              className="h-52 w-full md:h-full md:min-h-72"
+            />
+          }
+        >
+          <p className="line-clamp-3 text-compact wrap-anywhere text-muted-foreground">
+            {best.description}
+          </p>
+          <ReasonChips kvintet={best} />
+          <WhoIsIn kvintet={best} />
+          <p className="truncate text-small text-muted-foreground">
+            {formatSharedPreferences(best, t)}
+          </p>
+        </HomeHero>
+      ) : (
+        <p className="text-compact text-muted-foreground">{t("overview.noKvintet.empty")}</p>
+      )}
+
+      {alsoForYou.length > 0 ? (
+        <AlsoForYou
+          items={alsoForYou}
+          joiningId={joiningId}
+          onJoin={handleJoin}
+        />
+      ) : null}
+
+      <div className="flex flex-col items-start justify-between gap-4 border-t border-border pt-5 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-0.5">
+          <p className="text-compact font-medium text-foreground">{t("overview.topThree.title")}</p>
+          <p className="text-small text-muted-foreground">{t("overview.topThree.hint")}</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <Button
+            variant="ghost"
+            onClick={() => setIsStartOpen(true)}
+          >
+            {t("overview.noKvintet.startOwn")}
+          </Button>
+          <Button
+            variant="outline"
+            asChild
+          >
+            <Link to={ROUTES.kvintetFeed}>{t("overview.topThree.feed")}</Link>
+          </Button>
+        </div>
+      </div>
+
+      <StartKvintetDialog
+        isOpen={isStartOpen}
+        onOpenChange={setIsStartOpen}
+        avatarSeed={ownSeed || undefined}
+      />
+    </div>
+  )
+}

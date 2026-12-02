@@ -1,3 +1,4 @@
+import { useCallback } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 
 import { kvintetKeys } from "@/features/kvintet/api/kvintetKeys"
@@ -15,7 +16,12 @@ export function useLeftKvintet() {
     initialData: null,
     staleTime: Infinity,
   })
-  const set = (title: string | null) => queryClient.setQueryData(kvintetKeys.left(), title)
+  // Stable, so a page can clear it from an effect that runs once.
+  const remember = useCallback(
+    (title: string) => queryClient.setQueryData(kvintetKeys.left(), title),
+    [queryClient],
+  )
+  const clear = useCallback(() => queryClient.setQueryData(kvintetKeys.left(), null), [queryClient])
 
-  return { title: data, remember: (title: string) => set(title), clear: () => set(null) }
+  return { title: data, remember, clear }
 }
