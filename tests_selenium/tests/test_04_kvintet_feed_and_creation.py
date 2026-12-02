@@ -35,20 +35,25 @@ class TestFeed:
 
     def test_category_filter_narrows_the_feed(self, user_no_kvintet, scenario):
         """#51: filtering by category keeps the matching kvintets and is kept in the URL."""
+        # The feed lists only kvintets that match the user well enough (MATCH_THRESHOLD), so the
+        # other-category kvintet must be one the freshly seeded Lenka matches: this one scores
+        # well above the cut-off, while e.g. "Spanish conversation over lunch" falls below it.
+        business = "Negotiating your first client deal"
         _, data_ai, _ = scenario.forming_kvintet(1, prefix="py-filter-data")
         feed = FeedPage(user_no_kvintet).open().wait_loaded()
-        assert data_ai["title"] in feed.card_titles()
+        feed.find_visible(*_title(data_ai["title"]))
+        feed.find_visible(*_title(business))
 
-        feed.toggle_category_filter("languages")
-        feed.wait_for_url(r"category=.*languages")
+        feed.toggle_category_filter("business")
+        feed.wait_for_url(r"category=.*business")
         feed.wait_until_gone(*_title(data_ai["title"]))
-        assert "Spanish conversation over lunch" in feed.card_titles()
+        feed.find_visible(*_title(business))
 
-        feed.toggle_category_filter("languages")  # off again
+        feed.toggle_category_filter("business")  # off again
         feed.toggle_category_filter("data-ai")
         feed.wait_for_url(r"category=.*data-ai")
         feed.find_visible(*_title(data_ai["title"]))
-        assert "Spanish conversation over lunch" not in feed.card_titles()
+        feed.wait_until_gone(*_title(business))
 
     def test_long_content_cannot_break_the_card(self, user_no_kvintet, scenario):
         """#173: the card is a teaser (KE1 rules); the details view carries the whole text."""
