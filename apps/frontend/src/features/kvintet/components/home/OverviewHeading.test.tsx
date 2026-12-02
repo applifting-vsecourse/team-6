@@ -1,9 +1,20 @@
 import { render, screen } from "@testing-library/react"
-import { describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it } from "vitest"
+
+import i18n from "@/i18n"
 
 import { OverviewHeading } from "@/features/kvintet/components/home/OverviewHeading"
 
 describe("OverviewHeading", () => {
+  afterEach(() => i18n.changeLanguage("en"))
+
+  it("addresses the person in the vocative in Czech", async () => {
+    await i18n.changeLanguage("cs")
+    render(<OverviewHeading firstName="Lenka" />)
+
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Ahoj, Lenko")
+  })
+
   it("greets the person by first name in the only h1", () => {
     render(<OverviewHeading firstName="Jana" />)
 

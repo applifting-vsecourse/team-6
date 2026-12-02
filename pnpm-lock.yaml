@@ -289,6 +289,9 @@ importers:
       cn:
         specifier: ^0.5.0
         version: 0.5.0
+      czech-vocative:
+        specifier: 2.1.0
+        version: 2.1.0
       i18next:
         specifier: ^26.5.2
         version: 26.5.2(typescript@5.9.3)
@@ -4128,6 +4131,9 @@ packages:
 
   csstype@3.2.3:
     resolution: {integrity: sha512-z1HGKcYy2xA8AGQfwrn0PAy+PB7X/GSj3UVJW9qKyn43xWa+gl5nXmU4qqLMRzWVLFC8KusUX8T/0kCiOYpAIQ==}
+
+  czech-vocative@2.1.0:
+    resolution: {integrity: sha512-t/qxzJakRJa3RCs94MK+4oVIO3csYhG4vyqepXJvyQOiun34prqzOUBoSdiBIZaW4fRGjoSf7UwUN74Nje30DA==}
 
   d3-array@3.2.1:
     resolution: {integrity: sha512-gUY/qeHq/yNqqoCKNq4vtpFLdoCdvyNpWoC/KNjhGbhDuQpAM9sIQQKkXSNpXa9h5KySs/gzm7R88WkUutgwWQ==}
@@ -11295,6 +11301,8 @@ snapshots:
   css.escape@1.5.1: {}
 
   csstype@3.2.3: {}
+
+  czech-vocative@2.1.0: {}
 
   d3-array@3.2.1:
     dependencies:
