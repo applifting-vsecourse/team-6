@@ -171,7 +171,7 @@ function OverviewPage() {
   return (
     <>
       <Seo title={t("overview.title")} />
-      <div className="w-full bg-background text-foreground">
+      <div className="w-full text-foreground">
         <div className="mx-auto flex max-w-7xl flex-col gap-7 px-6 py-12 pb-22 md:px-16 lg:px-28">
           {/* Loading and error states keep the greeting, so the page does not jump when it loads. */}
           {(isInitialLoading || hasLoadError) && (
@@ -326,7 +326,7 @@ function OverviewPage() {
                         {t("overview.noKvintet.startYourOwnHint")}
                       </p>
                     </div>
-                    <div className="flex items-center gap-4">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                       <Button
                         variant="ghost"
                         asChild
