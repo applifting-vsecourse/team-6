@@ -30,7 +30,7 @@ export function LivePreviewPanel({ preview, isAboutInterests }: LivePreviewPanel
     >
       <h2
         id="live-preview-title"
-        className="font-mono text-meta tracking-meta text-muted-foreground uppercase"
+        className="font-mono text-meta font-medium tracking-meta text-muted-foreground uppercase"
       >
         {t("onboarding.preview.eyebrow")}
       </h2>
