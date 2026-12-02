@@ -148,6 +148,8 @@ describe("OnboardingFrame", () => {
       render(frame({ pill }))
 
       expect(screen.getByText("the pill").closest(".sticky")).toBeNull()
+      // The question lets go too, so it cannot cover the field being typed in.
+      expect(screen.getByRole("heading", { level: 1 }).closest(".sticky")).toBeNull()
       vi.unstubAllGlobals()
     })
 

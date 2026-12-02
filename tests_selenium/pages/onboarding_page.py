@@ -1,5 +1,9 @@
+import re
+
+from selenium.common.exceptions import NoSuchElementException, StaleElementReferenceException
 from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
 
 from ..helpers.i18n import t, xp
 from .base_page import BasePage
@@ -17,6 +21,9 @@ class OnboardingPage(BasePage):
     CATEGORY_BUTTONS = (By.CSS_SELECTOR, "main button[aria-pressed]")
     MAP = (By.CSS_SELECTOR, "[data-testid='location-map-container']")
     NOTE = (By.CSS_SELECTOR, "main textarea")
+    # The live preview (#192): a panel on a wide screen, a pill on a narrow one.
+    PANEL = (By.CSS_SELECTOR, "[data-testid='live-preview']")
+    PILL = (By.CSS_SELECTOR, "[data-testid='preview-pill']")
 
     @property
     def current_page(self):
@@ -72,8 +79,37 @@ class OnboardingPage(BasePage):
     def write_note(self, text):
         self.type(*self.NOTE, text)
 
+    # --- live preview -----------------------------------------------------
+
+    def wait_for_preview(self, key, preview=PANEL):
+        """Waits until the preview words its count with the translation `key`; returns the count."""
+
+        def worded(driver):
+            text = driver.find_element(By.CSS_SELECTOR, f"{preview[1]} [role=status]").text
+            digits = re.match(r"\s*(\d+)", text)
+            if not digits:
+                return None
+            count = int(digits.group(1))
+            return count if t(key, count=count) in text else None
+
+        return WebDriverWait(
+            self.driver, self.timeout, ignored_exceptions=(NoSuchElementException, StaleElementReferenceException)
+        ).until(worded, f"the preview never read '{key}'")
+
+    def see_them(self):
+        self.click(*_button_text(t("onboarding.preview.seeThem")))
+
+    # --- the whole wizard -------------------------------------------------
+
     def complete(self, note="Selenium note"):
         """Walks the whole wizard from the role page with minimal valid answers."""
+        self.walk_to_note()
+        if note:
+            self.write_note(note)
+        self.continue_()
+
+    def walk_to_note(self):
+        """From the role page to the last one, with minimal valid answers."""
         self.wait_for_page("role")
         self.pick_role()
         for page in ("teach", "learn", "interests", "summary", "days"):
@@ -87,9 +123,6 @@ class OnboardingPage(BasePage):
         self.continue_to("frequency")
         self.check_option(t("onboarding.frequency.weekly"))
         self.continue_to("note")
-        if note:
-            self.write_note(note)
-        self.continue_()
 
 
 def _button_text(text):

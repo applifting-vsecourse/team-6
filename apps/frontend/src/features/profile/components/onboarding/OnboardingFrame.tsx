@@ -88,6 +88,8 @@ export function OnboardingFrame({
   const isTyping = useIsKeyboardOpen()
   // Over the answers when it sticks, so each part carries its own background.
   const partClass = pill ? "bg-background" : undefined
+  // A short phone (320 x 568) has no room to spare around what sticks: the map must fit above it.
+  const tightClass = pill ? "[@media(max-height:36rem)]:pt-1" : undefined
 
   return (
     <form
@@ -99,7 +101,7 @@ export function OnboardingFrame({
       className={cn(
         "flex flex-col gap-5 md:gap-7",
         // As tall as the screen under the header, so the pill can sit at its bottom (Figma M3d).
-        pill && "min-h-[calc(100svh-4.75rem)] md:min-h-[calc(100svh-7rem)]",
+        pill && !isTyping && "min-h-[calc(100svh-4.75rem)] md:min-h-[calc(100svh-7rem)]",
       )}
     >
       <OnboardingProgress page={page} />
@@ -116,7 +118,14 @@ export function OnboardingFrame({
         passes behind, and the negative margin gives the padding back so nothing shifts. On a
         phone the stuck bubble keeps only the title, to cover as little of the answers as
         possible; a missing answer's red hint stays, as the bubble is the only place that says so. */}
-      <div className="sticky top-14 z-30 -my-2 flex items-start gap-3 bg-background py-2 md:top-16 md:gap-4.5">
+      <div
+        className={cn(
+          "top-14 z-30 -my-2 flex items-start gap-3 bg-background py-2 md:top-16 md:gap-4.5",
+          // With the pill under the answers the page scrolls further, and a stuck question would
+          // then sit on the field being typed in. Unsticking moves nothing: it keeps its place.
+          pill && isTyping ? "static" : "sticky",
+        )}
+      >
         <GuideAvatar
           seed={seed}
           expression={expression}
@@ -157,7 +166,13 @@ export function OnboardingFrame({
           pill && !isTyping && "sticky bottom-0",
         )}
       >
-        <div className={cn("flex flex-wrap items-center gap-3 pt-2 md:flex-nowrap", partClass)}>
+        <div
+          className={cn(
+            "flex flex-wrap items-center gap-3 pt-2 md:flex-nowrap",
+            partClass,
+            tightClass,
+          )}
+        >
           {onBack ? (
             <Button
               type="button"
@@ -189,7 +204,17 @@ export function OnboardingFrame({
             {isSaving ? t("common.saving") : continueLabel}
           </Button>
         </div>
-        {pill ? <div className={cn("mt-auto pt-3 pb-4", partClass)}>{pill}</div> : null}
+        {pill ? (
+          <div
+            className={cn(
+              "mt-auto pt-2 pb-4",
+              partClass,
+              "[@media(max-height:36rem)]:pt-1.5 [@media(max-height:36rem)]:pb-1.5",
+            )}
+          >
+            {pill}
+          </div>
+        ) : null}
       </div>
     </form>
   )

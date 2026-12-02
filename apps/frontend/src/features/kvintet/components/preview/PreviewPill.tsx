@@ -28,7 +28,7 @@ export function PreviewPill({ preview }: { preview: PreviewState }) {
   return (
     <div
       data-testid="preview-pill"
-      className="flex min-h-13 items-center justify-between gap-3 rounded-md border border-border bg-card px-4 py-2"
+      className="flex min-h-13 items-center justify-between gap-3 rounded-md border border-border bg-card px-4 py-1"
     >
       {preview.isError ? (
         <PreviewError preview={preview} />

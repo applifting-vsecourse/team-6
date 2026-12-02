@@ -253,6 +253,62 @@ class TestOnboardingOnPhone:
         page.continue_to("expectations")
 
 
+    def test_preview_pill_never_covers_the_buttons(self, phone, wizard):
+        """#192: Back / Continue and the pill under them stay on screen, however long the page."""
+        page = wizard
+
+        def check():
+            time.sleep(0.8)
+            pill = page.find_visible(*OnboardingPage.PILL)
+            submit = page.find(*OnboardingPage.SUBMIT)
+            mobile.assert_tappable(phone, submit, "Continue", reveal=False)
+            see = page.find_visible(By.CSS_SELECTOR, f"{OnboardingPage.PILL[1]} button")
+            mobile.assert_tappable(phone, see, "See them", reveal=False)
+            assert mobile.rect(phone, submit)["bottom"] <= mobile.rect(phone, pill)["top"]
+
+        check()
+        page.pick_role()
+        page.continue_to("teach")
+        page.continue_to("learn")
+        page.continue_to("interests")
+        # Many chosen chips make the page far longer than the screen.
+        for tag in ("coffee", "hiking", "board-games", "photography", "cycling", "music", "cooking", "travel"):
+            search = page.find_visible(By.CSS_SELECTOR, "main input[aria-label]")
+            search.send_keys(t(f"tags.{tag}"))
+            page.click(By.CSS_SELECTOR, f"main button[aria-label={xp(t('onboarding.tags.addTag', name=t(f'tags.{tag}')))}]")
+        mobile.blur(phone)
+        for position in ("0", "document.body.scrollHeight / 4"):
+            phone.execute_script(f"window.scrollTo(0, {position})")
+            check()
+        mobile.assert_no_horizontal_scroll(phone)
+
+    def test_preview_gets_out_of_the_way_of_the_keyboard(self, phone, wizard):
+        page = wizard
+        stuck = "return getComputedStyle(arguments[0].parentElement.parentElement).position"
+        pill = page.find_visible(*OnboardingPage.PILL)
+        assert phone.execute_script(stuck, pill) == "sticky"
+
+        search = page.find_visible(By.CSS_SELECTOR, "main input[aria-label]")
+        _typing_in(phone, search)
+        assert phone.execute_script(stuck, pill) != "sticky"
+        mobile.assert_tappable(phone, page.find(*OnboardingPage.SUBMIT), "Continue, with the keyboard open")
+
+        mobile.blur(phone)
+        assert phone.execute_script(stuck, pill) == "sticky"
+
+    def test_see_them_opens_a_sheet_and_returns_to_the_same_step(self, phone, wizard):
+        page = wizard
+        page.see_them()
+        sheet = _visible_dialog(phone)
+        time.sleep(0.6)  # the sheet slides in
+        assert 1 <= len(sheet.find_elements(By.TAG_NAME, "li")) <= 5
+        _sweep(phone, scope=sheet)
+
+        page.click(By.XPATH, f"{DIALOG}//button[normalize-space()={xp(t('common.close'))}]")
+        page.wait_until_gone(By.XPATH, DIALOG)
+        assert page.current_page == "role"
+
+
 # --- bottom sheets ----------------------------------------------------------------------------
 
 
