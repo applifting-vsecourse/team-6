@@ -126,7 +126,7 @@ export function KvintetBeginsPage() {
             asChild
             variant="outline"
           >
-            <Link to={ROUTES.overview}>{t("kvintet.begins.seeMembers")}</Link>
+            <Link to={ROUTES.kvintet}>{t("kvintet.begins.seeMembers")}</Link>
           </Button>
         </div>
       </div>
