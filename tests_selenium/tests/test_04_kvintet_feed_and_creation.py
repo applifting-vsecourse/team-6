@@ -5,7 +5,7 @@ from selenium.webdriver.common.by import By
 
 from ..helpers.i18n import t, xp
 from ..helpers.test_data import generate_random_proposal
-from ..pages.base_page import DIALOG
+from ..pages.base_page import DIALOG, button
 from ..pages.feed_page import FeedPage
 from ..pages.overview_page import OverviewPage
 
@@ -35,20 +35,25 @@ class TestFeed:
 
     def test_category_filter_narrows_the_feed(self, user_no_kvintet, scenario):
         """#51: filtering by category keeps the matching kvintets and is kept in the URL."""
+        # The feed lists only kvintets that match the user well enough (MATCH_THRESHOLD), so the
+        # other-category kvintet must be one the freshly seeded Lenka matches: this one scores
+        # well above the cut-off, while e.g. "Spanish conversation over lunch" falls below it.
+        business = "Negotiating your first client deal"
         _, data_ai, _ = scenario.forming_kvintet(1, prefix="py-filter-data")
         feed = FeedPage(user_no_kvintet).open().wait_loaded()
-        assert data_ai["title"] in feed.card_titles()
+        feed.find_visible(*_title(data_ai["title"]))
+        feed.find_visible(*_title(business))
 
-        feed.toggle_category_filter("languages")
-        feed.wait_for_url(r"category=.*languages")
+        feed.toggle_category_filter("business")
+        feed.wait_for_url(r"category=.*business")
         feed.wait_until_gone(*_title(data_ai["title"]))
-        assert "Spanish conversation over lunch" in feed.card_titles()
+        feed.find_visible(*_title(business))
 
-        feed.toggle_category_filter("languages")  # off again
+        feed.toggle_category_filter("business")  # off again
         feed.toggle_category_filter("data-ai")
         feed.wait_for_url(r"category=.*data-ai")
         feed.find_visible(*_title(data_ai["title"]))
-        assert "Spanish conversation over lunch" not in feed.card_titles()
+        feed.wait_until_gone(*_title(business))
 
     def test_long_content_cannot_break_the_card(self, user_no_kvintet, scenario):
         """#173: the card is a teaser (KE1 rules); the details view carries the whole text."""
@@ -75,6 +80,28 @@ class TestFeed:
         assert description in dialog.text, "the details show the whole description"
         feed.driver.switch_to.active_element.send_keys("\ue00c")  # Escape
         feed.wait_until_gone(By.XPATH, DIALOG)
+
+    def test_details_view_shows_member_tags_three_at_a_time(self, user_no_kvintet, scenario):
+        """#232: a tag row shows three tags, "+N" opens the rest, and Join stays on screen."""
+        _, api = scenario.user("py-tags")
+        api.set_teach_tags(5)
+        proposal = generate_random_proposal("py-tags")
+        api.create_kvintet(proposal["title"], proposal["description"], proposal["category_slugs"])
+
+        feed = FeedPage(user_no_kvintet).open().wait_loaded()
+        dialog = feed.open_details(proposal["title"])
+        rows = ".//ul[@aria-labelledby]/li[not(.//button)]"
+        assert len(dialog.find_elements(By.XPATH, rows)) == 3
+        show_all = t("kvintet.members.showAllTags", count=2, heading=t("kvintet.members.teaches"))
+        feed.click(By.XPATH, f"{DIALOG}//button[@aria-label={xp(show_all)}]")
+        feed.find_visible(By.XPATH, f"{DIALOG}//button[normalize-space()={xp(t('kvintet.description.showLess'))}]")
+        assert len(dialog.find_elements(By.XPATH, rows)) == 5
+
+        join = dialog.find_element(*button(t("kvintet.details.join"), scope="."))
+        bottom, height = feed.driver.execute_script(
+            "return [arguments[0].getBoundingClientRect().bottom, window.innerHeight]", join
+        )
+        assert bottom <= height, "Join is pinned inside the window"
 
     def test_search_narrows_the_feed_by_title_and_description(self, user_no_kvintet, scenario):
         """#173: the search box filters the loaded kvintets as you type."""

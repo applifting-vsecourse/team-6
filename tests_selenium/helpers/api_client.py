@@ -71,6 +71,12 @@ class ApiClient:
         resp.raise_for_status()
         return resp.json()
 
+    def set_teach_tags(self, count):
+        """Gives the profile the first `count` reference tags to teach."""
+        tags = self.session.get(self._url("/reference")).json()["tags"][:count]
+        resp = self.session.put(self._url("/me/profile"), json={"teachTagIds": [tag["id"] for tag in tags]})
+        resp.raise_for_status()
+
     def mark_tour_completed(self):
         resp = self.session.post(self._url("/me/profile/tour-completed"))
         resp.raise_for_status()

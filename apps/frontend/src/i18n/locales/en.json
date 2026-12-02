@@ -218,8 +218,6 @@
       "join": "Join this kvintet",
       "open": "Details",
       "seats": "{{filled}} / {{total}} seats",
-      "teaches": "Teaches",
-      "wantsToLearn": "Wants to learn",
       "whenWhere": "When and where",
       "whoIsIn": "Who is in",
       "whyFits": "Why it fits"
@@ -283,7 +281,9 @@
     "member": "Member",
     "members": {
       "interests": "Interests",
+      "noTopics": "No topics yet",
       "openSeat": "Open seat",
+      "showAllTags": "+{{count}}, show all: {{heading}}",
       "teaches": "Teaches",
       "wantsToLearn": "Wants to learn",
       "you": "(you)"
@@ -637,8 +637,6 @@
     },
     "noKvintet": {
       "empty": "No kvintets to join right now.",
-      "join": "Join",
-      "joining": "Joining…",
       "lead": "Pick a kvintet – these fit you best.",
       "leadAfterLeave": "Pick a new kvintet – these fit you best.",
       "leftNotice": "You left “{{title}}”",
