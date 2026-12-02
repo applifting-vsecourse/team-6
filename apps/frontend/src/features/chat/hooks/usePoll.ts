@@ -24,7 +24,7 @@ export function useCreatePoll(kvintetId: string) {
 }
 
 /** Ticks show at once; a failed request puts the previous state back. */
-export function useVotePoll(pollId: number, currentUserId: string | undefined) {
+export function useVotePoll(pollId: number, kvintetId: string, currentUserId: string | undefined) {
   const queryClient = useQueryClient()
   const key = chatKeys.poll(pollId)
 
@@ -54,8 +54,13 @@ export function useVotePoll(pollId: number, currentUserId: string | undefined) {
     onError: (_error, _optionIds, context) => {
       if (context?.previous) queryClient.setQueryData(key, context.previous)
     },
-    onSuccess: (poll) => queryClient.setQueryData(key, poll),
-    // A poll that closed with the last vote adds a SYSTEM line to the chat.
+    onSuccess: async (poll) => {
+      queryClient.setQueryData(key, poll)
+      // A poll that closed with the last vote adds a SYSTEM line to the chat.
+      if (poll.status === "CLOSED") {
+        await queryClient.invalidateQueries({ queryKey: chatKeys.messages(kvintetId) })
+      }
+    },
     onSettled: () => queryClient.invalidateQueries({ queryKey: key }),
   })
 }

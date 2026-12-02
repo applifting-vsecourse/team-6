@@ -3,6 +3,7 @@ import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react
 import { DayPicker, getDefaultClassNames, type DayButton } from "react-day-picker"
 
 import { Button, buttonVariants } from "@/components/ui/button"
+import { formatCalendarDate, formatMonthShort } from "@/lib/date"
 import { cn } from "@/lib/utils"
 
 function Calendar({
@@ -30,7 +31,7 @@ function Calendar({
       )}
       captionLayout={captionLayout}
       formatters={{
-        formatMonthDropdown: (date) => date.toLocaleString("default", { month: "short" }),
+        formatMonthDropdown: formatMonthShort,
         ...formatters,
       }}
       classNames={{
@@ -177,7 +178,7 @@ function CalendarDayButton({
       ref={ref}
       variant="ghost"
       size="icon"
-      data-day={day.date.toLocaleDateString()}
+      data-day={formatCalendarDate(day.date)}
       data-selected-single={
         modifiers.selected &&
         !modifiers.range_start &&

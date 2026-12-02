@@ -62,3 +62,8 @@ export function formatPollDay(date: string | number | Date) {
     month: "short",
   }).format(new Date(date))
 }
+
+// "Oct" / "říj"
+export function formatMonthShort(date: string | number | Date) {
+  return new Intl.DateTimeFormat(i18n.resolvedLanguage, { month: "short" }).format(new Date(date))
+}

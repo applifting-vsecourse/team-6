@@ -23,7 +23,7 @@ type PollMessageProps = {
 export function PollMessage({ pollId, kvintetId, currentUserId, members }: PollMessageProps) {
   const { t } = useTranslation()
   const { data: poll, isError } = usePoll(pollId)
-  const vote = useVotePoll(pollId, currentUserId)
+  const vote = useVotePoll(pollId, kvintetId, currentUserId)
   const close = useClosePoll(pollId, kvintetId)
 
   if (!poll) {
