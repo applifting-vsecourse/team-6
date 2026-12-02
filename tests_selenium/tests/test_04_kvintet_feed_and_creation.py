@@ -7,6 +7,7 @@ from ..helpers.i18n import t, xp
 from ..helpers.test_data import generate_random_proposal
 from ..pages.base_page import DIALOG
 from ..pages.feed_page import FeedPage
+from ..pages.kvintet_page import KvintetPage
 from ..pages.overview_page import OverviewPage
 
 
@@ -105,8 +106,7 @@ class TestFeed:
 
         overview = OverviewPage(driver)
         overview.wait_for_url(r"/overview")
-        overview.wait_for_heading(t("overview.forming.heading"))
-        assert proposal["title"] in overview.main_text()
+        overview.wait_for_hero(proposal["title"], "overview.hero.eyebrowForming")
         assert len(api.get_my_kvintet().json()["members"]) == 2
 
 
@@ -138,9 +138,12 @@ class TestStartKvintet:
 
         overview = OverviewPage(driver)
         overview.wait_for_url(r"/overview")
-        overview.wait_for_heading(t("overview.forming.heading"))
-        assert proposal["title"] in overview.main_text()
-        assert proposal["description"] in overview.main_text()
+        overview.wait_for_hero(proposal["title"], "overview.hero.eyebrowForming")
+
+        # Home is a teaser; the whole description is on the kvintet page.
+        kvintet_page = KvintetPage(driver).open()
+        kvintet_page.wait_for_heading(t("overview.forming.heading"))
+        assert proposal["description"] in kvintet_page.main_text()
 
         kvintet = fresh_user[1].get_my_kvintet().json()
         assert kvintet["status"] == "FORMING"

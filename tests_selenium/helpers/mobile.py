@@ -216,6 +216,8 @@ function kvControls(scope) {
     + "[role=checkbox], [role=radio], [role=tab], [role=menuitem]";
   return [...(scope || document.body).querySelectorAll(selector)].filter((el) => {
     if (el.closest("[aria-hidden=true], [inert]")) return false;
+    // Visually hidden on purpose (the swipe deck's Previous/Next, for keyboard and screen readers).
+    if (el.closest(".sr-only")) return false;
     const style = getComputedStyle(el);
     if (style.visibility === "hidden" || style.display === "none" || Number(style.opacity) === 0) return false;
     const r = el.getBoundingClientRect();
@@ -332,6 +334,24 @@ def swipe_down(driver, element, distance, steps=8):
         driver.execute_cdp_cmd(
             "Input.dispatchTouchEvent",
             {"type": "touchMove", "touchPoints": [{"x": x, "y": y + distance * i / steps}]},
+        )
+    driver.execute_cdp_cmd("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+
+
+def swipe_left(driver, element, distance, steps=8):
+    """A one-finger swipe to the left across the middle of `element` (real touch events, via CDP)."""
+    x, y = driver.execute_script(
+        # The middle of a tall card can be below the fold: start inside the visible part of it.
+        "const r = arguments[0].getBoundingClientRect();"
+        "const top = Math.max(r.top, 0) + 10, bottom = Math.min(r.bottom, window.innerHeight) - 10;"
+        "return [r.left + r.width * 0.85, (top + bottom) / 2]",
+        element,
+    )
+    driver.execute_cdp_cmd("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x, "y": y}]})
+    for i in range(1, steps + 1):
+        driver.execute_cdp_cmd(
+            "Input.dispatchTouchEvent",
+            {"type": "touchMove", "touchPoints": [{"x": x - distance * i / steps, "y": y}]},
         )
     driver.execute_cdp_cmd("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
 

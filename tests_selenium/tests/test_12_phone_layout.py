@@ -22,6 +22,7 @@ from ..helpers.test_data import FRONTEND_URL, generate_random_proposal, generate
 from ..pages.base_page import DIALOG, BasePage, button
 from ..pages.chat_page import ChatPage
 from ..pages.feed_page import FeedPage
+from ..pages.kvintet_page import KvintetPage
 from ..pages.onboarding_page import OnboardingPage
 from ..pages.overview_page import OverviewPage
 from ..pages.profile_page import ProfilePage
@@ -173,7 +174,7 @@ class TestSignedInScreens:
         _sweep(phone, scope=sheet)
         join = sheet.find_element(*button(t("kvintet.details.join"), scope="."))
         join.click()
-        OverviewPage(phone).wait_for_heading(t("overview.forming.heading"))
+        OverviewPage(phone).wait_for_hero(proposal["title"], "overview.hero.eyebrowForming")
         assert api.get_my_kvintet().json()["title"] == proposal["title"]
 
 
@@ -286,14 +287,14 @@ class TestBottomSheets:
 
         dialog.toggle_category(proposal["category_label"])  # tapped while the keyboard is still up
         phone.find_element(*dialog.SUBMIT).click()
-        OverviewPage(phone).wait_for_heading(t("overview.forming.heading"))
+        OverviewPage(phone).wait_for_hero(proposal["title"], "overview.hero.eyebrowForming")
         assert api.get_my_kvintet().json()["title"] == proposal["title"]
 
     def test_swipe_down_dismisses_a_sheet_and_a_short_swipe_does_not(self, phone, phone_login, scenario):
         """#113: drag a phone sheet down to dismiss it; a small drag snaps back."""
         _, _, people = scenario.forming_kvintet(2)
         phone_login(people[0][1])
-        overview = OverviewPage(phone).open()
+        overview = KvintetPage(phone).open()
         overview.wait_for_heading(t("overview.forming.heading"))
         overview.open_leave_dialog()
 
@@ -308,7 +309,7 @@ class TestBottomSheets:
     def test_leave_sheet_buttons_are_tappable(self, phone, phone_login, scenario):
         _, _, people = scenario.forming_kvintet(2)
         phone_login(people[0][1])
-        overview = OverviewPage(phone).open()
+        overview = KvintetPage(phone).open()
         overview.open_leave_dialog()
         _sweep(phone, scope=_visible_dialog(phone))
         overview.confirm_leave()
@@ -329,7 +330,7 @@ class TestKvintetScreensOnPhone:
     def test_forming_kvintet_screen(self, phone, phone_login, scenario):
         _, _, people = scenario.forming_kvintet(3)
         phone_login(people[0][1])
-        overview = OverviewPage(phone).open()
+        overview = KvintetPage(phone).open()
         overview.wait_for_text(t("overview.forming.canVoteTitle"))
         _sweep(phone)
 
@@ -342,8 +343,46 @@ class TestKvintetScreensOnPhone:
         vote.click()
         overview.wait_for_text(t("kvintet.vote.voted"))
 
+    def test_forming_home_teaser(self, phone, phone_login, scenario):
+        _, proposal, people = scenario.forming_kvintet(3, "py-phone-home-forming")
+        phone_login(people[0][1])
+        home = OverviewPage(phone).open()
+        home.wait_for_hero(proposal["title"], "overview.hero.eyebrowForming")
+        _sweep(phone)
+
+        cover = phone.find_element(By.CSS_SELECTOR, "main [data-cover]")
+        assert cover.rect["x"] >= 0 and cover.rect["x"] + cover.rect["width"] <= phone.execute_script("return window.innerWidth")
+
+    def test_home_swipe_deck(self, phone, phone_login, scenario):
+        """#170: without a kvintet Home is a deck: swipe or tap for the next one, details open a sheet."""
+        _, first, _ = scenario.forming_kvintet(1, "py-phone-deck-a")
+        scenario.forming_kvintet(1, "py-phone-deck-b")
+        _, api = scenario.user("py-phone-deck-me")
+        phone_login(api)
+        home = OverviewPage(phone).open()
+        total = len(api.session.get(api._url("/kvintets/feed")).json()["items"])
+
+        counter = By.XPATH, f"//main//p[@aria-live='polite']"
+        home.find_visible(*counter)
+        assert t("overview.deck.counter", current=1, total=total) == home.find_visible(*counter).text
+        _sweep(phone)
+
+        cover = phone.find_element(By.CSS_SELECTOR, "main article [data-cover]")
+        assert cover.rect["x"] >= 0 and cover.rect["x"] + cover.rect["width"] <= phone.execute_script("return window.innerWidth")
+
+        mobile.swipe_left(phone, phone.find_element(By.CSS_SELECTOR, "main article"), 200)
+        home.wait_for_text(t("overview.deck.counter", current=2, total=total))
+
+        title = phone.find_element(By.CSS_SELECTOR, "main article h2").text
+        home.open_details(title)
+        sheet = _visible_dialog(phone)
+        _sweep(phone, scope=sheet)
+        sheet.find_element(*button(t("kvintet.details.join"), scope=".")).click()
+        home.wait_for_hero(title, "overview.hero.eyebrowForming")
+        assert api.get_my_kvintet().json()["title"] == title
+
     def test_kvintet_begins_and_active_screens(self, phone, phone_login, scenario):
-        _, _, people = scenario.active_kvintet("py-phone-active")
+        _, proposal, people = scenario.active_kvintet("py-phone-active")
         phone_login(people[0][1])
 
         OverviewPage(phone).open().wait_for_url(r"/kvintet/begins")
@@ -352,8 +391,13 @@ class TestKvintetScreensOnPhone:
 
         api = people[0][1]
         api.session.post(api._url("/kvintets/mine/begins-seen"))
-        overview = OverviewPage(phone).open()
+        overview = KvintetPage(phone).open()
         overview.wait_for_heading(t("overview.active.heading"))
+        _sweep(phone)
+
+        # Home is the teaser of the same kvintet.
+        home = OverviewPage(phone).open()
+        home.wait_for_hero(proposal["title"], "overview.hero.eyebrowActive")
         _sweep(phone)
 
     def test_chat_composer_and_send_stay_above_the_keyboard(self, phone, phone_login, scenario):

@@ -15,6 +15,7 @@ from ..helpers.api_client import ApiClient
 from ..helpers.i18n import t
 from ..helpers.test_data import generate_random_user
 from ..pages.base_page import BasePage
+from ..pages.kvintet_page import KvintetPage
 from ..pages.overview_page import OverviewPage
 
 # The line #161 removed: "Neděle 23. listopadu" / "Sunday, November 23", in the page's language.
@@ -89,12 +90,12 @@ class TestHomeOnPhone:
         _assert_no_date_above_heading(phone)
 
     def test_members_are_listed_on_a_phone(self, mobile_driver, scenario):
-        """#148: on a phone, Home still shows who is in the kvintet."""
+        """#148: on a phone, the kvintet page still shows who is in the kvintet."""
         _, _, people = scenario.active_kvintet("py-home-members")
         api = people[0][1]
         api.session.post(api._url("/kvintets/mine/begins-seen"))
         inject_session(mobile_driver, api)
 
-        overview = OverviewPage(mobile_driver).open()
-        overview.wait_for_heading(t("overview.active.heading"))
-        overview.wait_for_text(people[1][0]["name"])
+        page = KvintetPage(mobile_driver).open()
+        page.wait_for_heading(t("overview.active.heading"))
+        page.wait_for_text(people[1][0]["name"])
