@@ -584,7 +584,7 @@
     },
     "alsoForYou": {
       "subtitle": "Your 2nd and 3rd best matches",
-      "title": "Also for you"
+      "title": "These suit you too"
     },
     "blocks": {
       "commonTime": "Common time",
@@ -739,7 +739,7 @@
     "topThree": {
       "feed": "Open the kvintet feed",
       "hint": "Want to see more? Browse every kvintet in the kvintet feed.",
-      "title": "Home shows your top 3 only"
+      "title": "But that's not all"
     }
   },
   "privacy": {

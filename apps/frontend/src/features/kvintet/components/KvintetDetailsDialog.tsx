@@ -29,6 +29,8 @@ type KvintetDetailsDialogProps = {
   onJoin: (kvintetId: string) => void
   /** Classes for the button that opens it. */
   triggerClassName?: string
+  /** "default" where the button is the main action of its block (the best match on Home). */
+  triggerVariant?: "default" | "outline"
   /** Text of the button that opens it; "View" unless the card says otherwise. */
   triggerLabel?: string
 }
@@ -57,6 +59,7 @@ export function KvintetDetailsDialog({
   onJoin,
   triggerClassName,
   triggerLabel,
+  triggerVariant = "outline",
 }: KvintetDetailsDialogProps) {
   const { t } = useTranslation()
   const label = useSlugLabel()
@@ -67,7 +70,7 @@ export function KvintetDetailsDialog({
     <Dialog>
       <DialogTrigger asChild>
         <Button
-          variant="outline"
+          variant={triggerVariant}
           data-details-trigger
           // Every card has one, so a screen reader needs the topic to tell them apart.
           aria-label={t("kvintet.viewNamed", { title: kvintet.title })}

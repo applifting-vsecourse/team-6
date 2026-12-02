@@ -1,4 +1,5 @@
-"""Home (/overview): its heading in every state (#161) and the members on a phone (#148).
+"""Home (/overview): its heading in every state (#161), the members on a phone (#148) and the
+best-match cards at the Figma sizes (#170).
 
 What Home shows for a forming or an active kvintet is covered with those features
 (test_05_proposal_voting_and_leaving, test_06_active_kvintet_and_chat).
@@ -99,3 +100,46 @@ class TestHomeOnPhone:
         page = KvintetPage(mobile_driver).open()
         page.wait_for_heading(t("overview.active.heading"))
         page.wait_for_text(people[1][0]["name"])
+
+
+# Figma H2 at 1440: a 1200 x 380 best match (picture 640 wide) over two 132 px cards with 200 px
+# covers. Only the best match's faces are animated (SVG) before anything is hovered.
+_CARDS_JS = """
+const box = e => e.getBoundingClientRect();
+const hero = document.querySelector("main section[aria-labelledby]");
+const heroCover = hero.querySelector("[data-cover]");
+const cards = [...document.querySelectorAll("main li")].filter(li => li.querySelector(":scope > [data-cover]"));
+const faces = (root, tag) => root.querySelectorAll(`[data-seat='member'] ${tag}`).length;
+return {
+  hero: box(hero).width, heroHeight: box(hero).height, heroCover: box(heroCover).width,
+  seats: heroCover.querySelectorAll("[data-seat='member']").length,
+  animated: faces(heroCover, "svg"),
+  cards: cards.map(li => ({width: box(li).width, height: box(li).height,
+    cover: box(li.querySelector("[data-cover]")).width, animated: faces(li, "svg"), still: faces(li, "img")})),
+};
+"""
+
+
+class TestHomeBestMatch:
+    def test_cards_have_the_figma_sizes_and_only_the_best_match_watches_the_pointer(self, user_no_kvintet):
+        drv = user_no_kvintet
+        drv.execute_cdp_cmd(
+            "Emulation.setDeviceMetricsOverride",
+            {"width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False},
+        )
+        page = BasePage(drv, timeout=15).open("/overview")
+        page.wait_for_text(t("overview.alsoForYou.title"))
+        page.find(By.CSS_SELECTOR, "main li [data-seat='member'] img")
+
+        home = drv.execute_script(_CARDS_JS)
+
+        assert abs(home["hero"] - 1200) <= 2, home
+        assert 378 <= home["heroHeight"] <= 392, home  # even with the seeded very long title
+        assert abs(home["heroCover"] - 640) <= 3, home
+        assert home["seats"] and home["animated"] == home["seats"], home
+        assert len(home["cards"]) == 2, home
+        for card in home["cards"]:
+            assert abs(card["width"] - 588) <= 2, home
+            assert 130 <= card["height"] <= 150, home
+            assert abs(card["cover"] - 200) <= 2, home
+            assert card["animated"] == 0 and card["still"] > 0, home

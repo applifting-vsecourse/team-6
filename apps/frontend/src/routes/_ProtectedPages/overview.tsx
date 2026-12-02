@@ -130,8 +130,9 @@ function OverviewPage() {
   return (
     <>
       <Seo title={t("overview.title")} />
-      <div className="w-full text-foreground">
-        <div className="mx-auto flex max-w-7xl flex-col gap-7 px-6 py-12 pb-22 md:px-16 lg:px-28">
+      {/* The same 1200 px column as the header (Figma H2 at 1440, M4 with 16 px on a phone). */}
+      <div className="w-full px-4 text-foreground">
+        <div className="mx-auto flex w-full max-w-300 flex-col gap-7 pt-5 pb-14 md:pt-12">
           {renderState()}
         </div>
       </div>

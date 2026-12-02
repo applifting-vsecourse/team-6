@@ -32,9 +32,10 @@ export function HomeHero({
   return (
     <section
       aria-labelledby={titleId}
-      className="grid min-w-0 overflow-hidden rounded-lg border border-border bg-card md:grid-cols-2"
+      // Figma: 1200 x 380, the text 560 wide and the picture 640.
+      className="grid min-w-0 overflow-hidden rounded-lg border border-border bg-card md:min-h-95 md:grid-cols-[minmax(0,7fr)_minmax(0,8fr)]"
     >
-      <div className="order-2 flex min-w-0 flex-col justify-center gap-3.5 p-5 md:order-1 md:p-9">
+      <div className="order-2 flex min-w-0 flex-col justify-center gap-3 p-5 md:order-1 md:px-9 md:py-8">
         <p
           className={cn(
             "font-mono text-meta font-medium tracking-meta uppercase",
@@ -45,7 +46,7 @@ export function HomeHero({
         </p>
         <h2
           id={titleId}
-          className="text-h1-mobile font-semibold wrap-anywhere text-foreground md:text-heading"
+          className="line-clamp-2 text-h1-mobile font-semibold wrap-anywhere text-foreground md:text-h1"
         >
           {title}
         </h2>

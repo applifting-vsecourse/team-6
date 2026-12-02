@@ -19,44 +19,47 @@ export function AlsoForYou({ items, joiningId, onJoin }: AlsoForYouProps) {
   const { t } = useTranslation()
 
   return (
-    <section className="flex flex-col gap-4">
+    <section className="flex flex-col gap-7">
       <div className="flex flex-col gap-0.5">
         <h2 className="text-h2 font-semibold text-foreground">{t("overview.alsoForYou.title")}</h2>
         <p className="text-small text-muted-foreground">{t("overview.alsoForYou.subtitle")}</p>
       </div>
-      <ul className="grid gap-4 xl:grid-cols-2">
+      <ul className="grid gap-6 xl:grid-cols-2">
         {items.map((kvintet) => (
+          // Figma: 132 px tall with a 200 px cover; taller only if the text needs it.
           <li
             key={kvintet.id}
-            className="flex min-w-0 overflow-hidden rounded-lg border border-border bg-card"
+            className="flex min-h-33 min-w-0 overflow-hidden rounded-lg border border-border bg-card"
           >
             <FeedKvintetCover
               kvintet={kvintet}
               motion="hover"
-              className="hidden w-40 shrink-0 sm:block md:w-48"
+              className="hidden w-50 shrink-0 sm:block"
             />
-            <div className="flex min-w-0 flex-1 items-center gap-3 p-4">
-              <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <h3 className="line-clamp-2 text-h3 font-semibold wrap-anywhere text-foreground">
-                  {kvintet.title}
-                </h3>
+            <div className="flex min-w-0 flex-1 items-center gap-4 px-4.5 py-3.5">
+              <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                <div className="flex items-center gap-3">
+                  <h3 className="line-clamp-2 min-w-0 flex-1 text-h3 font-semibold wrap-anywhere text-foreground">
+                    {kvintet.title}
+                  </h3>
+                  <span className="shrink-0 font-mono text-meta tracking-meta text-muted-foreground">
+                    {t("kvintet.seatCount", {
+                      filled: formatNumber(kvintet.members.length),
+                      total: formatNumber(kvintet.capacity),
+                    })}
+                  </span>
+                </div>
                 <p className="truncate text-small text-muted-foreground">
                   {formatSharedPreferences(kvintet, t)}
                 </p>
               </div>
-              <span className="shrink-0 font-mono text-meta tracking-meta text-muted-foreground">
-                {t("kvintet.seatCount", {
-                  filled: formatNumber(kvintet.members.length),
-                  total: formatNumber(kvintet.capacity),
-                })}
-              </span>
               <KvintetDetailsDialog
                 kvintet={kvintet}
                 isJoining={joiningId === kvintet.id}
                 isDisabled={Boolean(joiningId)}
                 onJoin={onJoin}
                 triggerLabel={t("kvintet.details.open")}
-                triggerClassName="shrink-0"
+                triggerClassName="h-10.5 shrink-0"
               />
             </div>
           </li>

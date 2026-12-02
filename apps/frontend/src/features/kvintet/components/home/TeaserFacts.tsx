@@ -14,7 +14,7 @@ export function WhoIsIn({ kvintet }: { kvintet: FeedKvintet }) {
     .join(" · ")
 
   return (
-    <div className="flex min-w-0 flex-col gap-1.5 border-t border-border pt-3">
+    <div className="flex min-w-0 flex-col gap-1 border-t border-border pt-2.5">
       <p className="font-mono text-meta tracking-meta text-muted-foreground uppercase">
         {t("kvintet.details.whoIsIn")}
       </p>
@@ -30,8 +30,8 @@ export function WhoIsIn({ kvintet }: { kvintet: FeedKvintet }) {
   )
 }
 
-/** Why a kvintet suits you, as the chips of Figma H2 (every reason the server sent). */
-export function ReasonChips({ kvintet }: { kvintet: FeedKvintet }) {
+/** Why a kvintet suits you, as the chips of Figma H2; the first `max` of them, strongest first. */
+export function ReasonChips({ kvintet, max }: { kvintet: FeedKvintet; max?: number }) {
   const { t } = useTranslation()
   const label = useSlugLabel()
   if (kvintet.reasons.length === 0) return null
@@ -41,7 +41,7 @@ export function ReasonChips({ kvintet }: { kvintet: FeedKvintet }) {
       aria-label={t("kvintet.reasons.label")}
       className="flex flex-wrap gap-2"
     >
-      {kvintet.reasons.map((reason) => {
+      {kvintet.reasons.slice(0, max).map((reason) => {
         const text = describeReason(reason, t, label)
         return (
           <li

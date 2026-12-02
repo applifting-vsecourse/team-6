@@ -15,7 +15,7 @@ The app has **two themes: light and dark**, switched in the header (`ThemeSwitch
 - **Never hardcode a colour.** No `#hex`, no `bg-blue-500`, no `rgb()`. Use the semantic classes only: `bg-background`, `text-foreground`, `text-muted-foreground`, `bg-card`, `bg-primary`, `bg-secondary`, `border-border`, `bg-destructive`.
 - **`primary` is for actions, not decoration.** One primary button per view. Everything else is `outline`, `ghost` or a plain link.
 - **`destructive` only for destructive actions and errors.** Never for emphasis.
-- **`accent` is a hover/active surface, not a brand colour.** It tints menu items and ghost buttons on hover, so it must stay quiet. The brand colour is `primary`.
+- **`accent` is a hover/active surface, not a brand colour.** It tints menu items and outline and ghost buttons on hover, so it must stay quiet, but still show on both `background` and `card`. Every enabled button shows the pointer cursor (a base rule in `global.css`); do not add `cursor-pointer` to buttons. The brand colour is `primary`.
 - Text has three levels: `text-foreground` (ink-900: headings, labels, input values), `text-body` (ink-700: running copy) and `text-muted-foreground` (ink-500: hints, captions, meta). There is no fourth level.
 - `background` is the paper colour of every page; `secondary`/`muted` (paper-100) is the only other surface tone.
 
@@ -80,7 +80,7 @@ Kvintet shows no photos, so every person is represented by a generated avatar fr
   The ring on home is 76–80 px per seat; size it from the container, not per seat.
 
 - **Animate wherever it is affordable, and follow the mouse.** A blobatar that looks back at you is the point of the app, so give every avatar the eyes-follow-the-cursor motion unless the cost below rules it out. A static blobatar is one `<img>`; an animated one is ~12 SVG nodes, and every animated avatar runs its own gaze driver (its own `pointermove`, `scroll` and `resize` listeners and a frame loop). That is cheap for a handful and wasteful for dozens, so there are two modes, plus one special case:
-  - **`always`** (`GazeBlobatar`, `animate="always"`) for one large avatar or one group of five: sign-up preview, profile header, the ring on home and "kvintet begins". Keep it to about ten on screen at once.
+  - **`always`** (`GazeBlobatar`, `animate="always"`) for one large avatar or one group of five: sign-up preview, profile header, the ring on home, the best-match cover on Home and "kvintet begins". Keep it to about ten on screen at once.
   - **`hover`** for everything that comes in a list: chat messages, feed and "who's here" rows, kvintet cards. It is a static `Blobatar` that becomes animated only while the mouse is over it, so a list of any length costs one driver at a time. Never `always` in a list.
   - **Nav bar:** the one avatar that is always on screen is a single `GazeBlobatar` with `animate="hover"` (it idles only while hovered) and a larger `travel`.
   - Both switch themselves off for `prefers-reduced-motion` and on touch. The ~10 and "a list" thresholds are judgement, not measurements: if a profile of a real screen shows jank, move that screen from `always` to `hover`, and write the screen here.

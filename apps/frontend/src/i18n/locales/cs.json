@@ -596,7 +596,7 @@
     },
     "alsoForYou": {
       "subtitle": "Tvá 2. a 3. nejlepší shoda",
-      "title": "Hodí se ti i tyhle"
+      "title": "Tyto se k tobě hodí také"
     },
     "blocks": {
       "commonTime": "Společný čas",
@@ -759,7 +759,7 @@
     "topThree": {
       "feed": "Otevřít feed kvintetů",
       "hint": "Chceš vidět víc? Projdi všechny kvintety ve feedu kvintetů.",
-      "title": "Domů se vejdou jen první tři"
+      "title": "To ale není vše"
     }
   },
   "privacy": {

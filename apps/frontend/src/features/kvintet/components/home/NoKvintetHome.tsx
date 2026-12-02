@@ -21,7 +21,6 @@ import { KvintetDetailsDialog } from "@/features/kvintet/components/KvintetDetai
 import { StartKvintetDialog } from "@/features/kvintet/components/StartKvintetDialog"
 import { useJoinKvintet } from "@/features/kvintet/hooks/useJoinKvintet"
 import { useLeftKvintet } from "@/features/kvintet/hooks/useLeftKvintet"
-import { formatSharedPreferences } from "@/features/kvintet/lib/formatPreferences"
 
 type NoKvintetHomeProps = {
   firstName?: string
@@ -124,25 +123,28 @@ export function NoKvintetHome({ firstName, ownSeed }: NoKvintetHomeProps) {
               isDisabled={Boolean(joiningId)}
               onJoin={handleJoin}
               triggerLabel={t("kvintet.details.open")}
-              triggerClassName="max-sm:w-full"
+              triggerVariant="default"
+              triggerClassName="h-10.5 max-sm:w-full"
             />
           }
           media={
             <FeedKvintetCover
               kvintet={best}
-              motion="hover"
-              className="h-52 w-full md:h-full md:min-h-72"
+              // The one large group on the page: its eyes follow the pointer all the time.
+              motion="always"
+              className="h-52 w-full md:h-full"
             />
           }
         >
-          <p className="line-clamp-3 text-compact wrap-anywhere text-muted-foreground">
+          <p className="line-clamp-2 text-compact wrap-anywhere text-muted-foreground">
             {best.description}
           </p>
-          <ReasonChips kvintet={best} />
+          {/* Figma H2 has one row of two chips and no availability line; the details view has all. */}
+          <ReasonChips
+            kvintet={best}
+            max={2}
+          />
           <WhoIsIn kvintet={best} />
-          <p className="truncate text-small text-muted-foreground">
-            {formatSharedPreferences(best, t)}
-          </p>
         </HomeHero>
       ) : (
         <p className="text-compact text-muted-foreground">{t("overview.noKvintet.empty")}</p>
@@ -159,12 +161,10 @@ export function NoKvintetHome({ firstName, ownSeed }: NoKvintetHomeProps) {
       {hasDeck ? null : (
         <div className="flex flex-col items-start justify-between gap-4 border-t border-border pt-5 sm:flex-row sm:items-center">
           <div className="flex flex-col gap-0.5">
-            <p className="text-compact font-medium text-foreground">
-              {t("overview.topThree.title")}
-            </p>
+            <p className="text-h3 font-semibold text-foreground">{t("overview.topThree.title")}</p>
             <p className="text-small text-muted-foreground">{t("overview.topThree.hint")}</p>
           </div>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <div className="flex flex-wrap items-center gap-3">
             <Button
               variant="ghost"
               onClick={() => setIsStartOpen(true)}

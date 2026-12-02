@@ -120,10 +120,10 @@ describe("NoKvintetHome on a desktop", () => {
     })
   })
 
-  it("lists the 2nd and 3rd best under 'Also for you', each with Details", async () => {
+  it("lists the 2nd and 3rd best under 'These suit you too', each with Details", async () => {
     renderHome()
 
-    const section = (await screen.findByRole("heading", { name: "Also for you" })).closest(
+    const section = (await screen.findByRole("heading", { name: "These suit you too" })).closest(
       "section",
     )!
     expect(within(section).getByText("Your 2nd and 3rd best matches")).toBeInTheDocument()
@@ -135,12 +135,12 @@ describe("NoKvintetHome on a desktop", () => {
     expect(within(section).getAllByRole("button", { name: /^View / })).toHaveLength(2)
   })
 
-  it("leaves 'Also for you' out when there is only one kvintet", async () => {
+  it("leaves 'These suit you too' out when there is only one kvintet", async () => {
     feed = { items: three.slice(0, 1), fallback: false }
     renderHome()
 
     await screen.findByRole("region", { name: "AI at work" })
-    expect(screen.queryByRole("heading", { name: "Also for you" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("heading", { name: "These suit you too" })).not.toBeInTheDocument()
     expect(screen.getByRole("link", { name: "Open the kvintet feed" })).toBeInTheDocument()
   })
 
@@ -167,7 +167,7 @@ describe("NoKvintetHome on a desktop", () => {
   it("explains that Home shows the top three only", async () => {
     renderHome()
 
-    expect(await screen.findByText("Home shows your top 3 only")).toBeInTheDocument()
+    expect(await screen.findByText("But that's not all")).toBeInTheDocument()
     expect(
       screen.getByText("Want to see more? Browse every kvintet in the kvintet feed."),
     ).toBeInTheDocument()
@@ -196,7 +196,7 @@ describe("NoKvintetHome on a phone", () => {
 
     expect(await screen.findByText("1 OF 3")).toBeInTheDocument()
     expect(screen.getByText("Swipe through the kvintets that fit you.")).toBeInTheDocument()
-    expect(screen.queryByRole("heading", { name: "Also for you" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("heading", { name: "These suit you too" })).not.toBeInTheDocument()
     expect(screen.queryByText("BEST MATCH FOR YOU")).not.toBeInTheDocument()
   })
 

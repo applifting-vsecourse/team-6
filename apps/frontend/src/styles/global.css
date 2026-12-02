@@ -146,7 +146,8 @@
   --muted: #eef1f7;
   --muted-foreground: #5b6582;
   /* surface-2: hover and active surface, not a brand colour */
-  --accent: #eef1f7;
+  /* darker than `secondary`: a hover must show on `background` (#eef0fa) as well as on `card` */
+  --accent: #e2e6f3;
   --accent-foreground: #10172a;
   /* danger */
   --destructive: #c93b3b;
@@ -239,6 +240,11 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
+  }
+  /* Tailwind's preflight leaves buttons with the arrow; links already show the hand. */
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
   }
   body {
     @apply bg-background text-body antialiased;
