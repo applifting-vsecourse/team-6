@@ -19,6 +19,16 @@ class TestFeed:
             assert "/ 5" in card.text, f"seat count missing on card: {card.text!r}"
             assert t("kvintet.join") in card.text
 
+    def test_cards_show_the_cover_of_their_first_category(self, user_no_kvintet, scenario):
+        """#171: the cover scene is named after the first category and shows five seats."""
+        _, proposal, _ = scenario.forming_kvintet(2, prefix="py-cover")
+        feed = FeedPage(user_no_kvintet).open().wait_loaded()
+        cover = feed.card(proposal["title"]).find_element(By.CSS_SELECTOR, "[data-cover]")
+        assert cover.get_attribute("data-cover") == proposal["category_slugs"][0]
+        feed.find_visible(By.CSS_SELECTOR, "[data-cover] [data-seat]")  # drawn once it is measured
+        assert len(cover.find_elements(By.CSS_SELECTOR, "[data-seat]")) == 5
+        assert len(cover.find_elements(By.CSS_SELECTOR, "[data-seat='member']")) == 2
+
     def test_active_kvintets_are_not_in_the_feed(self, user_no_kvintet):
         feed = FeedPage(user_no_kvintet).open().wait_loaded()
         assert "Frontend craft circle" not in feed.card_titles()

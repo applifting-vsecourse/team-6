@@ -10,6 +10,8 @@ const feedKvintetSchema = z.object({
   title: z.string(),
   description: z.string(),
   categories: z.array(z.string()),
+  // Category slug that names the cover scene: the first category.
+  cover: z.string(),
   capacity: z.number(),
   memberCount: z.number(),
   // Set only when every member picked the same value.

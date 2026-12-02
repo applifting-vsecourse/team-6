@@ -12,6 +12,7 @@ import {
 import { KVINTET_STARTED } from '@/modules/chat/domain/message';
 import {
   CommonPreferences,
+  coverOf,
   FEED_SNAPSHOTS_KEPT,
   FeedSnapshotItem,
   JoinOutcome,
@@ -377,6 +378,10 @@ export class KvintetRepository {
       include: {
         kvintet: {
           include: {
+            categories: {
+              orderBy: { category: { sortOrder: 'asc' } },
+              select: { category: { select: { slug: true } } },
+            },
             members: {
               include: {
                 user: {
@@ -516,6 +521,7 @@ export class KvintetRepository {
       id: kvintet.id,
       title: kvintet.title,
       description: kvintet.description,
+      cover: coverOf(kvintet.categories.map(({ category }) => category.slug)),
       status: kvintet.status,
       createdAt: kvintet.createdAt,
       activatedAt: kvintet.activatedAt,
