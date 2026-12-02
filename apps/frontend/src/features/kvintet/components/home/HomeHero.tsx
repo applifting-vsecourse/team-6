@@ -6,6 +6,10 @@ type HomeHeroProps = {
   eyebrow: string
   isEyebrowDestructive?: boolean
   title: string
+  /** `h1` where the hero is the page's own heading. */
+  titleAs?: "h1" | "h2"
+  /** Another size or line clamp than Home's. */
+  titleClassName?: string
   /** Text under the title (chips, a sentence, a list). */
   children?: ReactNode
   /** Buttons and links; the first one is the main action. */
@@ -23,6 +27,8 @@ export function HomeHero({
   eyebrow,
   isEyebrowDestructive = false,
   title,
+  titleAs: Title = "h2",
+  titleClassName,
   children,
   actions,
   media,
@@ -44,12 +50,15 @@ export function HomeHero({
         >
           {eyebrow}
         </p>
-        <h2
+        <Title
           id={titleId}
-          className="line-clamp-2 text-h1-mobile font-semibold wrap-anywhere text-foreground md:text-h1"
+          className={cn(
+            "line-clamp-2 text-h1-mobile font-semibold wrap-anywhere text-foreground md:text-h1",
+            titleClassName,
+          )}
         >
           {title}
-        </h2>
+        </Title>
         {children}
         {actions ? <div className="flex flex-wrap items-center gap-3 pt-1">{actions}</div> : null}
       </div>

@@ -1,14 +1,15 @@
 import type { ComponentType, ReactNode } from "react"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import type * as ReactRouter from "@tanstack/react-router"
-import { render, screen, waitFor } from "@testing-library/react"
+import { render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { HTTPError } from "ky"
 import { toast } from "sonner"
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { api } from "@/lib/api-client"
 import { Route } from "@/routes/_ProtectedPages/kvintet.index"
+import { stubMatchMedia } from "@/test/matchMedia"
 
 import type { KvintetDetails } from "@/features/kvintet/api/kvintetApi"
 import type { FeedKvintet } from "@/features/kvintet/api/kvintetFeedQueryOptions"
@@ -95,6 +96,9 @@ const defaultProfile = {
 
 const KvintetPage = Route.options.component as ComponentType
 
+const TITLE = "AI at work – what really works"
+const findPage = () => screen.findByRole("heading", { level: 1, name: TITLE })
+
 const renderWithClient = (ui: ReactNode, client?: QueryClient) => {
   const queryClient =
     client ??
@@ -127,6 +131,8 @@ describe("KvintetPage - forming and active kvintet, voting, leaving, chat", () =
 
   beforeEach(() => {
     vi.clearAllMocks()
+    // Desktop unless a test says otherwise.
+    stubMatchMedia(true)
     // jsdom has no layout: give the cover a size so it draws its seats.
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
       width: 320,
@@ -193,6 +199,11 @@ describe("KvintetPage - forming and active kvintet, voting, leaving, chat", () =
       myKvintetData = null
       return createResponseMock({ success: true }) as never
     })
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
   })
 
   describe("State 3: Forming Kvintet", () => {
@@ -267,9 +278,7 @@ describe("KvintetPage - forming and active kvintet, voting, leaving, chat", () =
 
       renderWithClient(<KvintetPage />)
 
-      expect(
-        await screen.findByRole("heading", { name: /Your kvintet is forming/i }),
-      ).toBeInTheDocument()
+      expect(await findPage()).toBeInTheDocument()
       expect(screen.getByText("Prompts that actually help with everyday work.")).toBeInTheDocument()
       expect(screen.getByText(/3 OF 4 WANT TO START/i)).toBeInTheDocument()
 
@@ -295,15 +304,12 @@ describe("KvintetPage - forming and active kvintet, voting, leaving, chat", () =
       }
 
       renderWithClient(<KvintetPage />)
-      await screen.findByRole("heading", { name: /Your kvintet is forming/i })
+      await findPage()
 
-      expect(screen.getByText("Times that suit everyone:").parentElement).toHaveTextContent(
-        "Times that suit everyone: evenings · weekdays · every week",
+      expect(screen.getByTestId("common-time-summary")).toHaveTextContent(
+        "evenings · weekdays · every week",
       )
-      expect(screen.getByText("Teaches").parentElement).toHaveTextContent(/Teaches\s*react/i)
-      expect(screen.getByText("Wants to learn").parentElement).toHaveTextContent(
-        /Wants to learn\s*python/i,
-      )
+      expect(screen.getByText(/teaches react · wants python/i)).toBeInTheDocument()
     })
 
     it("names only you on hover while the kvintet forms, never the others", async () => {
@@ -313,7 +319,7 @@ describe("KvintetPage - forming and active kvintet, voting, leaving, chat", () =
       }
 
       const { container } = renderWithClient(<KvintetPage />)
-      await screen.findByRole("heading", { name: /Your kvintet is forming/i })
+      await findPage()
 
       const seats = container.querySelectorAll('[data-seat="member"]')
       expect(seats[1]?.querySelector("[tabindex]")).toBeNull()
@@ -329,7 +335,7 @@ describe("KvintetPage - forming and active kvintet, voting, leaving, chat", () =
       myKvintetData = formingKvintet
 
       const { container } = renderWithClient(<KvintetPage />)
-      await screen.findByRole("heading", { name: /Your kvintet is forming/i })
+      await findPage()
 
       const ring = [...container.querySelectorAll('[data-seat="member"]')]
       const greyMembers = ring.filter((seat) => /ced4de/i.test(seat.innerHTML))
@@ -343,6 +349,15 @@ describe("KvintetPage - forming and active kvintet, voting, leaving, chat", () =
       myKvintetData = {
         ...formingKvintet,
         members: formingKvintet.members.slice(0, 2),
+        commonPreferences: {
+          city: null,
+          meetingFrequency: "WEEKLY",
+          weekdays: true,
+          weekends: false,
+          mornings: false,
+          afternoons: false,
+          evenings: true,
+        },
         voteStatus: {
           canVote: false,
           userHasVoted: false,
@@ -357,7 +372,14 @@ describe("KvintetPage - forming and active kvintet, voting, leaving, chat", () =
       expect(
         await screen.findByRole("heading", { name: "Waiting for more people" }),
       ).toBeInTheDocument()
-      expect(screen.getByText("With three people, you can vote to start.")).toBeInTheDocument()
+      expect(
+        screen.getByText("At three you can vote to start. You'll see it here."),
+      ).toBeInTheDocument()
+      expect(screen.getByRole("progressbar", { name: "Voting opens at 3 people" })).toHaveAttribute(
+        "aria-valuenow",
+        "2",
+      )
+      expect(screen.getByText("for the 2 of you so far")).toBeInTheDocument()
       expect(screen.queryByRole("button", { name: "Start now" })).not.toBeInTheDocument()
     })
 
@@ -376,17 +398,51 @@ describe("KvintetPage - forming and active kvintet, voting, leaving, chat", () =
       expect(screen.queryByRole("button", { name: "Start now" })).not.toBeInTheDocument()
     })
 
-    it("shows who is here on every screen size while forming (#145)", async () => {
+    it("asks about a fifth person when one seat is left", async () => {
       myKvintetData = formingKvintet
 
       renderWithClient(<KvintetPage />)
 
-      // jsdom applies no CSS, so assert the card carries no `hidden` utility.
-      const card = (await screen.findByRole("heading", { name: "Who's here" })).closest(
-        "div.rounded-lg",
+      expect(
+        await screen.findByRole("heading", { name: "Start now or wait for a fifth?" }),
+      ).toBeInTheDocument()
+      expect(
+        screen.getByRole("progressbar", { name: "3 of 4 have voted to start" }),
+      ).toHaveAttribute("aria-valuenow", "3")
+    })
+
+    it("splits the page into Overview and Members tabs on a phone (#146)", async () => {
+      stubMatchMedia(false)
+      myKvintetData = formingKvintet
+
+      renderWithClient(<KvintetPage />)
+
+      expect(await screen.findByRole("tab", { name: "Overview" })).toHaveAttribute(
+        "aria-selected",
+        "true",
       )
-      expect(card).not.toHaveClass("hidden")
-      expect(card).not.toHaveClass("md:flex")
+      expect(screen.getByRole("button", { name: "Start now" })).toBeInTheDocument()
+      expect(screen.queryByRole("heading", { name: "Who's here" })).not.toBeInTheDocument()
+
+      await userEvent.click(screen.getByRole("tab", { name: "Members (4)" }))
+
+      expect(screen.getByRole("heading", { name: "Who's here" })).toBeInTheDocument()
+      expect(screen.queryByRole("button", { name: "Start now" })).not.toBeInTheDocument()
+      // Leaving stays reachable from both tabs.
+      expect(screen.getByRole("button", { name: "Leave kvintet" })).toBeInTheDocument()
+    })
+
+    it("does not say the others carry on when you are the only member", async () => {
+      myKvintetData = {
+        ...formingKvintet,
+        members: formingKvintet.members.slice(0, 1),
+        voteStatus: { canVote: false, userHasVoted: false, votedCount: 0, totalCount: 1 },
+      }
+
+      renderWithClient(<KvintetPage />)
+      await findPage()
+
+      expect(screen.queryByText("The others carry on without you.")).not.toBeInTheDocument()
     })
 
     it("leaves the kvintet, remembers its title for Home and goes there", async () => {
@@ -395,10 +451,8 @@ describe("KvintetPage - forming and active kvintet, voting, leaving, chat", () =
       const { queryClient } = renderWithClient(<KvintetPage />)
 
       await userEvent.click(await screen.findByRole("button", { name: "Leave kvintet" }))
-      expect(
-        await screen.findByRole("heading", { name: "Are you sure you want to leave?" }),
-      ).toBeInTheDocument()
-      await userEvent.click(screen.getByRole("button", { name: "Leave" }))
+      const dialog = await screen.findByRole("dialog", { name: "Leave the kvintet?" })
+      await userEvent.click(within(dialog).getByRole("button", { name: "Leave kvintet" }))
 
       await waitFor(() => {
         expect(api.delete).toHaveBeenCalledWith("kvintets/mine/membership")
@@ -469,10 +523,12 @@ describe("KvintetPage - forming and active kvintet, voting, leaving, chat", () =
 
       renderWithClient(<KvintetPage />)
 
-      expect(await screen.findByRole("heading", { name: "Your kvintet" })).toBeInTheDocument()
+      expect(await findPage()).toBeInTheDocument()
+      expect(screen.getByText("2 people · since October 22")).toBeInTheDocument()
       expect(screen.getByText("Prompts that actually help with everyday work.")).toBeInTheDocument()
       expect(await screen.findByText("Looking forward to our first meeting!")).toBeInTheDocument()
       expect(screen.getAllByText("Petr").length).toBeGreaterThanOrEqual(1)
+      expect(screen.getByText(/^Last message · /)).toBeInTheDocument()
 
       const chatLink = screen.getByRole("link", { name: "Open chat" })
       expect(chatLink).toHaveAttribute("href", "/kvintet/messages")
@@ -519,22 +575,19 @@ describe("KvintetPage - forming and active kvintet, voting, leaving, chat", () =
       renderWithClient(<KvintetPage />)
 
       expect(await screen.findByRole("heading", { name: "Members" })).toBeInTheDocument()
-      expect(screen.getByText("Times that suit everyone:").parentElement).toHaveTextContent(
-        "Times that suit everyone: evenings · weekdays · every week",
+      expect(screen.getByTestId("common-time-summary")).toHaveTextContent(
+        "evenings · weekdays · every week",
       )
-      expect(screen.getByText("Teaches").parentElement).toHaveTextContent(/Teaches\s*react/i)
-      expect(screen.getByText("Wants to learn").parentElement).toHaveTextContent(
-        /Wants to learn\s*python/i,
-      )
+      expect(screen.getByText(/teaches react · wants python/i)).toBeInTheDocument()
     })
 
-    it("names each member's blobatar on hover and shows their role next to the name", async () => {
+    it("names each member's blobatar on hover and shows their role under the name", async () => {
       myKvintetData = activeKvintet
 
       const { container } = renderWithClient(<KvintetPage />)
       await screen.findByRole("heading", { name: "Members" })
 
-      expect(screen.getByText(/· Designer/)).toBeInTheDocument()
+      expect(screen.getByText("Designer")).toBeInTheDocument()
 
       const seats = container.querySelectorAll('[data-seat="member"] > span')
       await userEvent.hover(seats[1] as HTMLElement)
@@ -616,7 +669,7 @@ describe("KvintetPage - forming and active kvintet, voting, leaving, chat", () =
       renderWithClient(<KvintetPage />)
 
       expect(await screen.findByTestId("navigate")).toHaveTextContent("/kvintet/begins")
-      expect(screen.queryByRole("heading", { name: "Your kvintet" })).not.toBeInTheDocument()
+      expect(screen.queryByRole("heading", { name: TITLE })).not.toBeInTheDocument()
     })
 
     it("sends icebreaker question to chat when clicking 'Send to chat'", async () => {
@@ -668,7 +721,7 @@ describe("KvintetPage - forming and active kvintet, voting, leaving, chat", () =
     it("shows a placeholder while the kvintet loads", () => {
       renderWithClient(<KvintetPage />)
 
-      expect(screen.getByRole("status")).toHaveTextContent("Getting your home ready")
+      expect(screen.getByRole("status")).toHaveTextContent("Getting your kvintet ready")
     })
 
     it("shows an alert with a retry button when the kvintet cannot be loaded", async () => {
@@ -682,6 +735,10 @@ describe("KvintetPage - forming and active kvintet, voting, leaving, chat", () =
 
       expect(await screen.findByRole("alert")).toBeInTheDocument()
       expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument()
+      expect(screen.getByRole("link", { name: "Back to Home" })).toHaveAttribute(
+        "href",
+        "/overview",
+      )
     })
   })
 })

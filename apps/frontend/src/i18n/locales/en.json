@@ -199,7 +199,7 @@
       "eyebrowFive": "The fifth person joined",
       "eyebrowStarted": "The kvintet has started",
       "lead": "Say hi and plan your first meeting.",
-      "messageGroup": "Message the group",
+      "openChat": "Open the chat",
       "seeMembers": "See members",
       "title": {
         "five": "There are five of you. The kvintet begins.",
@@ -230,21 +230,17 @@
     "dialog": {
       "cancel": "Cancel",
       "category": "Categories (1–3)",
-      "confirmLeave": "Leave",
-      "confirmLeaveActive": "Leave kvintet",
+      "confirmLeave": "Leave kvintet",
       "description": "You'll be its first member. Others join by topic.",
       "details": "Description",
       "detailsCount": "{{length}} / {{max}}",
       "detailsPlaceholder": "e.g. I run a 10-person agency and want to share what works for us.",
       "leaveActiveDescription": "Others will see that you left. Then you can join another kvintet.",
-      "leaveActiveNotice": "The others carry on without you.",
-      "leaveActiveTitle": "Leave the kvintet?",
       "leaveLastMemberDescription": "You're the only member, so the kvintet will be removed.",
       "leaveProposalConfirm": "You'll leave this kvintet. When someone joins or leaves, everyone's votes are reset.",
-      "leaveTitle": "Are you sure you want to leave?",
+      "leaveTitle": "Leave the kvintet?",
       "leaving": "Leaving…",
       "note": "Others will see the topic, the description and your role. Your name only once the kvintet starts.",
-      "stay": "Stay",
       "submit": "Start a kvintet",
       "title": "Start a kvintet",
       "topic": "What do you want to talk about",
@@ -282,10 +278,10 @@
     "loading": "Looking for kvintets that suit you…",
     "member": "Member",
     "members": {
-      "interests": "Interests",
+      "interestsLine": "interests {{list}}",
       "openSeat": "Open seat",
-      "teaches": "Teaches",
-      "wantsToLearn": "Wants to learn",
+      "teachesLine": "teaches {{list}}",
+      "wantsLine": "wants {{list}}",
       "you": "(you)"
     },
     "more": "+{{count}}",
@@ -331,6 +327,20 @@
     "vote": {
       "voted": "Voted",
       "voting": "Submitting…"
+    },
+    "page": {
+      "eyebrow": "Your kvintet",
+      "forming": "Forming",
+      "seats": "{{seats}} of {{capacity}} seats",
+      "peopleSince_one": "{{count}} person · since {{date}}",
+      "peopleSince_other": "{{count}} people · since {{date}}",
+      "overviewTab": "Overview",
+      "membersTab": "Members ({{count}})",
+      "loading": "Getting your kvintet ready",
+      "errorTitle": "We couldn't load your kvintet",
+      "backHome": "Back to Home",
+      "hintSafeTitle": "You are still in it",
+      "hintSafeText": "Nothing was lost – only this page did not load."
     }
   },
   "landing": {
@@ -550,10 +560,9 @@
   },
   "overview": {
     "active": {
-      "beforeMeeting": "BEFORE THE NEXT MEETING",
       "chatDescription": "Plan your next meeting together.",
       "chatHeading": "Group chat",
-      "heading": "Your kvintet",
+      "forGroup": "For the group",
       "icebreaker": {
         "another": "Another question",
         "label": "Icebreaker question",
@@ -564,22 +573,13 @@
         "send": "Send to chat",
         "sentToast": "Question sent to chat"
       },
+      "lastMessageAgo": "Last message · {{when}}",
       "leaveHint": "The others carry on without you.",
       "membersHeading": "Members",
-      "nextMeeting": {
-        "body": "No date yet. Suggest one in the chat.",
-        "label": "Next meeting"
-      },
       "noMessages": "No messages yet. Say hello!",
       "openChat": "Open chat",
       "openChatUnread_one": "Open chat ({{count}} new)",
       "openChatUnread_other": "Open chat ({{count}} new)",
-      "subtitle_one": "{{title}} · {{count}} person · since {{date}}",
-      "subtitle_other": "{{title}} · {{count}} people · since {{date}}",
-      "tip": {
-        "body": "Everyone shares one goal for the next 3 months.",
-        "label": "Tip for the group"
-      },
       "waitingSubtitle": "Your kvintet is waiting for you."
     },
     "alsoForYou": {
@@ -589,6 +589,8 @@
     "blocks": {
       "commonTime": "Common time",
       "commonTimeFor": "for all {{count}} of you",
+      "commonTimeSoFar_one": "just you so far",
+      "commonTimeSoFar_other": "for the {{count}} of you so far",
       "lastMessage": "Last message",
       "lastMessageMeta_one": "{{when}} · {{count}} new message",
       "lastMessageMeta_other": "{{when}} · {{count}} new messages",
@@ -603,7 +605,6 @@
       "voting": "Voting",
       "votingCount": "{{voted}} of {{total}} want to start"
     },
-    "commonTime": "Times that suit everyone:",
     "deck": {
       "again": "Go through them again",
       "counter": "{{current}} OF {{total}}",
@@ -639,21 +640,24 @@
       "title": "We couldn't load your home page"
     },
     "forming": {
-      "canVoteDescription": "Start now, or wait for more people. It starts when everyone here agrees.",
+      "canVoteDescriptionFour": "Start with four now, or wait for one more. It starts when all four agree.",
+      "canVoteDescriptionThree": "Start with three now, or wait for more people. It starts when all three agree.",
       "canVoteTitle": "Start now or wait for more?",
-      "heading": "Your kvintet is forming",
+      "canVoteTitleLast": "Start now or wait for a fifth?",
       "leaveKvintet": "Leave kvintet",
       "seatsStatus": "{{seats}} OF {{capacity}} SEATS · {{voted}} OF {{total}} WANT TO START",
       "subtitle": "Your kvintet is forming.",
       "voteButton": "Start now",
       "voteHint": "Others will only see that you voted.",
+      "voteProgress": "{{voted}} of {{total}} have voted to start",
       "votedDescription": "You voted to start. Waiting for the others.",
       "votedStatus": "You voted to start. Waiting for the others.",
       "votedTitle": "Waiting for others to vote",
-      "waitingDescription": "With three people, you can vote to start.",
+      "votingOpens": "Voting opens at {{count}} people",
+      "waitingDescription": "At three you can vote to start. You'll see it here.",
       "waitingSeatsStatus": "{{seats}} OF {{capacity}} SEATS · WAITING FOR MORE",
       "waitingTitle": "Waiting for more people",
-      "whoSubtitle": "Names appear once the kvintet starts.",
+      "whoSubtitle": "Names appear once you start.",
       "whoTitle": "Who's here"
     },
     "greeting": "Hi, {{name}}",

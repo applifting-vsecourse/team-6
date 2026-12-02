@@ -31,7 +31,7 @@ export const sceneUrl = (cover: string, theme: "light" | "dark"): string =>
     scenes[`/src/assets/covers/${FALLBACK_COVER}.${theme}.svg`])!
 
 // Sky colour of every scene, so a very wide cover continues the picture sideways.
-const SKY = { light: "#e8eefc", dark: "#141d36" }
+export const SKY = { light: "#e8eefc", dark: "#141d36" }
 
 type KvintetCoverProps = {
   /** Category slug that names the scene: the `cover` field of the API. */
