@@ -42,6 +42,10 @@
   "auth": {
     "acceptCodeOfConduct": "Souhlasím s <coc>pravidly komunity</coc>",
     "confirmPassword": "Potvrzení hesla",
+    "cover": {
+      "description": "Přihlas se a uvidíš, které kvintety se právě skládají.",
+      "title": "Pět míst. Jedno je tvoje."
+    },
     "createAccount": "Vytvořit účet",
     "editProfile": "Upravit profil",
     "email": "E-mail",

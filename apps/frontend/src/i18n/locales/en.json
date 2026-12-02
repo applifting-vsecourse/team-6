@@ -42,6 +42,10 @@
   "auth": {
     "acceptCodeOfConduct": "I agree to the <coc>community rules</coc>",
     "confirmPassword": "Confirm password",
+    "cover": {
+      "description": "Sign in to see which kvintets are forming right now.",
+      "title": "Five seats. One is yours."
+    },
     "createAccount": "Create account",
     "editProfile": "Edit profile",
     "email": "Email",
