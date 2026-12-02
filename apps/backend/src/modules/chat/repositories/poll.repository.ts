@@ -159,8 +159,7 @@ export class PollRepository {
     return null;
   }
 
-  /** Most votes wins, the earlier date on a tie. The caller made sure at least one vote exists. */
-  /** The options with the most votes, earliest first. */
+  /** The options with the most votes, earliest first. The caller made sure at least one vote exists: with none, every option leads with 0. */
   private leaders(poll: Poll): PollOption[] {
     const sorted = [...poll.options].sort(
       (a, b) =>
