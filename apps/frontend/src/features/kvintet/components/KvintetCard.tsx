@@ -1,4 +1,3 @@
-import type { MouseEvent } from "react"
 import { useTranslation } from "react-i18next"
 
 import { Card } from "@/components/ui/card"
@@ -9,6 +8,7 @@ import { FeedKvintetCover } from "@/features/kvintet/components/KvintetCover"
 import { KvintetDetailsDialog } from "@/features/kvintet/components/KvintetDetailsDialog"
 import { describeReason } from "@/features/kvintet/lib/describeReason"
 import { formatSharedPreferences } from "@/features/kvintet/lib/formatPreferences"
+import { openDetailsOnClick } from "@/features/kvintet/lib/openDetailsOnClick"
 import { roleLabel, useSlugLabel } from "@/features/kvintet/lib/useSlugLabel"
 
 type KvintetCardProps = {
@@ -45,20 +45,13 @@ export function KvintetCard({ kvintet, isJoining, isDisabled, onJoin }: KvintetC
     .join(" · ")
   const shared = formatSharedPreferences(kvintet, t)
 
-  // The whole card opens the details; the button inside is the keyboard way in, and the dialog
-  // (portalled, but its clicks still bubble here through React) must not reopen itself.
-  const openDetails = (event: MouseEvent<HTMLElement>) => {
-    if ((event.target as HTMLElement).closest("button, a, [role=dialog]")) return
-    event.currentTarget.querySelector<HTMLButtonElement>("[data-details-trigger]")?.click()
-  }
-
   return (
     // Not a button on purpose: the nested one is the accessible way in; a click anywhere else is
     // a convenience for the mouse.
 
     <Card
       aria-labelledby={titleId}
-      onClick={openDetails}
+      onClick={openDetailsOnClick}
       className="h-full min-w-0 cursor-pointer gap-2.5 rounded-lg px-4.5 py-4.5 transition-colors hover:border-input"
     >
       {/* Full bleed: Figma K1 / M8 put the cover edge to edge at the top of the card. */}

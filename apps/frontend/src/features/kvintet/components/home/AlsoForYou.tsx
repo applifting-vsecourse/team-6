@@ -50,7 +50,7 @@ export function AlsoForYou({ items, joiningId, onJoin }: AlsoForYouProps) {
                   </span>
                 </div>
                 <p className="truncate text-small text-muted-foreground">
-                  {formatSharedPreferences(kvintet, t)}
+                  {formatSharedPreferences(kvintet, t) || t("kvintet.preferences.nothingShared")}
                 </p>
               </div>
               <KvintetDetailsDialog
