@@ -1,4 +1,4 @@
-import { useRef, useState, type PointerEvent } from "react"
+import { useEffect, useRef, useState, type PointerEvent } from "react"
 import { Link } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 
@@ -41,11 +41,17 @@ export function SwipeDeck({ items, joiningId, onJoin, onStartOwn }: SwipeDeckPro
   const isReducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)")
   const rootRef = useRef<HTMLDivElement>(null)
   const dragRef = useRef<Drag | null>(null)
+  const endHeadingRef = useRef<HTMLHeadingElement>(null)
   const [index, setIndex] = useState(0)
   const [dx, setDx] = useState(0)
   const total = items.length
   const isEnd = index >= total
   const kvintet = items[index]
+
+  // Passing the last card swaps the whole branch, buttons included: keep keyboard focus in the deck.
+  useEffect(() => {
+    if (isEnd) endHeadingRef.current?.focus()
+  }, [isEnd])
 
   const go = (next: number) => setIndex(Math.min(Math.max(next, 0), total))
 
@@ -87,7 +93,7 @@ export function SwipeDeck({ items, joiningId, onJoin, onStartOwn }: SwipeDeckPro
       role="group"
       aria-roledescription="carousel"
       aria-label={t("overview.deck.label")}
-          className="flex flex-col gap-4 rounded-lg outline-offset-4"
+      className="flex flex-col gap-4 rounded-lg outline-offset-4"
     >
       <div className="flex items-center justify-between gap-3">
         <p
@@ -119,7 +125,13 @@ export function SwipeDeck({ items, joiningId, onJoin, onStartOwn }: SwipeDeckPro
 
       {isEnd || !kvintet ? (
         <section className="flex flex-col gap-3.5 rounded-lg border border-border bg-card p-5">
-          <h2 className="text-h2 font-semibold text-foreground">{t("overview.deck.endTitle")}</h2>
+          <h2
+            ref={endHeadingRef}
+            tabIndex={-1}
+            className="text-h2 font-semibold text-foreground outline-none"
+          >
+            {t("overview.deck.endTitle")}
+          </h2>
           <p className="text-compact text-muted-foreground">
             {t("overview.deck.endText", { count: total })}
           </p>
@@ -206,18 +218,21 @@ export function SwipeDeck({ items, joiningId, onJoin, onStartOwn }: SwipeDeckPro
           <p className="text-center text-small text-muted-foreground">{t("overview.deck.hint")}</p>
           {/* Same destination as the swipes, for keyboard and screen reader users. */}
           <div className="sr-only focus-within:not-sr-only focus-within:flex focus-within:gap-3">
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="sm"
+              disabled={index === 0}
               onClick={() => go(index - 1)}
             >
               {t("overview.deck.previous")}
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={() => go(index + 1)}
             >
               {t("overview.deck.next")}
-            </button>
+            </Button>
           </div>
           <section className="flex flex-col gap-2.5 border-t border-border pt-4">
             <p className="text-h3 font-semibold text-foreground">

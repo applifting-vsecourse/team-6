@@ -24,7 +24,7 @@ export function AlsoForYou({ items, joiningId, onJoin }: AlsoForYouProps) {
         <h2 className="text-h2 font-semibold text-foreground">{t("overview.alsoForYou.title")}</h2>
         <p className="text-small text-muted-foreground">{t("overview.alsoForYou.subtitle")}</p>
       </div>
-      <ul className="grid gap-4 md:grid-cols-2">
+      <ul className="grid gap-4 xl:grid-cols-2">
         {items.map((kvintet) => (
           <li
             key={kvintet.id}

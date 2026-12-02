@@ -109,6 +109,23 @@ describe("SwipeDeck", () => {
     expect(screen.getByText("1 OF 3")).toBeInTheDocument()
   })
 
+  it("has no Previous button to press on the first card", () => {
+    renderDeck()
+
+    expect(screen.getByRole("button", { name: "Previous kvintet" })).toBeDisabled()
+    expect(screen.getByRole("button", { name: "Next kvintet" })).toBeEnabled()
+  })
+
+  it("moves keyboard focus to the end card's heading when the last card is passed", async () => {
+    renderDeck(items.slice(0, 1))
+    const next = screen.getByRole("button", { name: "Next kvintet" })
+    next.focus()
+
+    await userEvent.keyboard("{Enter}")
+
+    expect(screen.getByRole("heading", { name: "That’s all for now" })).toHaveFocus()
+  })
+
   it("opens the details sheet with 'See details' and on a tap on the card", async () => {
     renderDeck()
 
