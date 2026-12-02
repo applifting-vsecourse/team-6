@@ -22,9 +22,10 @@ The app has **two themes: light and dark**, switched in the header (`ThemeSwitch
 ## Layout
 
 - **Cards are for separable items in a list** — an offer, a search result, a product. They are not page sections and not layout tools.
-- **Three exceptions, all from the Figma.** (A1 / M1) The landing hero puts its illustration, the animated ring of five blobatars, in a framed card (`bg-stage`), on desktop and phone. (B1–B3) In the onboarding form each question is one card on `background`; such a card holds a single question and never another card. (A5) On "How Kvintet works" each of the four steps is one card.
+- **Three exceptions, all from the Figma.** (A1 / M1) The landing hero puts its illustration, the animated ring of five blobatars, in a framed card (`bg-stage`), on desktop and phone, with a static one-line caption under it about the seats. (B1–B3) In the onboarding form each question is one card on `background`; such a card holds a single question and never another card. (A5) On "How Kvintet works" each of the four steps is one card.
 - **Never nest a card inside a card.** If content needs grouping inside a card, use spacing and a hairline divider.
 - **A page is not a card.** Page content sits on `background` in a centred column (`max-w-105` for the sign-in form, `max-w-120` for other forms, `max-w-160` for the onboarding steps, `max-w-180` for the community rules, `max-w-2xl` for reading, `max-w-4xl` for wide layouts), not inside a floating panel.
+- **One pinned call to action, on the landing page only** (M1b, below `md`): once the hero's buttons scroll under the header, a bar with the same button sticks to the bottom edge. It is `sticky`, not `fixed`, so it comes to rest above the footer instead of covering it, and it floats, so it may cast a shadow.
 - **Every page keeps the app chrome.** The header and footer (`PageLayout`) are present on every route, including login and sign-up. Pages never render as standalone islands.
 - Forbidden by default: the centred-hero-plus-three-feature-cards layout, carousels, and any section whose only purpose is to look full.
 

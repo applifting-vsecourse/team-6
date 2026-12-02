@@ -391,6 +391,11 @@
     "rules": {
       "link": "Přečti si pravidla",
       "text": "Stejná pravidla platí pro všechny."
+    },
+    "seatsCaption": "Tři z pěti míst jsou obsazená. Jedno čeká na tebe.",
+    "sticky": {
+      "text": "3 minuty, zdarma",
+      "title": "Najdi svou čtveřici"
     }
   },
   "layout": {

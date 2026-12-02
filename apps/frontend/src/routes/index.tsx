@@ -10,6 +10,7 @@ import { PageLayout } from "@/components/PageLayout"
 import { ProductVideo } from "@/components/ProductVideo/ProductVideo"
 import { Seo } from "@/components/Seo"
 import { Button } from "@/components/ui/button"
+import { useScrolledPast } from "@/lib/useScrolledPast"
 
 import { useSession } from "@/features/auth/hooks/useSession"
 import { FormingStrip } from "@/features/kvintet/components/landing/FormingStrip"
@@ -34,6 +35,7 @@ function LandingPage() {
   const shouldShowStrip =
     !isSessionPending && (!user || (!membership.isPending && !membership.isMember))
   const [mascotAnchorRef] = useMascotAnchor("landing-cta")
+  const { ref: heroButtonsRef, isPast: isHeroPast } = useScrolledPast()
   // The greeting would cover the sign-in button or the text above, so it speaks only while the
   // button or the mascot is pointed at (or focused), and never takes a click itself. A phone has
   // nothing to point with: there it speaks for a moment when the page opens and after a tap.
@@ -104,7 +106,10 @@ function LandingPage() {
                 </p>
                 {/* The call to action depends on who is asking: no point offering an
                   account to someone who already has one. */}
-                <div className="flex w-full flex-col gap-2.5 md:w-auto md:flex-row md:gap-3">
+                <div
+                  ref={heroButtonsRef}
+                  className="flex w-full flex-col gap-2.5 md:w-auto md:flex-row md:gap-3"
+                >
                   {user ? (
                     <Button asChild>
                       <Link to={ROUTES.overview}>{t("landing.goToOverview")}</Link>
@@ -180,7 +185,31 @@ function LandingPage() {
             </section>
           </div>
         </div>
+        {isHeroPast ? <StickySignUp isSignedIn={Boolean(user)} /> : null}
       </PageLayout>
     </>
+  )
+}
+
+/**
+ * On a phone, once the hero's buttons have scrolled out (Figma M1b). Sticky rather than fixed, so
+ * at the end of the page it comes to rest above the footer instead of covering it.
+ */
+function StickySignUp({ isSignedIn }: { isSignedIn: boolean }) {
+  const { t } = useTranslation()
+  return (
+    <div className="sticky bottom-0 z-30 flex items-center gap-3 border-t border-border bg-card px-4 pt-3 pb-6 shadow-lg animate-in fade-in slide-in-from-bottom-4 motion-reduce:animate-none md:hidden">
+      <div className="min-w-0 flex-1">
+        <p className="text-compact font-medium">{t("landing.sticky.title")}</p>
+        <p className="text-small text-muted-foreground">{t("landing.sticky.text")}</p>
+      </div>
+      <Button asChild>
+        {isSignedIn ? (
+          <Link to={ROUTES.overview}>{t("landing.goToOverview")}</Link>
+        ) : (
+          <Link to={ROUTES.signup}>{t("landing.createAccount")}</Link>
+        )}
+      </Button>
+    </div>
   )
 }

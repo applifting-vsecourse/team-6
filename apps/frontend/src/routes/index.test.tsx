@@ -1,5 +1,5 @@
 import type { ComponentType, ReactNode } from "react"
-import { act, fireEvent, render, screen } from "@testing-library/react"
+import { act, fireEvent, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -248,6 +248,51 @@ describe("LandingPage", () => {
     render(<LandingPage />)
 
     expect(screen.queryByText(/forming strip/)).not.toBeInTheDocument()
+  })
+
+  describe("once the hero's buttons have scrolled out", () => {
+    let report: IntersectionObserverCallback = () => undefined
+    beforeEach(() =>
+      vi.stubGlobal(
+        "IntersectionObserver",
+        class {
+          observe = vi.fn()
+          disconnect = vi.fn()
+          constructor(callback: IntersectionObserverCallback) {
+            report = callback
+          }
+        },
+      ),
+    )
+    afterEach(() => vi.unstubAllGlobals())
+
+    const scroll = (isIntersecting: boolean, top: number) =>
+      act(() =>
+        report(
+          [
+            { isIntersecting, boundingClientRect: { top } },
+          ] as unknown as IntersectionObserverEntry[],
+          {} as IntersectionObserver,
+        ),
+      )
+    it.each([
+      ["a visitor", null, "Create account", "/signup"],
+      ["someone signed in", { id: "u1" }, "Go to Home", "/overview"],
+    ])("keeps a button within reach of %s", (_, user, name, href) => {
+      session.user = user
+      // The video observes too; a child's effects run first, so `report` ends up the hero's.
+      render(<LandingPage />)
+      expect(screen.queryByText("Find your four")).not.toBeInTheDocument()
+
+      // 16px from the top: already gone under the header, as a single short button would be.
+      scroll(false, 16)
+
+      const bar = screen.getByText("Find your four").parentElement!.parentElement!
+      expect(within(bar).getByRole("link", { name })).toHaveAttribute("href", href)
+
+      scroll(true, 80)
+      expect(screen.queryByText("Find your four")).not.toBeInTheDocument()
+    })
   })
 
   it("shows the two-line headline, the core-idea animation and the video", () => {

@@ -112,6 +112,21 @@ class TestFormingStripOnPhone:
         assert len(_visible_cards(phone)) == 2
 
 
+@pytest.mark.mobile
+class TestStickySignUpOnPhone:
+    def test_bar_appears_after_the_hero_and_rests_above_the_footer(self, phone):
+        reduce_motion(phone)
+        page = BasePage(phone).open("/")
+        page.find_visible(By.CSS_SELECTOR, "main h1")
+        assert t("landing.sticky.title") not in page.find(By.CSS_SELECTOR, "main").text
+
+        phone.execute_script("window.scrollTo(0, document.body.scrollHeight)")
+        page.wait_for_text(t("landing.sticky.title"))
+
+        footer = page.find_visible(By.CSS_SELECTOR, "footer a[href='/how-it-works']")
+        mobile.assert_tappable(phone, footer, "a footer link, with the sticky bar shown")
+
+
 # --- the yellow mascot --------------------------------------------------------------------------
 
 MASCOT = "div.pointer-events-none.fixed.top-0.left-0.z-45"
