@@ -620,6 +620,25 @@
       "votingCount": "{{voted}} z {{total}} chce začít"
     },
     "commonTime": "Všem vyhovuje:",
+    "deck": {
+      "again": "Projít znovu",
+      "counter": "{{current}} Z {{total}}",
+      "counterDone": "{{total}} Z {{total}} · VŠECHNY VIDĚNÉ",
+      "endText_few": "Prošel(a) jsi všechny {{count}} kvintety, které se k tobě hodí. Nové se objevují, jak je lidé zakládají – tvoje místo na tebe čeká v některém z nich.",
+      "endText_many": "Prošel(a) jsi všech {{count}} kvintetu, které se k tobě hodí. Nové se objevují, jak je lidé zakládají – tvoje místo na tebe čeká v některém z nich.",
+      "endText_one": "Prošel(a) jsi {{count}} kvintet, který se k tobě hodí. Nové se objevují, jak je lidé zakládají – tvoje místo na tebe čeká v některém z nich.",
+      "endText_other": "Prošel(a) jsi všech {{count}} kvintetů, které se k tobě hodí. Nové se objevují, jak je lidé zakládají – tvoje místo na tebe čeká v některém z nich.",
+      "endTitle": "To je zatím vše",
+      "hint": "Přejetím jdi na další kvintet · klepnutím na kartu otevřeš detail",
+      "label": "Kvintety, které se k tobě hodí",
+      "lead": "Přejížděj mezi kvintety, které se k tobě hodí.",
+      "next": "Další kvintet",
+      "nothingCaught": "Nic tě nezaujalo?",
+      "previous": "Předchozí kvintet",
+      "seeAsList": "Zobrazit jako seznam",
+      "seeDetails": "Zobrazit detail",
+      "startOwnHint": "Založ vlastní – ostatní se přidají."
+    },
     "error": {
       "eyebrow": "NĚCO SE POKAZILO",
       "feed": "Otevřít feed kvintetů",

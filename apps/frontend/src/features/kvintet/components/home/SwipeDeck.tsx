@@ -1,0 +1,238 @@
+import { useRef, useState, type PointerEvent } from "react"
+import { Link } from "@tanstack/react-router"
+import { useTranslation } from "react-i18next"
+
+import { ROUTES } from "@/app/routes"
+import { Button } from "@/components/ui/button"
+import { formatNumber } from "@/lib/date"
+import { useMediaQuery } from "@/lib/useMediaQuery"
+import { cn } from "@/lib/utils"
+
+import type { FeedKvintet } from "@/features/kvintet/api/kvintetFeedQueryOptions"
+import { ReasonChips, WhoIsIn } from "@/features/kvintet/components/home/TeaserFacts"
+import { FeedKvintetCover } from "@/features/kvintet/components/KvintetCover"
+import { KvintetDetailsDialog } from "@/features/kvintet/components/KvintetDetailsDialog"
+import { formatSharedPreferences } from "@/features/kvintet/lib/formatPreferences"
+import { useSlugLabel } from "@/features/kvintet/lib/useSlugLabel"
+
+type SwipeDeckProps = {
+  /** The whole feed, best match first. */
+  items: FeedKvintet[]
+  joiningId: string | null
+  onJoin: (kvintetId: string) => void
+  onStartOwn: () => void
+}
+
+/** A drag at least this far (px) moves on; a shorter one springs back. */
+const SWIPE_DISTANCE = 80
+/** A press that moves less than this (px) is a tap. */
+const TAP_DISTANCE = 8
+
+type Drag = { startX: number; startY: number; dx: number; dy: number }
+
+/**
+ * The phone Home (Figma M4): one kvintet at a time, swiped left for the next and right to go
+ * back. Dragging is a convenience; the two buttons do the same for everyone else.
+ * A tap on the card opens its details, where joining happens.
+ */
+export function SwipeDeck({ items, joiningId, onJoin, onStartOwn }: SwipeDeckProps) {
+  const { t } = useTranslation()
+  const label = useSlugLabel()
+  const isReducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)")
+  const rootRef = useRef<HTMLDivElement>(null)
+  const dragRef = useRef<Drag | null>(null)
+  const [index, setIndex] = useState(0)
+  const [dx, setDx] = useState(0)
+  const total = items.length
+  const isEnd = index >= total
+  const kvintet = items[index]
+
+  const go = (next: number) => setIndex(Math.min(Math.max(next, 0), total))
+
+  const handlePointerDown = (event: PointerEvent<HTMLElement>) => {
+    dragRef.current = { startX: event.clientX, startY: event.clientY, dx: 0, dy: 0 }
+    event.currentTarget.setPointerCapture(event.pointerId)
+  }
+  const handlePointerMove = (event: PointerEvent<HTMLElement>) => {
+    const drag = dragRef.current
+    if (!drag) return
+    drag.dx = event.clientX - drag.startX
+    drag.dy = event.clientY - drag.startY
+    setDx(drag.dx)
+  }
+  const handlePointerUp = (event: PointerEvent<HTMLElement>) => {
+    const drag = dragRef.current
+    dragRef.current = null
+    setDx(0)
+    if (!drag) return
+    const moveX = event.clientX - drag.startX
+    const moveY = event.clientY - drag.startY
+    if (Math.abs(moveX) >= SWIPE_DISTANCE) go(index + (moveX < 0 ? 1 : -1))
+    else if (Math.abs(moveX) < TAP_DISTANCE && Math.abs(moveY) < TAP_DISTANCE) {
+      // The sheet's own button opens it, so focus returns there when it closes.
+      rootRef.current?.querySelector<HTMLButtonElement>("[data-details-trigger]")?.click()
+    }
+  }
+  const handlePointerCancel = () => {
+    dragRef.current = null
+    setDx(0)
+  }
+  const counter = isEnd
+    ? t("overview.deck.counterDone", { total: formatNumber(total) })
+    : t("overview.deck.counter", { current: formatNumber(index + 1), total: formatNumber(total) })
+
+  return (
+    <div
+      ref={rootRef}
+      role="group"
+      aria-roledescription="carousel"
+      aria-label={t("overview.deck.label")}
+          className="flex flex-col gap-4 rounded-lg outline-offset-4"
+    >
+      <div className="flex items-center justify-between gap-3">
+        <p
+          aria-live="polite"
+          className="font-mono text-meta tracking-meta text-muted-foreground uppercase"
+        >
+          {counter}
+        </p>
+        <Button
+          variant="ghost"
+          asChild
+        >
+          <Link to={ROUTES.kvintetFeed}>{t("overview.deck.seeAsList")}</Link>
+        </Button>
+      </div>
+      <div
+        role="progressbar"
+        aria-label={counter}
+        aria-valuemin={0}
+        aria-valuemax={total}
+        aria-valuenow={Math.min(index + 1, total)}
+        className="h-1.5 overflow-hidden rounded-full bg-accent"
+      >
+        <div
+          className="h-full rounded-full bg-highlight transition-[width]"
+          style={{ width: `${(Math.min(index + 1, total) / total) * 100}%` }}
+        />
+      </div>
+
+      {isEnd || !kvintet ? (
+        <section className="flex flex-col gap-3.5 rounded-lg border border-border bg-card p-5">
+          <h2 className="text-h2 font-semibold text-foreground">{t("overview.deck.endTitle")}</h2>
+          <p className="text-compact text-muted-foreground">
+            {t("overview.deck.endText", { count: total })}
+          </p>
+          <Button onClick={onStartOwn}>{t("overview.noKvintet.startOwn")}</Button>
+          <Button
+            variant="outline"
+            asChild
+          >
+            <Link to={ROUTES.kvintetFeed}>{t("overview.topThree.feed")}</Link>
+          </Button>
+          <Button
+            variant="ghost"
+            onClick={() => go(0)}
+          >
+            {t("overview.deck.again")}
+          </Button>
+        </section>
+      ) : (
+        <>
+          <div className="relative pb-2">
+            {/* The next card peeking out from behind this one. */}
+            {index < total - 1 ? (
+              <div
+                aria-hidden
+                className="absolute inset-x-3 top-2 -bottom-0 rounded-lg border border-border bg-card"
+              />
+            ) : null}
+            <article
+              aria-labelledby={`deck-${kvintet.id}`}
+              onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
+              onPointerUp={handlePointerUp}
+              onPointerCancel={handlePointerCancel}
+              style={{ transform: `translateX(${dx}px) rotate(${dx / 20}deg)` }}
+              className={cn(
+                "relative flex touch-pan-y flex-col gap-3 overflow-hidden rounded-lg border border-border bg-card pb-4.5 select-none",
+                !isReducedMotion && dx === 0 && "transition-transform duration-200",
+              )}
+            >
+              <FeedKvintetCover
+                kvintet={kvintet}
+                motion="hover"
+                className="h-48 w-full shrink-0"
+              />
+              <div className="flex min-w-0 flex-col gap-3 px-4.5">
+                <div className="flex items-center justify-between gap-3">
+                  {kvintet.categories[0] ? (
+                    <span className="max-w-3/4 truncate rounded-full border border-border bg-card px-3.5 py-1.5 text-small text-foreground">
+                      {label("categories", kvintet.categories[0])}
+                    </span>
+                  ) : null}
+                  <span className="ml-auto shrink-0 font-mono text-meta tracking-meta text-muted-foreground">
+                    {t("kvintet.seatCount", {
+                      filled: formatNumber(kvintet.members.length),
+                      total: formatNumber(kvintet.capacity),
+                    })}
+                  </span>
+                </div>
+                <h2
+                  id={`deck-${kvintet.id}`}
+                  className="line-clamp-2 text-h2 font-semibold wrap-anywhere text-foreground"
+                >
+                  {kvintet.title}
+                </h2>
+                <p className="line-clamp-2 text-compact wrap-anywhere text-muted-foreground">
+                  {kvintet.description}
+                </p>
+                <WhoIsIn kvintet={kvintet} />
+                <ReasonChips kvintet={kvintet} />
+                <p className="truncate text-small text-muted-foreground">
+                  {formatSharedPreferences(kvintet, t)}
+                </p>
+              </div>
+            </article>
+          </div>
+          <KvintetDetailsDialog
+            kvintet={kvintet}
+            isJoining={joiningId === kvintet.id}
+            isDisabled={Boolean(joiningId)}
+            onJoin={onJoin}
+            triggerLabel={t("overview.deck.seeDetails")}
+            triggerClassName="w-full"
+          />
+          <p className="text-center text-small text-muted-foreground">{t("overview.deck.hint")}</p>
+          {/* Same destination as the swipes, for keyboard and screen reader users. */}
+          <div className="sr-only focus-within:not-sr-only focus-within:flex focus-within:gap-3">
+            <button
+              type="button"
+              onClick={() => go(index - 1)}
+            >
+              {t("overview.deck.previous")}
+            </button>
+            <button
+              type="button"
+              onClick={() => go(index + 1)}
+            >
+              {t("overview.deck.next")}
+            </button>
+          </div>
+          <section className="flex flex-col gap-2.5 border-t border-border pt-4">
+            <p className="text-h3 font-semibold text-foreground">
+              {t("overview.deck.nothingCaught")}
+            </p>
+            <p className="text-small text-muted-foreground">{t("overview.deck.startOwnHint")}</p>
+            <Button
+              variant="outline"
+              onClick={onStartOwn}
+            >
+              {t("overview.noKvintet.startOwn")}
+            </Button>
+          </section>
+        </>
+      )}
+    </div>
+  )
+}

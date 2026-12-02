@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next"
 import { ROUTES } from "@/app/routes"
 import { Blobatar } from "@/components/ui/blobatar"
 import { Button } from "@/components/ui/button"
+import { useMediaQuery } from "@/lib/useMediaQuery"
 
 import { kvintetFeedQueryOptions } from "@/features/kvintet/api/kvintetFeedQueryOptions"
 import { AlsoForYou } from "@/features/kvintet/components/home/AlsoForYou"
@@ -13,6 +14,7 @@ import { HomeError } from "@/features/kvintet/components/home/HomeError"
 import { HomeHero } from "@/features/kvintet/components/home/HomeHero"
 import { HomeLoading } from "@/features/kvintet/components/home/HomeLoading"
 import { OverviewHeading } from "@/features/kvintet/components/home/OverviewHeading"
+import { SwipeDeck } from "@/features/kvintet/components/home/SwipeDeck"
 import { ReasonChips, WhoIsIn } from "@/features/kvintet/components/home/TeaserFacts"
 import { FeedKvintetCover } from "@/features/kvintet/components/KvintetCover"
 import { KvintetDetailsDialog } from "@/features/kvintet/components/KvintetDetailsDialog"
@@ -37,6 +39,8 @@ export function NoKvintetHome({ firstName, ownSeed }: NoKvintetHomeProps) {
   const [leftTitle] = useState(remembered)
   const [joiningId, setJoiningId] = useState<string | null>(null)
   const [isStartOpen, setIsStartOpen] = useState(false)
+  // Below md the feed is a deck to swipe through (Figma M4); from md a hero and two cards.
+  const isDesktop = useMediaQuery("(min-width: 768px)")
 
   useEffect(
     () => () => {
@@ -53,7 +57,7 @@ export function NoKvintetHome({ firstName, ownSeed }: NoKvintetHomeProps) {
   const heading = (
     <OverviewHeading
       firstName={firstName}
-      subtitle={t("overview.noKvintet.leadBest")}
+      subtitle={isDesktop ? t("overview.noKvintet.leadBest") : t("overview.deck.lead")}
     />
   )
 
@@ -74,8 +78,10 @@ export function NoKvintetHome({ firstName, ownSeed }: NoKvintetHomeProps) {
     )
   }
 
-  const [best, ...others] = feedQuery.data?.items ?? []
+  const items = feedQuery.data?.items ?? []
+  const [best, ...others] = items
   const alsoForYou = others.slice(0, 2)
+  const hasDeck = !isDesktop && items.length > 0
 
   return (
     <div className="flex flex-col gap-7">
@@ -100,7 +106,14 @@ export function NoKvintetHome({ firstName, ownSeed }: NoKvintetHomeProps) {
         </div>
       ) : null}
 
-      {best ? (
+      {hasDeck ? (
+        <SwipeDeck
+          items={items}
+          joiningId={joiningId}
+          onJoin={handleJoin}
+          onStartOwn={() => setIsStartOpen(true)}
+        />
+      ) : best ? (
         <HomeHero
           eyebrow={t("overview.hero.bestMatch")}
           title={best.title}
@@ -135,7 +148,7 @@ export function NoKvintetHome({ firstName, ownSeed }: NoKvintetHomeProps) {
         <p className="text-compact text-muted-foreground">{t("overview.noKvintet.empty")}</p>
       )}
 
-      {alsoForYou.length > 0 ? (
+      {!hasDeck && alsoForYou.length > 0 ? (
         <AlsoForYou
           items={alsoForYou}
           joiningId={joiningId}
@@ -143,26 +156,30 @@ export function NoKvintetHome({ firstName, ownSeed }: NoKvintetHomeProps) {
         />
       ) : null}
 
-      <div className="flex flex-col items-start justify-between gap-4 border-t border-border pt-5 sm:flex-row sm:items-center">
-        <div className="flex flex-col gap-0.5">
-          <p className="text-compact font-medium text-foreground">{t("overview.topThree.title")}</p>
-          <p className="text-small text-muted-foreground">{t("overview.topThree.hint")}</p>
+      {hasDeck ? null : (
+        <div className="flex flex-col items-start justify-between gap-4 border-t border-border pt-5 sm:flex-row sm:items-center">
+          <div className="flex flex-col gap-0.5">
+            <p className="text-compact font-medium text-foreground">
+              {t("overview.topThree.title")}
+            </p>
+            <p className="text-small text-muted-foreground">{t("overview.topThree.hint")}</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <Button
+              variant="ghost"
+              onClick={() => setIsStartOpen(true)}
+            >
+              {t("overview.noKvintet.startOwn")}
+            </Button>
+            <Button
+              variant="outline"
+              asChild
+            >
+              <Link to={ROUTES.kvintetFeed}>{t("overview.topThree.feed")}</Link>
+            </Button>
+          </div>
         </div>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <Button
-            variant="ghost"
-            onClick={() => setIsStartOpen(true)}
-          >
-            {t("overview.noKvintet.startOwn")}
-          </Button>
-          <Button
-            variant="outline"
-            asChild
-          >
-            <Link to={ROUTES.kvintetFeed}>{t("overview.topThree.feed")}</Link>
-          </Button>
-        </div>
-      </div>
+      )}
 
       <StartKvintetDialog
         isOpen={isStartOpen}

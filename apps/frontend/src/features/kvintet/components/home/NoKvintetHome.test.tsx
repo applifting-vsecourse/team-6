@@ -188,6 +188,38 @@ describe("NoKvintetHome on a desktop", () => {
   })
 })
 
+describe("NoKvintetHome on a phone", () => {
+  beforeEach(() => stubMatchMedia(false))
+
+  it("swaps the hero and the cards for the swipe deck over the whole feed", async () => {
+    renderHome()
+
+    expect(await screen.findByText("1 OF 3")).toBeInTheDocument()
+    expect(screen.getByText("Swipe through the kvintets that fit you.")).toBeInTheDocument()
+    expect(screen.queryByRole("heading", { name: "Also for you" })).not.toBeInTheDocument()
+    expect(screen.queryByText("BEST MATCH FOR YOU")).not.toBeInTheDocument()
+  })
+
+  it("starts your own kvintet from under the deck", async () => {
+    renderHome()
+    await screen.findByText("1 OF 3")
+
+    await userEvent.click(screen.getByRole("button", { name: "Start your own" }))
+
+    expect(await screen.findByRole("heading", { name: /Start a kvintet/i })).toBeInTheDocument()
+  })
+
+  it("with no kvintet shows the empty text and the same ways forward as on a desktop", async () => {
+    feed = { items: [], fallback: false }
+    renderHome()
+
+    expect(await screen.findByText("No kvintets to join right now.")).toBeInTheDocument()
+    expect(screen.queryByRole("group", { name: "Kvintets that fit you" })).not.toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Start your own" })).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Open the kvintet feed" })).toBeInTheDocument()
+  })
+})
+
 describe("the notice after leaving a kvintet", () => {
   it("shows it once, and forgets it when Home is left", async () => {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })

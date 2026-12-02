@@ -604,6 +604,23 @@
       "votingCount": "{{voted}} of {{total}} want to start"
     },
     "commonTime": "Times that suit everyone:",
+    "deck": {
+      "again": "Go through them again",
+      "counter": "{{current}} OF {{total}}",
+      "counterDone": "{{total}} OF {{total}} · ALL SEEN",
+      "endText_one": "You’ve seen all {{count}} kvintet that fits you. New ones show up as people start them – your seat is waiting in one of them.",
+      "endText_other": "You’ve seen all {{count}} kvintets that fit you. New ones show up as people start them – your seat is waiting in one of them.",
+      "endTitle": "That’s all for now",
+      "hint": "Swipe for the next kvintet · tap the card for details",
+      "label": "Kvintets that fit you",
+      "lead": "Swipe through the kvintets that fit you.",
+      "next": "Next kvintet",
+      "nothingCaught": "Nothing caught your eye?",
+      "previous": "Previous kvintet",
+      "seeAsList": "See as list",
+      "seeDetails": "See details",
+      "startOwnHint": "Start your own – others will join."
+    },
     "error": {
       "eyebrow": "SOMETHING WENT WRONG",
       "feed": "Open the kvintet feed",
