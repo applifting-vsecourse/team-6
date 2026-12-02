@@ -593,9 +593,27 @@
         "label": "Tip pro skupinu"
       }
     },
+    "blocks": {
+      "commonTime": "Společný čas",
+      "commonTimeFor": "pro všech {{count}} z vás"
+    },
     "commonTime": "Všem vyhovuje:",
     "error": {
-      "text": "Na naší straně se něco pokazilo. Tvá data jsou v bezpečí.",
+      "eyebrow": "NĚCO SE POKAZILO",
+      "feed": "Otevřít feed kvintetů",
+      "hintConnection": {
+        "text": "Nejčastější příčinou je slabý signál. Pak to zkus znovu.",
+        "title": "Zkontroluj připojení"
+      },
+      "hintFeed": {
+        "text": "Načítá se zvlášť – rozhlédnout se můžeš dál.",
+        "title": "Projdi feed kvintetů"
+      },
+      "hintStuck": {
+        "text": "Napiš podpoře a podíváme se na to spolu.",
+        "title": "Pořád to nejde?"
+      },
+      "text": "Na naší straně se něco pokazilo. Tvůj kvintet je v bezpečí.",
       "title": "Domovskou stránku se nepodařilo načíst"
     },
     "forming": {
@@ -662,17 +680,32 @@
     "profileNotFinished": {
       "button": "Dokončit profil",
       "description": "Zbývají dva krátké kroky – asi 2 minuty.",
+      "hint1": {
+        "text": "Porovnáváme, co umíš naučit, s tím, co se chceš naučit.",
+        "title": "Podle tématu"
+      },
+      "hint2": {
+        "text": "Kvintet jsi ty a nejvýš čtyři další – nikdy dav.",
+        "title": "Pět míst, ne víc"
+      },
+      "hint3": {
+        "text": "O tom, s kým tě spárujeme, rozhodují tvoje dny a časy.",
+        "title": "Sejdete se, kdy se hodí"
+      },
       "lead": "Už skoro!",
       "stepBadge": "1. KROK ZE 3 HOTOVÝ",
+      "steps": {
+        "aboutMinute": "Asi 1 minuta",
+        "days": "Tvoje dny a časy",
+        "done": "Hotovo",
+        "expectations": "Tvoje očekávání",
+        "role": "Tvoje role"
+      },
       "title": "Dokonči svůj profil"
     },
     "subtitle": "Zatím nejsi v žádném kvintetu. Začni tím, že si jeden vybereš.",
     "subtitleMember": "Jsi v kvintetu. Podívej se, jak se mu daří.",
-    "title": "Domů",
-    "blocks": {
-      "commonTime": "Společný čas",
-      "commonTimeFor": "pro všech {{count}} z vás"
-    }
+    "title": "Domů"
   },
   "privacy": {
     "browser": {

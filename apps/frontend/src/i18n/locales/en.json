@@ -581,9 +581,27 @@
         "label": "Tip for the group"
       }
     },
+    "blocks": {
+      "commonTime": "Common time",
+      "commonTimeFor": "for all {{count}} of you"
+    },
     "commonTime": "Times that suit everyone:",
     "error": {
-      "text": "Something broke on our side. Your data is safe.",
+      "eyebrow": "SOMETHING WENT WRONG",
+      "feed": "Open the kvintet feed",
+      "hintConnection": {
+        "text": "A weak signal is the most common cause. Then try again.",
+        "title": "Check your connection"
+      },
+      "hintFeed": {
+        "text": "It loads separately – you can still look around.",
+        "title": "Browse the kvintet feed"
+      },
+      "hintStuck": {
+        "text": "Contact support and we will look at it with you.",
+        "title": "Still stuck?"
+      },
+      "text": "Something broke on our side. Your kvintet is safe.",
       "title": "We couldn't load your home page"
     },
     "forming": {
@@ -650,17 +668,32 @@
     "profileNotFinished": {
       "button": "Finish profile",
       "description": "Two short steps left – about 2 minutes.",
+      "hint1": {
+        "text": "We compare what you can teach with what you want to learn.",
+        "title": "Matched by topic"
+      },
+      "hint2": {
+        "text": "A kvintet is you and up to four others – never a crowd.",
+        "title": "Five seats, no more"
+      },
+      "hint3": {
+        "text": "Your days and times decide who you are matched with.",
+        "title": "Meets when it suits you"
+      },
       "lead": "Almost there!",
       "stepBadge": "STEP 1 OF 3 DONE",
+      "steps": {
+        "aboutMinute": "About 1 minute",
+        "days": "Your days and times",
+        "done": "Done",
+        "expectations": "Your expectations",
+        "role": "Your role"
+      },
       "title": "Finish your profile"
     },
     "subtitle": "You are not in a kvintet yet. Start by picking one.",
     "subtitleMember": "You are in a kvintet. See how it's going.",
-    "title": "Home",
-    "blocks": {
-      "commonTime": "Common time",
-      "commonTimeFor": "for all {{count}} of you"
-    }
+    "title": "Home"
   },
   "privacy": {
     "browser": {
