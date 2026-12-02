@@ -43,5 +43,8 @@ class OverviewPage(BasePage):
     # --- no kvintet -------------------------------------------------------
 
     def join(self, title):
+        """Joining happens in the details view, not on the card."""
         card = self.find_visible(By.XPATH, f"//main//*[.//h3[normalize-space()={xp(title)}]][.//button][1]")
-        self.click_element(card.find_element(*button(t("overview.noKvintet.join"), scope=".")))
+        self.click_element(card.find_element(By.CSS_SELECTOR, "[data-details-trigger]"))
+        dialog = self.find_visible(By.XPATH, DIALOG)
+        self.click_element(dialog.find_element(*button(t("kvintet.details.join"), scope=".")))

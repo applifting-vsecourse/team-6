@@ -229,7 +229,7 @@ describe("OverviewPage - 4 States, Lifecycle, Gating and Actions", () => {
   })
 
   describe("State 2: No Kvintet", () => {
-    it("shows best-matching proposals inline with Join button, See all and Start your own", async () => {
+    it("shows best-matching proposals inline with Details, See all and Start your own", async () => {
       feedData = {
         fallback: false,
         items: [
@@ -274,18 +274,16 @@ describe("OverviewPage - 4 States, Lifecycle, Gating and Actions", () => {
       expect(await screen.findByText("AI at work")).toBeInTheDocument()
       expect(screen.getByText("Python for Data")).toBeInTheDocument()
 
-      const joinButtons = screen.getAllByRole("button", { name: "Join" })
-      expect(joinButtons).toHaveLength(2)
-      // On a phone each card opens a sheet with the people instead (CSS swaps the two buttons).
+      // No one-click join on a card: each one opens the details view, where joining happens.
+      expect(screen.queryByRole("button", { name: /^Join/ })).not.toBeInTheDocument()
       expect(screen.getAllByRole("button", { name: /^View / })).toHaveLength(2)
 
       expect(screen.getByRole("link", { name: "See all" })).toHaveAttribute("href", "/kvintet/feed")
       expect(screen.getByRole("button", { name: "Start your own" })).toBeInTheDocument()
 
-      // Joining works from overview without visiting feed
-      const firstButton = joinButtons[0]
-      if (!firstButton) throw new Error("Join button missing")
-      await userEvent.click(firstButton)
+      // Joining works from overview without visiting feed; a click on the card opens the details.
+      await userEvent.click(screen.getByText("AI at work"))
+      await userEvent.click(await screen.findByRole("button", { name: "Join this kvintet" }))
       expect(api.post).toHaveBeenCalledWith("kvintets/k-1/members")
     })
 
@@ -348,8 +346,8 @@ describe("OverviewPage - 4 States, Lifecycle, Gating and Actions", () => {
       const { queryClient } = renderWithClient(<OverviewPage />)
       const invalidateSpy = vi.spyOn(queryClient, "invalidateQueries")
 
-      const joinBtn = await screen.findByRole("button", { name: "Join" })
-      await userEvent.click(joinBtn)
+      await userEvent.click(await screen.findByRole("button", { name: /^View / }))
+      await userEvent.click(await screen.findByRole("button", { name: "Join this kvintet" }))
 
       await waitFor(() => {
         expect(toast.error).toHaveBeenCalled()
