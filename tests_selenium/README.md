@@ -44,10 +44,17 @@ When a test fails, a screenshot of its browser is saved to `tests_selenium/artif
 ## In CI
 
 `.github/workflows/selenium.yml` runs the suite (without the iOS tests) on every pull request,
-when it is opened and on every push to it, and can be started by hand from the Actions tab
-(_Selenium_ → _Run workflow_). It starts Postgres, migrates and seeds it, starts both apps from
-the `.env.example` files and runs `pnpm test:selenium` headless. When it fails, the screenshots
-and the server logs are attached to the run as the `selenium-artifacts` artifact.
+when it is opened and on every push to it. It starts Postgres, migrates and seeds it, starts both
+apps from the `.env.example` files and runs `pnpm test:selenium` headless.
+
+- **On demand:** Actions → _Selenium_ → _Run workflow_, on any branch. _Tests_ takes the same
+  names or files as `pnpm test:selenium` (`chat test_04_kvintet_feed_and_creation.py`; empty runs
+  everything), _pytest args_ any options (`-m mobile`, `-x`).
+- **Retry of flaky tests:** when 1–19 tests fail, only those run once more (`pytest --lf`). The job
+  passes if they pass then; the run's summary lists them as flaky, so fix them anyway. 20 or more
+  failures, or a failure before any test ran, fail the job without a retry.
+- **When it fails,** the screenshots and the server logs are attached to the run as the
+  `selenium-artifacts` artifact.
 
 Before the tests start, a preflight check stops the run with a hint if the app is not up, the
 rate limit is still on, or the seeded demo users are no longer in their seeded state

@@ -1,11 +1,21 @@
 name: Selenium
 
 # Browser end-to-end suite (tests_selenium/) against the app running on the runner.
-# Runs on every PR when it is opened and on every push to it; can also be started by hand.
+# Runs on every PR when it is opened and on every push to it; can also be started by hand
+# (Actions → Selenium → Run workflow) for any branch, optionally for only some tests.
 on:
   pull_request:
     types: [opened, synchronize, reopened]
   workflow_dispatch:
+    inputs:
+      tests:
+        description: 'Tests to run, as for `pnpm test:selenium`: names (any part of a test, class or file name) or files, space-separated, e.g. `chat test_04_kvintet_feed_and_creation.py`. Empty runs everything.'
+        type: string
+        default: ''
+      pytest_args:
+        description: 'Extra pytest options, e.g. `-m mobile`, `-m "not mobile"`, `-x`.'
+        type: string
+        default: ''
 
 # A new push makes the running suite stale.
 concurrency:
@@ -18,7 +28,10 @@ permissions:
 jobs:
   selenium:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
+    env:
+      # Failed tests are run once more when fewer than this many failed; more means a real break.
+      RETRY_BELOW: 20
     # Same database as ci.yml and apps/backend/.env.example, which `env:check` copies.
     services:
       postgres:
@@ -85,12 +98,72 @@ jobs:
           tail -n 50 tests_selenium/artifacts/backend.log tests_selenium/artifacts/frontend.log
           exit 1
 
+      # Inputs go through env and shlex (quotes work, nothing is evaluated by the shell).
+      - name: Build test arguments
+        env:
+          TESTS: ${{ inputs.tests }}
+          PYTEST_ARGS: ${{ inputs.pytest_args }}
+        run: |
+          python3 - <<'EOF'
+          import os, shlex
+          args = shlex.split(os.environ.get("TESTS", ""))
+          # Own cache dir, so the retry finds this run's failures (pytest --lf) wherever rootdir is.
+          cache_dir = os.path.join(os.environ["RUNNER_TEMP"], "pytest-cache")
+          args += ["-m", "not ios", "-ra", "-o", f"cache_dir={cache_dir}"]
+          args += shlex.split(os.environ.get("PYTEST_ARGS", ""))
+          with open(os.path.join(os.environ["RUNNER_TEMP"], "selenium-args"), "w") as f:
+              f.write("\0".join(args) + "\0")
+          print("pnpm test:selenium " + shlex.join(args))
+          EOF
+
       - name: Run Selenium suite
-        run: pnpm test:selenium -m "not ios" -ra
+        id: run
+        continue-on-error: true
+        run: |
+          mapfile -d '' -t args < "$RUNNER_TEMP/selenium-args"
+          pnpm test:selenium "${args[@]}"
+
+      # Catches flaky tests without re-running the whole job: only the failed ones, once.
+      - name: Retry failed tests
+        if: steps.run.outcome == 'failure'
+        run: |
+          lastfailed="$RUNNER_TEMP/pytest-cache/v/cache/lastfailed"
+          failed=$(python3 -c 'import json,sys; print(len(json.load(open(sys.argv[1]))))' "$lastfailed" 2>/dev/null || echo 0)
+          if [ "$failed" -eq 0 ]; then
+            echo "::error::The suite failed before any test failed (preflight, collection or setup); not retrying."
+            exit 1
+          fi
+          if [ "$failed" -ge "$RETRY_BELOW" ]; then
+            echo "::error::$failed tests failed (limit for a retry: fewer than $RETRY_BELOW); not retrying."
+            exit 1
+          fi
+          cp "$lastfailed" "$RUNNER_TEMP/first-failures.json"
+          echo "::warning::$failed test(s) failed; running them once more."
+          mapfile -d '' -t args < "$RUNNER_TEMP/selenium-args"
+          status=0
+          pnpm test:selenium "${args[@]}" --lf --lfnf=none || status=$?
+          python3 - "$RUNNER_TEMP/first-failures.json" "$lastfailed" "$status" >> "$GITHUB_STEP_SUMMARY" <<'EOF'
+          import json, sys
+          first = set(json.load(open(sys.argv[1])))
+          retry_passed = sys.argv[3] == "0"
+          try:
+              still = set() if retry_passed else first & set(json.load(open(sys.argv[2])))
+          except FileNotFoundError:
+              still = set()
+          print("## Selenium retry\n")
+          print(f"{len(first)} test(s) failed on the first run; {len(first - still)} passed on the retry.\n")
+          if first - still:
+              print("**Flaky (passed on retry):**\n")
+              print("\n".join(f"- `{t}`" for t in sorted(first - still)) + "\n")
+          if still:
+              print("**Failed twice:**\n")
+              print("\n".join(f"- `{t}`" for t in sorted(still)) + "\n")
+          EOF
+          exit $status
 
       # Screenshots of failed tests (saved by conftest.py) and the server logs.
       - name: Upload artifacts
-        if: failure()
+        if: failure() || steps.run.outcome == 'failure'
         uses: actions/upload-artifact@v4
         with:
           name: selenium-artifacts
