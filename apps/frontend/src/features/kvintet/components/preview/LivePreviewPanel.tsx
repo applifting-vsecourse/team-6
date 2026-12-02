@@ -8,8 +8,7 @@ import { MiniKvintet } from "@/features/kvintet/components/preview/MiniKvintet"
 import { PreviewError } from "@/features/kvintet/components/preview/PreviewError"
 import { previewLabel } from "@/features/kvintet/lib/previewLabel"
 
-// Figma B1 to B3d: the panel has room for two.
-const PANEL_ITEMS = 2
+const PANEL_ITEMS = 3
 
 type LivePreviewPanelProps = {
   preview: PreviewState
@@ -28,12 +27,6 @@ export function LivePreviewPanel({ preview, isAboutInterests }: LivePreviewPanel
       aria-labelledby="live-preview-title"
       className="flex min-w-0 flex-col gap-4.5 border-t border-border pt-4.5"
     >
-      <h2
-        id="live-preview-title"
-        className="font-mono text-meta font-medium tracking-meta text-muted-foreground uppercase"
-      >
-        {t("onboarding.preview.eyebrow")}
-      </h2>
 
       {preview.isError ? (
         <PreviewError preview={preview} />

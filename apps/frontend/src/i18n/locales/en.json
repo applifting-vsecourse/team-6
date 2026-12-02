@@ -516,13 +516,12 @@
       "useCurrentLocation": "Use my location"
     },
     "preview": {
-      "eyebrow": "While you answer",
       "fitInterests_one": "kvintet fits your interests so far",
       "fitInterests_other": "kvintets fit your interests so far",
       "fit_one": "kvintet fits you so far",
       "fit_other": "kvintets fit you so far",
-      "footnoteAnswers": "The list updates with every answer you give. Names stay hidden until a kvintet starts.",
-      "footnoteInterests": "The list updates with every interest you add. Names stay hidden until a kvintet starts.",
+      "footnoteAnswers": "The list updates with every answer you give.",
+      "footnoteInterests": "The list updates with every interest you add.",
       "none": "none yet – you'd be the first",
       "open_one": "open kvintet so far",
       "open_other": "open kvintets so far",

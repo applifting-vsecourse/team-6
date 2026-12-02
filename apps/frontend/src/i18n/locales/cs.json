@@ -524,7 +524,6 @@
       "useCurrentLocation": "Použít moji polohu"
     },
     "preview": {
-      "eyebrow": "Během odpovídání",
       "fitInterests_few": "kvintety zatím sedí k tvým zájmům",
       "fitInterests_many": "kvintetu zatím sedí k tvým zájmům",
       "fitInterests_one": "kvintet zatím sedí k tvým zájmům",
@@ -533,8 +532,8 @@
       "fit_many": "kvintetu ti zatím sedí",
       "fit_one": "kvintet ti zatím sedí",
       "fit_other": "kvintetů ti zatím sedí",
-      "footnoteAnswers": "Seznam se mění s každou tvou odpovědí. Jména zůstanou skrytá, dokud kvintet nezačne.",
-      "footnoteInterests": "Seznam se mění s každým přidaným zájmem. Jména zůstanou skrytá, dokud kvintet nezačne.",
+      "footnoteAnswers": "Seznam se mění s každou tvou odpovědí.",
+      "footnoteInterests": "Seznam se mění s každým přidaným zájmem.",
       "none": "zatím žádný – tvůj by byl první",
       "open_few": "zatím otevřené kvintety",
       "open_many": "zatím otevřeného kvintetu",
