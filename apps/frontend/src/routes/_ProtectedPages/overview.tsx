@@ -28,6 +28,7 @@ import {
   kvintetFeedQueryOptions,
   type FeedKvintet,
 } from "@/features/kvintet/api/kvintetFeedQueryOptions"
+import { FeedKvintetCover, KvintetCover } from "@/features/kvintet/components/KvintetCover"
 import { KvintetDescription } from "@/features/kvintet/components/KvintetDescription"
 import { KvintetDetailsDialog } from "@/features/kvintet/components/KvintetDetailsDialog"
 import { LeaveKvintetDialog } from "@/features/kvintet/components/LeaveKvintetDialog"
@@ -45,9 +46,8 @@ const ICEBREAKER_KEYS = [
   "overview.active.icebreaker.q4",
 ] as const
 
-// Seat and ring sizes read off Figma H3/H4 (desktop) and M5 (phone).
-const RING_CLASS =
-  "w-48 shrink-0 [--seat-radius:42%] [--seat:22%] md:w-72 md:[--seat-radius:35.4%] md:[--seat:20.1%]"
+// The cover of your own kvintet: full width on a phone, a fixed block beside the text on desktop.
+const COVER_CLASS = "h-48 w-full shrink-0 rounded-md md:h-56 md:w-80"
 
 const LEAVE_BUTTON_CLASS =
   "cursor-pointer self-start text-label font-medium text-destructive underline underline-offset-2 transition-opacity hover:opacity-80"
@@ -171,7 +171,7 @@ function OverviewPage() {
   return (
     <>
       <Seo title={t("overview.title")} />
-      <div className="w-full bg-background text-foreground">
+      <div className="w-full text-foreground">
         <div className="mx-auto flex max-w-7xl flex-col gap-7 px-6 py-12 pb-22 md:px-16 lg:px-28">
           {/* Loading and error states keep the greeting, so the page does not jump when it loads. */}
           {(isInitialLoading || hasLoadError) && (
@@ -326,7 +326,7 @@ function OverviewPage() {
                         {t("overview.noKvintet.startYourOwnHint")}
                       </p>
                     </div>
-                    <div className="flex items-center gap-4">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                       <Button
                         variant="ghost"
                         asChild
@@ -370,11 +370,13 @@ function OverviewPage() {
                   <div className="flex flex-col items-start gap-6 lg:flex-row">
                     {/* Left Card: Vote & Table */}
                     <div className="flex w-full flex-1 flex-col items-center gap-9 rounded-lg border border-border bg-card p-8 md:flex-row">
-                      <KvintetSeats
+                      <KvintetCover
+                        cover={kvintet.cover}
                         members={youFirst(kvintet.members).map((m, i) =>
                           seatSeed(kvintet, m, i, ownSeed),
                         )}
-                        className={RING_CLASS}
+                        motion="always"
+                        className={COVER_CLASS}
                       />
 
                       <div className="flex w-full flex-1 flex-col items-center gap-3 text-center md:items-start md:text-left">
@@ -506,11 +508,13 @@ function OverviewPage() {
                     {/* Left Card: Group */}
                     <div className="flex w-full flex-1 flex-col gap-6 rounded-lg border border-border bg-card p-8">
                       <div className="flex flex-col items-center gap-8 md:flex-row">
-                        <KvintetSeats
+                        <KvintetCover
+                          cover={kvintet.cover}
                           members={youFirst(kvintet.members).map((m, i) =>
                             seatSeed(kvintet, m, i, ownSeed),
                           )}
-                          className={RING_CLASS}
+                          motion="always"
+                          className={COVER_CLASS}
                         />
 
                         <div className="flex w-full flex-1 flex-col items-start gap-3.5">
@@ -665,6 +669,11 @@ function ProposalCard({
   return (
     <div className="flex flex-col justify-between gap-3.5 rounded-lg border border-border bg-card p-5">
       <div className="flex flex-col gap-3.5">
+        <FeedKvintetCover
+          kvintet={proposal}
+          motion="hover"
+          className="-mx-5 -mt-5 h-33 rounded-t-lg"
+        />
         <div className="flex flex-wrap gap-1.5">
           {proposal.categories.map((slug) => (
             <span

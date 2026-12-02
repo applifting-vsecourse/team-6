@@ -69,6 +69,15 @@ class TestPublicScreens:
         # overlay, so the play button is never there to be tapped once it is on screen.
         _sweep(phone, skip=(t("videoPlayer.play"),))
 
+    def test_corner_background_stays_inside_the_page_and_small_shapes_are_hidden(self, phone):
+        BasePage(phone).open("/login").find(By.CSS_SELECTOR, "main [data-testid='corner-background']")
+        visible = phone.execute_script(
+            "return [...document.querySelectorAll(\"[data-testid='corner-background'] svg\")]"
+            ".filter(s => s.getBoundingClientRect().width > 0).length"
+        )
+        assert visible == 2  # the two big corner blobs; the small ones need a 1440px screen
+        mobile.assert_no_horizontal_scroll(phone)
+
     def test_sign_in_while_the_keyboard_is_open(self, phone, scenario):
         user, _ = scenario.user("py-phone-login")
         page = BasePage(phone).open("/login")
@@ -323,6 +332,10 @@ class TestKvintetScreensOnPhone:
         overview = OverviewPage(phone).open()
         overview.wait_for_text(t("overview.forming.canVoteTitle"))
         _sweep(phone)
+
+        # #171: the cover of the kvintet fits the screen width.
+        cover = phone.find_element(By.CSS_SELECTOR, "main [data-cover]")
+        assert cover.rect["x"] >= 0 and cover.rect["x"] + cover.rect["width"] <= phone.execute_script("return window.innerWidth")
 
         vote = phone.find_element(*button(t("overview.forming.voteButton"), scope="//main"))
         mobile.assert_tappable(phone, vote, "Start now")

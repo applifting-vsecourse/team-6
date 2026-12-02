@@ -13,6 +13,7 @@ const kvintet: FeedKvintet = {
   title: "Using AI at work",
   description: "We swap prompts that save time.",
   categories: ["software-development"],
+  cover: "software-development",
   capacity: 5,
   memberCount: 2,
   meetingFrequency: "WEEKLY",

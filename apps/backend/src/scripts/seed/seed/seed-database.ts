@@ -223,7 +223,7 @@ export const seedDatabase = async (
       title: 'Using AI at work – what really works',
       description:
         'We bring one real task from our week, try it with an AI assistant together and compare notes: which prompts saved time, where it made things up, and what we would never hand over to it. No hype, no slides, just honest examples and a shared list of what works.',
-      categories: ['data-ai'],
+      categories: ['software-development', 'data-ai'],
       members: [
         {
           userId: jan.id,
@@ -265,7 +265,7 @@ export const seedDatabase = async (
       title: 'From Excel to Python',
       description:
         'Turning spreadsheet habits into small Python scripts, one report at a time.',
-      categories: ['data-ai', 'software-development', 'business'],
+      categories: ['data-ai', 'business'],
       members: [
         {
           userId: eva.id,

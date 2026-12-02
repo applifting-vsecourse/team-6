@@ -18,6 +18,7 @@ const kvintet: FeedKvintet = {
   title: "Using AI at work",
   description: "We swap prompts that save time.",
   categories: ["software-development", "business"],
+  cover: "software-development",
   capacity: 5,
   memberCount: 2,
   meetingFrequency: "BIWEEKLY",
@@ -51,6 +52,12 @@ const renderCard = (overrides: Partial<FeedKvintet> = {}, onJoin = vi.fn()) => {
 }
 
 describe("KvintetCard", () => {
+  it("shows the cover named by the kvintet's `cover` field", () => {
+    renderCard({ cover: "business" })
+
+    expect(document.querySelector("[data-cover]")).toHaveAttribute("data-cover", "business")
+  })
+
   it("offers the sheet with the people on a phone next to Join (CSS shows one of the two)", () => {
     renderCard()
 

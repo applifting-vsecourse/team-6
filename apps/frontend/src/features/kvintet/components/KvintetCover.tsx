@@ -1,0 +1,180 @@
+import { Fragment, useLayoutEffect, useRef, useState } from "react"
+
+import {
+  AnonymousBlobatar,
+  Face,
+  FreeSeat,
+  type BlobatarMotion,
+} from "@/components/AnonymousBlobatar"
+import { SeatTooltip, type SeatMember } from "@/components/KvintetSeats"
+import { ThemedImage } from "@/components/ThemedImage"
+import { TooltipProvider } from "@/components/ui/tooltip"
+import { useTheme } from "@/lib/theme"
+import { cn } from "@/lib/utils"
+
+import type { FeedKvintet } from "@/features/kvintet/api/kvintetFeedQueryOptions"
+import { coverLayout, SEAT_BOX } from "@/features/kvintet/lib/coverLayout"
+
+// One light and one dark scene per category slug, named `<slug>.<theme>.svg`.
+export const scenes = import.meta.glob<string>("@/assets/covers/*.svg", {
+  eager: true,
+  query: "?url",
+  import: "default",
+})
+/** Scene shown for a slug that has no file of its own. */
+export const FALLBACK_COVER = "software-development"
+
+// The fallback files are bundled, so the lookup always succeeds.
+export const sceneUrl = (cover: string, theme: "light" | "dark"): string =>
+  (scenes[`/src/assets/covers/${cover}.${theme}.svg`] ??
+    scenes[`/src/assets/covers/${FALLBACK_COVER}.${theme}.svg`])!
+
+// Sky colour of every scene, so a very wide cover continues the picture sideways.
+const SKY = { light: "#e8eefc", dark: "#141d36" }
+
+type KvintetCoverProps = {
+  /** Category slug that names the scene: the `cover` field of the API. */
+  cover: string
+  /** At most five, members first; the rest of the seats are shown free. */
+  members: SeatMember[]
+  /** `always` for a lone group (a page header), `hover` in a list. */
+  motion?: BlobatarMotion
+  /** Only when the cover stands alone; leave it out when the text beside it says the same. */
+  label?: string
+  /** Size it with `className` (width and height); the scene is cropped, never stretched. */
+  className?: string
+}
+
+type FeedCoverProps = Omit<KvintetCoverProps, "cover" | "members"> & { kvintet: FeedKvintet }
+
+/** The cover of a kvintet as the feed lists it: no names, so every face is a grey seat. */
+export function FeedKvintetCover({ kvintet, ...props }: FeedCoverProps) {
+  return (
+    <KvintetCover
+      cover={kvintet.cover}
+      members={kvintet.members.map((_, index) => ({
+        seed: `${kvintet.id}-seat-${index}`,
+        anonymous: true,
+      }))}
+      {...props}
+    />
+  )
+}
+
+/** Size of the element in px, kept up to date. Zero until the first measurement. */
+function useSize<T extends HTMLElement>() {
+  const ref = useRef<T>(null)
+  const [size, setSize] = useState({ width: 0, height: 0 })
+  useLayoutEffect(() => {
+    const element = ref.current
+    if (!element) return
+    const measure = () => {
+      const { width, height } = element.getBoundingClientRect()
+      setSize((previous) =>
+        previous.width === width && previous.height === height ? previous : { width, height },
+      )
+    }
+    measure()
+    if (typeof ResizeObserver === "undefined") return
+    const observer = new ResizeObserver(measure)
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
+  return [ref, size] as const
+}
+
+/**
+ * The cover of a kvintet: a scene named after its first category with the five seats drawn on
+ * top, members first (real faces, so their eyes still move), then free seats. Figma
+ * `Cover/<category> · N joined`. The seats follow the crop rule of issue #171.
+ */
+export function KvintetCover({ cover, members, motion, label, className }: KvintetCoverProps) {
+  const [ref, { width, height }] = useSize<HTMLDivElement>()
+  const { theme } = useTheme()
+  const light = sceneUrl(cover, "light")
+  const dark = sceneUrl(cover, "dark")
+  const layout = width > 0 && height > 0 ? coverLayout(width, height) : null
+
+  return (
+    <TooltipProvider>
+      <div
+        ref={ref}
+        role={label ? "img" : undefined}
+        aria-label={label}
+        data-cover={cover}
+        style={{ backgroundColor: SKY[theme] }}
+        className={cn("relative overflow-hidden", className)}
+      >
+        {layout ? (
+          <ThemedImage
+            light={light}
+            dark={dark}
+            className="absolute max-w-none"
+            style={layout.scene}
+          />
+        ) : null}
+        {layout?.seats.map((seat, i) => {
+          const member = members[i]
+          const box = seat.box
+          const unit = box / SEAT_BOX
+          return (
+            <Fragment key={i}>
+              {/* The soft shadow under the feet is part of the scene (Figma), not a UI shadow. */}
+              <span
+                aria-hidden="true"
+                className="absolute rounded-full bg-black/10"
+                style={{
+                  left: seat.x - box * 0.36,
+                  top: seat.foot + 2 * unit - 3.5 * unit,
+                  width: box * 0.72,
+                  height: 7 * unit,
+                }}
+              />
+              {member ? (
+                <span
+                  data-seat="member"
+                  className="absolute"
+                  style={{
+                    left: seat.x - box / 2,
+                    top: seat.foot - 0.78 * box,
+                    width: box,
+                    height: box,
+                  }}
+                >
+                  <SeatTooltip text={member.tooltip}>
+                    {member.anonymous ? (
+                      <AnonymousBlobatar
+                        seed={member.seed}
+                        motion={motion}
+                        className="size-full"
+                      />
+                    ) : (
+                      <Face
+                        seed={member.seed}
+                        motion={motion}
+                        className="size-full"
+                      />
+                    )}
+                  </SeatTooltip>
+                </span>
+              ) : (
+                <span
+                  data-seat="free"
+                  className="absolute"
+                  style={{
+                    left: seat.x - box * 0.33,
+                    top: seat.foot - box * 0.635 - box * 0.33,
+                    width: box * 0.66,
+                    height: box * 0.66,
+                  }}
+                >
+                  <FreeSeat className="size-full" />
+                </span>
+              )}
+            </Fragment>
+          )
+        })}
+      </div>
+    </TooltipProvider>
+  )
+}

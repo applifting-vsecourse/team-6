@@ -38,6 +38,11 @@
   --color-ring: var(--ring);
   --color-track: var(--track);
   --color-overlay: var(--overlay);
+  --color-corner-peach: var(--corner-peach);
+  --color-corner-pink: var(--corner-pink);
+  --color-corner-lilac: var(--corner-lilac);
+  --color-corner-coral: var(--corner-coral);
+  --color-corner-yellow: var(--corner-yellow);
 
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
@@ -174,6 +179,12 @@
   --track: #dde2ec;
   /* Figma `overlay`: the scrim behind a dialog, used at 60% */
   --overlay: #10172a;
+  /* corner background (Figma Decor/Corners, variant B); the dark frames use the same hues */
+  --corner-peach: #ffd6c2;
+  --corner-pink: #faccd6;
+  --corner-lilac: #d1ccfa;
+  --corner-coral: #ffc2bf;
+  --corner-yellow: #ffe09e;
 }
 
 /* Dark palette (Figma dark frames). Only colours change; type, radius and shadows are shared. */
@@ -217,6 +228,12 @@
   --ring: #eaeef8;
   --track: #27304a;
   --overlay: #05080f;
+  /* corner background (Figma Decor/Corners, variant B); the dark frames use the same hues */
+  --corner-peach: #ffd6c2;
+  --corner-pink: #faccd6;
+  --corner-lilac: #d1ccfa;
+  --corner-coral: #ffc2bf;
+  --corner-yellow: #ffe09e;
 }
 
 @layer base {

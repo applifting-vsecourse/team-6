@@ -352,6 +352,11 @@ describe('KvintetRepository (Postgres)', () => {
     expect(details).not.toBeNull();
     expect(details?.id).toBe(kvintetId);
     expect(details?.description).toBe(`${prefix} description`);
+    // The cover is named after the (only) category.
+    const { slug } = await prisma.category.findUniqueOrThrow({
+      where: { id: categoryId },
+    });
+    expect(details?.cover).toBe(slug);
     expect(details?.status).toBe('FORMING');
     expect(details?.members).toHaveLength(3);
     expect(details?.voteStatus.canVote).toBe(true);
