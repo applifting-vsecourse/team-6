@@ -121,6 +121,43 @@ describe("OnboardingFrame", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("An unexpected error occurred.")
   })
 
+  describe("with the phone's preview pill", () => {
+    const pill = <p>the pill</p>
+    const submit = () => screen.getByRole("button", { name: "Continue" })
+
+    it("keeps Back, Continue and under them the pill together at the bottom", () => {
+      render(frame({ pill }))
+
+      const stack = screen.getByText("the pill").closest(".sticky")
+      expect(stack).toHaveClass("bottom-0")
+      expect(stack).toContainElement(submit())
+      expect(
+        submit().compareDocumentPosition(screen.getByText("the pill")) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy()
+    })
+
+    it("lets them back into the page while the keyboard is open", () => {
+      vi.stubGlobal("visualViewport", {
+        height: window.innerHeight - 300,
+        scale: 1,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })
+
+      render(frame({ pill }))
+
+      expect(screen.getByText("the pill").closest(".sticky")).toBeNull()
+      vi.unstubAllGlobals()
+    })
+
+    it("leaves the buttons in the page when there is no pill", () => {
+      render(frame())
+
+      expect(submit().closest(".sticky")).toBeNull()
+    })
+  })
+
   it("cannot be continued twice while it saves", () => {
     render(frame({ isSaving: true }))
 

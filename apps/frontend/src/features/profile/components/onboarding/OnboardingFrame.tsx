@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 import { Button } from "@/components/ui/button"
+import { useIsKeyboardOpen } from "@/lib/useVisualViewportVars"
 import { cn } from "@/lib/utils"
 
 import { GuideAvatar } from "@/features/profile/components/onboarding/GuideAvatar"
@@ -32,6 +33,8 @@ type OnboardingFrameProps = {
   isSaving?: boolean
   /** A red sentence next to Continue that is not about the answer, e.g. saving failed. */
   saveError?: string | null
+  /** The phone's live preview: with it, Back / Continue and the pill stay at the bottom. */
+  pill?: ReactNode
   children: ReactNode
 }
 
@@ -76,11 +79,15 @@ export function OnboardingFrame({
   continueLabel,
   isSaving = false,
   saveError,
+  pill,
   children,
 }: OnboardingFrameProps) {
   const { t } = useTranslation()
   const problem = saveError ?? error?.problem
   const { sentinelRef, isStuck } = useIsStuck()
+  const isTyping = useIsKeyboardOpen()
+  // Over the answers when it sticks, so each part carries its own background.
+  const partClass = pill ? "bg-background" : undefined
 
   return (
     <form
@@ -89,7 +96,11 @@ export function OnboardingFrame({
         event.preventDefault()
         onContinue()
       }}
-      className="flex flex-col gap-5 md:gap-7"
+      className={cn(
+        "flex flex-col gap-5 md:gap-7",
+        // As tall as the screen under the header, so the pill can sit at its bottom (Figma M3d).
+        pill && "min-h-[calc(100svh-4.75rem)] md:min-h-[calc(100svh-7rem)]",
+      )}
     >
       <OnboardingProgress page={page} />
 
@@ -137,37 +148,48 @@ export function OnboardingFrame({
       {/* A phone has no room beside the buttons: Back and Continue share the row (Continue takes the
         rest), the note under the profile is left out, and an error is told by the bubble alone.
         A failed save is still said, on a line of its own above them. */}
-      <div className="flex flex-wrap items-center gap-3 pt-2 md:flex-nowrap">
-        {onBack ? (
-          <Button
-            type="button"
-            variant="outline"
-            onClick={onBack}
-            className="bg-card"
+      {/* With the pill, both stick to the bottom of the screen and the answers scroll above them;
+        while someone types they go back into the page, which leaves the little room to the field.
+        The wrapper fills a short page, so the buttons follow the answers and the pill ends it. */}
+      <div
+        className={cn(
+          pill ? "z-30 -mb-7 flex flex-1 flex-col md:-mb-14" : "contents",
+          pill && !isTyping && "sticky bottom-0",
+        )}
+      >
+        <div className={cn("flex flex-wrap items-center gap-3 pt-2 md:flex-nowrap", partClass)}>
+          {onBack ? (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onBack}
+              className="bg-card"
+            >
+              <ArrowLeft />
+              {backLabel ?? t("common.back")}
+            </Button>
+          ) : null}
+          <p
+            role={problem ? "alert" : undefined}
+            className={cn(
+              "min-w-0 text-small",
+              problem ? "text-destructive" : "text-muted-foreground",
+              saveError
+                ? "order-first basis-full md:order-none md:flex-1 md:basis-auto"
+                : "hidden md:block md:flex-1",
+            )}
           >
-            <ArrowLeft />
-            {backLabel ?? t("common.back")}
+            {problem ?? t("onboarding.footer")}
+          </p>
+          <Button
+            type="submit"
+            disabled={isSaving}
+            className="min-w-0 flex-1 md:flex-none"
+          >
+            {isSaving ? t("common.saving") : continueLabel}
           </Button>
-        ) : null}
-        <p
-          role={problem ? "alert" : undefined}
-          className={cn(
-            "min-w-0 text-small",
-            problem ? "text-destructive" : "text-muted-foreground",
-            saveError
-              ? "order-first basis-full md:order-none md:flex-1 md:basis-auto"
-              : "hidden md:block md:flex-1",
-          )}
-        >
-          {problem ?? t("onboarding.footer")}
-        </p>
-        <Button
-          type="submit"
-          disabled={isSaving}
-          className="min-w-0 flex-1 md:flex-none"
-        >
-          {isSaving ? t("common.saving") : continueLabel}
-        </Button>
+        </div>
+        {pill ? <div className={cn("mt-auto pt-3 pb-4", partClass)}>{pill}</div> : null}
       </div>
     </form>
   )
