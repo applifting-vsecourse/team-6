@@ -35,10 +35,11 @@ class TestActiveKvintet:
         # The first visit after the start shows 'Kvintet begins' once.
         overview.wait_for_url(r"/kvintet/begins")
         overview.wait_for_text(t("kvintet.begins.title.five"))
-        assert proposal["title"] in driver.find_element("tag name", "main").text
+        for user, _ in people[1:]:
+            assert user["name"].split()[0] in driver.find_element("tag name", "main").text
 
         overview.click(*link("/kvintet", scope="//main"))  # "See members"
-        KvintetPage(driver).wait_for_heading(t("overview.active.heading"))
+        KvintetPage(driver).wait_for_title(proposal["title"])
 
         driver.get(f"{FRONTEND_URL}/overview")
         overview.wait_for_hero(proposal["title"], "overview.hero.eyebrowActive")  # not 'begins' again
@@ -48,7 +49,7 @@ class TestActiveKvintet:
         people[0][1].session.post(people[0][1]._url("/kvintets/mine/begins-seen"))
         page = KvintetPage(driver).open()
 
-        page.wait_for_heading(t("overview.active.heading"))
+        page.wait_loaded()
         page.wait_for_text(t("overview.active.membersHeading"))
         text = page.main_text()
         for user, _ in people[1:]:
@@ -64,6 +65,18 @@ class TestActiveKvintet:
         hero = overview.wait_for_hero(proposal["title"], "overview.hero.eyebrowActive")
         overview.wait_for_text(text)
         hero.find_element("xpath", ".//a[@href='/kvintet/messages']").click()
+        ChatPage(driver).wait_loaded()
+
+    def test_kvintet_page_shows_the_last_message_and_leads_to_the_chat(self, driver, active_member):
+        _, people = active_member
+        people[0][1].session.post(people[0][1]._url("/kvintets/mine/begins-seen"))
+        text = f"Ahoj ze stránky kvintetu {int(time.time())}"
+        people[1][1].send_message(text).raise_for_status()
+
+        page = KvintetPage(driver).open().wait_loaded()
+
+        page.wait_for_text(text)
+        page.click(*link("/kvintet/messages", scope="//main"))
         ChatPage(driver).wait_loaded()
 
     def test_begins_page_links_to_the_group_chat(self, driver, active_member):

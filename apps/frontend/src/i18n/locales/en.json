@@ -285,6 +285,20 @@
       "you": "(you)"
     },
     "more": "+{{count}}",
+    "page": {
+      "backHome": "Back to Home",
+      "errorTitle": "We couldn't load your kvintet",
+      "eyebrow": "Your kvintet",
+      "forming": "Forming",
+      "hintSafeText": "Nothing was lost – only this page did not load.",
+      "hintSafeTitle": "You are still in it",
+      "loading": "Getting your kvintet ready",
+      "membersTab": "Members ({{count}})",
+      "overviewTab": "Overview",
+      "peopleSince_one": "{{count}} person · since {{date}}",
+      "peopleSince_other": "{{count}} people · since {{date}}",
+      "seats": "{{seats}} of {{capacity}} seats"
+    },
     "preferences": {
       "afternoons": "Afternoons",
       "evenings": "Evenings",
@@ -327,20 +341,6 @@
     "vote": {
       "voted": "Voted",
       "voting": "Submitting…"
-    },
-    "page": {
-      "eyebrow": "Your kvintet",
-      "forming": "Forming",
-      "seats": "{{seats}} of {{capacity}} seats",
-      "peopleSince_one": "{{count}} person · since {{date}}",
-      "peopleSince_other": "{{count}} people · since {{date}}",
-      "overviewTab": "Overview",
-      "membersTab": "Members ({{count}})",
-      "loading": "Getting your kvintet ready",
-      "errorTitle": "We couldn't load your kvintet",
-      "backHome": "Back to Home",
-      "hintSafeTitle": "You are still in it",
-      "hintSafeText": "Nothing was lost – only this page did not load."
     }
   },
   "landing": {

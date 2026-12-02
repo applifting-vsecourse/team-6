@@ -291,6 +291,22 @@
       "you": "(ty)"
     },
     "more": "+{{count}}",
+    "page": {
+      "backHome": "Zpět domů",
+      "errorTitle": "Tvůj kvintet se nepodařilo načíst",
+      "eyebrow": "Tvůj kvintet",
+      "forming": "Skládá se",
+      "hintSafeText": "Nic se neztratilo – jen se nenačetla tahle stránka.",
+      "hintSafeTitle": "Pořád v něm jsi",
+      "loading": "Připravujeme tvůj kvintet",
+      "membersTab": "Členové ({{count}})",
+      "overviewTab": "Přehled",
+      "peopleSince_few": "{{count}} lidé · od {{date}}",
+      "peopleSince_many": "{{count}} lidí · od {{date}}",
+      "peopleSince_one": "{{count}} člověk · od {{date}}",
+      "peopleSince_other": "{{count}} lidí · od {{date}}",
+      "seats": "{{seats}} z {{capacity}} míst"
+    },
     "preferences": {
       "afternoons": "Odpoledne",
       "evenings": "Večery",
@@ -333,22 +349,6 @@
     "vote": {
       "voted": "Hlasováno",
       "voting": "Odesílání…"
-    },
-    "page": {
-      "eyebrow": "Tvůj kvintet",
-      "forming": "Skládá se",
-      "seats": "{{seats}} z {{capacity}} míst",
-      "peopleSince_one": "{{count}} člověk · od {{date}}",
-      "peopleSince_few": "{{count}} lidé · od {{date}}",
-      "peopleSince_many": "{{count}} lidí · od {{date}}",
-      "peopleSince_other": "{{count}} lidí · od {{date}}",
-      "overviewTab": "Přehled",
-      "membersTab": "Členové ({{count}})",
-      "loading": "Připravujeme tvůj kvintet",
-      "errorTitle": "Tvůj kvintet se nepodařilo načíst",
-      "backHome": "Zpět domů",
-      "hintSafeTitle": "Pořád v něm jsi",
-      "hintSafeText": "Nic se neztratilo – jen se nenačetla tahle stránka."
     }
   },
   "landing": {

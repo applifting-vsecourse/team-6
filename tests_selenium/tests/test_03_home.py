@@ -97,8 +97,8 @@ class TestHomeOnPhone:
         api.session.post(api._url("/kvintets/mine/begins-seen"))
         inject_session(mobile_driver, api)
 
-        page = KvintetPage(mobile_driver).open()
-        page.wait_for_heading(t("overview.active.heading"))
+        page = KvintetPage(mobile_driver).open().wait_loaded()
+        page.open_members_tab(5)
         page.wait_for_text(people[1][0]["name"])
 
 
