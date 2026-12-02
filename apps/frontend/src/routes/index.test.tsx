@@ -287,7 +287,7 @@ describe("LandingPage", () => {
       // 16px from the top: already gone under the header, as a single short button would be.
       scroll(false, 16)
 
-      const bar = screen.getByText("Find your four").parentElement!.parentElement!
+      const bar = screen.getByText("Find your four").parentElement!
       expect(within(bar).getByRole("link", { name })).toHaveAttribute("href", href)
 
       scroll(true, 80)

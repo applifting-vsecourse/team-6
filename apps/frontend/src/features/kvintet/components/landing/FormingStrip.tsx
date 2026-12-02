@@ -167,7 +167,7 @@ export function FormingStrip({ canJoin = false }: { canJoin?: boolean }) {
   return (
     <section
       aria-labelledby="forming-strip-title"
-      className="flex flex-col gap-3.5 md:gap-6"
+      className="flex flex-col gap-3.5 max-md:pb-9 md:gap-6"
     >
       <div className="flex flex-col gap-1.5">
         <h2

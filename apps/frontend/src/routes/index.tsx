@@ -84,7 +84,7 @@ function LandingPage() {
       <PageLayout header={<SiteHeader />}>
         <div className="px-4">
           <div className="mx-auto flex w-full max-w-300 flex-col gap-5 pt-7 pb-10 md:gap-18 md:pt-18 md:pb-22">
-            <section className="flex flex-col gap-8 xl:flex-row xl:items-center xl:justify-between xl:gap-14">
+            <section className="flex flex-col gap-8 max-md:pb-9 xl:flex-row xl:items-center xl:justify-between xl:gap-14">
               <div className="flex flex-col items-start gap-8 md:gap-5.5 xl:w-125 xl:flex-none">
                 <h1 className="flex flex-col gap-1 text-display-mobile font-bold md:text-display">
                   <span>{t("landing.heroTitle1")}</span>{" "}
@@ -154,7 +154,7 @@ function LandingPage() {
 
             {shouldShowStrip ? <FormingStrip canJoin={Boolean(user)} /> : null}
 
-            <section className="flex flex-col gap-3.5 max-md:pt-5 md:gap-6">
+            <section className="flex flex-col gap-3.5 md:gap-6">
               <h2 className="text-h2">{t("productVideo.heading")}</h2>
               <ProductVideo />
             </section>
@@ -199,10 +199,7 @@ function StickySignUp({ isSignedIn }: { isSignedIn: boolean }) {
   const { t } = useTranslation()
   return (
     <div className="sticky bottom-0 z-30 flex items-center gap-3 border-t border-border bg-card px-4 pt-3 pb-6 shadow-lg animate-in fade-in slide-in-from-bottom-4 motion-reduce:animate-none md:hidden">
-      <div className="min-w-0 flex-1">
-        <p className="text-compact font-medium">{t("landing.sticky.title")}</p>
-        <p className="text-small text-muted-foreground">{t("landing.sticky.text")}</p>
-      </div>
+      <p className="min-w-0 flex-1 text-compact font-medium">{t("landing.sticky.title")}</p>
       <Button asChild>
         {isSignedIn ? (
           <Link to={ROUTES.overview}>{t("landing.goToOverview")}</Link>
