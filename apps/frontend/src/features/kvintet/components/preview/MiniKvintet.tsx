@@ -3,7 +3,6 @@ import { anonymousSeats, KvintetCover } from "@/features/kvintet/components/Kvin
 
 /** A kvintet in the onboarding preview (Figma "Mini kvintet"): nothing to click, no one named. */
 export function MiniKvintet({ kvintet }: { kvintet: KvintetPreview["items"][number] }) {
-
   return (
     <li className="flex min-w-0 items-center gap-4">
       <KvintetCover

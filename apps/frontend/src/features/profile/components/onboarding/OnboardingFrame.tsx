@@ -61,6 +61,33 @@ function useIsStuck() {
   return { sentinelRef, isStuck }
 }
 
+/** True while the answers reach under the bottom bar: only then does it need a backdrop. */
+function useIsOverAnswers() {
+  const answersRef = useRef<HTMLDivElement>(null)
+  const barRef = useRef<HTMLDivElement>(null)
+  const [isOver, setIsOver] = useState(false)
+
+  useEffect(() => {
+    const answers = answersRef.current
+    const bar = barRef.current
+    if (!answers || !bar) return
+    const check = () =>
+      setIsOver(answers.getBoundingClientRect().bottom > bar.getBoundingClientRect().top)
+    check()
+    window.addEventListener("scroll", check, { passive: true })
+    window.addEventListener("resize", check)
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(check)
+    observer?.observe(answers)
+    return () => {
+      window.removeEventListener("scroll", check)
+      window.removeEventListener("resize", check)
+      observer?.disconnect()
+    }
+  }, [])
+
+  return { answersRef, barRef, isOver }
+}
+
 /**
  * One page of the onboarding (Figma #126): progress, the avatar with its question in a bubble, the
  * answers right below, and Back / Continue under them. It is a form, so Enter continues.
@@ -86,8 +113,7 @@ export function OnboardingFrame({
   const problem = saveError ?? error?.problem
   const { sentinelRef, isStuck } = useIsStuck()
   const isTyping = useIsKeyboardOpen()
-  // Over the answers when it sticks, so each part carries its own background.
-  const partClass = pill ? "bg-background" : undefined
+  const { answersRef, barRef, isOver } = useIsOverAnswers()
   // A short phone (320 x 568) has no room to spare around what sticks: the map must fit above it.
   const tightClass = pill ? "[@media(max-height:36rem)]:pt-1" : undefined
 
@@ -101,7 +127,7 @@ export function OnboardingFrame({
       className={cn(
         "flex flex-col gap-5 md:gap-7",
         // As tall as the screen under the header, so the pill can sit at its bottom (Figma M3d).
-        pill && !isTyping && "min-h-[calc(100svh-4.75rem)] md:min-h-[calc(100svh-7rem)]",
+        pill && !isTyping && "min-h-[calc(100svh-6.5rem)] md:min-h-[calc(100svh-10.5rem)]",
       )}
     >
       <OnboardingProgress page={page} />
@@ -152,27 +178,32 @@ export function OnboardingFrame({
         </div>
       </div>
 
-      <div className="flex flex-col gap-3 md:gap-3.5">{children}</div>
+      <div
+        ref={answersRef}
+        className="flex flex-col gap-3 md:gap-3.5"
+      >
+        {children}
+      </div>
 
       {/* A phone has no room beside the buttons: Back and Continue share the row (Continue takes the
         rest), the note under the profile is left out, and an error is told by the bubble alone.
         A failed save is still said, on a line of its own above them. */}
       {/* With the pill, both stick to the bottom of the screen and the answers scroll above them;
         while someone types they go back into the page, which leaves the little room to the field.
-        The wrapper fills a short page, so the buttons follow the answers and the pill ends it. */}
+        The wrapper fills a short page, so the buttons follow the answers and the pill ends it.
+        Its backdrop is there only while answers pass under it, and spans the whole screen: a box
+        of its own width would cut a frame out of the shapes in the page's corners. */}
       <div
+        ref={barRef}
         className={cn(
           pill ? "z-30 -mb-7 flex flex-1 flex-col md:-mb-14" : "contents",
           pill && !isTyping && "sticky bottom-0",
+          pill &&
+            isOver &&
+            "before:absolute before:inset-y-0 before:left-1/2 before:-z-10 before:w-screen before:-translate-x-1/2 before:border-t before:border-border before:bg-background",
         )}
       >
-        <div
-          className={cn(
-            "flex flex-wrap items-center gap-3 pt-2 md:flex-nowrap",
-            partClass,
-            tightClass,
-          )}
-        >
+        <div className={cn("flex flex-wrap items-center gap-3 pt-2 md:flex-nowrap", tightClass)}>
           {onBack ? (
             <Button
               type="button"
@@ -208,7 +239,6 @@ export function OnboardingFrame({
           <div
             className={cn(
               "mt-auto pt-2 pb-4",
-              partClass,
               "[@media(max-height:36rem)]:pt-1.5 [@media(max-height:36rem)]:pb-1.5",
             )}
           >

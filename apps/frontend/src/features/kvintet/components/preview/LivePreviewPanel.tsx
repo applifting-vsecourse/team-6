@@ -24,10 +24,8 @@ export function LivePreviewPanel({ preview, isAboutInterests }: LivePreviewPanel
   return (
     <aside
       data-testid="live-preview"
-      aria-labelledby="live-preview-title"
       className="flex min-w-0 flex-col gap-4.5 border-t border-border pt-4.5"
     >
-
       {preview.isError ? (
         <PreviewError preview={preview} />
       ) : data ? (

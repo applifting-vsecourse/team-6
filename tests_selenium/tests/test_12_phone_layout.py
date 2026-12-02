@@ -282,6 +282,31 @@ class TestOnboardingOnPhone:
             check()
         mobile.assert_no_horizontal_scroll(phone)
 
+    def test_preview_bar_has_a_backdrop_only_over_answers(self, phone, wizard):
+        """No box around Back / Continue and the pill unless answers really scroll under them."""
+        page = wizard
+        state = """
+            const bar = arguments[0].parentElement.parentElement
+            return {
+              backdrop: getComputedStyle(bar, '::before').content !== 'none',
+              under: bar.previousElementSibling.getBoundingClientRect().bottom > bar.getBoundingClientRect().top,
+            }
+        """
+
+        def look(scroll):
+            pill = page.find_visible(*OnboardingPage.PILL)
+            phone.execute_script(f"window.scrollTo(0, {scroll})")
+            time.sleep(0.8)
+            return phone.execute_script(state, pill)
+
+        page.open("/onboarding?page=interests")  # a long page
+        assert look("0") == {"backdrop": True, "under": True}
+        assert look("document.body.scrollHeight") == {"backdrop": False, "under": False}
+
+        page.open("/onboarding?page=days")  # two answers: they fit on all but the shortest phone
+        if phone.execute_script("return window.innerHeight") > 700:
+            assert look("0") == {"backdrop": False, "under": False}
+
     def test_preview_gets_out_of_the_way_of_the_keyboard(self, phone, wizard):
         page = wizard
         stuck = "return getComputedStyle(arguments[0].parentElement.parentElement).position"

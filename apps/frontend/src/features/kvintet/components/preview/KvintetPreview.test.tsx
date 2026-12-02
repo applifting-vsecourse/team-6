@@ -54,14 +54,12 @@ const panel = (props: Partial<React.ComponentProps<typeof LivePreviewPanel>> = {
   )
 
 describe("LivePreviewPanel", () => {
-  it("shows the count, the best two and when they meet, with nothing to click", () => {
+  it("shows the count and the best three, with nothing to click", () => {
     panel()
 
-    expect(screen.getByText("While you answer")).toBeInTheDocument()
     expect(screen.getByRole("status")).toHaveTextContent("12 kvintets fit you so far")
-    expect(screen.getAllByRole("listitem")).toHaveLength(2)
+    expect(screen.getAllByRole("listitem")).toHaveLength(3)
     expect(screen.getByText("Kvintet number 1")).toBeInTheDocument()
-    expect(screen.getAllByText("2 / 5 · evenings · weekdays")).toHaveLength(2)
     expect(screen.getByText(/with every answer you give/)).toBeInTheDocument()
     expect(screen.queryByRole("button")).not.toBeInTheDocument()
     expect(screen.queryByRole("link")).not.toBeInTheDocument()
@@ -109,7 +107,7 @@ describe("PreviewPill", () => {
 
     const sheet = screen.getByRole("dialog", { name: "12 kvintets fit you so far" })
     expect(within(sheet).getAllByRole("listitem")).toHaveLength(5)
-    expect(within(sheet).getByText(/Names stay hidden/)).toBeInTheDocument()
+    expect(within(sheet).getByText(/with every answer you give/)).toBeInTheDocument()
 
     await userEvent.click(within(sheet).getByRole("button", { name: "Close" }))
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument())
