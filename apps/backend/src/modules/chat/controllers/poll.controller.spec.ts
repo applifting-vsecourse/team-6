@@ -43,11 +43,11 @@ describe('PollController', () => {
 
     const dto = await controller.get(caller, 3);
     await controller.vote(caller, 3, { optionIds: [10] });
-    await controller.close(caller, 3);
+    await controller.close(caller, 3, { optionId: 10 });
 
     expect(service.get).toHaveBeenCalledWith('u1', 3);
     expect(service.vote).toHaveBeenCalledWith('u1', 3, [10]);
-    expect(service.close).toHaveBeenCalledWith('u1', 3);
+    expect(service.close).toHaveBeenCalledWith('u1', 3, 10);
     expect(dto.canClose).toBe(true);
     expect(dto.options.map((option) => option.mine)).toEqual([true, false]);
     expect(dto.options[0].startsAt).toBe('2026-12-05T18:00:00.000Z');

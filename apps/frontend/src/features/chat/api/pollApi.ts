@@ -44,8 +44,11 @@ export const votePoll = async ({ pollId, optionIds }: { pollId: number; optionId
     await api.put(`kvintets/mine/polls/${pollId}/votes`, { json: { optionIds } }).json<unknown>(),
   )
 
-export const closePoll = async (pollId: number) =>
-  pollSchema.parse(await api.post(`kvintets/mine/polls/${pollId}/close`).json<unknown>())
+/** On a tie `optionId` is the date the closer picked; the server only accepts a leading one. */
+export const closePoll = async ({ pollId, optionId }: { pollId: number; optionId: number }) =>
+  pollSchema.parse(
+    await api.post(`kvintets/mine/polls/${pollId}/close`, { json: { optionId } }).json<unknown>(),
+  )
 
 /** Polled with the chat while the poll is open; a closed poll never changes again. */
 export const pollQueryOptions = (pollId: number) =>

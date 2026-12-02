@@ -42,4 +42,6 @@ export type ClosePollOutcome =
   | { result: 'closed' }
   | { result: 'forbidden' }
   | { result: 'no_votes' }
+  | { result: 'invalid_option' }
+  | { result: 'not_leading' }
   | { result: 'done' };

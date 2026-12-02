@@ -121,6 +121,14 @@
         "time": "Time {{number}}",
         "title": "Find a date"
       },
+      "tied": "Tied",
+      "tiedChoose_one": "One date is tied. Choose the one the group meets on:",
+      "tiedChoose_other": "{{count}} dates are tied. Choose the one the group meets on:",
+      "tiedShort": "tied",
+      "tiedWaitingCreator_one": "One date is tied. The person who started this poll will choose the date.",
+      "tiedWaitingCreator_other": "{{count}} dates are tied. The person who started this poll will choose the date.",
+      "tiedWaiting_one": "One date is tied. {{name}} started this poll and will choose the date.",
+      "tiedWaiting_other": "{{count}} dates are tied. {{name}} started this poll and will choose the date.",
       "title": "When shall we meet?",
       "validation": {
         "duplicate": "Each time must be different.",
@@ -206,6 +214,7 @@
     "poll_no_votes": "Nobody has voted yet.",
     "poll_not_creator": "Only the person who started the poll can close it.",
     "poll_not_found": "This poll no longer exists.",
+    "poll_option_not_leading": "That date no longer has the most votes. Pick one of the tied dates.",
     "signInFailed": "Sign in failed",
     "signUpFailed": "Sign up failed",
     "somethingWentWrong": "Something went wrong",

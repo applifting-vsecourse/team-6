@@ -7,16 +7,16 @@ import type { Poll } from "@/features/chat/api/pollApi"
 
 import { PollMessage } from "./PollMessage"
 
-type Json = { json: { optionIds?: number[] } }
+type Json = { json: { optionIds?: number[]; optionId?: number } }
 const apiGet = vi.fn<(path: string) => Promise<Poll>>()
 const apiPut = vi.fn<(path: string, options: Json) => Promise<Poll>>()
-const apiPost = vi.fn<(path: string) => Promise<Poll>>()
+const apiPost = vi.fn<(path: string, options: Json) => Promise<Poll>>()
 
 vi.mock("@/lib/api-client", () => ({
   api: {
     get: (path: string) => ({ json: () => apiGet(path) }),
     put: (path: string, options: Json) => ({ json: () => apiPut(path, options) }),
-    post: (path: string) => ({ json: () => apiPost(path) }),
+    post: (path: string, options: Json) => ({ json: () => apiPost(path, options) }),
   },
 }))
 
@@ -35,7 +35,11 @@ const poll = (overrides: Partial<Poll> = {}): Poll => ({
   ...overrides,
 })
 
-const members = ["u1", "u2", "u3"].map((userId) => ({ userId, seed: `seed-${userId}` }))
+const members = ["u1", "u2", "u3"].map((userId) => ({
+  userId,
+  seed: `seed-${userId}`,
+  name: `Name ${userId}`,
+}))
 
 const renderPoll = () =>
   render(
@@ -118,7 +122,7 @@ describe("PollMessage", () => {
 
     await user.click(await screen.findByRole("button", { name: /Confirm/ }))
 
-    expect(apiPost).toHaveBeenCalledWith("kvintets/mine/polls/7/close")
+    expect(apiPost).toHaveBeenCalledWith("kvintets/mine/polls/7/close", { json: { optionId: 1 } })
     expect(await screen.findByText(/Chosen:/)).toBeInTheDocument()
   })
 
@@ -129,6 +133,42 @@ describe("PollMessage", () => {
 
     expect(await screen.findByText(/Chosen:/)).toBeInTheDocument()
     for (const box of screen.getAllByRole("checkbox")) expect(box).toBeDisabled()
+    expect(screen.queryByRole("button", { name: /Confirm/ })).not.toBeInTheDocument()
+  })
+
+  const tiedPoll = (overrides: Partial<Poll> = {}) =>
+    poll({
+      votedCount: 5,
+      options: [
+        { id: 1, startsAt: "2026-10-29T16:00:00.000Z", voterIds: ["u2", "u3"], mine: false },
+        { id: 2, startsAt: "2026-10-30T15:30:00.000Z", voterIds: ["u1", "u3"], mine: false },
+        { id: 3, startsAt: "2026-10-31T10:00:00.000Z", voterIds: ["u3"], mine: false },
+      ],
+      ...overrides,
+    })
+
+  it("tie: the closer gets one confirm button per tied date and the picked one is sent", async () => {
+    const user = userEvent.setup()
+    apiGet.mockResolvedValue(tiedPoll({ canClose: true }))
+    apiPost.mockResolvedValue(
+      tiedPoll({ status: "CLOSED", chosenStartsAt: "2026-10-30T15:30:00.000Z" }),
+    )
+    renderPoll()
+
+    expect(await screen.findAllByText("Tied")).toHaveLength(2)
+    expect(screen.getAllByRole("button", { name: /Confirm/ })).toHaveLength(2)
+    await user.click(screen.getAllByRole("button", { name: /Confirm/ })[1]!)
+
+    expect(apiPost).toHaveBeenCalledWith("kvintets/mine/polls/7/close", {
+      json: { optionId: 2 },
+    })
+  })
+
+  it("tie: a member who cannot close sees who will choose and no confirm button", async () => {
+    apiGet.mockResolvedValue(tiedPoll())
+    renderPoll()
+
+    expect(await screen.findByText(/Name u2 started this poll/)).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: /Confirm/ })).not.toBeInTheDocument()
   })
 })

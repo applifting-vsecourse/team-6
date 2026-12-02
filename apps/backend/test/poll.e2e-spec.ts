@@ -395,7 +395,7 @@ describe('date poll against a real Postgres', () => {
   });
 
   describe('close', () => {
-    it('lets the creator confirm the leading date; a tie goes to the earlier one', async () => {
+    it('lets the creator confirm the leading date; on a tie without a choice the earlier one wins', async () => {
       const members = await five();
       await kvintetOf(members);
       const poll = await createPoll(members[0]);
@@ -413,6 +413,46 @@ describe('date poll against a real Postgres', () => {
       expect(body.status).toBe('CLOSED');
       expect(body.chosenStartsAt).toBe(poll.options[1].startsAt);
       expect(body.canClose).toBe(false);
+    });
+
+    it('on a tie the creator picks the date, and only a leading one is accepted', async () => {
+      const members = await five();
+      await kvintetOf(members);
+      const poll = await createPoll(members[0]);
+      await vote(members[1], poll, [1]);
+      await vote(members[2], poll, [2]);
+      const close = (optionId: number): Promise<Response> =>
+        call(members[0], 'POST', `/kvintets/mine/polls/${poll.id}/close`, {
+          optionId,
+        });
+
+      expect(await (await close(poll.options[0].id)).json()).toMatchObject({
+        code: 'poll_option_not_leading',
+      });
+      expect((await close(999999)).status).toBe(400);
+      const res = await close(poll.options[2].id);
+
+      expect(res.status).toBe(200);
+      expect(((await res.json()) as PollBody).chosenStartsAt).toBe(
+        poll.options[2].startsAt,
+      );
+    });
+
+    it('does not close by itself when everyone has voted and the top is tied', async () => {
+      const members = await five();
+      await kvintetOf(members);
+      const poll = await createPoll(members[0]);
+      await vote(members[0], poll, [0]);
+      await vote(members[1], poll, [0]);
+      await vote(members[2], poll, [1]);
+      await vote(members[3], poll, [1]);
+
+      const last = (await (
+        await vote(members[4], poll, [2])
+      ).json()) as PollBody;
+
+      expect(last.votedCount).toBe(5);
+      expect(last.status).toBe('OPEN');
     });
 
     it('is refused for another member, for a poll without votes and when repeated', async () => {

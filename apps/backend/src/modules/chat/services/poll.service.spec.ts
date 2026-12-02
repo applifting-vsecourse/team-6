@@ -119,6 +119,14 @@ describe('PollService', () => {
     expect(await responseOf(service.close('u1', 3))).toMatchObject({
       code: 'poll_no_votes',
     });
+    repository.close.mockResolvedValueOnce({ result: 'not_leading' });
+    expect(await responseOf(service.close('u1', 3, 9))).toMatchObject({
+      code: 'poll_option_not_leading',
+    });
+    repository.close.mockResolvedValueOnce({ result: 'invalid_option' });
+    await expect(service.close('u1', 3, 9)).rejects.toThrow(
+      ValidationFailedException,
+    );
     repository.close.mockResolvedValueOnce({ result: 'closed' });
     expect(await responseOf(service.close('u1', 3))).toMatchObject({
       code: 'poll_closed',

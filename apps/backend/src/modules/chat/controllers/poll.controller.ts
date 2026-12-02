@@ -25,7 +25,12 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { SkipThrottle, Throttle } from '@nestjs/throttler';
-import { CreatePollDto, PollDto, VotePollDto } from './dto/poll.dto';
+import {
+  ClosePollDto,
+  CreatePollDto,
+  PollDto,
+  VotePollDto,
+} from './dto/poll.dto';
 import { PollIdPipe } from './poll-id.pipe';
 
 const toDto = (poll: Poll, userId: string): PollDto => ({
@@ -119,7 +124,7 @@ export class PollController {
   @ApiOperation({
     summary: 'Close a poll with the leading date',
     description:
-      'Most votes wins, the earlier date on a tie. Only the creator, or any member once the creator has left. Posts a SYSTEM line `poll_closed:<ISO date>`.',
+      'Most votes wins. On a tie the closer names the date with `optionId` (`poll_option_not_leading` for a date that is not at the top); without it the earlier date wins. Only the creator, or any member once the creator has left. Posts a SYSTEM line `poll_closed:<ISO date>`.',
   })
   @ApiUnauthorizedResponse({ description: 'Not signed in' })
   @ApiForbiddenResponse({
@@ -128,12 +133,13 @@ export class PollController {
   @ApiNotFoundResponse({ description: 'No such poll (`poll_not_found`)' })
   @ApiConflictResponse({
     description:
-      'Kvintet not active, poll already closed (`poll_closed`) or without votes (`poll_no_votes`)',
+      'Kvintet not active, poll already closed (`poll_closed`), without votes (`poll_no_votes`) or the chosen date is not leading (`poll_option_not_leading`)',
   })
   async close(
     @User() user: Identity,
     @Param('id', PollIdPipe) id: number,
+    @Body() dto: ClosePollDto,
   ): Promise<PollDto> {
-    return toDto(await this.service.close(user.id, id), user.id);
+    return toDto(await this.service.close(user.id, id, dto?.optionId), user.id);
   }
 }

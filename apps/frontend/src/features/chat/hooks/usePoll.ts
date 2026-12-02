@@ -68,7 +68,7 @@ export function useVotePoll(pollId: number, kvintetId: string, currentUserId: st
 export function useClosePoll(pollId: number, kvintetId: string) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: () => closePoll(pollId),
+    mutationFn: (optionId: number) => closePoll({ pollId, optionId }),
     onSuccess: async (poll) => {
       queryClient.setQueryData(chatKeys.poll(pollId), poll)
       await queryClient.invalidateQueries({ queryKey: chatKeys.messages(kvintetId) })

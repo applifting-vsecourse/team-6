@@ -17,7 +17,7 @@ type KvintetMessagesPageProps = {
     kvintetId: string
     currentUserId: string | undefined
     /** Same seed as the member row above, so a person keeps one face. */
-    members: { userId: string; seed: string }[]
+    members: { userId: string; seed: string; name: string | null }[]
   }) => ReactNode
 }
 
@@ -103,6 +103,7 @@ export function KvintetMessagesPage({ renderChat }: KvintetMessagesPageProps) {
               members: kvintet.members.map((member) => ({
                 userId: member.userId,
                 seed: member.username ?? member.userId,
+                name: member.name,
               })),
             })}
           </>

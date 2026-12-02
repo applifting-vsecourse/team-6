@@ -102,9 +102,18 @@ export class PollService {
     return this.get(userId, pollId);
   }
 
-  async close(userId: string, pollId: number): Promise<Poll> {
+  async close(
+    userId: string,
+    pollId: number,
+    optionId?: number,
+  ): Promise<Poll> {
     const kvintetId = await this.kvintetOf(userId);
-    const outcome = await this.repository.close(kvintetId, userId, pollId);
+    const outcome = await this.repository.close(
+      kvintetId,
+      userId,
+      pollId,
+      optionId,
+    );
     if (outcome.result === 'not_member' || outcome.result === 'not_active') {
       throw denied(outcome.result);
     }
@@ -120,6 +129,17 @@ export class PollService {
     }
     if (outcome.result === 'no_votes') {
       throw conflict('poll_no_votes', 'Nobody has voted yet');
+    }
+    if (outcome.result === 'invalid_option') {
+      throw new ValidationFailedException([
+        { field: 'optionId', code: 'isOptionOfPoll' },
+      ]);
+    }
+    if (outcome.result === 'not_leading') {
+      throw conflict(
+        'poll_option_not_leading',
+        'Only a date with the most votes can be chosen',
+      );
     }
     return this.get(userId, pollId);
   }

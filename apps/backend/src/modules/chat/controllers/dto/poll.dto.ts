@@ -8,6 +8,7 @@ import {
   IsArray,
   IsDateString,
   IsInt,
+  IsOptional,
   Max,
   Min,
 } from 'class-validator';
@@ -39,6 +40,20 @@ export class VotePollDto {
   @Min(1, { each: true })
   @Max(MAX_MESSAGE_ID, { each: true })
   optionIds!: number[];
+}
+
+export class ClosePollDto {
+  @ApiProperty({
+    required: false,
+    example: 12,
+    description:
+      'The date to choose. Must be one with the most votes; on a tie it is how the closer picks. Omitted: the earlier of the leading dates.',
+  })
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(MAX_MESSAGE_ID)
+  optionId?: number;
 }
 
 export class PollOptionDto {

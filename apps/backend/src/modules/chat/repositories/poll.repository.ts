@@ -8,6 +8,7 @@ import {
   CreatePollOutcome,
   Poll,
   POLL_CLOSED_PREFIX,
+  PollOption,
   VotePollOutcome,
 } from '@/modules/chat/domain/poll';
 import { Injectable } from '@nestjs/common';
@@ -91,10 +92,13 @@ export class PollRepository {
         data: optionIds.map((optionId) => ({ optionId, userId, kvintetId })),
       });
 
-      // Everyone has voted: close it, same rule as the creator's button.
+      // Everyone has voted: close it unless the top is tied, then the creator picks the date.
       const current = await this.load(tx, kvintetId, pollId);
       if (current && current.votedCount === current.memberCount) {
-        await this.closeWithLeader(tx, kvintetId, current);
+        const leaders = this.leaders(current);
+        if (leaders.length === 1) {
+          await this.closeWith(tx, kvintetId, current, leaders[0]);
+        }
       }
       return { result: 'voted' };
     });
@@ -104,6 +108,7 @@ export class PollRepository {
     kvintetId: string,
     userId: string,
     pollId: number,
+    optionId?: number,
   ): Promise<ClosePollOutcome> {
     return this.prisma.$transaction(async (tx) => {
       const denied = await this.lock(tx, kvintetId, userId);
@@ -117,7 +122,21 @@ export class PollRepository {
       }
       if (poll.votedCount === 0) return { result: 'no_votes' };
 
-      await this.closeWithLeader(tx, kvintetId, poll);
+      // On a tie the closer names the date; without a name the earlier one wins.
+      let chosen: PollOption | undefined;
+      if (optionId !== undefined) {
+        chosen = poll.options.find((option) => option.id === optionId);
+        if (!chosen) return { result: 'invalid_option' };
+        if (!this.leaders(poll).includes(chosen)) {
+          return { result: 'not_leading' };
+        }
+      }
+      await this.closeWith(
+        tx,
+        kvintetId,
+        poll,
+        chosen ?? this.leaders(poll)[0],
+      );
       return { result: 'done' };
     });
   }
@@ -141,16 +160,24 @@ export class PollRepository {
   }
 
   /** Most votes wins, the earlier date on a tie. The caller made sure at least one vote exists. */
-  private async closeWithLeader(
-    tx: TransactionClient,
-    kvintetId: string,
-    poll: Poll,
-  ): Promise<void> {
-    const [winner] = [...poll.options].sort(
+  /** The options with the most votes, earliest first. */
+  private leaders(poll: Poll): PollOption[] {
+    const sorted = [...poll.options].sort(
       (a, b) =>
         b.voterIds.length - a.voterIds.length ||
         a.startsAt.getTime() - b.startsAt.getTime(),
     );
+    return sorted.filter(
+      (option) => option.voterIds.length === sorted[0].voterIds.length,
+    );
+  }
+
+  private async closeWith(
+    tx: TransactionClient,
+    kvintetId: string,
+    poll: Poll,
+    winner: PollOption,
+  ): Promise<void> {
     await tx.kvintetPoll.update({
       where: { id: poll.id },
       data: {
