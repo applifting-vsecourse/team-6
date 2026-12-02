@@ -42,6 +42,12 @@
         "canVote": "Mohou hlasovat {{n}}",
         "waiting": "Čekají {{n}}"
       },
+      "pagination": {
+        "label": "Stránky seznamu kvintetů",
+        "next": "Další",
+        "page": "Strana {{page}} z {{pages}}",
+        "previous": "Předchozí"
+      },
       "seats": "Obsazeno {{taken}} z {{total}} míst",
       "status": {
         "active": "Aktivní",

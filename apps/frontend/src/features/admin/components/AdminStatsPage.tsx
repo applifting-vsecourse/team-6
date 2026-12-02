@@ -23,6 +23,7 @@ const SEATS = 5
 // A forming kvintet can vote to start once it has this many members.
 const READY_TO_VOTE = 3
 const DAY = 86_400_000
+const PAGE_SIZE = 20
 
 type Group = "active" | "canVote" | "waiting"
 
@@ -167,8 +168,13 @@ function KvintetList({ kvintets, total }: { kvintets: AdminKvintet[]; total: num
   const { t } = useTranslation()
   const [now] = useState(() => Date.now())
   const [filter, setFilter] = useState<Group | "all">("all")
+  const [page, setPage] = useState(0)
   const counts = (group: Group) => kvintets.filter((k) => groupOf(k) === group).length
-  const shown = filter === "all" ? kvintets : kvintets.filter((k) => groupOf(k) === filter)
+  const filtered = filter === "all" ? kvintets : kvintets.filter((k) => groupOf(k) === filter)
+  const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
+  // The list can shrink under a refetch: never sit past the last page.
+  const current = Math.min(page, pages - 1)
+  const shown = filtered.slice(current * PAGE_SIZE, (current + 1) * PAGE_SIZE)
 
   return (
     <Card className="gap-0 py-0">
@@ -182,7 +188,11 @@ function KvintetList({ kvintets, total }: { kvintets: AdminKvintet[]; total: num
           aria-label={t("admin.list.filter")}
           className="flex-wrap"
           // Radix reports "" when the pressed chip is clicked again: stay on it.
-          onValueChange={(value) => value && setFilter(value as Group | "all")}
+          onValueChange={(value) => {
+            if (!value) return
+            setFilter(value as Group | "all")
+            setPage(0)
+          }}
         >
           {(["all", ...GROUPS] as const).map((value) => (
             <ToggleGroupItem
@@ -218,6 +228,30 @@ function KvintetList({ kvintets, total }: { kvintets: AdminKvintet[]; total: num
           ))}
         </ul>
       )}
+      {pages > 1 ? (
+        <nav
+          aria-label={t("admin.list.pagination.label")}
+          className="flex items-center justify-between gap-3 border-t px-5 py-3"
+        >
+          <Button
+            variant="outline"
+            disabled={current === 0}
+            onClick={() => setPage(current - 1)}
+          >
+            {t("admin.list.pagination.previous")}
+          </Button>
+          <span className="text-small text-muted-foreground">
+            {t("admin.list.pagination.page", { page: current + 1, pages })}
+          </span>
+          <Button
+            variant="outline"
+            disabled={current === pages - 1}
+            onClick={() => setPage(current + 1)}
+          >
+            {t("admin.list.pagination.next")}
+          </Button>
+        </nav>
+      ) : null}
     </Card>
   )
 }

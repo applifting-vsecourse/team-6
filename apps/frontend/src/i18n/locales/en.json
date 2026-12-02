@@ -40,6 +40,12 @@
         "canVote": "Can vote {{n}}",
         "waiting": "Waiting {{n}}"
       },
+      "pagination": {
+        "label": "Kvintet list pages",
+        "next": "Next",
+        "page": "Page {{page}} of {{pages}}",
+        "previous": "Previous"
+      },
       "seats": "{{taken}} of {{total}} seats taken",
       "status": {
         "active": "Active",

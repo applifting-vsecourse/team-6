@@ -123,6 +123,24 @@ describe("AdminStatsPage", () => {
     expect(screen.getByText("No kvintets here.")).toBeInTheDocument()
   })
 
+  it("pages the list by 20 and goes back to page 1 when the filter changes", async () => {
+    const many = Array.from({ length: 45 }, (_, i) => kvintet(`k${i}`, "ACTIVE", 5, `Group ${i}`))
+    respondWith(() => Promise.resolve({ ...stats, kvintetsTotal: 45, kvintets: many }))
+    renderPage()
+
+    expect(await screen.findByText("Page 1 of 3")).toBeInTheDocument()
+    expect(screen.getByText("Group 19")).toBeInTheDocument()
+    expect(screen.queryByText("Group 20")).not.toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Previous" })).toBeDisabled()
+
+    await userEvent.click(screen.getByRole("button", { name: "Next" }))
+    expect(screen.getByText("Page 2 of 3")).toBeInTheDocument()
+    expect(screen.getByText("Group 20")).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole("radio", { name: /Waiting/ }))
+    expect(screen.queryByText(/Page \d of/)).not.toBeInTheDocument()
+  })
+
   it("tells the admin when the list is cut short", async () => {
     respondWith(() => Promise.resolve({ ...stats, kvintetsTotal: 250 }))
     renderPage()
