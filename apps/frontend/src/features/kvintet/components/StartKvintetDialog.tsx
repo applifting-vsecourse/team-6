@@ -114,7 +114,7 @@ export function StartKvintetDialog({ isOpen, onOpenChange, avatarSeed }: StartKv
           event.preventDefault()
           if (event.currentTarget instanceof HTMLElement) event.currentTarget.focus()
         }}
-        className="gap-4.5 p-7 max-sm:gap-4 max-sm:p-4 max-sm:pt-3 sm:max-w-130 sm:rounded-lg"
+        className="gap-4.5 p-7 max-sm:gap-4 max-sm:p-4 max-sm:pt-0 sm:max-w-130 sm:rounded-lg"
       >
         <div className="flex items-center gap-3.5">
           {avatarSeed ? (

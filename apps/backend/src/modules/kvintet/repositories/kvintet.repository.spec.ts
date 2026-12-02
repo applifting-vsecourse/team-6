@@ -241,6 +241,12 @@ describe('KvintetRepository (Postgres)', () => {
     expect(inOther.map((p) => p.id)).not.toContain(kvintetId);
   });
 
+  it('cuts the list at the limit', async () => {
+    await expect(
+      repository.findOpenKvintets(undefined, 1),
+    ).resolves.toHaveLength(1);
+  });
+
   it('knows which category slugs exist', async () => {
     const { slug } = await prisma.category.findUniqueOrThrow({
       where: { id: categoryId },

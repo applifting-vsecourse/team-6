@@ -29,6 +29,8 @@ type KvintetDetailsDialogProps = {
   onJoin: (kvintetId: string) => void
   /** Classes for the button that opens it. */
   triggerClassName?: string
+  /** "default" where the button is the main action of its block (the best match on Home). */
+  triggerVariant?: "default" | "outline"
   /** Text of the button that opens it; "View" unless the card says otherwise. */
   triggerLabel?: string
 }
@@ -57,6 +59,7 @@ export function KvintetDetailsDialog({
   onJoin,
   triggerClassName,
   triggerLabel,
+  triggerVariant = "outline",
 }: KvintetDetailsDialogProps) {
   const { t } = useTranslation()
   const label = useSlugLabel()
@@ -67,7 +70,7 @@ export function KvintetDetailsDialog({
     <Dialog>
       <DialogTrigger asChild>
         <Button
-          variant="outline"
+          variant={triggerVariant}
           data-details-trigger
           // Every card has one, so a screen reader needs the topic to tell them apart.
           aria-label={t("kvintet.viewNamed", { title: kvintet.title })}
@@ -79,10 +82,10 @@ export function KvintetDetailsDialog({
       <DialogContent
         isBottomSheet
         showCloseButton={false}
-        // A phone scrolls the whole sheet; from `sm` on only the body scrolls, the footer stays.
-        className="max-sm:gap-4 max-sm:p-4 max-sm:pt-3 sm:max-h-[calc(100dvh-4rem)] sm:max-w-4xl sm:grid-rows-[minmax(0,1fr)_auto] sm:gap-0 sm:overflow-hidden sm:p-0"
+        // Only the body scrolls; the handle and the footer with Join stay put (Figma M4c, M4d).
+        className="grid-cols-1 grid-rows-[minmax(0,1fr)_auto] gap-0 overflow-hidden p-0 max-sm:grid-rows-[auto_minmax(0,1fr)_auto] max-sm:gap-0 max-sm:overflow-hidden max-sm:p-0 sm:max-h-[calc(100dvh-4rem)] sm:max-w-4xl sm:gap-0 sm:p-0"
       >
-        <div className="grid gap-6 sm:grid-cols-2 sm:gap-8 sm:overflow-y-auto sm:p-8">
+        <div className="grid min-h-0 grid-cols-1 content-start gap-6 overflow-y-auto overscroll-contain max-sm:px-4 max-sm:pt-3 max-sm:pb-4 sm:grid-cols-2 sm:gap-8 sm:p-8">
           <div className="flex min-w-0 flex-col gap-4">
             <FeedKvintetCover
               kvintet={kvintet}
@@ -216,7 +219,7 @@ export function KvintetDetailsDialog({
           </section>
         </div>
 
-        <DialogFooter className="sm:items-center sm:border-t sm:border-border sm:px-8 sm:py-5">
+        <DialogFooter className="border-t border-border max-sm:px-4 max-sm:pt-3 max-sm:pb-7 sm:items-center sm:px-8 sm:py-5">
           <DialogClose asChild>
             <Button
               variant="ghost"

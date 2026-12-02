@@ -363,14 +363,28 @@
       "thought": "How do I automate this report?"
     },
     "createAccount": "Create account",
+    "forming": {
+      "join": "Sign up to join",
+      "lead": "A few of the kvintets people are joining. Sign up to see the ones that fit you.",
+      "title": "Kvintets that are forming right now"
+    },
     "goToOverview": "Go to Home",
     "heroText": "Kvintet connects you with people who care about the same topic.",
     "heroTextShort": "Meet four people who care about the same topic. Everyone teaches, everyone learns.",
-    "heroTitle1": "Five people. One kvintet.",
-    "heroTitle2": "Learn from each other.",
+    "heroTitle1": "Five people.",
+    "heroTitle2": "One",
+    "heroTitle3": "Learn from each other.",
     "howItWorks": "How it works",
     "mascot": {
       "getStarted": "Let's get started!"
+    },
+    "ready": {
+      "text": "It takes 3 minutes. Names stay hidden until your kvintet starts.",
+      "title": "Ready to find your four?"
+    },
+    "rules": {
+      "link": "Read the rules",
+      "text": "The same rules apply to everyone."
     }
   },
   "layout": {
