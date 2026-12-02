@@ -11,6 +11,10 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 
+/** The text link on a kvintet page that opens this dialog. */
+export const LEAVE_BUTTON_CLASS =
+  "self-start text-label font-medium text-destructive underline underline-offset-2 transition-opacity hover:opacity-80"
+
 type LeaveKvintetDialogProps = {
   isOpen: boolean
   onOpenChange: (isOpen: boolean) => void

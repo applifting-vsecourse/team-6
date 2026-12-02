@@ -11,7 +11,10 @@ import type { KvintetDetails } from "@/features/kvintet/api/kvintetApi"
 import { CommonTime } from "@/features/kvintet/components/CommonTime"
 import { KvintetCover } from "@/features/kvintet/components/KvintetCover"
 import { KvintetDescription } from "@/features/kvintet/components/KvintetDescription"
-import { LeaveKvintetDialog } from "@/features/kvintet/components/LeaveKvintetDialog"
+import {
+  LEAVE_BUTTON_CLASS,
+  LeaveKvintetDialog,
+} from "@/features/kvintet/components/LeaveKvintetDialog"
 import { MemberRows } from "@/features/kvintet/components/MemberRows"
 import { useLeftKvintet } from "@/features/kvintet/hooks/useLeftKvintet"
 import { useMyKvintet } from "@/features/kvintet/hooks/useMyKvintet"
@@ -25,9 +28,6 @@ const ICEBREAKER_KEYS = [
 ] as const
 
 const COVER_CLASS = "h-48 w-full shrink-0 rounded-md md:h-56 md:w-80"
-
-const LEAVE_BUTTON_CLASS =
-  "cursor-pointer self-start text-label font-medium text-destructive underline underline-offset-2 transition-opacity hover:opacity-80"
 
 /** The kvintet page once it is active: the group, the chat, what to do before the next meeting. */
 export type LastMessagePreview = {
