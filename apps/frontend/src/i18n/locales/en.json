@@ -218,8 +218,6 @@
       "join": "Join this kvintet",
       "open": "Details",
       "seats": "{{filled}} / {{total}} seats",
-      "teaches": "Teaches",
-      "wantsToLearn": "Wants to learn",
       "whenWhere": "When and where",
       "whoIsIn": "Who is in",
       "whyFits": "Why it fits"
@@ -283,7 +281,9 @@
     "member": "Member",
     "members": {
       "interests": "Interests",
+      "noTopics": "No topics yet",
       "openSeat": "Open seat",
+      "showAllTags": "+{{count}}, show all: {{heading}}",
       "teaches": "Teaches",
       "wantsToLearn": "Wants to learn",
       "you": "(you)"
@@ -293,6 +293,7 @@
       "afternoons": "Afternoons",
       "evenings": "Evenings",
       "mornings": "Mornings",
+      "nothingShared": "No shared time yet",
       "weekdays": "Weekdays",
       "weekends": "Weekends"
     },

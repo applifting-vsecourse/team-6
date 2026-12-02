@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react"
+import { fireEvent, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 
@@ -174,6 +174,16 @@ describe("KvintetCard", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Close" }))
 
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument())
+  })
+
+  it("ignores a click on the overlay, which bubbles to the card through the portal", async () => {
+    renderCard()
+    await userEvent.click(screen.getByRole("button", { name: /^View / }))
+    await screen.findByRole("dialog")
+
+    fireEvent.click(document.querySelector("[data-slot=dialog-overlay]")!)
+
+    expect(screen.getByRole("dialog")).toBeInTheDocument()
   })
 
   it("disables joining in the details view while another join is in flight", async () => {
