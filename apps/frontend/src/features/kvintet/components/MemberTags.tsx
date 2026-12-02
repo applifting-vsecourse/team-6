@@ -78,7 +78,9 @@ function TagRow({ heading, tags, chip }: { heading: string; tags: string[]; chip
                   : cn(CHIP, "font-normal", chip),
               )}
             >
-              {isExpanded ? t("kvintet.description.showLess") : `+${hiddenCount}`}
+              {isExpanded
+                ? t("kvintet.description.showLess")
+                : t("kvintet.more", { count: hiddenCount })}
             </Button>
           </li>
         ) : null}

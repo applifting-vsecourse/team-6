@@ -136,6 +136,25 @@ describe("KvintetDetailsDialog", () => {
     vi.unstubAllGlobals()
   })
 
+  it("says in words that the members share no time yet", async () => {
+    render(
+      <KvintetDetailsDialog
+        kvintet={{
+          ...kvintet,
+          meetingFrequency: null,
+          commonAvailability: { ...kvintet.commonAvailability, weekdays: false, evenings: false },
+        }}
+        isJoining={false}
+        isDisabled={false}
+        onJoin={vi.fn()}
+      />,
+    )
+
+    const dialog = await open()
+
+    expect(within(dialog).getByText("No shared time yet")).toBeInTheDocument()
+  })
+
   it("joins the kvintet from the dialog", async () => {
     const onJoin = renderDialog()
     await open()
