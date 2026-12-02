@@ -35,15 +35,6 @@ describe("CoreIdeaAnimation", () => {
     expect(screen.getByRole("img", { name: /Five people fill the seats/ })).toBeInTheDocument()
   })
 
-  it("says under the card how many seats are taken", () => {
-    stubMedia([])
-    render(<CoreIdeaAnimation />)
-
-    expect(
-      screen.getByText("Three of five seats are taken. One is waiting for you."),
-    ).toBeInTheDocument()
-  })
-
   it("draws the phone stage with the ring and four step tabs under it", () => {
     stubMedia([])
     const { container } = render(<CoreIdeaAnimation />)

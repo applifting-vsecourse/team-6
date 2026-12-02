@@ -31,9 +31,9 @@ const STEPS = [0, 1, 2, 3] as const
 // only down, the desktop card up to a point. The step tabs under the stage take the rest.
 const STAGE = { desktop: { width: 404, height: 508 }, phone: { width: 360, height: 470 } }
 const MAX_DESKTOP_FIT = 1.1
+// The tabs under the stage: the bar and the title of the step, plus a little air.
 const MAX_PHONE_FIT = 300 / 360
-// Under the stage: the caption, then the tabs (bar and title of the step), plus a little air.
-const UNDER_STAGE_HEIGHT = 125
+const TABS_HEIGHT = 90
 
 /** A blobatar stacked in a seat; CSS fades between the layers (grey, colour, happy). */
 function Layer({ kind, children }: { kind: "g" | "c" | "h" | "u"; children: ReactNode }) {
@@ -168,7 +168,7 @@ export function CoreIdeaAnimation({ className }: { className?: string }) {
     const measure = () => {
       const { width, height } = STAGE[isDesktop ? "desktop" : "phone"]
       const byWidth = frame.clientWidth / width
-      const byHeight = (document.documentElement.clientHeight - UNDER_STAGE_HEIGHT) / height
+      const byHeight = (document.documentElement.clientHeight - TABS_HEIGHT) / height
       setFit(Math.min(byWidth, byHeight, isDesktop ? MAX_DESKTOP_FIT : MAX_PHONE_FIT))
     }
     measure()
@@ -321,8 +321,6 @@ export function CoreIdeaAnimation({ className }: { className?: string }) {
           )}
         </div>
       </div>
-      {/* Figma A1 / M1. It describes one moment of the story, so it does not follow the count. */}
-      <p className="mt-4 text-small text-muted-foreground">{t("landing.seatsCaption")}</p>
       <div className="mx-auto mt-4 w-full md:mt-6">
         <Tabs
           value={String(step)}
