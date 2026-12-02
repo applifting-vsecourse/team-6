@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
 
+import { CornerBackground } from "@/components/CornerBackground"
 import { Footer } from "@/components/Footer"
 
 type PageLayoutProps = {
@@ -12,7 +13,10 @@ export function PageLayout({ header, children }: PageLayoutProps) {
   return (
     <div className="flex min-h-svh flex-col">
       {header}
-      <main className="flex-1">{children}</main>
+      <main className="relative isolate flex-1 overflow-clip">
+        <CornerBackground />
+        {children}
+      </main>
       <Footer />
     </div>
   )

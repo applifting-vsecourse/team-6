@@ -3,8 +3,9 @@ import random
 import re
 import time
 
-FRONTEND_URL = "http://localhost:3050"
-BACKEND_URL = "http://localhost:4050"
+# Override to run the suite against a second instance (another worktree on other ports).
+FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:3050")
+BACKEND_URL = os.environ.get("BACKEND_URL", "http://localhost:4050")
 
 _SUPPORT_TS = os.path.join(
     os.path.dirname(__file__), "..", "..", "apps", "frontend", "src", "config", "support.ts"

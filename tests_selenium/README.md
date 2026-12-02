@@ -39,6 +39,8 @@ You need Google Chrome. Selenium Manager downloads a matching chromedriver by it
 On Windows the same `pnpm` commands work (Python 3 from python.org, with the `py` launcher, and
 Google Chrome). Set environment variables first instead of in front of the command:
 `set HEADED=1` in cmd, `$env:HEADED = "1"` in PowerShell. The iOS Safari tests need macOS.
+To test another instance (say a second worktree on other ports), set `FRONTEND_URL` and
+`BACKEND_URL`, e.g. `FRONTEND_URL=http://localhost:3171 BACKEND_URL=http://localhost:4171`.
 When a test fails, a screenshot of its browser is saved to `tests_selenium/artifacts/` (ignored by git).
 
 ## In CI
