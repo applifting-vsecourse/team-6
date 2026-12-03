@@ -91,6 +91,33 @@ class TestRegistration:
         assert link.get_attribute("href").endswith("/code-of-conduct")
 
 
+class TestSignInCover:
+    """#191: on a desktop the sign-in form sits beside a picture of a kvintet with free seats."""
+
+    def test_cover_and_caption_sit_beside_the_form(self, driver):
+        page = LoginPage(driver).open()
+
+        assert page.cover_is_beside_the_form()
+        page.find_visible(*LoginPage.FREE_SEATS)
+        assert len(driver.find_elements(*LoginPage.TAKEN_SEATS)) == 3
+        assert len(driver.find_elements(*LoginPage.FREE_SEATS)) == 2
+        page.wait_for_text(t("auth.cover.title"))
+        page.wait_for_text(t("auth.cover.description"))
+
+    def test_cover_stays_beside_the_form_after_a_wrong_password(self, driver):
+        page = LoginPage(driver).open()
+        page.login(SEEDED_USERS["JAN_NOVAK"]["email"], "definitely-wrong-password")
+
+        page.wait_for_text(t("errors.auth.INVALID_EMAIL_OR_PASSWORD"))
+        assert page.cover_is_beside_the_form()
+
+    def test_sign_up_has_no_cover(self, driver):
+        page = SignUpPage(driver).open()
+        page.find_visible(*SignUpPage.SUBMIT)
+
+        assert not driver.find_elements(*LoginPage.COVER)
+
+
 class TestSignInAndOut:
     def test_onboarded_user_signs_in_to_overview(self, driver):
         page = LoginPage(driver).open()

@@ -4,6 +4,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
+import i18n from "@/i18n"
 import { makeFeedKvintet } from "@/test/fixtures"
 
 import type { FeedKvintet } from "@/features/kvintet/api/kvintetFeedQueryOptions"
@@ -52,6 +53,17 @@ const drag = (from: number, to: number) => {
 const title = () => screen.getByRole("article").querySelector("h2")?.textContent
 
 describe("SwipeDeck", () => {
+  it("is announced as a carousel in the page's language", async () => {
+    await i18n.changeLanguage("cs")
+    try {
+      renderDeck()
+
+      expect(screen.getByRole("group")).toHaveAttribute("aria-roledescription", "karusel")
+    } finally {
+      await i18n.changeLanguage("en")
+    }
+  })
+
   it("shows the first kvintet and where you are in the deck", () => {
     renderDeck()
 
