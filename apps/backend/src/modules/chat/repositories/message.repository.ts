@@ -13,6 +13,7 @@ import { Injectable } from '@nestjs/common';
 const withAuthor = {
   id: true,
   kind: true,
+  pollId: true,
   authorId: true,
   body: true,
   createdAt: true,
@@ -22,6 +23,7 @@ const withAuthor = {
 type MessageRow = {
   id: number;
   kind: ChatMessage['kind'];
+  pollId: number | null;
   authorId: string | null;
   body: string;
   createdAt: Date;
@@ -31,6 +33,7 @@ type MessageRow = {
 const toMessage = (row: MessageRow): ChatMessage => ({
   id: row.id,
   kind: row.kind,
+  pollId: row.pollId,
   authorId: row.authorId,
   authorName: row.author?.name ?? null,
   authorUsername: row.author?.username ?? null,
@@ -84,7 +87,7 @@ export class MessageRepository {
     return this.prisma.message.count({
       where: {
         kvintetId,
-        kind: 'USER',
+        kind: { in: ['USER', 'POLL'] },
         id: { gt: member.lastReadMessageId },
         // `not` alone would drop NULL authors, i.e. members who deleted their account.
         OR: [{ authorId: null }, { authorId: { not: userId } }],

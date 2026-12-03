@@ -14,7 +14,12 @@ import { useMyKvintet } from "@/features/kvintet/hooks/useMyKvintet"
 
 type KvintetMessagesPageProps = {
   /** The chat belongs to another feature, and features may not import each other: the route supplies it. */
-  renderChat: (chat: { kvintetId: string; currentUserId: string | undefined }) => ReactNode
+  renderChat: (chat: {
+    kvintetId: string
+    currentUserId: string | undefined
+    /** Same seed as the member row above, so a person keeps one face. */
+    members: { userId: string; seed: string; name: string | null }[]
+  }) => ReactNode
 }
 
 export function KvintetMessagesPage({ renderChat }: KvintetMessagesPageProps) {
@@ -100,6 +105,11 @@ export function KvintetMessagesPage({ renderChat }: KvintetMessagesPageProps) {
             {renderChat({
               kvintetId: kvintet.id,
               currentUserId: kvintet.members.find((member) => member.isCurrentUser)?.userId,
+              members: kvintet.members.map((member) => ({
+                userId: member.userId,
+                seed: member.username ?? member.userId,
+                name: member.name,
+              })),
             })}
           </>
         )}
