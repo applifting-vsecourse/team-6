@@ -153,7 +153,9 @@ class TestAdminOnPhone:
         mobile.assert_all_controls_tappable(admin_phone)
 
     def test_menu_fits_on_one_screen_without_scrolling(self, admin_phone):
-        """#159: with the extra Admin row the menu used to need scrolling on a phone."""
+        """#159: with the extra Admin row the menu used to need scrolling on a phone.
+
+        The seeded admin has not onboarded, so keeps the menu rather than the tab bar (#197)."""
         page = AdminPage(admin_phone).open().wait_loaded()
         page.click(By.CSS_SELECTOR, f"header button[aria-label={xp(t('layout.openMenu'))}]")
         sheet = page.find_visible(By.XPATH, DIALOG)

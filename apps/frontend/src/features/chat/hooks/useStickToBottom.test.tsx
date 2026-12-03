@@ -40,4 +40,32 @@ describe("useStickToBottom", () => {
     expect(element.scrollTop).toBe(1000)
     expect(result.current.hasNew).toBe(false)
   })
+
+  // On a phone the full-height chat gets shorter when the keyboard opens.
+  it("keeps the newest message in view when the list is resized, unless the reader scrolled up", () => {
+    let resize: () => void = () => undefined
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(callback: () => void) {
+          resize = callback
+        }
+        observe = vi.fn()
+        disconnect = vi.fn()
+      },
+    )
+    const element = { scrollHeight: 1000, scrollTop: 0, clientHeight: 500 }
+    const { result } = render(element, 1)
+
+    element.scrollTop = 500
+    element.clientHeight = 200
+    act(() => resize())
+    expect(element.scrollTop).toBe(1000)
+
+    element.scrollTop = 100
+    act(() => result.current.onScroll())
+    act(() => resize())
+    expect(element.scrollTop).toBe(100)
+    vi.unstubAllGlobals()
+  })
 })

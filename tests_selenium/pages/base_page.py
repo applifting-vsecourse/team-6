@@ -134,6 +134,11 @@ class BasePage:
     # --- header -----------------------------------------------------------
 
     USER_MENU_TRIGGER = (By.CSS_SELECTOR, "header [data-slot='dropdown-menu-trigger']")
+    # On a phone: the hamburger (signed out, not onboarded) or the bottom tab bar (onboarded),
+    # whose header avatar links to the profile.
+    MENU_BUTTON = (By.CSS_SELECTOR, f"header button[aria-label={xp(t('layout.openMenu'))}]")
+    TAB_BAR = (By.CSS_SELECTOR, "nav[data-tab-bar]")
+    HEADER_AVATAR = (By.CSS_SELECTOR, "header a[href='/profile'][aria-label]")
 
     def open_user_menu(self):
         self.click(*self.USER_MENU_TRIGGER)

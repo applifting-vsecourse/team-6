@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next"
 
 import { ROUTES } from "@/app/routes"
 import { Header } from "@/components/Header/Header"
-import type { NavDisabled } from "@/components/Header/nav"
+import type { NavDisabled, PhoneNav } from "@/components/Header/nav"
 import { Button } from "@/components/ui/button"
 
 import {
@@ -24,8 +24,8 @@ type AppHeaderProps = {
   navDisabled?: NavDisabled
   // Onboarding: swaps the nav for the step counter and a sign-out link.
   onboardingStep?: { current: number; total: number }
-  // The user's kvintet has a chat; the unread count comes from the layout for the same reason.
-  chat?: { unreadCount: number }
+  // What a phone gets for navigation, decided by the layout too.
+  phoneNav?: PhoneNav
 }
 
 export function AppHeader({
@@ -33,7 +33,7 @@ export function AppHeader({
   isMember = false,
   navDisabled,
   onboardingStep,
-  chat,
+  phoneNav = "menu",
 }: AppHeaderProps) {
   const { t } = useTranslation()
   const { user } = useSession()
@@ -63,9 +63,11 @@ export function AppHeader({
       isMember={isMember}
       navDisabled={navDisabled}
       step={isOnboarding ? onboardingStep : undefined}
-      chat={chat}
+      phoneNav={phoneNav}
       hasLearnMore={!user}
-      userMenu={isOnboarding ? <OnboardingSignOut /> : <HeaderMenu />}
+      userMenu={
+        isOnboarding ? <OnboardingSignOut /> : <HeaderMenu hasTabBar={phoneNav === "tabBar"} />
+      }
       mobileTop={<MobileAccount />}
       mobileBottom={
         <>

@@ -8,6 +8,7 @@ import { GazeBlobatar } from "@/components/GazeBlobatar"
 import { Seo } from "@/components/Seo"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
+import { useVisualViewportVars } from "@/lib/useVisualViewportVars"
 
 import { useMyKvintet } from "@/features/kvintet/hooks/useMyKvintet"
 
@@ -19,6 +20,8 @@ type KvintetMessagesPageProps = {
 export function KvintetMessagesPage({ renderChat }: KvintetMessagesPageProps) {
   const { t } = useTranslation()
   const { data: kvintet, isLoading, isError, refetch } = useMyKvintet()
+  // `--vv-height`: the chat fills what the keyboard leaves visible.
+  useVisualViewportVars()
 
   // The chat exists only for an active kvintet; everyone else (or someone who just left) goes back.
   if (!isLoading && !isError && kvintet?.status !== "ACTIVE") {
@@ -30,11 +33,13 @@ export function KvintetMessagesPage({ renderChat }: KvintetMessagesPageProps) {
     )
   }
 
-  // On a phone the chat is full-bleed (no page padding, no card); from `md` it is a card on the page.
+  // On a phone the chat is full-bleed (no page padding, no card) and exactly fills what is left
+  // between the header (57px) and the tab bar, so only the messages scroll; the minimum is for a
+  // short screen with the keyboard open. From `md` it is a card on the page.
   return (
     <>
       <Seo title={t("chat.pageTitle")} />
-      <div className="mx-auto flex w-full max-w-300 flex-col md:gap-5 md:px-4 md:py-12">
+      <div className="mx-auto flex w-full max-w-300 flex-col max-md:h-[calc(var(--vv-height,100dvh)-3.5625rem-var(--tab-bar-h,0px))] max-md:min-h-64 md:gap-5 md:px-4 md:py-12">
         {isLoading ? (
           <div className="flex flex-col gap-3 px-4 py-8 md:px-0 md:py-0">
             <Skeleton className="h-5 w-24 rounded-md" />

@@ -16,6 +16,7 @@ import { DataRequestSection } from "@/features/account/components/DataRequestSec
 import { DeleteAccountDialog } from "@/features/account/components/DeleteAccountDialog"
 import { useDeleteAccount } from "@/features/account/hooks/useDeleteAccount"
 import { authSessionQueryOptions } from "@/features/auth/api/authSessionQueryOptions"
+import { PhoneSettings } from "@/features/auth/components/PhoneSettings"
 import { useSession } from "@/features/auth/hooks/useSession"
 import { profileQueryOptions, type ProfileResponse } from "@/features/profile/api/profileApi"
 import { TagBadge } from "@/features/profile/components/TagBadge"
@@ -365,6 +366,8 @@ export function ProfilePage({ user: propUser }: ProfilePageProps = {}) {
           />
         </dl>
       </section>
+
+      <PhoneSettings />
 
       <DataRequestSection />
 

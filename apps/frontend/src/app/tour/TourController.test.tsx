@@ -141,6 +141,21 @@ describe("TourController", () => {
       expect(markTourCompleted).toHaveBeenCalledOnce()
     })
 
+    it("points to the profile on a phone, where there is no menu to open", async () => {
+      vi.stubGlobal("matchMedia", (query: string) => ({
+        matches: query === "(max-width: 767px)",
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      }))
+      renderController()
+      await waitFor(() => expect(screen.getByTestId("stage")).toHaveTextContent("tour-page"))
+
+      await userEvent.click(screen.getByRole("button", { name: "cross" }))
+
+      expect(screen.getByTestId("text")).toHaveTextContent("from your profile")
+      vi.unstubAllGlobals()
+    })
+
     it("says goodbye at the header, and is gone after Done", async () => {
       renderController()
       await waitFor(() => expect(screen.getByTestId("stage")).toHaveTextContent("tour-page"))
