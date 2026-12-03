@@ -29,7 +29,7 @@ const ICEBREAKER_KEYS = [
 
 const COVER_CLASS = "h-48 w-full shrink-0 rounded-md md:h-56 md:w-80"
 
-/** The kvintet page once it is active: the group, the chat, what to do before the next meeting. */
+/** A chat message as this page and Home preview it. */
 export type LastMessagePreview = {
   authorId: string | null
   authorName: string | null
@@ -50,6 +50,7 @@ type ActiveKvintetPageProps = {
   isSendingIcebreaker: boolean
 }
 
+/** The kvintet page once it is active: the group, the chat, what to do before the next meeting. */
 export function ActiveKvintetPage({
   kvintet,
   ownSeed,

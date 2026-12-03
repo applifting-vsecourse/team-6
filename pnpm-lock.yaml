@@ -290,7 +290,7 @@ importers:
         specifier: ^0.5.0
         version: 0.5.0
       czech-vocative:
-        specifier: 2.1.0
+        specifier: ^2.1.0
         version: 2.1.0
       i18next:
         specifier: ^26.5.2
