@@ -157,7 +157,7 @@ export function SwipeDeck({ items, joiningId, onJoin, onStartOwn }: SwipeDeckPro
     <div
       ref={rootRef}
       role="group"
-      aria-roledescription="carousel"
+      aria-roledescription={t("overview.deck.roleDescription")}
       aria-label={t("overview.deck.label")}
       className="flex flex-col gap-4 rounded-lg outline-offset-4"
     >
