@@ -282,16 +282,16 @@ describe("LandingPage", () => {
       session.user = user
       // The video observes too; a child's effects run first, so `report` ends up the hero's.
       render(<LandingPage />)
-      expect(screen.queryByText("Find your four")).not.toBeInTheDocument()
+      expect(screen.queryByText("Find your kvintet")).not.toBeInTheDocument()
 
       // 16px from the top: already gone under the header, as a single short button would be.
       scroll(false, 16)
 
-      const bar = screen.getByText("Find your four").parentElement!
+      const bar = screen.getByText("Find your kvintet").parentElement!
       expect(within(bar).getByRole("link", { name })).toHaveAttribute("href", href)
 
       scroll(true, 80)
-      expect(screen.queryByText("Find your four")).not.toBeInTheDocument()
+      expect(screen.queryByText("Find your kvintet")).not.toBeInTheDocument()
     })
   })
 
