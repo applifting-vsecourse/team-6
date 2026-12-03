@@ -18,7 +18,7 @@ from selenium.webdriver.common.by import By
 from ..helpers import mobile
 from ..helpers.api_client import ApiClient
 from ..helpers.i18n import t, xp
-from ..helpers.test_data import FRONTEND_URL, generate_random_proposal, generate_random_user
+from ..helpers.test_data import FRONTEND_URL, generate_random_proposal, in_days, generate_random_user
 from ..pages.base_page import DIALOG, BasePage, button
 from ..pages.chat_page import ChatPage
 from ..pages.feed_page import FeedPage
@@ -482,6 +482,25 @@ class TestKvintetScreensOnPhone:
 
         sent = chat.wait_for_message(text)
         mobile.assert_tappable(phone, sent, "the message just sent")
+
+    def test_date_poll_chip_sheet_and_poll_are_tappable(self, phone, phone_login, scenario):
+        _, _, people = scenario.active_kvintet("py-phone-poll")
+        resp = people[1][1].create_poll([in_days(3), in_days(4)])
+        assert resp.status_code == 201, resp.text
+        phone_login(people[0][1])
+        chat = ChatPage(phone).open().wait_loaded()
+        chat.wait_for_text(t("chat.poll.title"))
+        _sweep(phone)
+
+        chip = chat.find_visible(*ChatPage.FIND_DATE)
+        mobile.assert_tappable(phone, chip, "Find a date chip")
+        for box in chat.poll_boxes():
+            mobile.assert_tappable(phone, box, "poll option")
+
+        chip.click()
+        chat.find_visible(By.XPATH, f"//*[@role='dialog']//button[normalize-space()={xp(t('chat.poll.sheet.submit'))}]")
+        time.sleep(1)
+        _sweep(phone)
 
     def test_tour_bubble_buttons_are_on_screen(self, phone, phone_login, scenario):
         from ..helpers.api_client import create_onboarded_user

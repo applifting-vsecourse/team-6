@@ -12,6 +12,8 @@ export const KVINTET_STARTED = 'kvintet_started';
 export type ChatMessage = {
   id: number;
   kind: MessageKind;
+  /** Set on POLL messages (their body is empty); read the poll through the poll routes. */
+  pollId: number | null;
   /** NULL for SYSTEM lines and for authors who deleted their account. */
   authorId: string | null;
   authorName: string | null;

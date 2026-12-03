@@ -136,11 +136,48 @@
     "members": "Members of the kvintet",
     "newMessages": "New messages",
     "pageTitle": "Messages",
+    "poll": {
+      "chosen": "Chosen: {{date}}",
+      "closedHint": "This poll is closed.",
+      "confirm": "Confirm {{date}}",
+      "error": "We couldn't load the poll.",
+      "findDate": "Find a date",
+      "hint": "Tick every time that works for you.",
+      "progress": "{{voted}} of {{total}} voted",
+      "sheet": {
+        "add": "Add a time",
+        "cancel": "Cancel",
+        "day": "Day {{number}}",
+        "description": "Propose up to {{max}} times. Everyone ticks the ones that work for them.",
+        "pickDay": "Pick a day",
+        "remove": "Remove time {{number}}",
+        "submit": "Post poll",
+        "time": "Time {{number}}",
+        "title": "Find a date"
+      },
+      "tied": "Tied",
+      "tiedChoose_one": "One date is tied. Choose the one the group meets on:",
+      "tiedChoose_other": "{{count}} dates are tied. Choose the one the group meets on:",
+      "tiedShort": "tied",
+      "tiedWaitingCreator_one": "One date is tied. The person who started this poll will choose the date.",
+      "tiedWaitingCreator_other": "{{count}} dates are tied. The person who started this poll will choose the date.",
+      "tiedWaiting_one": "One date is tied. {{name}} started this poll and will choose the date.",
+      "tiedWaiting_other": "{{count}} dates are tied. {{name}} started this poll and will choose the date.",
+      "title": "When shall we meet?",
+      "validation": {
+        "duplicate": "Each time must be different.",
+        "incomplete": "Pick a day and a time for every row.",
+        "past": "Choose times in the future."
+      },
+      "votes_one": "{{count}} vote",
+      "votes_other": "{{count}} votes"
+    },
     "retry": "Try again",
     "showEarlier": "Show earlier messages",
     "subtitle": "Only kvintet members can read the messages.",
     "system": {
-      "kvintetStarted": "The kvintet has started. Say hello!"
+      "kvintetStarted": "The kvintet has started. Say hello!",
+      "pollClosed": "The group picked {{date}}."
     },
     "you": "You"
   },
@@ -206,6 +243,12 @@
     "not_found": "We couldn't find what you were looking for.",
     "pageNotFound": "This page doesn't exist",
     "pageNotFoundDescription": "This link leads nowhere.",
+    "poll_already_open": "There is already an open poll. Close it first.",
+    "poll_closed": "This poll is already closed.",
+    "poll_no_votes": "Nobody has voted yet.",
+    "poll_not_creator": "Only the person who started the poll can close it.",
+    "poll_not_found": "This poll no longer exists.",
+    "poll_option_not_leading": "That date no longer has the most votes. Pick one of the tied dates.",
     "signInFailed": "Sign in failed",
     "signUpFailed": "Sign up failed",
     "somethingWentWrong": "Something went wrong",
@@ -1070,12 +1113,18 @@
     "showHint": "Show the tip"
   },
   "validation": {
+    "arrayMaxSize": "Too many items",
+    "arrayMinSize": "Too few items",
+    "arrayUnique": "Each time must be different",
     "invalid": "Invalid value",
+    "isDateString": "Invalid date",
     "isEmail": "Invalid email",
     "isNotEmpty": "Value is required",
+    "isOptionOfPoll": "This option does not belong to the poll",
     "isString": "Value must be a string",
     "maxLength": "Value is too long",
     "minLength": "Value is too short",
+    "mustBeFuture": "Choose times in the future",
     "whitelistValidation": "Unexpected field"
   },
   "videoPlayer": {

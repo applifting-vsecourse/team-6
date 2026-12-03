@@ -10,6 +10,7 @@ vi.mock("@blobatar/react/gaze", () => ({ useGaze: () => ({ ref: vi.fn() }) }))
 const system = (body: string): ChatMessage => ({
   id: 1,
   kind: "SYSTEM",
+  pollId: null,
   authorId: null,
   authorName: null,
   authorUsername: null,
@@ -39,5 +40,19 @@ describe("MessageItem system line", () => {
     )
 
     expect(screen.getByText("something_new")).toBeInTheDocument()
+  })
+})
+
+describe("MessageItem poll lines", () => {
+  it("translates the line written when a poll closes", () => {
+    render(
+      <MessageItem
+        message={system("poll_closed:2026-10-29T16:00:00.000Z")}
+        isOwn={false}
+      />,
+    )
+
+    expect(screen.getByText(/The group picked/)).toBeInTheDocument()
+    expect(screen.queryByText(/poll_closed/)).not.toBeInTheDocument()
   })
 })
