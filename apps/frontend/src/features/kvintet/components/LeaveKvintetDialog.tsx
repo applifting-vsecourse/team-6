@@ -20,6 +20,7 @@ type LeaveKvintetDialogProps = {
   isLastMember: boolean
 }
 
+// Title, text and two buttons only: Figma KP5/MKP5 deliberately shows no blobatar or notice box.
 export function LeaveKvintetDialog({
   isOpen,
   onOpenChange,
