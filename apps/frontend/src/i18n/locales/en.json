@@ -11,7 +11,6 @@
     "deleteSuccess": "Your account has been deleted successfully."
   },
   "admin": {
-    "description": "Totals only. No names and no messages.",
     "error": {
       "retry": "Try again",
       "title": "The numbers could not be loaded"
@@ -23,25 +22,60 @@
       "title": "Matching data",
       "users": "Time to first join"
     },
-    "kvintets": {
-      "active": "Started",
-      "formingReady": "Forming, 3–4 people (can vote to start)",
-      "formingSmall": "Forming, 1–2 people",
+    "funnel": {
+      "inActive": "In an active kvintet",
+      "inKvintet": "In a kvintet",
+      "onboarded": "Finished onboarding",
+      "registered": "Registered",
+      "title": "From sign-up to an active kvintet"
+    },
+    "list": {
+      "age_one": "{{count}} day",
+      "age_other": "{{count}} days",
+      "empty": "No kvintets here.",
+      "filter": "Filter kvintets",
+      "filters": {
+        "active": "Active {{n}}",
+        "all": "All {{n}}",
+        "canVote": "Can vote {{n}}",
+        "waiting": "Waiting {{n}}"
+      },
+      "pagination": {
+        "label": "Kvintet list pages",
+        "next": "Next",
+        "page": "Page {{page}} of {{pages}}",
+        "previous": "Previous"
+      },
+      "seats": "{{taken}} of {{total}} seats taken",
+      "status": {
+        "active": "Active",
+        "canVote": "Forming · can vote",
+        "waiting": "Waiting for people"
+      },
       "title": "Kvintets",
-      "total": "All kvintets"
+      "today": "today",
+      "truncated": "Showing the newest {{shown}} of {{total}} kvintets; the counts above cover only these."
+    },
+    "tiles": {
+      "activeToday": "Active today",
+      "inKvintet": "In a kvintet",
+      "inStarted": "{{n}} in one that has started",
+      "ofRegistered": "{{percent}} of registered",
+      "onboarded": "Finished onboarding",
+      "registered": "Registered",
+      "signedInToday": "signed in today",
+      "thisWeek": "+{{n}} this week"
     },
     "title": "Pilot overview",
-    "users": {
-      "activeToday": "Today's active users",
-      "hint": "Percentages are shares of everyone registered.",
-      "onboarded": "Finished their profile",
-      "registered": "Registered",
-      "title": "Users"
-    }
+    "updated": "Updated {{time}}"
   },
   "auth": {
     "acceptCodeOfConduct": "I agree to the <coc>community rules</coc>",
     "confirmPassword": "Confirm password",
+    "cover": {
+      "description": "Sign in to see which kvintets are forming right now.",
+      "title": "Five seats. One is yours."
+    },
     "createAccount": "Create account",
     "editProfile": "Edit profile",
     "email": "Email",
@@ -102,11 +136,48 @@
     "members": "Members of the kvintet",
     "newMessages": "New messages",
     "pageTitle": "Messages",
+    "poll": {
+      "chosen": "Chosen: {{date}}",
+      "closedHint": "This poll is closed.",
+      "confirm": "Confirm {{date}}",
+      "error": "We couldn't load the poll.",
+      "findDate": "Find a date",
+      "hint": "Tick every time that works for you.",
+      "progress": "{{voted}} of {{total}} voted",
+      "sheet": {
+        "add": "Add a time",
+        "cancel": "Cancel",
+        "day": "Day {{number}}",
+        "description": "Propose up to {{max}} times. Everyone ticks the ones that work for them.",
+        "pickDay": "Pick a day",
+        "remove": "Remove time {{number}}",
+        "submit": "Post poll",
+        "time": "Time {{number}}",
+        "title": "Find a date"
+      },
+      "tied": "Tied",
+      "tiedChoose_one": "One date is tied. Choose the one the group meets on:",
+      "tiedChoose_other": "{{count}} dates are tied. Choose the one the group meets on:",
+      "tiedShort": "tied",
+      "tiedWaitingCreator_one": "One date is tied. The person who started this poll will choose the date.",
+      "tiedWaitingCreator_other": "{{count}} dates are tied. The person who started this poll will choose the date.",
+      "tiedWaiting_one": "One date is tied. {{name}} started this poll and will choose the date.",
+      "tiedWaiting_other": "{{count}} dates are tied. {{name}} started this poll and will choose the date.",
+      "title": "When shall we meet?",
+      "validation": {
+        "duplicate": "Each time must be different.",
+        "incomplete": "Pick a day and a time for every row.",
+        "past": "Choose times in the future."
+      },
+      "votes_one": "{{count}} vote",
+      "votes_other": "{{count}} votes"
+    },
     "retry": "Try again",
     "showEarlier": "Show earlier messages",
     "subtitle": "Only kvintet members can read the messages.",
     "system": {
-      "kvintetStarted": "The kvintet has started. Say hello!"
+      "kvintetStarted": "The kvintet has started. Say hello!",
+      "pollClosed": "The group picked {{date}}."
     },
     "you": "You"
   },
@@ -172,6 +243,12 @@
     "not_found": "We couldn't find what you were looking for.",
     "pageNotFound": "This page doesn't exist",
     "pageNotFoundDescription": "This link leads nowhere.",
+    "poll_already_open": "There is already an open poll. Close it first.",
+    "poll_closed": "This poll is already closed.",
+    "poll_no_votes": "Nobody has voted yet.",
+    "poll_not_creator": "Only the person who started the poll can close it.",
+    "poll_not_found": "This poll no longer exists.",
+    "poll_option_not_leading": "That date no longer has the most votes. Pick one of the tied dates.",
     "signInFailed": "Sign in failed",
     "signUpFailed": "Sign up failed",
     "somethingWentWrong": "Something went wrong",
@@ -301,6 +378,7 @@
       "afternoons": "Afternoons",
       "evenings": "Evenings",
       "mornings": "Mornings",
+      "nothingShared": "No shared time yet",
       "weekdays": "Weekdays",
       "weekends": "Weekends"
     },
@@ -371,14 +449,31 @@
       "thought": "How do I automate this report?"
     },
     "createAccount": "Create account",
+    "forming": {
+      "join": "Sign up to join",
+      "lead": "A few of the kvintets people are joining. Sign up to see the ones that fit you.",
+      "title": "Kvintets that are forming right now"
+    },
     "goToOverview": "Go to Home",
     "heroText": "Kvintet connects you with people who care about the same topic.",
     "heroTextShort": "Meet four people who care about the same topic. Everyone teaches, everyone learns.",
-    "heroTitle1": "Five people. One kvintet.",
-    "heroTitle2": "Learn from each other.",
+    "heroTitle1": "Five people.",
+    "heroTitle2": "One",
+    "heroTitle3": "Learn from each other.",
     "howItWorks": "How it works",
     "mascot": {
       "getStarted": "Let's get started!"
+    },
+    "ready": {
+      "text": "It takes 3 minutes. Names stay hidden until your kvintet starts.",
+      "title": "Ready to find your four?"
+    },
+    "rules": {
+      "link": "Read the rules",
+      "text": "The same rules apply to everyone."
+    },
+    "sticky": {
+      "title": "Find your kvintet"
     }
   },
   "layout": {
@@ -616,6 +711,7 @@
       "next": "Next kvintet",
       "nothingCaught": "Nothing caught your eye?",
       "previous": "Previous kvintet",
+      "roleDescription": "carousel",
       "seeAsList": "See as list",
       "startOwnHint": "Start your own – others will join."
     },
@@ -1036,12 +1132,18 @@
     "showHint": "Show the tip"
   },
   "validation": {
+    "arrayMaxSize": "Too many items",
+    "arrayMinSize": "Too few items",
+    "arrayUnique": "Each time must be different",
     "invalid": "Invalid value",
+    "isDateString": "Invalid date",
     "isEmail": "Invalid email",
     "isNotEmpty": "Value is required",
+    "isOptionOfPoll": "This option does not belong to the poll",
     "isString": "Value must be a string",
     "maxLength": "Value is too long",
     "minLength": "Value is too short",
+    "mustBeFuture": "Choose times in the future",
     "whitelistValidation": "Unexpected field"
   },
   "videoPlayer": {

@@ -1,10 +1,11 @@
 import {
-  coverOf,
   Feed,
   FEED_REASONS,
-  KVINTET_CAPACITY,
+  FORMING_PREVIEW_COUNT,
+  FormingPreviewItem,
   KvintetDetails,
   NewKvintet,
+  toFeedItem,
 } from '@/modules/kvintet/domain/kvintet';
 import { KvintetRepository } from '@/modules/kvintet/repositories/kvintet.repository';
 import { MATCH_THRESHOLD, scoreKvintet } from '@/modules/matching/matching';
@@ -82,34 +83,25 @@ export class KvintetService {
 
     return {
       fallback,
-      items: listed.map(({ kvintet, reasons }) => {
-        const frequencies = new Set(
-          kvintet.members.map((member) => member.meetingFrequency),
-        );
+      items: listed.map(({ kvintet, reasons }) => ({
+        ...toFeedItem(kvintet),
+        reasons: reasons.slice(0, FEED_REASONS),
+      })),
+    };
+  }
+
+  /** The newest forming kvintets for the signed-out landing page; no ranking, nothing is recorded. */
+  async formingPreview(): Promise<{ items: FormingPreviewItem[] }> {
+    const kvintets = await this.repository.findOpenKvintets(
+      undefined,
+      FORMING_PREVIEW_COUNT,
+    );
+    return {
+      items: kvintets.map((kvintet) => {
+        const { members, ...item } = toFeedItem(kvintet);
         return {
-          id: kvintet.id,
-          title: kvintet.title,
-          description: kvintet.description,
-          categories: kvintet.categories,
-          cover: coverOf(kvintet.categories),
-          capacity: KVINTET_CAPACITY,
-          memberCount: kvintet.members.length,
-          // Only when every member agrees; null otherwise.
-          meetingFrequency: frequencies.size === 1 ? [...frequencies][0] : null,
-          commonAvailability: {
-            weekdays: kvintet.members.every(({ match }) => match.weekdays),
-            weekends: kvintet.members.every(({ match }) => match.weekends),
-            mornings: kvintet.members.every(({ match }) => match.mornings),
-            afternoons: kvintet.members.every(({ match }) => match.afternoons),
-            evenings: kvintet.members.every(({ match }) => match.evenings),
-          },
-          members: kvintet.members.map((member) => ({
-            position: member.position,
-            teach: member.teach,
-            learn: member.learn,
-            interests: member.interests,
-          })),
-          reasons: reasons.slice(0, FEED_REASONS),
+          ...item,
+          members: members.map(({ position }) => ({ position })),
         };
       }),
     };

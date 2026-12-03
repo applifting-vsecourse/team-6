@@ -63,3 +63,22 @@ export function formatRelative(date: string | number | Date, now = Date.now()) {
   if (minutes < 24 * 60) return format.format(-Math.floor(minutes / 60), "hour")
   return format.format(-Math.floor(minutes / (24 * 60)), "day")
 }
+
+// "Thu 29 Oct · 18:00" / "čt 29. 10. · 18:00"
+export function formatPollOption(date: string | number | Date) {
+  return `${formatPollDay(date)} · ${formatTime(date)}`
+}
+
+// "Thu 29 Oct" / "čt 29. 10."
+export function formatPollDay(date: string | number | Date) {
+  return new Intl.DateTimeFormat(i18n.resolvedLanguage, {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  }).format(new Date(date))
+}
+
+// "Oct" / "říj"
+export function formatMonthShort(date: string | number | Date) {
+  return new Intl.DateTimeFormat(i18n.resolvedLanguage, { month: "short" }).format(new Date(date))
+}

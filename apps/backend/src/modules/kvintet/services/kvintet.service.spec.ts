@@ -309,6 +309,44 @@ describe('KvintetService.feed', () => {
   });
 });
 
+describe('KvintetService.formingPreview', () => {
+  it('asks for the three newest, ranks nothing and records nothing', async () => {
+    const { repository, service } = setup();
+    repository.findOpenKvintets.mockResolvedValue([]);
+
+    await expect(service.formingPreview()).resolves.toEqual({ items: [] });
+
+    expect(repository.findOpenKvintets).toHaveBeenCalledWith(undefined, 3);
+    expect(repository.findMatchProfile).not.toHaveBeenCalled();
+    expect(repository.recordFeedSnapshot).not.toHaveBeenCalled();
+  });
+
+  it('shows a role per member and never their tags, nor reasons', async () => {
+    const { repository, service } = setup();
+    repository.findOpenKvintets.mockResolvedValue([
+      kvintet([member('WEEKLY'), member('WEEKLY')]),
+    ]);
+
+    const { items } = await service.formingPreview();
+
+    expect(items[0]).toMatchObject({
+      id: 'kvintet-1',
+      title: 'Using AI at work',
+      cover: 'software-development',
+      capacity: 5,
+      memberCount: 2,
+      meetingFrequency: 'WEEKLY',
+      members: [
+        { position: 'Backend developer' },
+        { position: 'Backend developer' },
+      ],
+    });
+    expect(JSON.stringify(items)).not.toMatch(
+      /python|ux-design|startups|reasons/,
+    );
+  });
+});
+
 describe('KvintetService.start', () => {
   const input = {
     title: 'Topic',

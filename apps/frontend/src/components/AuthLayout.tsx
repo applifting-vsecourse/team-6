@@ -13,6 +13,8 @@ type AuthLayoutProps = {
   header: ReactNode
   /** Right-hand column from `lg` up (sign-up preview). */
   aside?: ReactNode
+  /** Picture beside the form from `lg` up (sign-in); both then sit in the middle of the screen. */
+  cover?: ReactNode
   /** Small element beside the title, below `lg`, where the aside is hidden. */
   titleAccessory?: ReactNode
   /** Below `lg`, under the title: room for something that must not cover the form (mascot bubble). */
@@ -30,6 +32,7 @@ export function AuthLayout({
   footer,
   header,
   aside,
+  cover,
   titleAccessory,
   belowTitle,
 }: AuthLayoutProps) {
@@ -39,6 +42,9 @@ export function AuthLayout({
         className={cn(
           "mx-auto w-full px-4 pt-7 pb-10 md:pt-14 md:pb-22",
           aside ? "max-w-6xl lg:flex lg:gap-16" : "max-w-lg",
+          // Figma A3: 420 + 96 + 640, centred between header and footer (both just over 4rem tall).
+          cover &&
+            "lg:flex lg:min-h-[calc(100svh-8.25rem)] lg:max-w-297 lg:items-center lg:gap-24 lg:pt-8 lg:pb-16",
         )}
       >
         {/* A mascot pinned beside the title (sign-up on a phone) stays for as long as this column is on screen. */}
@@ -70,6 +76,8 @@ export function AuthLayout({
         {aside ? (
           <div className="hidden lg:sticky lg:top-24 lg:block lg:flex-1 lg:self-start">{aside}</div>
         ) : null}
+
+        {cover ? <div className="hidden lg:block lg:max-w-160 lg:flex-1">{cover}</div> : null}
       </section>
     </PageLayout>
   )

@@ -1,5 +1,6 @@
-"""The landing page: hero and calls to action (#92, #136), the yellow mascot (#158), the "how it
-works" animation (#160) and the product video (#128, #163), on a desktop and on phones.
+"""The landing page: hero and calls to action (#92, #136), the forming strip and the closing
+sign-up (#190), the yellow mascot (#158), the "how it works" animation (#160) and the product video
+(#128, #163), on a desktop and on phones.
 
 Animation and video tests ask for reduced motion, so the animation holds its finished scene and
 the video waits for a tap instead of starting by itself: nothing depends on timing.
@@ -32,6 +33,98 @@ class TestHero:
     def test_signed_in_user_on_landing_is_offered_home(self, user_no_kvintet):
         page = BasePage(user_no_kvintet).open("/")
         page.wait_for_text(t("landing.goToOverview"))
+
+
+# --- forming strip and closing sign-up (#190) ---------------------------------------------------
+
+STRIP = "main section[aria-labelledby='forming-strip-title']"
+CARDS = f"{STRIP} > ul > li"  # not the category chips, which are li too
+
+
+def _visible_cards(drv):
+    return [card for card in drv.find_elements(By.CSS_SELECTOR, CARDS) if card.is_displayed()]
+
+
+def _card_of(drv, title):
+    """The strip card of the kvintet with this title (it is one of the three newest)."""
+    wait_for_js(
+        drv,
+        f"return [...document.querySelectorAll({CARDS!r})].some(c => c.textContent.includes({title!r}))",
+        f"the kvintet '{title}' is not in the 'Forming right now' strip",
+    )
+    return next(card for card in drv.find_elements(By.CSS_SELECTOR, CARDS) if title in card.text)
+
+
+class TestFormingStrip:
+    def test_strip_shows_a_forming_kvintet_without_any_member_name(self, driver, scenario):
+        _, proposal, people = scenario.forming_kvintet(members=2, prefix="py-strip")
+        page = BasePage(driver).open("/")
+        page.wait_for_text(t("landing.forming.title"))
+
+        card = _card_of(driver, proposal["title"])
+
+        assert "2 / 5" in card.text
+        assert proposal["description"][:20] in card.text
+        for user, _ in people:
+            assert user["name"] not in driver.page_source
+            assert user["email"] not in driver.page_source
+            assert user["username"] not in driver.page_source
+
+    def test_a_card_asks_to_sign_up_instead_of_joining(self, driver, scenario):
+        _, proposal, _ = scenario.forming_kvintet(prefix="py-strip")
+        page = BasePage(driver).open("/")
+        page.wait_for_text(t("landing.forming.title"))
+
+        _card_of(driver, proposal["title"]).find_element(
+            By.XPATH, f".//a[normalize-space()={xp(t('landing.forming.join'))}]"
+        ).click()
+
+        page.wait_for_url(r"/signup")
+
+    def test_signed_in_user_without_a_kvintet_opens_a_details_view(self, user_no_kvintet, scenario):
+        scenario.forming_kvintet(prefix="py-strip")
+        page = BasePage(user_no_kvintet).open("/")
+        page.wait_for_text(t("landing.forming.title"))
+
+        page.click(By.XPATH, f"(//main//button[normalize-space()={xp(t('kvintet.details.open'))}])[1]")
+
+        page.wait_for_text(t("kvintet.details.join"))
+
+
+class TestClosingSignUp:
+    def test_ready_block_offers_sign_up_and_the_rules(self, driver):
+        page = BasePage(driver).open("/")
+        page.wait_for_text(t("landing.ready.title"))
+
+        page.click(By.XPATH, f"//main//a[normalize-space()={xp(t('landing.rules.link'))}]")
+
+        page.wait_for_url(r"/code-of-conduct")
+
+
+@pytest.mark.mobile
+class TestFormingStripOnPhone:
+    def test_phone_shows_two_cards_not_three(self, phone, scenario):
+        for _ in range(3):
+            scenario.forming_kvintet(prefix="py-strip")
+        page = BasePage(phone).open("/")
+        page.wait_for_text(t("landing.forming.title"))
+
+        assert len(_visible_cards(phone)) == 2
+
+
+@pytest.mark.mobile
+class TestStickySignUpOnPhone:
+    def test_bar_appears_after_the_hero_and_rests_above_the_footer(self, phone):
+        reduce_motion(phone)
+        page = BasePage(phone).open("/")
+        page.find_visible(By.CSS_SELECTOR, "main h1")
+        assert t("landing.sticky.title") not in page.find(By.CSS_SELECTOR, "main").text
+
+        phone.execute_script("window.scrollTo(0, document.body.scrollHeight)")
+        page.wait_for_text(t("landing.sticky.title"))
+
+        footer = page.find_visible(By.CSS_SELECTOR, "footer a[href='/how-it-works']")
+        mobile.assert_tappable(phone, footer, "a footer link, with the sticky bar shown")
 
 
 # --- the yellow mascot --------------------------------------------------------------------------

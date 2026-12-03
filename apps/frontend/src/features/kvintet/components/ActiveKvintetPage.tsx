@@ -17,6 +17,7 @@ const ICEBREAKER_KEYS = [
   "overview.active.icebreaker.q4",
 ] as const
 
+/** A chat message as this page and Home preview it. */
 export type LastMessagePreview = {
   authorId: string | null
   authorName: string | null
