@@ -274,47 +274,52 @@ export function CoreIdeaAnimation({ className }: { className?: string }) {
 
   return (
     <div
-      ref={frameRef}
       className={cn("ci", isDesktop ? "ci-d" : "ci-m", className)}
       style={{ "--fit": fit } as CSSProperties}
     >
+      {/* The framed card of Figma A1 / M1. The stage is zoomed to fit inside it. */}
       <div
-        role="img"
-        aria-label={text("ariaLabel")}
-        className={cn("ci-stage", stateClasses)}
+        ref={frameRef}
+        className="overflow-hidden rounded-2xl border border-border bg-stage"
       >
-        {isDesktop ? (
-          <>
-            <div className="ci-card">
-              <div className="ci-guide" />
-              {ringItems}
+        <div
+          role="img"
+          aria-label={text("ariaLabel")}
+          className={cn("ci-stage", stateClasses)}
+        >
+          {isDesktop ? (
+            <>
+              <div className="ci-card">
+                <div className="ci-guide" />
+                {ringItems}
+                {form}
+                {tray}
+              </div>
+              {brand}
+              <svg
+                aria-hidden="true"
+                className="ci-cursor"
+                viewBox="0 0 22 22"
+              >
+                <path
+                  d="M2 1.5L2 17L6.2 13.2L9 19.5L11.6 18.3L8.8 12.2L14.5 12L2 1.5Z"
+                  strokeWidth="1.5"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </>
+          ) : (
+            <>
+              <div className="ci-ring">
+                <div className="ci-guide" />
+                {ringItems}
+              </div>
               {form}
               {tray}
-            </div>
-            {brand}
-            <svg
-              aria-hidden="true"
-              className="ci-cursor"
-              viewBox="0 0 22 22"
-            >
-              <path
-                d="M2 1.5L2 17L6.2 13.2L9 19.5L11.6 18.3L8.8 12.2L14.5 12L2 1.5Z"
-                strokeWidth="1.5"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </>
-        ) : (
-          <>
-            <div className="ci-ring">
-              <div className="ci-guide" />
-              {ringItems}
-            </div>
-            {form}
-            {tray}
-            {brand}
-          </>
-        )}
+              {brand}
+            </>
+          )}
+        </div>
       </div>
       <div className="mx-auto mt-4 w-full md:mt-6">
         <Tabs
