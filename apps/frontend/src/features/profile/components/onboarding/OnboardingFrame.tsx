@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState, type ReactNode } from "react"
+import type { ReactNode } from "react"
 import type { Expression } from "blobatar/expression"
 import { ArrowLeft } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 import { Button } from "@/components/ui/button"
+import { useScrolledPast } from "@/lib/useScrolledPast"
 import { cn } from "@/lib/utils"
 
 import { GuideAvatar } from "@/features/profile/components/onboarding/GuideAvatar"
@@ -35,29 +36,6 @@ type OnboardingFrameProps = {
   children: ReactNode
 }
 
-// The header is 3.5rem tall below `md`; the guide sticks right under it.
-const HEADER_HEIGHT_PX = 56
-
-/** True once the guide has scrolled up to the header and is stuck there. */
-function useIsStuck() {
-  const sentinelRef = useRef<HTMLDivElement>(null)
-  const [isStuck, setIsStuck] = useState(false)
-
-  useEffect(() => {
-    const sentinel = sentinelRef.current
-    if (!sentinel || typeof IntersectionObserver === "undefined") return
-    const observer = new IntersectionObserver(
-      ([entry]) =>
-        setIsStuck(Boolean(entry && !entry.isIntersecting && entry.boundingClientRect.top < 0)),
-      { rootMargin: `-${HEADER_HEIGHT_PX}px 0px 0px 0px` },
-    )
-    observer.observe(sentinel)
-    return () => observer.disconnect()
-  }, [])
-
-  return { sentinelRef, isStuck }
-}
-
 /**
  * One page of the onboarding (Figma #126): progress, the avatar with its question in a bubble, the
  * answers right below, and Back / Continue under them. It is a form, so Enter continues.
@@ -80,7 +58,8 @@ export function OnboardingFrame({
 }: OnboardingFrameProps) {
   const { t } = useTranslation()
   const problem = saveError ?? error?.problem
-  const { sentinelRef, isStuck } = useIsStuck()
+  // True once the guide has scrolled up to the header and is stuck there.
+  const { ref: sentinelRef, isPast: isStuck } = useScrolledPast()
 
   return (
     <form

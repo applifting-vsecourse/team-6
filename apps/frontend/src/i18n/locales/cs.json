@@ -465,14 +465,31 @@
       "thought": "Jak tohle zautomatizuji?"
     },
     "createAccount": "Vytvořit účet",
+    "forming": {
+      "join": "Zaregistruj se a přidej se",
+      "lead": "Pár kvintetů, do kterých se lidé právě připojují. Po registraci uvidíš ty, které se k tobě hodí.",
+      "title": "Právě vzniká"
+    },
     "goToOverview": "Přejít domů",
     "heroText": "Kvintet tě spojí s lidmi, které zajímá stejné téma.",
     "heroTextShort": "Kvintet tě spojí se čtyřmi lidmi, které zajímá stejné téma. Každý učí, každý se učí.",
-    "heroTitle1": "Pět lidí. Jeden kvintet.",
-    "heroTitle2": "Učte se jeden od druhého.",
+    "heroTitle1": "Pět lidí.",
+    "heroTitle2": "Jeden",
+    "heroTitle3": "Učte se jeden od druhého.",
     "howItWorks": "Jak to funguje",
     "mascot": {
       "getStarted": "Pojďme na to!"
+    },
+    "ready": {
+      "text": "Zabere to 3 minuty. Jména zůstanou skrytá, dokud tvůj kvintet nezačne.",
+      "title": "Chceš najít svou čtveřici?"
+    },
+    "rules": {
+      "link": "Přečti si pravidla",
+      "text": "Stejná pravidla platí pro všechny."
+    },
+    "sticky": {
+      "title": "Najdi svůj kvintet"
     }
   },
   "layout": {

@@ -1,4 +1,5 @@
 import { PrismaService } from '@/core/prisma/prisma.service';
+import { FormingPreviewController } from '@/modules/kvintet/controllers/forming-preview.controller';
 import { KvintetController } from '@/modules/kvintet/controllers/kvintet.controller';
 import { KvintetDetails } from '@/modules/kvintet/domain/kvintet';
 import { KvintetRepository } from '@/modules/kvintet/repositories/kvintet.repository';
@@ -37,6 +38,15 @@ describe('KvintetController', () => {
     expect(guards).toContain(OnboardedGuard);
   });
 
+  it('keeps the landing page preview open to everyone, and only that', () => {
+    expect(
+      Reflect.getMetadata('__guards__', FormingPreviewController),
+    ).toBeUndefined();
+    expect(Reflect.getMetadata('path', FormingPreviewController)).toBe(
+      'kvintets',
+    );
+  });
+
   it('rejects a non-onboarded user with 403 Forbidden', async () => {
     const prisma = {
       profile: {
@@ -73,6 +83,51 @@ describe('KvintetController', () => {
     );
 
     expect(repository.findOpenKvintets).toHaveBeenCalledWith('languages');
+  });
+
+  it('answers the public preview with an allow-list of fields and nothing else', async () => {
+    const repository = mock<KvintetRepository>();
+    repository.findOpenKvintets.mockResolvedValue([
+      {
+        id: 'kvintet-1',
+        title: 'Using AI at work',
+        description: 'Prompts that actually help with everyday work.',
+        categories: ['software-development'],
+        members: [
+          {
+            position: 'Backend developer',
+            meetingFrequency: 'WEEKLY',
+            teach: ['python'],
+            learn: ['ux-design'],
+            interests: ['startups'],
+            match: matchProfile({ latitude: 50.08, longitude: 14.44 }),
+          },
+        ],
+      },
+    ]);
+    const controller = new FormingPreviewController(
+      new KvintetService(repository),
+    );
+
+    const preview = await controller.formingPreview();
+    const [item] = preview.items;
+
+    // Anyone on the internet can read this: names, tags, user ids, places and scores must never
+    // reach it, so a new field has to be added here on purpose.
+    expect(Object.keys(preview)).toEqual(['items']);
+    expect(Object.keys(item).sort()).toEqual([
+      'capacity',
+      'categories',
+      'commonAvailability',
+      'cover',
+      'description',
+      'id',
+      'meetingFrequency',
+      'memberCount',
+      'members',
+      'title',
+    ]);
+    expect(item.members).toEqual([{ position: 'Backend developer' }]);
   });
 
   it('answers the feed with an allow-list of fields and nothing else', async () => {
