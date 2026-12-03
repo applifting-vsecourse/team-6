@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { formatNumber } from "@/lib/date"
 import { getErrorMessage } from "@/lib/errorMessage"
+import { useMediaQuery } from "@/lib/useMediaQuery"
 
 import { MESSAGE_MAX_LENGTH } from "@/features/chat/api/chatApi"
 
@@ -17,10 +18,25 @@ type MessageComposerProps = {
   onSend: (body: string) => Promise<unknown>
   isSending: boolean
   error: unknown
+  /** Opens the date poll sheet; without it there is no "Find a date" button. */
+  onFindDate?: () => void
 }
 
-export function MessageComposer({ onSend, isSending, error }: MessageComposerProps) {
+export function MessageComposer({ onSend, isSending, error, onFindDate }: MessageComposerProps) {
   const { t } = useTranslation()
+  // Figma: beside the input on desktop, a chip above it on a phone. One button, so only one is in the page.
+  const isPhone = useMediaQuery("(max-width: 47.99rem)")
+  const findDate = onFindDate ? (
+    <Button
+      type="button"
+      variant="outline"
+      size={isPhone ? "sm" : "default"}
+      onClick={onFindDate}
+      className={isPhone ? "w-fit rounded-full" : "shrink-0 bg-card"}
+    >
+      {t("chat.poll.findDate")}
+    </Button>
+  ) : null
   const [text, setText] = useState("")
 
   const submit = async () => {
@@ -53,7 +69,9 @@ export function MessageComposer({ onSend, isSending, error }: MessageComposerPro
       onSubmit={onSubmit}
       className="flex flex-col gap-2 border-t border-border bg-secondary px-4 pt-3 pb-6 md:px-5 md:py-3.5"
     >
+      {isPhone ? findDate : null}
       <div className="flex items-end gap-3">
+        {isPhone ? null : findDate}
         <div className="flex-1">
           <Label
             htmlFor="chat-message"

@@ -21,6 +21,7 @@ vi.mock("@/lib/api-client", () => ({
 const message = (id: number): ChatMessage => ({
   id,
   kind: "USER",
+  pollId: null,
   authorId: "u2",
   authorName: "Petr Svoboda",
   authorUsername: "petr",

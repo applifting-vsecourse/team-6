@@ -60,6 +60,7 @@ describe('MessageController', () => {
     const message: ChatMessage = {
       id: 7,
       kind: 'USER',
+      pollId: null,
       authorId: 'u2',
       authorName: 'Petr Svoboda',
       authorUsername: 'petr',
@@ -72,6 +73,7 @@ describe('MessageController', () => {
     const expected = {
       id: 7,
       kind: 'USER',
+      pollId: null,
       authorId: 'u2',
       authorName: 'Petr Svoboda',
       authorUsername: 'petr',

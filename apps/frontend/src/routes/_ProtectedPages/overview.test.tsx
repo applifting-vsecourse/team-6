@@ -125,6 +125,7 @@ describe("OverviewPage - 4 States, Lifecycle, Gating and Actions", () => {
   let messagesData: {
     id: number
     kind: "USER" | "SYSTEM"
+    pollId: null
     authorId: string | null
     authorName: string | null
     authorUsername: string | null
@@ -174,6 +175,7 @@ describe("OverviewPage - 4 States, Lifecycle, Gating and Actions", () => {
         return createResponseMock({
           id: 100,
           kind: "USER",
+          pollId: null,
           authorId: "u1",
           authorName: "Jana",
           authorUsername: "jana",
@@ -647,6 +649,7 @@ describe("OverviewPage - 4 States, Lifecycle, Gating and Actions", () => {
         {
           id: 1,
           kind: "USER",
+          pollId: null,
           authorId: "u2",
           authorName: "Petr",
           authorUsername: "petr",
@@ -672,6 +675,7 @@ describe("OverviewPage - 4 States, Lifecycle, Gating and Actions", () => {
         {
           id: 1,
           kind: "USER",
+          pollId: null,
           authorId: "u1",
           authorName: "Jana",
           authorUsername: "jana",
@@ -755,6 +759,7 @@ describe("OverviewPage - 4 States, Lifecycle, Gating and Actions", () => {
         {
           id: 1,
           kind: "USER",
+          pollId: null,
           authorId: "u2",
           authorName: "Petr",
           authorUsername: "petr",
@@ -764,6 +769,7 @@ describe("OverviewPage - 4 States, Lifecycle, Gating and Actions", () => {
         {
           id: 2,
           kind: "SYSTEM",
+          pollId: null,
           authorId: null,
           authorName: null,
           authorUsername: null,
@@ -784,6 +790,7 @@ describe("OverviewPage - 4 States, Lifecycle, Gating and Actions", () => {
         {
           id: 1,
           kind: "SYSTEM",
+          pollId: null,
           authorId: null,
           authorName: null,
           authorUsername: null,
