@@ -118,6 +118,7 @@ describe("KvintetPage - forming and active kvintet, voting, leaving, chat", () =
   let messagesData: {
     id: number
     kind: "USER" | "SYSTEM"
+    pollId: null
     authorId: string | null
     authorName: string | null
     authorUsername: string | null
@@ -167,6 +168,7 @@ describe("KvintetPage - forming and active kvintet, voting, leaving, chat", () =
         return createResponseMock({
           id: 100,
           kind: "USER",
+          pollId: null,
           authorId: "u1",
           authorName: "Jana",
           authorUsername: "jana",
@@ -459,6 +461,7 @@ describe("KvintetPage - forming and active kvintet, voting, leaving, chat", () =
         {
           id: 1,
           kind: "USER",
+          pollId: null,
           authorId: "u2",
           authorName: "Petr",
           authorUsername: "petr",
@@ -484,6 +487,7 @@ describe("KvintetPage - forming and active kvintet, voting, leaving, chat", () =
         {
           id: 1,
           kind: "USER",
+          pollId: null,
           authorId: "u1",
           authorName: "Jana",
           authorUsername: "jana",
@@ -567,6 +571,7 @@ describe("KvintetPage - forming and active kvintet, voting, leaving, chat", () =
         {
           id: 1,
           kind: "USER",
+          pollId: null,
           authorId: "u2",
           authorName: "Petr",
           authorUsername: "petr",
@@ -576,6 +581,7 @@ describe("KvintetPage - forming and active kvintet, voting, leaving, chat", () =
         {
           id: 2,
           kind: "SYSTEM",
+          pollId: null,
           authorId: null,
           authorName: null,
           authorUsername: null,
@@ -596,6 +602,7 @@ describe("KvintetPage - forming and active kvintet, voting, leaving, chat", () =
         {
           id: 1,
           kind: "SYSTEM",
+          pollId: null,
           authorId: null,
           authorName: null,
           authorUsername: null,

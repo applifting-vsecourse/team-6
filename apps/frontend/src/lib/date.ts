@@ -48,3 +48,22 @@ export function formatDayAndMonth(date: string | number | Date) {
     month: "long",
   }).format(new Date(date))
 }
+
+// "Thu 29 Oct · 18:00" / "čt 29. 10. · 18:00"
+export function formatPollOption(date: string | number | Date) {
+  return `${formatPollDay(date)} · ${formatTime(date)}`
+}
+
+// "Thu 29 Oct" / "čt 29. 10."
+export function formatPollDay(date: string | number | Date) {
+  return new Intl.DateTimeFormat(i18n.resolvedLanguage, {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  }).format(new Date(date))
+}
+
+// "Oct" / "říj"
+export function formatMonthShort(date: string | number | Date) {
+  return new Intl.DateTimeFormat(i18n.resolvedLanguage, { month: "short" }).format(new Date(date))
+}

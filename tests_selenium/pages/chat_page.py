@@ -35,3 +35,27 @@ class ChatPage(BasePage):
 
     def input_value(self):
         return self.find(*self.INPUT).get_attribute("value")
+
+    FIND_DATE = (By.XPATH, f"//main//button[normalize-space()={xp(t('chat.poll.findDate'))}]")
+    DAY_BUTTONS = (
+        By.XPATH,
+        "//*[@data-slot='popover-content']//button[@data-day and not(@disabled)]",
+    )
+    POLL_BOXES = (By.XPATH, "//main//*[@role='group']//*[@role='checkbox']")
+
+    def open_poll_sheet(self):
+        self.click(*self.FIND_DATE)
+        self.find_visible(By.XPATH, f"//*[@role='dialog']//*[normalize-space()={xp(t('chat.poll.sheet.title'))}]")
+
+    def pick_day(self, row, offset):
+        """Opens the day picker of the row-th option (1-based) and picks the offset-th enabled day."""
+        self.click(By.XPATH, f"//*[@role='dialog']//li[{row}]//button[contains(., {xp(t('chat.poll.sheet.pickDay'))})]")
+        days = self.find_all_visible(*self.DAY_BUTTONS)
+        self.click_element(days[offset])
+        self.find(By.TAG_NAME, "body").send_keys(Keys.ESCAPE)
+
+    def post_poll(self):
+        self.click(By.XPATH, f"//*[@role='dialog']//button[normalize-space()={xp(t('chat.poll.sheet.submit'))}]")
+
+    def poll_boxes(self):
+        return self.find_all_visible(*self.POLL_BOXES)

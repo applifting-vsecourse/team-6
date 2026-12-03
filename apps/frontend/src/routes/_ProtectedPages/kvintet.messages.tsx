@@ -13,11 +13,12 @@ export const Route = createFileRoute("/_ProtectedPages/kvintet/messages")({
 function KvintetMessagesRoute() {
   return (
     <KvintetMessagesPage
-      renderChat={({ kvintetId, currentUserId }) => (
+      renderChat={({ kvintetId, currentUserId, members }) => (
         <ChatPanel
           key={kvintetId}
           kvintetId={kvintetId}
           currentUserId={currentUserId}
+          members={members}
         />
       )}
     />
