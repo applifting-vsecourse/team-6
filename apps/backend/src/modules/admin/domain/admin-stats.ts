@@ -1,12 +1,25 @@
-// Aggregated numbers only: no ids, names or message content ever go in here.
+// Aggregates and kvintet rows only: no user ids, names, e-mails or message content ever go in here.
+export type AdminKvintet = {
+  id: string;
+  title: string;
+  /** Slug of the first topic. */
+  category: string | null;
+  status: 'FORMING' | 'ACTIVE';
+  members: number;
+  createdAt: Date;
+};
+
 export type AdminStats = {
-  users: { registered: number; onboarded: number; activeToday: number };
-  kvintets: {
-    total: number;
-    active: number;
-    /** Forming with 1–2 members. */
-    formingSmall: number;
-    /** Forming with 3–4 members: can vote to start. */
-    formingReady: number;
+  users: {
+    registered: number;
+    /** Registered in the last 7 days. */
+    registeredThisWeek: number;
+    onboarded: number;
+    activeToday: number;
+    inKvintet: number;
+    inActiveKvintet: number;
   };
+  /** Every kvintet there is; `kvintets` holds only the newest ones. */
+  kvintetsTotal: number;
+  kvintets: AdminKvintet[];
 };

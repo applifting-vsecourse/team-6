@@ -52,6 +52,23 @@ const drag = (from: number, to: number) => {
 const title = () => screen.getByRole("article").querySelector("h2")?.textContent
 
 describe("SwipeDeck", () => {
+  it("says so when the members share no time", () => {
+    renderDeck([
+      makeFeedKvintet({
+        commonAvailability: {
+          mornings: false,
+          afternoons: false,
+          evenings: false,
+          weekdays: false,
+          weekends: false,
+        },
+        meetingFrequency: null,
+      }),
+    ])
+
+    expect(within(screen.getByRole("article")).getByText("No shared time yet")).toBeInTheDocument()
+  })
+
   it("shows the first kvintet and where you are in the deck", () => {
     renderDeck()
 

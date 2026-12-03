@@ -11,7 +11,6 @@
     "deleteSuccess": "Your account has been deleted successfully."
   },
   "admin": {
-    "description": "Totals only. No names and no messages.",
     "error": {
       "retry": "Try again",
       "title": "The numbers could not be loaded"
@@ -23,21 +22,52 @@
       "title": "Matching data",
       "users": "Time to first join"
     },
-    "kvintets": {
-      "active": "Started",
-      "formingReady": "Forming, 3–4 people (can vote to start)",
-      "formingSmall": "Forming, 1–2 people",
+    "funnel": {
+      "inActive": "In an active kvintet",
+      "inKvintet": "In a kvintet",
+      "onboarded": "Finished onboarding",
+      "registered": "Registered",
+      "title": "From sign-up to an active kvintet"
+    },
+    "list": {
+      "age_one": "{{count}} day",
+      "age_other": "{{count}} days",
+      "empty": "No kvintets here.",
+      "filter": "Filter kvintets",
+      "filters": {
+        "active": "Active {{n}}",
+        "all": "All {{n}}",
+        "canVote": "Can vote {{n}}",
+        "waiting": "Waiting {{n}}"
+      },
+      "pagination": {
+        "label": "Kvintet list pages",
+        "next": "Next",
+        "page": "Page {{page}} of {{pages}}",
+        "previous": "Previous"
+      },
+      "seats": "{{taken}} of {{total}} seats taken",
+      "status": {
+        "active": "Active",
+        "canVote": "Forming · can vote",
+        "waiting": "Waiting for people"
+      },
       "title": "Kvintets",
-      "total": "All kvintets"
+      "today": "today",
+      "truncated": "Showing the newest {{shown}} of {{total}} kvintets; the counts above cover only these."
+    },
+    "tiles": {
+      "activeToday": "Active today",
+      "inKvintet": "In a kvintet",
+      "inStarted": "{{n}} in one that has started",
+      "ofRegistered": "{{percent}} of registered",
+      "onboarded": "Finished onboarding",
+      "registered": "Registered",
+      "signedInToday": "signed in today",
+      "thisWeek": "+{{n}} this week"
     },
     "title": "Pilot overview",
-    "users": {
-      "activeToday": "Today's active users",
-      "hint": "Percentages are shares of everyone registered.",
-      "onboarded": "Finished their profile",
-      "registered": "Registered",
-      "title": "Users"
-    }
+    "updated": "Updated {{time}}"
   },
   "auth": {
     "acceptCodeOfConduct": "I agree to the <coc>community rules</coc>",
@@ -301,6 +331,7 @@
       "afternoons": "Afternoons",
       "evenings": "Evenings",
       "mornings": "Mornings",
+      "nothingShared": "No shared time yet",
       "weekdays": "Weekdays",
       "weekends": "Weekends"
     },

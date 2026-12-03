@@ -80,7 +80,7 @@ function DeckCardContent({
         <WhoIsIn kvintet={kvintet} />
         <ReasonChips kvintet={kvintet} />
         <p className="truncate text-small text-muted-foreground">
-          {formatSharedPreferences(kvintet, t)}
+          {formatSharedPreferences(kvintet, t) || t("kvintet.preferences.nothingShared")}
         </p>
         <div className="mt-auto pt-1">{action}</div>
       </div>
