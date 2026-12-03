@@ -1,10 +1,9 @@
+import { randomUUID } from 'node:crypto';
 import { PrismaService } from '@/core/prisma/prisma.service';
 import {
   AdminStatsRepository,
   MAX_KVINTETS,
 } from '@/modules/admin/repositories/admin-stats.repository';
-import 'dotenv/config';
-import { randomUUID } from 'node:crypto';
 
 const databaseHost = new URL(process.env.DATABASE_URL ?? 'postgres://unset')
   .hostname;

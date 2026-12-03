@@ -1,11 +1,10 @@
+import { randomUUID } from 'node:crypto';
 import { PrismaService } from '@/core/prisma/prisma.service';
 import { AccountRepository } from '@/modules/account/repositories/account.repository';
 import { AccountService } from '@/modules/account/services/account.service';
 import { KvintetRepository } from '@/modules/kvintet/repositories/kvintet.repository';
 import { Config } from '@/shared/config/config.service';
 import { NotFoundException } from '@nestjs/common';
-import 'dotenv/config';
-import { randomUUID } from 'node:crypto';
 
 const databaseHost = new URL(process.env.DATABASE_URL ?? 'postgres://unset')
   .hostname;

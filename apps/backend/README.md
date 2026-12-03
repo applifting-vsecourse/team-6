@@ -129,11 +129,14 @@ $ pnpm backend seed                    # refill demo data
 
 ### Test
 
-Unit tests live next to the code as `*.spec.ts`: mock the repository, test the service in isolation. CI runs them on every PR.
+Unit tests live next to the code as `*.spec.ts`: mock the repository, test the service in isolation. They run in parallel and need no database. Tests that need Postgres (repository tests next to the repository, HTTP tests in `test/`) are named `*.e2e-spec.ts` and run serially against a `*_test` database. CI runs both on every PR.
 
 ```bash
 # unit tests
 $ pnpm backend test
+
+# tests against a real Postgres (must be running)
+$ pnpm backend test:integration
 
 # test with coverage (will generate a coverage report HTML files in the coverage folder)
 $ pnpm backend test:cov

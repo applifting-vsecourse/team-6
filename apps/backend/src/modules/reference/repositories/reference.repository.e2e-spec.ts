@@ -1,11 +1,10 @@
+import { randomUUID } from 'node:crypto';
 import { PrismaService } from '@/core/prisma/prisma.service';
 import { ReferenceRepository } from '@/modules/reference/repositories/reference.repository';
-import 'dotenv/config';
-import { randomUUID } from 'node:crypto';
 
-// Integration test against a real Postgres (the one DATABASE_URL points at: the
-// local docker database or the CI service). It creates its own categories and
-// tags under a random prefix and removes them afterwards.
+// Integration test against a real Postgres (the `*_test` database, see
+// test/setup-env.ts). It creates its own categories and tags under a random prefix
+// and removes them afterwards.
 
 const databaseHost = new URL(process.env.DATABASE_URL ?? 'postgres://unset')
   .hostname;
