@@ -6,18 +6,27 @@ import { api } from "@/lib/api-client"
 const adminStatsSchema = z.object({
   users: z.object({
     registered: z.number(),
+    registeredThisWeek: z.number(),
     onboarded: z.number(),
     activeToday: z.number(),
+    inKvintet: z.number(),
+    inActiveKvintet: z.number(),
   }),
-  kvintets: z.object({
-    total: z.number(),
-    active: z.number(),
-    formingSmall: z.number(),
-    formingReady: z.number(),
-  }),
+  kvintetsTotal: z.number(),
+  kvintets: z.array(
+    z.object({
+      id: z.string(),
+      title: z.string(),
+      category: z.string().nullable(),
+      status: z.enum(["FORMING", "ACTIVE"]),
+      members: z.number(),
+      createdAt: z.string(),
+    }),
+  ),
 })
 
 export type AdminStats = z.infer<typeof adminStatsSchema>
+export type AdminKvintet = AdminStats["kvintets"][number]
 
 export const adminStatsQueryOptions = () =>
   queryOptions({

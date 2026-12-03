@@ -1,4 +1,4 @@
-"""Admin account and pilot overview (#112), its layout (#162) and the admin's phone menu (#159)."""
+"""Admin account, pilot overview (#112, redesigned in #193) and the admin's phone menu (#159)."""
 
 import time
 
@@ -19,33 +19,85 @@ def _admin_api():
     return api
 
 
+def _stats(api):
+    return api.session.get(api._url("/admin/stats")).json()
+
+
+def _wait_for_numbers(drv):
+    AdminPage(drv).open().wait_loaded()
+    wait_for_js(
+        drv,
+        "return document.querySelectorAll('main [data-group]').length > 0",
+        "the kvintet list did not load",
+        15,
+    )
+    time.sleep(0.5)
+
+
 class TestAdminDashboard:
-    def test_admin_sees_pilot_overview(self, user_admin):
+    def test_admin_sees_tiles_funnel_and_list(self, user_admin):
         page = AdminPage(user_admin).open().wait_loaded()
         for key in (
-            "admin.users.title",
-            "admin.users.registered",
-            "admin.users.onboarded",
-            "admin.users.activeToday",
-            "admin.kvintets.title",
-            "admin.kvintets.total",
-            "admin.kvintets.active",
+            "admin.tiles.registered",
+            "admin.tiles.onboarded",
+            "admin.tiles.activeToday",
+            "admin.tiles.inKvintet",
+            "admin.funnel.title",
+            "admin.funnel.inActive",
+            "admin.list.title",
         ):
             page.wait_for_text(t(key))
 
-    def test_numbers_match_the_stats_api(self, user_admin):
-        stats = _admin_api().session.get(_admin_api()._url("/admin/stats")).json()
-        page = AdminPage(user_admin).open().wait_loaded()
-        main = page.find_visible("tag name", "main").text
-        assert str(stats["users"]["registered"]) in main
-        assert str(stats["kvintets"]["total"]) in main
+    def test_tiles_and_funnel_match_the_stats_api(self, user_admin):
+        users = _stats(_admin_api())["users"]
+        _wait_for_numbers(user_admin)
+        tiles = user_admin.execute_script(
+            "return [...document.querySelectorAll('main [data-slot=card] > p:nth-child(2)')].map((e) => e.textContent.trim())"
+        )
+        assert tiles == [
+            str(users["registered"]),
+            str(users["onboarded"]),
+            str(users["activeToday"]),
+            str(users["inKvintet"]),
+        ]
+        funnel = user_admin.execute_script(
+            "return [...document.querySelectorAll('main ul')][0].innerText"
+        )
+        assert str(users["inActiveKvintet"]) in funnel
+
+    def test_list_shows_every_kvintet_and_filters_by_chip(self, user_admin):
+        kvintets = _stats(_admin_api())["kvintets"]
+        _wait_for_numbers(user_admin)
+        rows = lambda: user_admin.find_elements(By.CSS_SELECTOR, "main [data-group]")
+        assert len(rows()) == len(kvintets)
+        active = sum(1 for k in kvintets if k["status"] == "ACTIVE")
+        AdminPage(user_admin).click(
+            By.XPATH,
+            f"//main//button[starts-with(normalize-space(), {xp(t('admin.list.filters.active', n='').strip())})]",
+        )
+        wait_for_js(
+            user_admin,
+            f"return document.querySelectorAll('main [data-group]').length === {active}"
+            f" && [...document.querySelectorAll('main [data-group]')].every((r) => r.dataset.group === 'active')",
+            "the Active chip did not filter the list",
+        )
+
+    def test_new_kvintet_appears_with_its_seats_and_no_member_names(self, scenario, user_admin):
+        _, proposal, _ = scenario.forming_kvintet(members=2)
+        _wait_for_numbers(user_admin)
+        text = user_admin.find_element(By.TAG_NAME, "main").text
+        assert proposal["title"] in text
+        seats = user_admin.find_elements(
+            By.XPATH, f"//main//*[@role='img'][@aria-label={xp(t('admin.list.seats', taken=2, total=5))}]"
+        )
+        assert seats, "no row shows 2 of 5 seats taken"
+        assert "@" not in text
 
     def test_new_registration_is_counted(self, scenario):
         admin = _admin_api()
-        before = admin.session.get(admin._url("/admin/stats")).json()["users"]["registered"]
+        before = _stats(admin)["users"]["registered"]
         scenario.user("py-admin-count")
-        after = admin.session.get(admin._url("/admin/stats")).json()["users"]["registered"]
-        assert after == before + 1
+        assert _stats(admin)["users"]["registered"] == before + 1
 
     def test_admin_link_is_in_the_admin_header_only(self, user_admin):
         AdminPage(user_admin).open().wait_loaded()
@@ -57,7 +109,7 @@ class TestAdminAccess:
         user_no_kvintet.get(f"{FRONTEND_URL}/admin")
         page = AdminPage(user_no_kvintet)
         page.wait_for_text(t("errors.pageNotFound"))
-        assert not page.has_text(t("admin.title"), timeout=1)
+        assert not page.has_text(t("admin.funnel.title"), timeout=1)
         assert not user_no_kvintet.find_elements("css selector", "header a[href='/admin']")
 
     @pytest.mark.parametrize("who, status", [("anonymous", 401), ("member", 403)])
@@ -68,75 +120,6 @@ class TestAdminAccess:
         assert api.session.get(api._url("/admin/stats")).status_code == status
 
 
-# --- layout of the numbers (#162) ---------------------------------------------------------------
-
-_STAT_ROWS_JS = """
-return [...document.querySelectorAll("main dl > div")].map((row) => {
-  const dt = row.querySelector("dt"), dd = row.querySelector("dd");
-  if (!dt || !dd) return null;
-  const a = dt.getBoundingClientRect(), b = dd.getBoundingClientRect();
-  const share = dd.querySelector("span");
-  const section = row.closest("section");
-  return {
-    group: section ? (section.querySelector("h2, h3") || {}).textContent : "",
-    label: dt.textContent.trim(),
-    value: dd.textContent.trim(),
-    dtRight: a.right, ddLeft: b.left, ddRight: b.right,
-    dtOverflow: dt.scrollWidth - dt.clientWidth,
-    font: parseFloat(getComputedStyle(dd).fontSize),
-    shareBelow: share ? share.getBoundingClientRect().top - b.top : null,
-    viewport: document.documentElement.clientWidth,
-  };
-}).filter(Boolean);
-"""
-
-HEADLINES = (t("admin.users.registered"), t("admin.kvintets.total"))
-
-
-def _stat_rows(drv):
-    AdminPage(drv).open().wait_loaded()
-    wait_for_js(
-        drv,
-        "const dds = [...document.querySelectorAll('main dl dd')];"
-        "return dds.length > 0 && dds.every((d) => d.textContent.trim() !== '')",
-        "the admin numbers did not load",
-        15,
-    )
-    time.sleep(0.5)
-    return drv.execute_script(_STAT_ROWS_JS)
-
-
-def _assert_totals_are_headlines(rows):
-    for headline in HEADLINES:
-        head = next((r for r in rows if r["label"] == headline), None)
-        assert head, f"'{headline}' is missing from the admin overview"
-        details = [r for r in rows if r["group"] == head["group"] and r["label"] != headline]
-        assert details, f"no detail rows under '{headline}'"
-        for row in details:
-            assert head["font"] > row["font"], (
-                f"'{headline}' ({head['font']}px) should be larger than '{row['label']}' ({row['font']}px)"
-            )
-
-
-def _assert_rows_read_cleanly(rows):
-    for row in rows:
-        label = f"'{row['label']}' = '{row['value']}'"
-        assert row["dtRight"] <= row["ddLeft"] + 0.5, f"{label}: the label runs into the number"
-        assert row["ddRight"] <= row["viewport"] + 0.5, f"{label}: the number runs off the screen"
-        assert row["dtOverflow"] <= 1, f"{label}: the label is cut off instead of wrapping"
-        if row["shareBelow"] is not None:
-            assert row["shareBelow"] >= 8, f"{label}: the share should sit under the number, not beside it"
-
-
-class TestAdminDashboardLayout:
-    """#162: each group's total is set apart, and labels, numbers and shares never collide."""
-
-    def test_totals_are_set_apart_and_rows_read_cleanly(self, user_admin):
-        rows = _stat_rows(user_admin)
-        _assert_totals_are_headlines(rows)
-        _assert_rows_read_cleanly(rows)
-
-
 @pytest.mark.mobile
 class TestAdminOnPhone:
     @pytest.fixture
@@ -144,12 +127,10 @@ class TestAdminOnPhone:
         phone_login(SEEDED_USERS["ADMIN"])  # read-only: these tests only look
         return phone
 
-    def test_overview_fits_and_reads_cleanly(self, admin_phone):
-        """#162 on a phone: long labels wrap beside the number, shares go under it."""
-        rows = _stat_rows(admin_phone)
+    def test_overview_fits_on_a_phone(self, admin_phone):
+        """#193: no phone design yet; the desktop layout only has to stack and not overflow."""
+        _wait_for_numbers(admin_phone)
         mobile.assert_no_horizontal_scroll(admin_phone)
-        _assert_totals_are_headlines(rows)
-        _assert_rows_read_cleanly(rows)
         mobile.assert_all_controls_tappable(admin_phone)
 
     def test_menu_fits_on_one_screen_without_scrolling(self, admin_phone):

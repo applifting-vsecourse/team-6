@@ -28,16 +28,16 @@ Pilot scale: ≤ 500 users, tens online at once. One backend container and one P
 
 ### Modules (`src/modules/…`)
 
-| Module      | Responsibility                                                           |
-| ----------- | ------------------------------------------------------------------------ |
-| `account`   | Consent at sign-up, account deletion                                     |
-| `profile`   | Profile, questionnaire, availability, location, onboarding status        |
-| `reference` | Read-only reference data: tags, categories, cities                       |
-| `board`     | Offers, category filter, claiming and releasing spots                    |
-| `kvintet`   | Kvintets (forming or active), membership, votes, feed, leaving           |
-| `matching`  | Pure scoring functions, no DB access, used by `kvintet` to rank the feed |
-| `chat`      | User messages of an active kvintet                                       |
-| `admin`     | Aggregated pilot statistics                                              |
+| Module      | Responsibility                                                               |
+| ----------- | ---------------------------------------------------------------------------- |
+| `account`   | Consent at sign-up, account deletion                                         |
+| `profile`   | Profile, questionnaire, availability, location, onboarding status            |
+| `reference` | Read-only reference data: tags, categories, cities                           |
+| `board`     | Offers, category filter, claiming and releasing spots                        |
+| `kvintet`   | Kvintets (forming or active), membership, votes, feed, leaving               |
+| `matching`  | Pure scoring functions, no DB access, used by `kvintet` to rank the feed     |
+| `chat`      | User messages of an active kvintet                                           |
+| `admin`     | Aggregated pilot statistics and the kvintet list (titles, seats, no members) |
 
 Shared (`src/shared/…`):
 
@@ -129,7 +129,7 @@ Matching data (story #132), outside the diagram. Nothing in the app reads these 
 
 **Admin account:** `user.role` already exists and users cannot set it through the API. The admin registers normally, then someone sets `role = 'admin'` in the database. The admin is otherwise a regular user: one extra page, no extra access. Chat stays behind `MemberGuard`, so an admin reads only the chat of a kvintet they joined themselves.
 
-**Admin stats:** `GET /admin/stats` returns seven integers and nothing else: `users { registered, onboarded, activeToday }` and `kvintets { total, active, formingSmall (1–2 members), formingReady (3–4) }`. "Active today" is derived, not stored: distinct users with a `session.updatedAt` since 00:00 UTC. BetterAuth's `session.updateAge` is one hour so that a returning user's session is refreshed on their first request of the day; someone who signs in and out again the same day is not counted. Board numbers join when the `board` module exists.
+**Admin stats:** `GET /admin/stats` returns `users { registered, registeredThisWeek, onboarded, activeToday, inKvintet, inActiveKvintet }`, `kvintetsTotal` and `kvintets`, one row per kvintet, newest first and capped at 200 (the page says so when `kvintetsTotal` is larger): `{ id, title, category (slug of the first topic), status, members (0–5), createdAt }`. Nothing identifies a person: no user ids, names or e-mails, and the page seeds its seat avatars from kvintet id and seat number, never from a member. The admin does see kvintet titles (free text written by members) but never who is in which kvintet. "Active today" is derived, not stored: distinct users with a `session.updatedAt` since 00:00 UTC. BetterAuth's `session.updateAge` is one hour so that a returning user's session is refreshed on their first request of the day; someone who signs in and out again the same day is not counted. "This week" is a rolling 7 days. The funnel (registered, onboarded, in a kvintet, in a started kvintet) is made of these counts; a user is in at most one kvintet. The page shows the newest kvintets and filters them in the browser (All / Active / Can vote = forming with 3+ members / Waiting), which is fine at pilot size. Covered by `test/admin.e2e-spec.ts` (numbers against the database, 401 and 403). Board numbers join when the `board` module exists.
 
 **Sign-up consent:** `codeOfConductAcceptedAt` and `codeOfConductVersion` are BetterAuth additional fields with `input: false`, like `role`. A `databaseHooks.user.create.before` hook (`shared/auth/hooks/code-of-conduct.hook.ts`) rejects a sign-up whose body lacks `acceptCodeOfConduct: true` with `CODE_OF_CONDUCT_REQUIRED` and sets both values on the server; the current version is the `CODE_OF_CONDUCT_VERSION` constant in `shared/auth/code-of-conduct.ts` (bump it when the text changes). The client sends only the flag, never the timestamp or the version (BetterAuth answers 400 if it does). Any code that signs users up server-side, like the seed, must pass the flag too.
 
@@ -204,7 +204,7 @@ All routes are under `/api`, need a session unless marked public, and are docume
 | `POST /kvintets/mine/messages`               | Send a message                           | member (active) |
 | `GET /kvintets/mine/messages/unread`         | `{ active, count }` of unread messages   | member          |
 | `POST /kvintets/mine/messages/read`          | Move the read mark up to `lastMessageId` | member (active) |
-| `GET /admin/stats`                           | Aggregated numbers                       | admin           |
+| `GET /admin/stats`                           | Aggregated numbers and kvintet list      | admin           |
 | `GET /admin/export/:dataset`                 | Matching data as CSV (pseudonymised)     | admin           |
 
 Member-only routes use `mine` instead of `:id`, so a client cannot address someone else's kvintet. Membership comes from the session.
@@ -239,7 +239,7 @@ Home (`/overview`) is a teaser (issue #170, Figma H1–H6, M4): a greeting (in C
 ## 5. Testing
 
 - Unit tests for services, and especially for `matching`.
-- Claim, join, vote, leave and delete-account need integration tests against a real Postgres. The race tests fire N requests with `Promise.all` at the last spot or the fifth seat. Also cover "leave after the others voted". The first story that needs them adds a `postgres` service container to `ci.yml`. Never point tests at the production database.
+- Claim, join, vote, leave and delete-account need integration tests against a real Postgres. The race tests fire N requests with `Promise.all` at the last spot or the fifth seat. Also cover "leave after the others voted". The first story that needs them adds a `postgres` service container to `ci.yml`. Never point tests at the production database. They live in `apps/backend/test/*.e2e-spec.ts` and run with `pnpm backend test:integration` against a `*_test` database (refused otherwise); `ci.yml` provides the `postgres` service.
 - Auth: a sign-up payload with `role: "admin"` or its own consent timestamp is ignored, and sign-up without consent fails.
 - Every route has a test for 401 (no session), 403 (not onboarded, not admin, not a member). A non-member never gets data from another kvintet.
 - All free text (offers, messages) has a maximum length in its DTO. Rate limiting is enforced via NestJS Throttler and BetterAuth rateLimit rules, with unit tests covering custom rules, endpoint exemptions, and security controls.

@@ -9,22 +9,26 @@ describe('AdminService', () => {
   const exports = mock<AdminExportRepository>();
   const service = new AdminService(repository, exports);
 
-  it('splits forming kvintets into 1–2 and 3–4 members and counts from midnight UTC', async () => {
-    repository.getCounts.mockResolvedValue({
-      registered: 20,
-      onboarded: 15,
-      activeToday: 4,
-      kvintets: { total: 6, active: 1 },
-      formingMemberCounts: [1, 2, 3, 4, 1],
-    });
+  it('counts from midnight UTC and from seven days ago', async () => {
+    const stats = {
+      users: {
+        registered: 20,
+        registeredThisWeek: 3,
+        onboarded: 15,
+        activeToday: 4,
+        inKvintet: 9,
+        inActiveKvintet: 5,
+      },
+      kvintetsTotal: 0,
+      kvintets: [],
+    };
+    repository.getStats.mockResolvedValue(stats);
 
-    await expect(service.getStats()).resolves.toEqual({
-      users: { registered: 20, onboarded: 15, activeToday: 4 },
-      kvintets: { total: 6, active: 1, formingSmall: 3, formingReady: 2 },
-    });
+    await expect(service.getStats()).resolves.toBe(stats);
 
-    const since = repository.getCounts.mock.calls[0][0];
+    const [since, weekAgo] = repository.getStats.mock.calls[0];
     expect(since.toISOString()).toMatch(/T00:00:00\.000Z$/);
+    expect(Date.now() - weekAgo.getTime()).toBeCloseTo(7 * 24 * 3_600_000, -4);
   });
 
   describe('exportCsv', () => {
