@@ -244,6 +244,14 @@
       "showLess": "Show less",
       "showMore": "Show more"
     },
+    "details": {
+      "join": "Join this kvintet",
+      "open": "Details",
+      "seats": "{{filled}} / {{total}} seats",
+      "whenWhere": "When and where",
+      "whoIsIn": "Who is in",
+      "whyFits": "Why it fits"
+    },
     "diagram": {
       "memberNumber": "Member {{number}}"
     },
@@ -288,9 +296,10 @@
     "fallback": "Nothing fits your profile closely yet, so here are all open kvintets, closest first.",
     "filter": {
       "all": "All",
-      "frequency": "How often",
       "topic": "Topic"
     },
+    "freeSeats_one": "{{count}} free seat",
+    "freeSeats_other": "{{count}} free seats",
     "frequency": {
       "BIWEEKLY": "Every two weeks",
       "MONTHLY": "Once a month",
@@ -302,15 +311,19 @@
     "member": "Member",
     "members": {
       "interests": "Interests",
+      "noTopics": "No topics yet",
       "openSeat": "Open seat",
+      "showAllTags": "+{{count}}, show all: {{heading}}",
       "teaches": "Teaches",
       "wantsToLearn": "Wants to learn",
       "you": "(you)"
     },
+    "more": "+{{count}}",
     "preferences": {
       "afternoons": "Afternoons",
       "evenings": "Evenings",
       "mornings": "Mornings",
+      "nothingShared": "No shared time yet",
       "weekdays": "Weekdays",
       "weekends": "Weekends"
     },
@@ -323,6 +336,10 @@
       "roleMix": "Roles different from yours",
       "teach": "Someone here wants to learn {{tag}}",
       "topic": "Your topic: {{category}}"
+    },
+    "search": {
+      "label": "Search kvintets",
+      "placeholder": "Search titles and descriptions"
     },
     "seatCount": "{{filled}} / {{total}}",
     "startOwn": {
@@ -633,8 +650,6 @@
     },
     "noKvintet": {
       "empty": "No kvintets to join right now.",
-      "join": "Join",
-      "joining": "Joining…",
       "lead": "Pick a kvintet – these fit you best.",
       "leadAfterLeave": "Pick a new kvintet – these fit you best.",
       "leftNotice": "You left “{{title}}”",

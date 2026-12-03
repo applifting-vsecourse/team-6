@@ -12,6 +12,7 @@ import { Seo } from "@/components/Seo"
 import { StateAlert } from "@/components/StateAlert"
 import { Blobatar } from "@/components/ui/blobatar"
 import { Button } from "@/components/ui/button"
+import { Card } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { formatDate, formatDayAndMonth, formatList } from "@/lib/date"
@@ -36,6 +37,7 @@ import { StartKvintetDialog } from "@/features/kvintet/components/StartKvintetDi
 import { useJoinKvintet } from "@/features/kvintet/hooks/useJoinKvintet"
 import { useMyKvintet } from "@/features/kvintet/hooks/useMyKvintet"
 import { formatSharedPreferences } from "@/features/kvintet/lib/formatPreferences"
+import { openDetailsOnClick } from "@/features/kvintet/lib/openDetailsOnClick"
 import { roleLabel, useSlugLabel } from "@/features/kvintet/lib/useSlugLabel"
 import { profileQueryOptions } from "@/features/profile/api/profileApi"
 
@@ -667,7 +669,12 @@ function ProposalCard({
   const label = useSlugLabel()
 
   return (
-    <div className="flex flex-col justify-between gap-3.5 rounded-lg border border-border bg-card p-5">
+    // Joining happens in the details view, which a click anywhere on the card opens; the button
+    // inside is the keyboard way in.
+    <Card
+      onClick={openDetailsOnClick}
+      className="cursor-pointer justify-between gap-3.5 rounded-lg p-5 transition-colors hover:border-input"
+    >
       <div className="flex flex-col gap-3.5">
         <FeedKvintetCover
           kvintet={proposal}
@@ -694,7 +701,7 @@ function ProposalCard({
         <KvintetDescription text={proposal.description} />
 
         {/* The feed never carries a name, so the faces are grey and seeded by the seat. A phone
-            shows them in the sheet behind the View button. */}
+            shows them in the sheet behind the Details button. */}
         <div className="max-sm:hidden">
           <KvintetSeats
             layout="row"
@@ -708,7 +715,7 @@ function ProposalCard({
         </div>
 
         <p className="text-small text-muted-foreground">
-          {formatSharedPreferences(proposal, t) || "—"}
+          {formatSharedPreferences(proposal, t) || t("kvintet.preferences.nothingShared")}
         </p>
       </div>
 
@@ -717,17 +724,10 @@ function ProposalCard({
         isJoining={isJoining}
         isDisabled={isDisabled}
         onJoin={onJoin}
-        triggerClassName="w-full sm:hidden"
+        triggerLabel={t("kvintet.details.open")}
+        triggerClassName="w-full"
       />
-      <Button
-        variant="outline"
-        className="w-full max-sm:hidden"
-        onClick={() => onJoin(proposal.id)}
-        disabled={isJoining || isDisabled}
-      >
-        {isJoining ? t("overview.noKvintet.joining") : t("overview.noKvintet.join")}
-      </Button>
-    </div>
+    </Card>
   )
 }
 

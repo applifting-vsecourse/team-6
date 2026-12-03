@@ -13,6 +13,12 @@ export const COVER_SEATS = [
   { x: 280, foot: 164 },
 ] as const
 
+/** Seats are taken from the middle outwards (Figma K1: three joined stand on seats 2, 3 and 4). */
+export const SEAT_ORDER = [2, 1, 3, 0, 4] as const
+
+/** Index into the members list of whoever stands on seat `seat`, or -1 for a free seat. */
+export const memberOfSeat = (seat: number) => SEAT_ORDER.indexOf(seat as 0 | 1 | 2 | 3 | 4)
+
 /** Side of the avatar box in scene units. */
 export const SEAT_BOX = 68
 

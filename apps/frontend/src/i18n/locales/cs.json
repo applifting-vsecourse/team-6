@@ -250,6 +250,14 @@
       "showLess": "Zobrazit méně",
       "showMore": "Zobrazit více"
     },
+    "details": {
+      "join": "Přidat se ke kvintetu",
+      "open": "Detail",
+      "seats": "{{filled}} / {{total}} míst",
+      "whenWhere": "Kdy a kde",
+      "whoIsIn": "Členové",
+      "whyFits": "Proč to sedí"
+    },
     "diagram": {
       "memberNumber": "Člen {{number}}"
     },
@@ -294,9 +302,12 @@
     "fallback": "Tvému profilu zatím žádný kvintet přesně neodpovídá, proto ukazujeme všechny otevřené, nejbližší první.",
     "filter": {
       "all": "Vše",
-      "frequency": "Jak často",
       "topic": "Téma"
     },
+    "freeSeats_few": "{{count}} volná místa",
+    "freeSeats_many": "{{count}} volného místa",
+    "freeSeats_one": "{{count}} volné místo",
+    "freeSeats_other": "{{count}} volných míst",
     "frequency": {
       "BIWEEKLY": "Jednou za 14 dní",
       "MONTHLY": "Jednou za měsíc",
@@ -308,15 +319,19 @@
     "member": "Člen",
     "members": {
       "interests": "Zájmy",
+      "noTopics": "Zatím žádná témata",
       "openSeat": "Volné místo",
+      "showAllTags": "+{{count}}, zobrazit vše: {{heading}}",
       "teaches": "Poradí s",
       "wantsToLearn": "Chce se naučit",
       "you": "(ty)"
     },
+    "more": "+{{count}}",
     "preferences": {
       "afternoons": "Odpoledne",
       "evenings": "Večery",
       "mornings": "Dopoledne",
+      "nothingShared": "Zatím žádný společný čas",
       "weekdays": "Všední dny",
       "weekends": "Víkendy"
     },
@@ -329,6 +344,10 @@
       "roleMix": "Jiné role než tvoje",
       "teach": "Někdo se tu chce naučit: {{tag}}",
       "topic": "Tvoje téma: {{category}}"
+    },
+    "search": {
+      "label": "Hledat kvintety",
+      "placeholder": "Hledej v názvech a popisech"
     },
     "seatCount": "{{filled}} / {{total}}",
     "startOwn": {
@@ -645,8 +664,6 @@
     },
     "noKvintet": {
       "empty": "Zatím tu nejsou žádné kvintety.",
-      "join": "Přidat se",
-      "joining": "Připojování…",
       "lead": "Vyber si kvintet – tyhle se k tobě hodí nejvíc.",
       "leadAfterLeave": "Vyber si nový kvintet – tyhle se k tobě hodí nejvíc.",
       "leftNotice": "Opustil jsi „{{title}}“",
@@ -667,7 +684,7 @@
       "interests": "Zájmy",
       "learns": "Chce se naučit",
       "noPosition": "Pozice nevyplněna",
-      "teaches": "Učí",
+      "teaches": "Poradí s",
       "timeAfternoons": "odpoledne",
       "timeEvenings": "večery",
       "timeMornings": "dopoledne"

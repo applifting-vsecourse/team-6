@@ -33,6 +33,31 @@ describe("KvintetCover", () => {
     expect(container.querySelector("img")?.getAttribute("src")).toBeTruthy()
   })
 
+  it("fills the seats from the middle outwards and gives only joined seats a shadow", () => {
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
+      width: 384,
+      height: 190,
+    } as DOMRect)
+
+    const { container } = render(
+      <KvintetCover
+        cover="data-ai"
+        members={[...members, { seed: "c", anonymous: true }]}
+      />,
+    )
+
+    // Three joined stand on seats 2, 3 and 4 (Figma K1); the outer two stay dashed circles.
+    const seatsLeft = [...container.querySelectorAll<HTMLElement>("[data-seat]")].map(
+      (seat) => [seat.dataset.seat, parseFloat(seat.style.left)] as const,
+    )
+    const members3 = seatsLeft.filter(([kind]) => kind === "member").map(([, left]) => left)
+    const free = seatsLeft.filter(([kind]) => kind === "free").map(([, left]) => left)
+    expect(Math.min(...free)).toBeLessThan(Math.min(...members3))
+    expect(Math.max(...free)).toBeGreaterThan(Math.max(...members3))
+    // One shadow ellipse per joined blobatar, none under a free seat.
+    expect(container.querySelectorAll(".bg-black\\/12")).toHaveLength(3)
+  })
+
   it("shows a fallback scene for a slug without art", () => {
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
       width: 358,

@@ -164,14 +164,14 @@ class TestSignedInScreens:
         chip.click()
         feed.wait_for_url(r"category=")
 
-        view = feed.card(proposal["title"]).find_element(*button(t("kvintet.view"), scope="."))
-        mobile.assert_tappable(phone, view, "View")
+        view = feed.card(proposal["title"]).find_element(*button(t("kvintet.details.open"), scope="."))
+        mobile.assert_tappable(phone, view, "Details")
         view.click()
 
         sheet = _visible_dialog(phone)
         feed.find_visible(By.XPATH, f"{DIALOG}//h2[normalize-space()={xp(proposal['title'])}]")  # sheet finished opening
         _sweep(phone, scope=sheet)
-        join = sheet.find_element(*button(t("kvintet.join"), scope="."))
+        join = sheet.find_element(*button(t("kvintet.details.join"), scope="."))
         join.click()
         OverviewPage(phone).wait_for_heading(t("overview.forming.heading"))
         assert api.get_my_kvintet().json()["title"] == proposal["title"]

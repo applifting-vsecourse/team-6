@@ -1,18 +1,15 @@
-import { Fragment } from "react"
-import type { TFunction } from "i18next"
-import { Loader2 } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
-import { AnonymousBlobatar, FreeSeat } from "@/components/AnonymousBlobatar"
-import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { formatNumber } from "@/lib/date"
 
-import type { FeedKvintet, FeedReason } from "@/features/kvintet/api/kvintetFeedQueryOptions"
+import type { FeedKvintet } from "@/features/kvintet/api/kvintetFeedQueryOptions"
 import { FeedKvintetCover } from "@/features/kvintet/components/KvintetCover"
-import { KvintetDescription } from "@/features/kvintet/components/KvintetDescription"
 import { KvintetDetailsDialog } from "@/features/kvintet/components/KvintetDetailsDialog"
-import { useSlugLabel } from "@/features/kvintet/lib/useSlugLabel"
+import { describeReason } from "@/features/kvintet/lib/describeReason"
+import { formatSharedPreferences } from "@/features/kvintet/lib/formatPreferences"
+import { openDetailsOnClick } from "@/features/kvintet/lib/openDetailsOnClick"
+import { roleLabel, useSlugLabel } from "@/features/kvintet/lib/useSlugLabel"
 
 type KvintetCardProps = {
   kvintet: FeedKvintet
@@ -22,23 +19,14 @@ type KvintetCardProps = {
   onJoin: (kvintetId: string) => void
 }
 
-function describeReason(
-  reason: FeedReason,
-  t: TFunction,
-  label: ReturnType<typeof useSlugLabel>,
-): string {
-  switch (reason.code) {
-    case "learn":
-    case "teach":
-    case "interest":
-      return t(`kvintet.reasons.${reason.code}`, { tag: label("tags", reason.tag) })
-    case "topic":
-      return t("kvintet.reasons.topic", { category: label("categories", reason.category) })
-    default:
-      return t(`kvintet.reasons.${reason.code}`)
-  }
-}
+// Figma KE1: one row of at most two topic chips, the rest as "+N".
+const MAX_TOPIC_CHIPS = 2
 
+/**
+ * A teaser (Figma K1, edge cases KE1): nothing can widen it or make it taller than its row, so
+ * every text is clamped to a line count. The whole text, the roles with what each teaches and
+ * the Join button are in the details view, which the card (or its button) opens.
+ */
 export function KvintetCard({ kvintet, isJoining, isDisabled, onJoin }: KvintetCardProps) {
   const { t } = useTranslation()
   const label = useSlugLabel()
@@ -48,113 +36,103 @@ export function KvintetCard({ kvintet, isJoining, isDisabled, onJoin }: KvintetC
     filled: formatNumber(kvintet.members.length),
     total: formatNumber(kvintet.capacity),
   })
+  const shownCategories = kvintet.categories.slice(0, MAX_TOPIC_CHIPS)
+  const moreCategories = kvintet.categories.length - shownCategories.length
+  const [firstReason] = kvintet.reasons
+  const moreReasons = kvintet.reasons.length - 1
+  const roles = kvintet.members
+    .map((member) => (member.position ? roleLabel(member.position, label) : t("kvintet.member")))
+    .join(" · ")
+  const shared = formatSharedPreferences(kvintet, t)
 
   return (
+    // Not a button on purpose: the nested one is the accessible way in; a click anywhere else is
+    // a convenience for the mouse.
+
     <Card
       aria-labelledby={titleId}
-      className="gap-4.5 rounded-lg px-4.5 py-4.5 sm:px-6 sm:py-6"
+      onClick={openDetailsOnClick}
+      className="h-full min-w-0 cursor-pointer gap-2.5 rounded-lg px-4.5 py-4.5 transition-colors hover:border-input"
     >
       {/* Full bleed: Figma K1 / M8 put the cover edge to edge at the top of the card. */}
       <FeedKvintetCover
         kvintet={kvintet}
         motion="hover"
-        className="-mx-4.5 -mt-4.5 h-40 rounded-t-lg sm:-mx-6 sm:-mt-6 sm:h-47.5"
+        className="-mx-4.5 -mt-4.5 mb-1.5 h-40 shrink-0 rounded-t-lg sm:h-47.5"
       />
-      {/* Desktop: title, category pills, seat count on the right. Mobile: one mono line above the
-          title ("TECHNOLOGY · 3 / 5"); `sm:contents` hands the pieces to the row on desktop. */}
-      <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2.5">
-        <h2
-          id={titleId}
-          className="text-h3 font-semibold"
-        >
-          {kvintet.title}
-        </h2>
-        <div className="order-first flex flex-wrap gap-x-1.5 font-mono text-meta tracking-meta text-muted-foreground uppercase sm:contents">
-          {kvintet.categories.map((slug) => (
-            <Fragment key={slug}>
-              <span className="sm:rounded-full sm:border sm:border-input sm:px-2.5 sm:py-0.75 sm:font-sans sm:text-small sm:tracking-normal sm:normal-case">
-                {label("categories", slug)}
-              </span>
-              <span
-                aria-hidden
-                className="sm:hidden"
-              >
-                ·
-              </span>
-            </Fragment>
+      <div className="flex min-w-0 items-start justify-between gap-3">
+        <ul className="flex min-w-0 gap-2">
+          {shownCategories.map((slug) => (
+            <li
+              key={slug}
+              className="max-w-37.5 min-w-0 truncate rounded-full border border-border bg-card px-4 py-1.5 text-small text-foreground"
+            >
+              {label("categories", slug)}
+            </li>
           ))}
-          <span className="sm:ml-auto">{seatCount}</span>
-        </div>
+          {moreCategories > 0 ? (
+            <li className="shrink-0 rounded-full border border-border bg-card px-3 py-1.5 text-small text-foreground">
+              {t("kvintet.more", { count: moreCategories })}
+            </li>
+          ) : null}
+        </ul>
+        <span className="shrink-0 pt-2.5 font-mono text-meta tracking-meta text-muted-foreground">
+          {seatCount}
+        </span>
+      </div>
+      <h2
+        id={titleId}
+        className="line-clamp-2 text-h3 font-semibold wrap-anywhere"
+      >
+        {kvintet.title}
+      </h2>
+
+      {/* A phone has no room for it; the details sheet carries it. */}
+      <p className="line-clamp-3 text-small wrap-anywhere text-body max-sm:hidden">
+        {kvintet.description}
+      </p>
+
+      {/* Its own block under a hairline (Figma KE1): the roles on one line in the normal text
+          colour, cut with an ellipsis; the free seats are muted and always stay visible. */}
+      <div className="mt-1 flex min-w-0 flex-col gap-1.5 border-t border-border pt-3">
+        <p className="font-mono text-meta tracking-meta text-muted-foreground uppercase">
+          {t("kvintet.details.whoIsIn")}
+        </p>
+        <p className="flex min-w-0 gap-1.5 text-small text-foreground">
+          <span className="min-w-0 truncate">{roles}</span>
+          {freeSeats ? (
+            <span className="shrink-0 text-muted-foreground">
+              · {t("kvintet.freeSeats", { count: freeSeats })}
+            </span>
+          ) : null}
+        </p>
       </div>
 
-      <KvintetDescription text={kvintet.description} />
-
-      {/* A phone shows them in the sheet behind the View button. */}
-      <ul className="hidden sm:flex sm:flex-wrap sm:gap-x-7">
-        {kvintet.members.map((member, index) => (
-          <li
-            key={index}
-            className="flex min-w-0 flex-col items-center gap-1.5 text-small text-foreground"
-          >
-            {/* The feed never carries a name, so the face is seeded by the seat, not the person. */}
-            <AnonymousBlobatar
-              seed={`${kvintet.id}-seat-${index}`}
-              className="size-12 shrink-0"
-              motion="hover"
-            />
-            <span
-              title={member.position ?? undefined}
-              className="w-full truncate text-center sm:max-w-24"
-            >
-              {member.position ?? t("kvintet.member")}
-            </span>
-          </li>
-        ))}
-        {Array.from({ length: freeSeats }, (_, index) => (
-          <li
-            key={`free-${index}`}
-            className="flex min-w-0 flex-col items-center gap-1.5 text-small text-muted-foreground"
-          >
-            <span className="grid size-12 place-items-center">
-              <FreeSeat className="size-9" />
-            </span>
-            <span>{t("kvintet.vacancy")}</span>
-          </li>
-        ))}
-      </ul>
-
-      {kvintet.reasons.length ? (
-        <p className="text-small text-body">
+      {firstReason ? (
+        <p className="flex min-w-0 gap-2">
           <span className="sr-only">{t("kvintet.reasons.label")} </span>
-          {kvintet.reasons.map((reason) => describeReason(reason, t, label)).join(" · ")}
+          <span className="min-w-0 truncate rounded-full border border-highlight bg-highlight-soft px-3 py-1.5 text-small text-highlight">
+            {describeReason(firstReason, t, label)}
+          </span>
+          {moreReasons > 0 ? (
+            <span className="shrink-0 rounded-full border border-highlight bg-highlight-soft px-3 py-1.5 text-small text-highlight">
+              {t("kvintet.more", { count: moreReasons })}
+            </span>
+          ) : null}
         </p>
       ) : null}
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-3 sm:border-t sm:border-border sm:pt-4">
-        {kvintet.meetingFrequency ? (
-          <p className="text-small text-muted-foreground sm:flex-1">
-            {t(`kvintet.frequency.${kvintet.meetingFrequency}`)}
-          </p>
-        ) : (
-          <span className="sm:flex-1" />
-        )}
-        <KvintetDetailsDialog
-          kvintet={kvintet}
-          isJoining={isJoining}
-          isDisabled={isDisabled}
-          onJoin={onJoin}
-          triggerClassName="w-full sm:hidden"
-        />
-        <Button
-          variant="outline"
-          className="h-11 max-sm:hidden"
-          disabled={isDisabled}
-          onClick={() => onJoin(kvintet.id)}
-        >
-          {isJoining ? <Loader2 className="animate-spin" /> : null}
-          {t("kvintet.join")}
-        </Button>
-      </div>
+      <p className="truncate text-small text-muted-foreground">{shared}</p>
+
+      {/* Pushed to the bottom so the buttons line up across a row of cards of different height. */}
+      <KvintetDetailsDialog
+        kvintet={kvintet}
+        isJoining={isJoining}
+        isDisabled={isDisabled}
+        onJoin={onJoin}
+        triggerLabel={t("kvintet.details.open")}
+        triggerClassName="mt-auto w-full"
+      />
     </Card>
   )
 }
