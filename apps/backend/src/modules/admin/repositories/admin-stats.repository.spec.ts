@@ -1,5 +1,8 @@
 import { PrismaService } from '@/core/prisma/prisma.service';
-import { AdminStatsRepository } from '@/modules/admin/repositories/admin-stats.repository';
+import {
+  AdminStatsRepository,
+  MAX_KVINTETS,
+} from '@/modules/admin/repositories/admin-stats.repository';
 import 'dotenv/config';
 import { randomUUID } from 'node:crypto';
 
@@ -83,8 +86,9 @@ describe('AdminStatsRepository integration against Postgres', () => {
     await prisma.$disconnect();
   });
 
-  it('counts users, onboardings and each user once for sessions since the cut-off', async () => {
-    const before = await repository.getCounts(since);
+  it('counts users, this week, onboardings and each user once for sessions since the cut-off', async () => {
+    const weekAgo = new Date(now.getTime() - 7 * 24 * hour);
+    const before = (await repository.getStats(since, weekAgo)).users;
 
     const recent = new Date(now.getTime() - hour / 2);
     const old = new Date(now.getTime() - 2 * hour);
@@ -95,31 +99,40 @@ describe('AdminStatsRepository integration against Postgres', () => {
     await createUser('plain-active', { sessions: [recent] });
     await createUser('only-old-session', { sessions: [old] });
 
-    const after = await repository.getCounts(since);
+    const after = (await repository.getStats(since, weekAgo)).users;
 
     expect(after.registered - before.registered).toBe(3);
+    expect(after.registeredThisWeek - before.registeredThisWeek).toBe(3);
     expect(after.onboarded - before.onboarded).toBe(1);
     expect(after.activeToday - before.activeToday).toBe(2);
   });
 
-  it('counts kvintets by status and lists the member count of each forming one', async () => {
-    const before = await repository.getCounts(since);
+  it('lists each kvintet with its seats', async () => {
+    const weekAgo = new Date(now.getTime() - 7 * 24 * hour);
     const [a, b, c, d] = await Promise.all(
       ['m1', 'm2', 'm3', 'm4'].map((name) => createUser(name)),
     );
 
     await createKvintet('forming-small', 'FORMING', [a]);
-    await createKvintet('forming-ready', 'FORMING', [b, c, d]);
-    await createKvintet('started', 'ACTIVE', []);
+    await createKvintet('forming-ready', 'FORMING', [b, c]);
+    await createKvintet('started', 'ACTIVE', [d]);
 
-    const after = await repository.getCounts(since);
+    const { kvintets, kvintetsTotal } = await repository.getStats(
+      since,
+      weekAgo,
+    );
 
-    expect(after.kvintets.total - before.kvintets.total).toBe(3);
-    expect(after.kvintets.active - before.kvintets.active).toBe(1);
-    const added = [...after.formingMemberCounts];
-    for (const count of before.formingMemberCounts) {
-      added.splice(added.indexOf(count), 1);
-    }
-    expect(added.sort()).toEqual([1, 3]);
+    const mine = kvintets.filter((k) => k.title.startsWith(prefix));
+    expect(mine.map((k) => [k.title, k.status, k.members]).sort()).toEqual([
+      [`${prefix}-forming-ready`, 'FORMING', 2],
+      [`${prefix}-forming-small`, 'FORMING', 1],
+      [`${prefix}-started`, 'ACTIVE', 1],
+    ]);
+    expect(mine[0].category).toEqual(expect.any(String));
+    // Newest first, and never more than the cap.
+    const times = kvintets.map((k) => k.createdAt.getTime());
+    expect(times).toEqual([...times].sort((x, y) => y - x));
+    expect(kvintets.length).toBeLessThanOrEqual(MAX_KVINTETS);
+    expect(kvintetsTotal).toBeGreaterThanOrEqual(kvintets.length);
   });
 });
