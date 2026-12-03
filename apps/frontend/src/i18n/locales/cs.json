@@ -516,6 +516,7 @@
   },
   "nav": {
     "admin": "Admin",
+    "kvintet": "Kvintet",
     "kvintetFeed": "Kvintety",
     "kvintetFeedDisabled": "Už jsi v kvintetu, proto nemůžeš procházet další.",
     "overview": "Domů",
@@ -695,11 +696,70 @@
       "tip": {
         "body": "Každý sdílí jeden cíl na příští 3 měsíce.",
         "label": "Tip pro skupinu"
-      }
+      },
+      "waitingSubtitle": "Tvůj kvintet na tebe čeká."
+    },
+    "alsoForYou": {
+      "subtitle": "Tvá 2. a 3. nejlepší shoda",
+      "title": "Tyto se k tobě hodí také"
+    },
+    "blocks": {
+      "commonTime": "Společný čas",
+      "commonTimeFor": "pro všech {{count}} z vás",
+      "lastMessage": "Poslední zpráva",
+      "lastMessageMeta_few": "{{when}} · {{count}} nové zprávy",
+      "lastMessageMeta_many": "{{when}} · {{count}} nové zprávy",
+      "lastMessageMeta_one": "{{when}} · {{count}} nová zpráva",
+      "lastMessageMeta_other": "{{when}} · {{count}} nových zpráv",
+      "members": "Členové",
+      "membersSince_few": "{{count}} lidé od {{date}}",
+      "membersSince_many": "{{count}} lidí od {{date}}",
+      "membersSince_one": "{{count}} člověk od {{date}}",
+      "membersSince_other": "{{count}} lidí od {{date}}",
+      "nextStep": "Další krok",
+      "nextStepVote": "Otevři kvintet a hlasuj",
+      "nextStepWait": "Čekáme na další lidi",
+      "seats": "Místa",
+      "seatsTaken": "obsazeno {{filled}} z {{capacity}}",
+      "voting": "Hlasování",
+      "votingCount": "{{voted}} z {{total}} chce začít"
     },
     "commonTime": "Všem vyhovuje:",
+    "deck": {
+      "again": "Projít znovu",
+      "counter": "{{current}} Z {{total}}",
+      "counterDone": "{{total}} Z {{total}} · VŠECHNY VIDĚNÉ",
+      "endText_few": "Prošel(a) jsi všechny {{count}} kvintety, které se k tobě hodí. Nové se objevují, jak je lidé zakládají – tvoje místo na tebe čeká v některém z nich.",
+      "endText_many": "Prošel(a) jsi všech {{count}} kvintetu, které se k tobě hodí. Nové se objevují, jak je lidé zakládají – tvoje místo na tebe čeká v některém z nich.",
+      "endText_one": "Prošel(a) jsi {{count}} kvintet, který se k tobě hodí. Nové se objevují, jak je lidé zakládají – tvoje místo na tebe čeká v některém z nich.",
+      "endText_other": "Prošel(a) jsi všech {{count}} kvintetů, které se k tobě hodí. Nové se objevují, jak je lidé zakládají – tvoje místo na tebe čeká v některém z nich.",
+      "endTitle": "To je zatím vše",
+      "hint": "Přejetím jdi na další kvintet · klepnutím na kartu otevřeš detail",
+      "label": "Kvintety, které se k tobě hodí",
+      "lead": "Přejížděj mezi kvintety, které se k tobě hodí.",
+      "next": "Další kvintet",
+      "nothingCaught": "Nic tě nezaujalo?",
+      "previous": "Předchozí kvintet",
+      "roleDescription": "karusel",
+      "seeAsList": "Zobrazit jako seznam",
+      "startOwnHint": "Založ vlastní – ostatní se přidají."
+    },
     "error": {
-      "text": "Na naší straně se něco pokazilo. Tvá data jsou v bezpečí.",
+      "eyebrow": "NĚCO SE POKAZILO",
+      "feed": "Otevřít feed kvintetů",
+      "hintConnection": {
+        "text": "Nejčastější příčinou je slabý signál. Pak to zkus znovu.",
+        "title": "Zkontroluj připojení"
+      },
+      "hintFeed": {
+        "text": "Načítá se zvlášť – rozhlédnout se můžeš dál.",
+        "title": "Projdi feed kvintetů"
+      },
+      "hintStuck": {
+        "text": "Napiš podpoře a podíváme se na to spolu.",
+        "title": "Pořád to nejde?"
+      },
+      "text": "Na naší straně se něco pokazilo. Tvůj kvintet je v bezpečí.",
       "title": "Domovskou stránku se nepodařilo načíst"
     },
     "forming": {
@@ -708,6 +768,7 @@
       "heading": "Tvůj kvintet se skládá",
       "leaveKvintet": "Opustit kvintet",
       "seatsStatus": "{{seats}} Z {{capacity}} MÍST · {{voted}} ZE {{total}} CHCE ZAČÍT",
+      "subtitle": "Tvůj kvintet se sestavuje.",
       "voteButton": "Začít hned",
       "voteHint": "Ostatní uvidí jen to, že jsi hlasoval.",
       "votedDescription": "Hlasoval jsi pro start. Čeká se na ostatní.",
@@ -721,6 +782,20 @@
     },
     "greeting": "Ahoj, {{name}}",
     "greetingAnonymous": "Ahoj",
+    "hero": {
+      "activeText": "{{author}}: „{{body}}“",
+      "activeTextEmpty": "Domluvte si společně další schůzku.",
+      "bestMatch": "NEJLEPŠÍ SHODA PRO TEBE",
+      "eyebrowActive": "TVŮJ KVINTET · AKTIVNÍ",
+      "eyebrowForming": "TVŮJ KVINTET · SE SESTAVUJE",
+      "formingText": "Obsazeno je {{seats}} z {{capacity}} míst a {{voted}} z {{total}} chce začít. Otevři svůj kvintet, abys hlasoval(a) nebo viděl(a), kdo v něm je.",
+      "formingTextWaiting": "Obsazeno je {{seats}} z {{capacity}} míst. Otevři svůj kvintet a podívej se, kdo v něm je.",
+      "openKvintet": "Otevřít tvůj kvintet",
+      "unreadSentence_few": "Máš {{count}} nové zprávy.",
+      "unreadSentence_many": "Máš {{count}} nové zprávy.",
+      "unreadSentence_one": "Máš {{count}} novou zprávu.",
+      "unreadSentence_other": "Máš {{count}} nových zpráv."
+    },
     "loading": "Připravujeme tvůj přehled…",
     "nextStep": {
       "badge": "TVŮJ DALŠÍ KROK",
@@ -736,14 +811,10 @@
     },
     "noKvintet": {
       "empty": "Zatím tu nejsou žádné kvintety.",
-      "lead": "Vyber si kvintet – tyhle se k tobě hodí nejvíc.",
-      "leadAfterLeave": "Vyber si nový kvintet – tyhle se k tobě hodí nejvíc.",
+      "leadBest": "Tenhle kvintet se k tobě hodí nejvíc.",
       "leftNotice": "Opustil jsi „{{title}}“",
       "leftNoticeHint": "Můžeš se kdykoli přidat k jinému kvintetu.",
-      "nothingFits": "Nic nesedí?",
-      "seeAll": "Zobrazit všechny",
-      "startOwn": "Založit vlastní",
-      "startYourOwnHint": "Založ vlastní – ostatní se přidají."
+      "startOwn": "Založit vlastní"
     },
     "profileCard": {
       "badge": "TVŮJ PROFIL",
@@ -766,11 +837,23 @@
       "description": "Zbývají dva krátké kroky – asi 2 minuty.",
       "lead": "Už skoro!",
       "stepBadge": "1. KROK ZE 3 HOTOVÝ",
+      "steps": {
+        "aboutMinute": "Asi 1 minuta",
+        "days": "Tvoje dny a časy",
+        "done": "Hotovo",
+        "expectations": "Tvoje očekávání",
+        "role": "Tvoje role"
+      },
       "title": "Dokonči svůj profil"
     },
     "subtitle": "Zatím nejsi v žádném kvintetu. Začni tím, že si jeden vybereš.",
     "subtitleMember": "Jsi v kvintetu. Podívej se, jak se mu daří.",
-    "title": "Domů"
+    "title": "Domů",
+    "topThree": {
+      "feed": "Otevřít feed kvintetů",
+      "hint": "Chceš vidět víc? Projdi všechny kvintety ve feedu kvintetů.",
+      "title": "To ale není vše"
+    }
   },
   "privacy": {
     "browser": {

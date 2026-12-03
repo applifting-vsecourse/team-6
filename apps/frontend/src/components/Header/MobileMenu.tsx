@@ -6,17 +6,20 @@ import { useTranslation } from "react-i18next"
 import { ROUTES } from "@/app/routes"
 import { DisabledNavItem } from "@/components/Header/DisabledNavItem"
 import { LanguageSwitcher } from "@/components/Header/LanguageSwitcher"
-import { NAV_ITEMS, type NavDisabled } from "@/components/Header/nav"
+import { navItemsFor, type NavDisabled } from "@/components/Header/nav"
 import { ThemeSwitcher } from "@/components/Header/ThemeSwitcher"
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { Wordmark } from "@/components/Wordmark"
 import { SUPPORT_EMAIL } from "@/config/support"
 import { formatNumber } from "@/lib/date"
+import { useSwipeDownDismiss } from "@/lib/useSwipeDownDismiss"
 import { cn } from "@/lib/utils"
 
 type MobileMenuProps = {
   hasNav?: boolean
   isAdmin?: boolean
+  // In a kvintet: the list gets the "Kvintet" page.
+  isMember?: boolean
   navDisabled?: NavDisabled
   // Present when the user's kvintet has a chat; adds "Group chat" with the unread badge.
   chat?: { unreadCount: number }
@@ -66,6 +69,7 @@ function MenuLink({
 export function MobileMenu({
   hasNav = false,
   isAdmin = false,
+  isMember = false,
   navDisabled,
   chat,
   hasLearnMore = false,
@@ -73,6 +77,8 @@ export function MobileMenu({
   bottom,
 }: MobileMenuProps) {
   const { t } = useTranslation()
+
+  const { closeRef, handlers } = useSwipeDownDismiss(true)
 
   return (
     <Sheet>
@@ -87,7 +93,15 @@ export function MobileMenu({
         showCloseButton={false}
         aria-describedby={undefined}
         className="h-svh gap-0 border-0"
+        {...handlers}
       >
+        {/* What a swipe down presses. */}
+        <SheetClose
+          ref={closeRef}
+          aria-hidden
+          tabIndex={-1}
+          className="hidden"
+        />
         <SheetTitle className="sr-only">{t("layout.menu")}</SheetTitle>
         <div className="flex h-14 shrink-0 items-center justify-between border-b border-border px-4">
           <Wordmark />
@@ -108,7 +122,7 @@ export function MobileMenu({
               className="flex flex-col gap-1"
             >
               <p className={cn(META_LABEL, "pb-1")}>{t("layout.goTo")}</p>
-              {NAV_ITEMS.map((item) => {
+              {navItemsFor(isMember).map((item) => {
                 const reason = navDisabled?.[item.to]
                 return reason ? (
                   <DisabledNavItem

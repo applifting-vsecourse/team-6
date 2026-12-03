@@ -498,6 +498,7 @@
   },
   "nav": {
     "admin": "Admin",
+    "kvintet": "Kvintet",
     "kvintetFeed": "Kvintets",
     "kvintetFeedDisabled": "You're already in a kvintet, so you can't browse others.",
     "overview": "Home",
@@ -673,11 +674,64 @@
       "tip": {
         "body": "Everyone shares one goal for the next 3 months.",
         "label": "Tip for the group"
-      }
+      },
+      "waitingSubtitle": "Your kvintet is waiting for you."
+    },
+    "alsoForYou": {
+      "subtitle": "Your 2nd and 3rd best matches",
+      "title": "These suit you too"
+    },
+    "blocks": {
+      "commonTime": "Common time",
+      "commonTimeFor": "for all {{count}} of you",
+      "lastMessage": "Last message",
+      "lastMessageMeta_one": "{{when}} · {{count}} new message",
+      "lastMessageMeta_other": "{{when}} · {{count}} new messages",
+      "members": "Members",
+      "membersSince_one": "{{count}} person since {{date}}",
+      "membersSince_other": "{{count}} people since {{date}}",
+      "nextStep": "Next step",
+      "nextStepVote": "Open the kvintet to vote",
+      "nextStepWait": "Waiting for more people",
+      "seats": "Seats",
+      "seatsTaken": "{{filled}} of {{capacity}} taken",
+      "voting": "Voting",
+      "votingCount": "{{voted}} of {{total}} want to start"
     },
     "commonTime": "Times that suit everyone:",
+    "deck": {
+      "again": "Go through them again",
+      "counter": "{{current}} OF {{total}}",
+      "counterDone": "{{total}} OF {{total}} · ALL SEEN",
+      "endText_one": "You’ve seen all {{count}} kvintet that fits you. New ones show up as people start them – your seat is waiting in one of them.",
+      "endText_other": "You’ve seen all {{count}} kvintets that fit you. New ones show up as people start them – your seat is waiting in one of them.",
+      "endTitle": "That’s all for now",
+      "hint": "Swipe for the next kvintet · tap the card for details",
+      "label": "Kvintets that fit you",
+      "lead": "Swipe through the kvintets that fit you.",
+      "next": "Next kvintet",
+      "nothingCaught": "Nothing caught your eye?",
+      "previous": "Previous kvintet",
+      "roleDescription": "carousel",
+      "seeAsList": "See as list",
+      "startOwnHint": "Start your own – others will join."
+    },
     "error": {
-      "text": "Something broke on our side. Your data is safe.",
+      "eyebrow": "SOMETHING WENT WRONG",
+      "feed": "Open the kvintet feed",
+      "hintConnection": {
+        "text": "A weak signal is the most common cause. Then try again.",
+        "title": "Check your connection"
+      },
+      "hintFeed": {
+        "text": "It loads separately – you can still look around.",
+        "title": "Browse the kvintet feed"
+      },
+      "hintStuck": {
+        "text": "Contact support and we will look at it with you.",
+        "title": "Still stuck?"
+      },
+      "text": "Something broke on our side. Your kvintet is safe.",
       "title": "We couldn't load your home page"
     },
     "forming": {
@@ -686,6 +740,7 @@
       "heading": "Your kvintet is forming",
       "leaveKvintet": "Leave kvintet",
       "seatsStatus": "{{seats}} OF {{capacity}} SEATS · {{voted}} OF {{total}} WANT TO START",
+      "subtitle": "Your kvintet is forming.",
       "voteButton": "Start now",
       "voteHint": "Others will only see that you voted.",
       "votedDescription": "You voted to start. Waiting for the others.",
@@ -699,6 +754,18 @@
     },
     "greeting": "Hi, {{name}}",
     "greetingAnonymous": "Hi",
+    "hero": {
+      "activeText": "{{author}}: “{{body}}”",
+      "activeTextEmpty": "Plan your next meeting together.",
+      "bestMatch": "BEST MATCH FOR YOU",
+      "eyebrowActive": "YOUR KVINTET · ACTIVE",
+      "eyebrowForming": "YOUR KVINTET · FORMING",
+      "formingText": "{{seats}} of {{capacity}} seats are taken and {{voted}} of {{total}} want to start. Open your kvintet to vote or see who is in.",
+      "formingTextWaiting": "{{seats}} of {{capacity}} seats are taken. Open your kvintet to see who is in.",
+      "openKvintet": "Open your kvintet",
+      "unreadSentence_one": "You have {{count}} new message.",
+      "unreadSentence_other": "You have {{count}} new messages."
+    },
     "loading": "Getting your home ready…",
     "nextStep": {
       "badge": "YOUR NEXT STEP",
@@ -714,14 +781,10 @@
     },
     "noKvintet": {
       "empty": "No kvintets to join right now.",
-      "lead": "Pick a kvintet – these fit you best.",
-      "leadAfterLeave": "Pick a new kvintet – these fit you best.",
+      "leadBest": "This Kvintet suits you the best.",
       "leftNotice": "You left “{{title}}”",
       "leftNoticeHint": "You can join another kvintet any time.",
-      "nothingFits": "Nothing fits?",
-      "seeAll": "See all",
-      "startOwn": "Start your own",
-      "startYourOwnHint": "Start your own – others will join."
+      "startOwn": "Start your own"
     },
     "profileCard": {
       "badge": "YOUR PROFILE",
@@ -744,11 +807,23 @@
       "description": "Two short steps left – about 2 minutes.",
       "lead": "Almost there!",
       "stepBadge": "STEP 1 OF 3 DONE",
+      "steps": {
+        "aboutMinute": "About 1 minute",
+        "days": "Your days and times",
+        "done": "Done",
+        "expectations": "Your expectations",
+        "role": "Your role"
+      },
       "title": "Finish your profile"
     },
     "subtitle": "You are not in a kvintet yet. Start by picking one.",
     "subtitleMember": "You are in a kvintet. See how it's going.",
-    "title": "Home"
+    "title": "Home",
+    "topThree": {
+      "feed": "Open the kvintet feed",
+      "hint": "Want to see more? Browse every kvintet in the kvintet feed.",
+      "title": "But that's not all"
+    }
   },
   "privacy": {
     "browser": {

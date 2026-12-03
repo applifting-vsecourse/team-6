@@ -15,7 +15,7 @@ The app has **two themes: light and dark**, switched in the header (`ThemeSwitch
 - **Never hardcode a colour.** No `#hex`, no `bg-blue-500`, no `rgb()`. Use the semantic classes only: `bg-background`, `text-foreground`, `text-muted-foreground`, `bg-card`, `bg-primary`, `bg-secondary`, `border-border`, `bg-destructive`.
 - **`primary` is for actions, not decoration.** One primary button per view. Everything else is `outline`, `ghost` or a plain link.
 - **`destructive` only for destructive actions and errors.** Never for emphasis.
-- **`accent` is a hover/active surface, not a brand colour.** It tints menu items and ghost buttons on hover, so it must stay quiet. The brand colour is `primary`.
+- **`accent` is a hover/active surface, not a brand colour.** It tints menu items and outline and ghost buttons on hover, so it must stay quiet, but still show on both `background` and `card`. Every enabled button shows the pointer cursor (a base rule in `global.css`); do not add `cursor-pointer` to buttons. The brand colour is `primary`.
 - Text has three levels: `text-foreground` (ink-900: headings, labels, input values), `text-body` (ink-700: running copy) and `text-muted-foreground` (ink-500: hints, captions, meta). There is no fourth level.
 - `background` is the paper colour of every page; `secondary`/`muted` (paper-100) is the only other surface tone.
 
@@ -27,7 +27,7 @@ The app has **two themes: light and dark**, switched in the header (`ThemeSwitch
 - **A page is not a card.** Page content sits on `background` in a centred column (`max-w-105` for the sign-in form, which from `lg` up has a kvintet cover and caption beside it (Figma A3), `max-w-120` for other forms, `max-w-160` for the onboarding steps, `max-w-180` for the community rules, `max-w-2xl` for reading, `max-w-4xl` for wide layouts), not inside a floating panel.
 - **One pinned call to action, on the landing page only** (M1b, below `md`): once the hero's buttons scroll under the header, a bar with the same button sticks to the bottom edge. It is `sticky`, not `fixed`, so it comes to rest above the footer instead of covering it, and it floats, so it may cast a shadow.
 - **Every page keeps the app chrome.** The header and footer (`PageLayout`) are present on every route, including login and sign-up. Pages never render as standalone islands.
-- Forbidden by default: the centred-hero-plus-three-feature-cards layout, carousels, and any section whose only purpose is to look full.
+- Forbidden by default: the centred-hero-plus-three-feature-cards layout, carousels, and any section whose only purpose is to look full. One exception from the Figma (M4): on a phone, Home without a kvintet is a swipe deck of the kvintets that fit you, one card at a time. On Home the hero (H2, H1, H6 and the forming/active frames) is one card with its picture bleeding to the edge, and what sits under it (`InfoBlocks`) is a row of hairline-separated blocks, never cards.
 
 ## Spacing
 
@@ -81,7 +81,7 @@ Kvintet shows no photos, so every person is represented by a generated avatar fr
   The ring on home is 76–80 px per seat; size it from the container, not per seat.
 
 - **Animate wherever it is affordable, and follow the mouse.** A blobatar that looks back at you is the point of the app, so give every avatar the eyes-follow-the-cursor motion unless the cost below rules it out. A static blobatar is one `<img>`; an animated one is ~12 SVG nodes, and every animated avatar runs its own gaze driver (its own `pointermove`, `scroll` and `resize` listeners and a frame loop). That is cheap for a handful and wasteful for dozens, so there are two modes, plus one special case:
-  - **`always`** (`GazeBlobatar`, `animate="always"`) for one large avatar or one group of five: sign-up preview, profile header, the ring on home, the cover beside the desktop sign-in form and "kvintet begins". Keep it to about ten on screen at once.
+  - **`always`** (`GazeBlobatar`, `animate="always"`) for one large avatar or one group of five: sign-up preview, profile header, the ring on home, the best-match cover on Home, the cover beside the desktop sign-in form and "kvintet begins". Keep it to about ten on screen at once.
   - **`hover`** for everything that comes in a list: chat messages, feed and "who's here" rows, kvintet cards. It is a static `Blobatar` that becomes animated only while the mouse is over it, so a list of any length costs one driver at a time. Never `always` in a list.
   - **Nav bar:** the one avatar that is always on screen is a single `GazeBlobatar` with `animate="hover"` (it idles only while hovered) and a larger `travel`.
   - Both switch themselves off for `prefers-reduced-motion` and on touch. The ~10 and "a list" thresholds are judgement, not measurements: if a profile of a real screen shows jank, move that screen from `always` to `hover`, and write the screen here.
@@ -111,6 +111,15 @@ One yellow blobatar, seed `jana` (the "you" of the landing animation), guides a 
 - **The cross.** On Home and the feed it ends the tour: the mascot flies to the header, says where the tour can be replayed, and the tour is saved as done at that moment (`tourCompletedAt`), not at "Done". A replay from the avatar menu writes nothing.
 - **It looks away from a password.** While a password field has focus on sign-up its eyes shut (`isEyesClosed`, the `sleepy` pose) and look the other way from the cursor.
 - **Words and motion.** The face is `aria-hidden`; the words are `role="status"`. Copy comes from `landing.mascot.*`, `auth.mascot.*` and `tour.*`, in the first person, and never names the mascot. Movement is a spring flight with `motion`; under `prefers-reduced-motion` it only appears on its target.
+
+## Modals
+
+- **One component.** Every modal is `Dialog` + `DialogContent` from `components/ui/dialog.tsx`, with `isBottomSheet`: a centred dialog from `sm` up, a bottom sheet on a phone. Do not hand-roll an overlay, and do not use `Sheet` for a new modal.
+- **A modal on a phone can always be swiped down to close.** `isBottomSheet` does it. A swipe that starts on the handle always works; elsewhere it works when the content is scrolled to the top, and never from a text field or a slider, which keep their own gestures.
+- **The page stays visible above it.** A sheet is at most 88 % of the visible height, so it reads as something stacked on the screen. A taller one scrolls inside; when it has a main action, only the body scrolls and the footer with the action stays put (see `KvintetDetailsDialog`).
+- **Leave the sheet's phone layout alone.** The handle is sticky at the very top, so do not add top padding on a phone (`max-sm:pt-*`) or override its height there.
+- **The one other overlay is the phone menu** (`components/Header/MobileMenu.tsx`, a full-height `Sheet` from the top). It closes with the same swipe through `lib/useSwipeDownDismiss.ts`; anything else that has to be a `Sheet` on a phone uses that hook too.
+- A dropdown, a select list or a tooltip is not a modal.
 
 ## Every list has three states
 

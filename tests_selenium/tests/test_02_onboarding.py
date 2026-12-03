@@ -110,7 +110,8 @@ class TestOnboarding:
         page, _ = new_account
         page.complete()
         page.wait_for_url(r"/overview")
-        OverviewPage(driver).wait_for_heading(t("overview.greeting", name="User"))
+        # The generated first name is "User"; Czech greets it in the vocative.
+        OverviewPage(driver).wait_for_heading(t("overview.greeting", name="Usere"))
 
 
 class TestMapPin:

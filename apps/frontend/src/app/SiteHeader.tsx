@@ -29,6 +29,7 @@ export function SiteHeader({ hasAccount, onboardingStep }: SiteHeaderProps) {
   return (
     <AppHeader
       hasAccount={hasAccount}
+      isMember={isMember}
       navDisabled={navDisabled}
       chat={isChatActive ? { unreadCount } : undefined}
       onboardingStep={onboardingStep}

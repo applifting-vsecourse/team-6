@@ -132,7 +132,7 @@ export function KvintetCover({ cover, members, motion, label, className }: Kvint
                   shadow. A free seat is just the dashed circle. */}
                   <span
                     aria-hidden="true"
-                    className="absolute bg-black/12"
+                    className="absolute bg-seat-shadow"
                     style={{
                       left: seat.x - box * 0.36,
                       // Under the body of this very avatar, so the shadow is never above or below its feet.

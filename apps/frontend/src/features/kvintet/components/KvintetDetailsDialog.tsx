@@ -1,4 +1,3 @@
-import type { TouchEvent } from "react"
 import { Loader2 } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
@@ -39,11 +38,6 @@ type KvintetDetailsDialogProps = {
 }
 
 const metaLabel = "font-mono text-meta tracking-meta text-muted-foreground uppercase"
-
-// A downward drag in a scrolled body scrolls it back up; it must not pull the sheet closed.
-const keepScrollGesture = (event: TouchEvent<HTMLElement>) => {
-  if (event.currentTarget.scrollTop > 0) event.stopPropagation()
-}
 
 /**
  * The details view of a kvintet (Figma K2, M8c): the card is a teaser, this is where the whole
@@ -86,12 +80,9 @@ export function KvintetDetailsDialog({
           ;(event.currentTarget as HTMLElement).focus()
         }}
         // Only the body scrolls; the handle and the footer with Join stay put.
-        className="grid-cols-1 grid-rows-[minmax(0,1fr)_auto] gap-0 overflow-hidden p-0 max-sm:max-h-[calc(var(--vv-height,100dvh)*0.88)] max-sm:grid-rows-[auto_minmax(0,1fr)_auto] max-sm:gap-0 max-sm:overflow-hidden max-sm:p-0 max-sm:pt-2.5 sm:max-h-[calc(100dvh-3rem)] sm:max-w-[min(55rem,calc(100%-3rem))] sm:gap-0 sm:p-0"
+        className="grid-cols-1 grid-rows-[minmax(0,1fr)_auto] gap-0 overflow-hidden p-0 max-sm:max-h-[calc(var(--vv-height,100dvh)*0.88)] max-sm:grid-rows-[auto_minmax(0,1fr)_auto] max-sm:gap-0 max-sm:overflow-hidden max-sm:p-0 sm:max-h-[calc(100dvh-3rem)] sm:max-w-[min(55rem,calc(100%-3rem))] sm:gap-0 sm:p-0"
       >
-        <div
-          onTouchStart={keepScrollGesture}
-          className="grid min-h-0 grid-cols-1 content-start gap-3.5 overflow-y-auto overscroll-contain max-sm:px-4 max-sm:pt-3.5 max-sm:pb-4 sm:grid-cols-2 sm:gap-10 sm:px-8 sm:pt-8 sm:pb-7"
-        >
+        <div className="grid min-h-0 grid-cols-1 content-start gap-3.5 overflow-y-auto overscroll-contain max-sm:px-4 max-sm:pt-3 max-sm:pb-4 sm:grid-cols-2 sm:gap-10 sm:px-8 sm:pt-8 sm:pb-7">
           {/* A phone has one column, so its parts join the body's and "Why it fits" moves last. */}
           <div className="flex min-w-0 flex-col gap-3.5 max-sm:contents">
             <FeedKvintetCover

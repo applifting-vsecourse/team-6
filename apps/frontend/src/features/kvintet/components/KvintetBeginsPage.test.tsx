@@ -116,7 +116,7 @@ describe("KvintetBeginsPage", () => {
       "href",
       "/kvintet/messages",
     )
-    expect(screen.getByRole("link", { name: "See members" })).toHaveAttribute("href", "/overview")
+    expect(screen.getByRole("link", { name: "See members" })).toHaveAttribute("href", "/kvintet")
   })
 
   it("says how many there are and keeps free seats when fewer than five started", () => {
