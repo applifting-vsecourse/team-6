@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 import { Button } from "@/components/ui/button"
+import { useScrolledPast } from "@/lib/useScrolledPast"
 import { useIsKeyboardOpen } from "@/lib/useVisualViewportVars"
 import { cn } from "@/lib/utils"
 
@@ -36,29 +37,6 @@ type OnboardingFrameProps = {
   /** The phone's live preview: with it, Back / Continue and the pill stay at the bottom. */
   pill?: ReactNode
   children: ReactNode
-}
-
-// The header is 3.5rem tall below `md`; the guide sticks right under it.
-const HEADER_HEIGHT_PX = 56
-
-/** True once the guide has scrolled up to the header and is stuck there. */
-function useIsStuck() {
-  const sentinelRef = useRef<HTMLDivElement>(null)
-  const [isStuck, setIsStuck] = useState(false)
-
-  useEffect(() => {
-    const sentinel = sentinelRef.current
-    if (!sentinel || typeof IntersectionObserver === "undefined") return
-    const observer = new IntersectionObserver(
-      ([entry]) =>
-        setIsStuck(Boolean(entry && !entry.isIntersecting && entry.boundingClientRect.top < 0)),
-      { rootMargin: `-${HEADER_HEIGHT_PX}px 0px 0px 0px` },
-    )
-    observer.observe(sentinel)
-    return () => observer.disconnect()
-  }, [])
-
-  return { sentinelRef, isStuck }
 }
 
 /** True while the answers reach under the bottom bar: only then does it need a backdrop. */
@@ -111,7 +89,8 @@ export function OnboardingFrame({
 }: OnboardingFrameProps) {
   const { t } = useTranslation()
   const problem = saveError ?? error?.problem
-  const { sentinelRef, isStuck } = useIsStuck()
+  // True once the guide has scrolled up to the header and is stuck there.
+  const { ref: sentinelRef, isPast: isStuck } = useScrolledPast()
   const isTyping = useIsKeyboardOpen()
   const { answersRef, barRef, isOver } = useIsOverAnswers()
   // A short phone (320 x 568) has no room to spare around what sticks: the map must fit above it.

@@ -59,10 +59,49 @@ export type FeedItem = {
   reasons: MatchReason[];
 };
 
+/** What a signed-out visitor may see of a forming kvintet: a role per member, never tags or names. */
+export type FormingPreviewItem = Omit<FeedItem, 'reasons' | 'members'> & {
+  members: Pick<MemberProfile, 'position'>[];
+};
+
+/** How many forming kvintets the landing page shows. */
+export const FORMING_PREVIEW_COUNT = 3;
+
 export type Feed = {
   items: FeedItem[];
   /** No kvintet reached the match threshold, so every open one is listed, best first. */
   fallback: boolean;
+};
+
+/** One open kvintet as the feed lists it, without the reasons that depend on who is asking. */
+export const toFeedItem = (kvintet: OpenKvintet): Omit<FeedItem, 'reasons'> => {
+  const frequencies = new Set(
+    kvintet.members.map((member) => member.meetingFrequency),
+  );
+  return {
+    id: kvintet.id,
+    title: kvintet.title,
+    description: kvintet.description,
+    categories: kvintet.categories,
+    cover: coverOf(kvintet.categories),
+    capacity: KVINTET_CAPACITY,
+    memberCount: kvintet.members.length,
+    // Only when every member agrees; null otherwise.
+    meetingFrequency: frequencies.size === 1 ? [...frequencies][0] : null,
+    commonAvailability: {
+      weekdays: kvintet.members.every(({ match }) => match.weekdays),
+      weekends: kvintet.members.every(({ match }) => match.weekends),
+      mornings: kvintet.members.every(({ match }) => match.mornings),
+      afternoons: kvintet.members.every(({ match }) => match.afternoons),
+      evenings: kvintet.members.every(({ match }) => match.evenings),
+    },
+    members: kvintet.members.map((member) => ({
+      position: member.position,
+      teach: member.teach,
+      learn: member.learn,
+      interests: member.interests,
+    })),
+  };
 };
 
 /** How many reasons a feed item shows. */

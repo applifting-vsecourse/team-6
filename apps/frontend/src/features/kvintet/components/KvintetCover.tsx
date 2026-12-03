@@ -46,7 +46,10 @@ type KvintetCoverProps = {
   className?: string
 }
 
-type FeedCoverProps = Omit<KvintetCoverProps, "cover" | "members"> & { kvintet: FeedKvintet }
+// Anything with an id, a cover and one entry per member: the feed and the landing preview both fit.
+type FeedCoverProps = Omit<KvintetCoverProps, "cover" | "members"> & {
+  kvintet: Pick<FeedKvintet, "id" | "cover"> & { members: readonly unknown[] }
+}
 
 /** Grey seats for the members of a kvintet one may not name yet; the same ones wherever it shows. */
 export const anonymousSeats = (kvintetId: string, count: number): SeatMember[] =>

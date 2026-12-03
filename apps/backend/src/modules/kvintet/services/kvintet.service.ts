@@ -1,8 +1,8 @@
 import {
-  coverOf,
   Feed,
   FEED_REASONS,
-  KVINTET_CAPACITY,
+  FORMING_PREVIEW_COUNT,
+  FormingPreviewItem,
   KvintetDetails,
   NewKvintet,
   OpenKvintet,
@@ -10,6 +10,7 @@ import {
   PREVIEW_ITEMS,
   PreviewAnswers,
   PreviewItem,
+  toFeedItem,
 } from '@/modules/kvintet/domain/kvintet';
 import { KvintetRepository } from '@/modules/kvintet/repositories/kvintet.repository';
 import {
@@ -56,26 +57,25 @@ function rankFeed(
   return { fallback, listed: fallback ? ranked : matching };
 }
 
-/** What the feed and the preview both say about a kvintet. */
+/** The part of a feed item the onboarding preview shows. Picked by name, so nothing new leaks. */
 function teaserOf(kvintet: OpenKvintet): PreviewItem {
-  const frequencies = new Set(
-    kvintet.members.map((member) => member.meetingFrequency),
-  );
+  const {
+    id,
+    title,
+    cover,
+    capacity,
+    memberCount,
+    meetingFrequency,
+    commonAvailability,
+  } = toFeedItem(kvintet);
   return {
-    id: kvintet.id,
-    title: kvintet.title,
-    cover: coverOf(kvintet.categories),
-    capacity: KVINTET_CAPACITY,
-    memberCount: kvintet.members.length,
-    // Only when every member agrees; null otherwise.
-    meetingFrequency: frequencies.size === 1 ? [...frequencies][0] : null,
-    commonAvailability: {
-      weekdays: kvintet.members.every(({ match }) => match.weekdays),
-      weekends: kvintet.members.every(({ match }) => match.weekends),
-      mornings: kvintet.members.every(({ match }) => match.mornings),
-      afternoons: kvintet.members.every(({ match }) => match.afternoons),
-      evenings: kvintet.members.every(({ match }) => match.evenings),
-    },
+    id,
+    title,
+    cover,
+    capacity,
+    memberCount,
+    meetingFrequency,
+    commonAvailability,
   };
 }
 
@@ -124,15 +124,7 @@ export class KvintetService {
     return {
       fallback,
       items: listed.map(({ kvintet, reasons }) => ({
-        ...teaserOf(kvintet),
-        description: kvintet.description,
-        categories: kvintet.categories,
-        members: kvintet.members.map((member) => ({
-          position: member.position,
-          teach: member.teach,
-          learn: member.learn,
-          interests: member.interests,
-        })),
+        ...toFeedItem(kvintet),
         reasons: reasons.slice(0, FEED_REASONS),
       })),
     };
@@ -157,6 +149,23 @@ export class KvintetService {
       items: listed
         .slice(0, PREVIEW_ITEMS)
         .map(({ kvintet }) => teaserOf(kvintet)),
+    };
+  }
+
+  /** The newest forming kvintets for the signed-out landing page; no ranking, nothing is recorded. */
+  async formingPreview(): Promise<{ items: FormingPreviewItem[] }> {
+    const kvintets = await this.repository.findOpenKvintets(
+      undefined,
+      FORMING_PREVIEW_COUNT,
+    );
+    return {
+      items: kvintets.map((kvintet) => {
+        const { members, ...item } = toFeedItem(kvintet);
+        return {
+          ...item,
+          members: members.map(({ position }) => ({ position })),
+        };
+      }),
     };
   }
 

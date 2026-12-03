@@ -1,5 +1,5 @@
 import type { ComponentType, ReactNode } from "react"
-import { act, fireEvent, render, screen } from "@testing-library/react"
+import { act, fireEvent, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -14,6 +14,16 @@ const session = vi.hoisted(() => ({ user: null as { id: string } | null }))
 vi.mock("@/features/auth/hooks/useSession", () => ({ useSession: () => session }))
 // The header has its own tests; this page only needs its content and links.
 vi.mock("@/app/SiteHeader", () => ({ SiteHeader: () => null }))
+const membership = vi.hoisted(() => ({ isMember: false, isPending: false }))
+vi.mock("@/features/kvintet/hooks/useKvintetMembership", () => ({
+  useKvintetMembership: () => membership,
+}))
+// The strip has its own tests and fetches; here only who gets it, and with which button, matters.
+vi.mock("@/features/kvintet/components/landing/FormingStrip", () => ({
+  FormingStrip: ({ canJoin }: { canJoin?: boolean }) => (
+    <p>forming strip: {canJoin ? "details" : "sign up"}</p>
+  ),
+}))
 vi.mock("@tanstack/react-router", () => ({
   Link: ({ children, to, className }: { children?: ReactNode; to: string; className?: string }) => (
     <a
@@ -27,6 +37,13 @@ vi.mock("@tanstack/react-router", () => ({
 }))
 
 const LandingPage = Route.options.component as ComponentType
+
+// The hero's button comes first; the closing "Ready to find your four?" has one too.
+const heroCreateAccount = () => {
+  const [hero] = screen.getAllByRole("link", { name: "Create account" })
+  if (!hero) throw new Error("no Create account link")
+  return hero
+}
 
 function MascotProbe() {
   const stage = useMascotContext()?.stage
@@ -42,12 +59,14 @@ function MascotProbe() {
 describe("LandingPage", () => {
   beforeEach(() => {
     session.user = null
+    membership.isMember = false
+    membership.isPending = false
   })
 
   it("offers an account and sign-in to someone signed out", () => {
     render(<LandingPage />)
 
-    expect(screen.getByRole("link", { name: "Create account" })).toHaveAttribute("href", "/signup")
+    expect(heroCreateAccount()).toHaveAttribute("href", "/signup")
     expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/login")
     expect(screen.queryByRole("link", { name: "Go to Home" })).not.toBeInTheDocument()
   })
@@ -71,7 +90,7 @@ describe("LandingPage", () => {
         <LandingPage />
       </MascotProvider>,
     )
-    const button = screen.getByRole("link", { name: "Create account" })
+    const button = heroCreateAccount()
 
     await user.hover(button)
     expect(screen.getByTestId("mascot")).toHaveTextContent("landing-cta: Let's get started!")
@@ -99,7 +118,7 @@ describe("LandingPage", () => {
         </MascotProvider>,
       )
 
-      await user.hover(screen.getByRole("link", { name: "Create account" }))
+      await user.hover(heroCreateAccount())
 
       expect(screen.getByTestId("mascot")).toHaveTextContent("Let's get started! (below)")
     })
@@ -143,7 +162,7 @@ describe("LandingPage", () => {
         </MascotProvider>,
       )
       act(() => void vi.advanceTimersByTime(4100))
-      const button = screen.getByRole("link", { name: "Create account" })
+      const button = heroCreateAccount()
 
       fireEvent.pointerEnter(button, { pointerType: "touch" })
       expect(screen.getByTestId("mascot")).toHaveTextContent("landing-cta: Let's get started!")
@@ -188,16 +207,99 @@ describe("LandingPage", () => {
     session.user = { id: "u1" }
     render(<LandingPage />)
 
-    expect(screen.getByRole("link", { name: "Go to Home" })).toHaveAttribute("href", "/overview")
+    const home = screen.getAllByRole("link", { name: "Go to Home" })
+    expect(home).toHaveLength(2)
+    for (const link of home) expect(link).toHaveAttribute("href", "/overview")
     expect(screen.queryByRole("link", { name: "Create account" })).not.toBeInTheDocument()
     expect(screen.queryByRole("link", { name: "Sign in" })).not.toBeInTheDocument()
+  })
+
+  it("shows the forming strip and the closing sign-up to a visitor", () => {
+    render(<LandingPage />)
+
+    expect(screen.getByText("forming strip: sign up")).toBeInTheDocument()
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Ready to find your four?" }),
+    ).toBeInTheDocument()
+    expect(screen.getAllByRole("link", { name: "Create account" })).toHaveLength(2)
+    expect(screen.getByRole("link", { name: "Read the rules" })).toHaveAttribute(
+      "href",
+      "/code-of-conduct",
+    )
+  })
+
+  it("shows someone signed in the same page, with the details of each kvintet", () => {
+    session.user = { id: "u1" }
+    render(<LandingPage />)
+
+    expect(screen.getByText("forming strip: details")).toBeInTheDocument()
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Ready to find your four?" }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Read the rules" })).toBeInTheDocument()
+  })
+
+  it.each([
+    ["is in a kvintet", { isMember: true, isPending: false }],
+    ["may be in one, still loading", { isMember: false, isPending: true }],
+  ])("shows no other kvintets to someone who %s", (_, state) => {
+    session.user = { id: "u1" }
+    Object.assign(membership, state)
+    render(<LandingPage />)
+
+    expect(screen.queryByText(/forming strip/)).not.toBeInTheDocument()
+  })
+
+  describe("once the hero's buttons have scrolled out", () => {
+    let report: IntersectionObserverCallback = () => undefined
+    beforeEach(() =>
+      vi.stubGlobal(
+        "IntersectionObserver",
+        class {
+          observe = vi.fn()
+          disconnect = vi.fn()
+          constructor(callback: IntersectionObserverCallback) {
+            report = callback
+          }
+        },
+      ),
+    )
+    afterEach(() => vi.unstubAllGlobals())
+
+    const scroll = (isIntersecting: boolean, top: number) =>
+      act(() =>
+        report(
+          [
+            { isIntersecting, boundingClientRect: { top } },
+          ] as unknown as IntersectionObserverEntry[],
+          {} as IntersectionObserver,
+        ),
+      )
+    it.each([
+      ["a visitor", null, "Create account", "/signup"],
+      ["someone signed in", { id: "u1" }, "Go to Home", "/overview"],
+    ])("keeps a button within reach of %s", (_, user, name, href) => {
+      session.user = user
+      // The video observes too; a child's effects run first, so `report` ends up the hero's.
+      render(<LandingPage />)
+      expect(screen.queryByText("Find your kvintet")).not.toBeInTheDocument()
+
+      // 16px from the top: already gone under the header, as a single short button would be.
+      scroll(false, 16)
+
+      const bar = screen.getByText("Find your kvintet").parentElement!
+      expect(within(bar).getByRole("link", { name })).toHaveAttribute("href", href)
+
+      scroll(true, 80)
+      expect(screen.queryByText("Find your kvintet")).not.toBeInTheDocument()
+    })
   })
 
   it("shows the two-line headline, the core-idea animation and the video", () => {
     render(<LandingPage />)
 
     const title = screen.getByRole("heading", { level: 1 })
-    expect(title).toHaveTextContent("Five people. One kvintet.")
+    expect(title).toHaveTextContent("Five people. One Kvintet.")
     expect(title).toHaveTextContent("Learn from each other.")
     expect(screen.getByRole("img", { name: /find(s)? a kvintet/i })).toBeInTheDocument()
     expect(screen.getByRole("heading", { level: 2, name: "See how it works" })).toBeInTheDocument()

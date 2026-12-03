@@ -133,7 +133,10 @@ export class KvintetRepository {
     return category !== null;
   }
 
-  async findOpenKvintets(categorySlug?: string): Promise<OpenKvintet[]> {
+  async findOpenKvintets(
+    categorySlug?: string,
+    limit?: number,
+  ): Promise<OpenKvintet[]> {
     const kvintets = await this.prisma.kvintet.findMany({
       where: {
         status: 'FORMING',
@@ -143,6 +146,7 @@ export class KvintetRepository {
           : {}),
       },
       orderBy: { createdAt: 'desc' },
+      take: limit,
       // Select only what the feed shows: never the user's name, e-mail or id.
       select: {
         id: true,
