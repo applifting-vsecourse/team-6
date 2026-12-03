@@ -22,6 +22,7 @@ from ..helpers.test_data import FRONTEND_URL, generate_random_proposal, generate
 from ..pages.base_page import DIALOG, BasePage, button
 from ..pages.chat_page import ChatPage
 from ..pages.feed_page import FeedPage
+from ..pages.login_page import LoginPage
 from ..pages.onboarding_page import OnboardingPage
 from ..pages.overview_page import OverviewPage
 from ..pages.profile_page import ProfilePage
@@ -68,6 +69,13 @@ class TestPublicScreens:
         # The landing video starts muted as soon as it scrolls into view and drops its play
         # overlay, so the play button is never there to be tapped once it is on screen.
         _sweep(phone, skip=(t("videoPlayer.play"),))
+
+    def test_sign_in_cover_is_left_out_on_a_phone(self, phone):
+        """#191: the picture beside the form is a desktop thing; a phone gets the form alone."""
+        page = LoginPage(phone).open()
+        page.find_visible(*LoginPage.SUBMIT)
+
+        assert not page.find_all_visible(*LoginPage.COVER)
 
     def test_corner_background_stays_inside_the_page_and_small_shapes_are_hidden(self, phone):
         BasePage(phone).open("/login").find(By.CSS_SELECTOR, "main [data-testid='corner-background']")

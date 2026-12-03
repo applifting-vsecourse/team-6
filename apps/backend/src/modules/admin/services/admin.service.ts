@@ -6,9 +6,6 @@ import { AdminStatsRepository } from '@/modules/admin/repositories/admin-stats.r
 import { exportToken } from '@/modules/matching/subject';
 import { Injectable } from '@nestjs/common';
 
-// A forming kvintet can vote to start once it has this many members.
-const READY_TO_VOTE = 3;
-
 const minutesBetween = (from: Date, to: Date | null): number | null =>
   to ? Math.round((to.getTime() - from.getTime()) / 60_000) : null;
 
@@ -19,24 +16,13 @@ export class AdminService {
     private readonly exports: AdminExportRepository,
   ) {}
 
-  async getStats(): Promise<AdminStats> {
-    const today = new Date();
+  getStats(): Promise<AdminStats> {
+    const now = new Date();
+    const today = new Date(now);
     today.setUTCHours(0, 0, 0, 0);
+    const weekAgo = new Date(now.getTime() - 7 * 24 * 3_600_000);
 
-    const { formingMemberCounts, kvintets, ...users } =
-      await this.repository.getCounts(today);
-    const formingReady = formingMemberCounts.filter(
-      (members) => members >= READY_TO_VOTE,
-    ).length;
-
-    return {
-      users,
-      kvintets: {
-        ...kvintets,
-        formingSmall: formingMemberCounts.length - formingReady,
-        formingReady,
-      },
-    };
+    return this.repository.getStats(today, weekAgo);
   }
 
   async exportCsv(dataset: ExportDataset): Promise<string> {
