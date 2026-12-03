@@ -4141,9 +4141,6 @@ packages:
   csstype@3.2.3:
     resolution: {integrity: sha512-z1HGKcYy2xA8AGQfwrn0PAy+PB7X/GSj3UVJW9qKyn43xWa+gl5nXmU4qqLMRzWVLFC8KusUX8T/0kCiOYpAIQ==}
 
-  czech-vocative@2.1.0:
-    resolution: {integrity: sha512-t/qxzJakRJa3RCs94MK+4oVIO3csYhG4vyqepXJvyQOiun34prqzOUBoSdiBIZaW4fRGjoSf7UwUN74Nje30DA==}
-
   d3-array@3.2.1:
     resolution: {integrity: sha512-gUY/qeHq/yNqqoCKNq4vtpFLdoCdvyNpWoC/KNjhGbhDuQpAM9sIQQKkXSNpXa9h5KySs/gzm7R88WkUutgwWQ==}
     engines: {node: '>=12'}
@@ -4210,6 +4207,9 @@ packages:
   data-view-byte-offset@1.0.1:
     resolution: {integrity: sha512-BS8PfmtDGnrgYdOonGZQdLZslWIeCGFP9tpan0hi1Co2Zr2NKADsvGYA8XxuG/4UWgJ6Cjtv+YJnB6MM69QGlQ==}
     engines: {node: '>= 0.4'}
+
+  czech-vocative@2.1.0:
+    resolution: {integrity: sha512-t/qxzJakRJa3RCs94MK+4oVIO3csYhG4vyqepXJvyQOiun34prqzOUBoSdiBIZaW4fRGjoSf7UwUN74Nje30DA==}
 
   date-fns@4.4.0:
     resolution: {integrity: sha512-+1UMbeh68lH1SegH83CGWwpb6OHHbpSgr3+s5Eww5M4CAgswBpoWS0AjTOfEJ33HiYKz1hdj/KTFprzXHmq/6w==}
@@ -11326,8 +11326,6 @@ snapshots:
 
   csstype@3.2.3: {}
 
-  czech-vocative@2.1.0: {}
-
   d3-array@3.2.1:
     dependencies:
       internmap: 2.0.3
@@ -11400,6 +11398,8 @@ snapshots:
       call-bound: 1.0.4
       es-errors: 1.3.0
       is-data-view: 1.0.2
+
+  czech-vocative@2.1.0: {}
 
   date-fns@4.4.0: {}
 

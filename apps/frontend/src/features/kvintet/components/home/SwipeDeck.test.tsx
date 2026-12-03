@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import i18n from "@/i18n"
 import { makeFeedKvintet } from "@/test/fixtures"
+import { stubMatchMedia } from "@/test/matchMedia"
 
 import type { FeedKvintet } from "@/features/kvintet/api/kvintetFeedQueryOptions"
 import { SwipeDeck } from "@/features/kvintet/components/home/SwipeDeck"
@@ -51,6 +52,9 @@ const drag = (from: number, to: number) => {
 }
 
 const title = () => screen.getByRole("article").querySelector("h2")?.textContent
+
+/** The card on its way back under the stack. */
+const tucking = () => document.querySelector<HTMLElement>("[data-tucking-card]")
 
 describe("SwipeDeck", () => {
   it("is announced as a carousel in the page's language", async () => {
@@ -249,5 +253,116 @@ describe("SwipeDeck", () => {
       "href",
       "/kvintet/feed",
     )
+  })
+})
+
+describe("SwipeDeck, a swiped card goes under the stack", () => {
+  it("keeps the swiped card while it moves behind the next one, then lets it go", () => {
+    renderDeck()
+
+    drag(300, 180)
+
+    const card = tucking()!
+    expect(card.querySelector("h2")).toHaveTextContent("AI at work")
+    expect(card).toHaveAttribute("aria-hidden", "true")
+    expect(card).toHaveClass("animate-deck-tuck")
+    // It starts where the finger left it and goes round the side it was swiped to.
+    expect(card.style.getPropertyValue("--tuck-from")).toBe("-120px")
+    expect(card.style.getPropertyValue("--tuck-side")).toBe("-1")
+    expect(screen.getByRole("article")).toHaveClass("z-10")
+    expect(title()).toBe("From Excel to Python")
+
+    // jsdom has no AnimationEvent, so React listens for the prefixed name there.
+    fireEvent(card, new Event("webkitAnimationEnd", { bubbles: true }))
+    expect(tucking()).toBeNull()
+  })
+
+  it("slides the very card you held, so its picture is not drawn again mid-flight", () => {
+    renderDeck()
+    const held = screen.getByRole("article")
+    const cover = held.querySelector("[data-cover]")
+
+    drag(300, 180)
+
+    expect(tucking()).toBe(held)
+    expect(held.querySelector("[data-cover]")).toBe(cover)
+    // The new card comes first in the page, so "the card" still means the one on top.
+    expect(document.querySelector("article")).toBe(screen.getByRole("article"))
+  })
+
+  it("keeps the same element under the end card too", () => {
+    renderDeck(items.slice(0, 1))
+    const held = screen.getByRole("article")
+
+    drag(300, 180)
+
+    expect(tucking()).toBe(held)
+  })
+
+  it("keeps its own height and trims what would stick out below a shorter card", () => {
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      return this.hasAttribute("data-tucking-card") ? 620 : 570
+    })
+    renderDeck()
+
+    drag(300, 180)
+
+    expect(tucking()).not.toHaveClass("bottom-2")
+    expect(tucking()!.style.getPropertyValue("--tuck-overhang")).toBe("50px")
+  })
+
+  it("draws a kvintet only once when you start over before the last card has landed", async () => {
+    renderDeck(items.slice(0, 1))
+    drag(300, 180)
+
+    await userEvent.click(screen.getByRole("button", { name: "Go through them again" }))
+
+    expect(document.querySelectorAll("article")).toHaveLength(1)
+    expect(tucking()).toBeNull()
+  })
+
+  it("goes under to the right when swiped back, and with the buttons too", async () => {
+    renderDeck()
+    await userEvent.click(screen.getByRole("button", { name: "Next kvintet" }))
+    expect(tucking()!.style.getPropertyValue("--tuck-side")).toBe("-1")
+
+    drag(100, 250)
+
+    expect(tucking()!.querySelector("h2")).toHaveTextContent("From Excel to Python")
+    expect(tucking()!.style.getPropertyValue("--tuck-side")).toBe("1")
+  })
+
+  it("goes under the end card when it was the last one", () => {
+    renderDeck(items.slice(0, 1))
+
+    drag(300, 180)
+
+    expect(screen.getByRole("heading", { name: "That’s all for now" })).toBeInTheDocument()
+    expect(tucking()!.querySelector("h2")).toHaveTextContent("AI at work")
+  })
+
+  it("stays put on a short drag and on the first card dragged back", () => {
+    renderDeck()
+
+    drag(300, 270)
+    drag(100, 250)
+
+    expect(tucking()).toBeNull()
+  })
+
+  it("does not animate for someone who prefers reduced motion", () => {
+    stubMatchMedia(true)
+    try {
+      renderDeck()
+
+      drag(300, 180)
+
+      expect(tucking()).toBeNull()
+      expect(title()).toBe("From Excel to Python")
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 })
