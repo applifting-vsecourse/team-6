@@ -715,7 +715,7 @@ function ProposalCard({
         </div>
 
         <p className="text-small text-muted-foreground">
-          {formatSharedPreferences(proposal, t) || "—"}
+          {formatSharedPreferences(proposal, t) || t("kvintet.preferences.nothingShared")}
         </p>
       </div>
 

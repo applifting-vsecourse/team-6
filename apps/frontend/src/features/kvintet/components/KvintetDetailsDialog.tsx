@@ -132,7 +132,7 @@ export function KvintetDetailsDialog({
             <section className="flex flex-col gap-1">
               <h3 className={metaLabel}>{t("kvintet.details.whenWhere")}</h3>
               <p className="text-compact text-foreground">
-                {formatSharedPreferences(kvintet, t) || "—"}
+                {formatSharedPreferences(kvintet, t) || t("kvintet.preferences.nothingShared")}
               </p>
             </section>
 
