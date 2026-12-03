@@ -1,130 +1,258 @@
-import type { ReactNode } from "react"
+import { useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { useTranslation } from "react-i18next"
 
+import { AnonymousBlobatar, Face, FreeSeat } from "@/components/AnonymousBlobatar"
 import { StateAlert } from "@/components/StateAlert"
 import { Button } from "@/components/ui/button"
+import { Card } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { env } from "@/config/env"
-import { formatNumber } from "@/lib/date"
+import { formatNumber, formatTime } from "@/lib/date"
 import { getErrorMessage } from "@/lib/errorMessage"
+import { useSlugLabel } from "@/lib/useSlugLabel"
+import { cn } from "@/lib/utils"
 
-import { adminStatsQueryOptions } from "@/features/admin/api/adminStatsQueryOptions"
+import {
+  adminStatsQueryOptions,
+  type AdminKvintet,
+} from "@/features/admin/api/adminStatsQueryOptions"
 
-// One hue in three steps: a kvintet moves forming -> ready to vote -> started, darker as it progresses.
-const STAGE = {
-  forming: "bg-highlight/30",
-  ready: "bg-highlight/60",
-  started: "bg-highlight",
-} as const
+const SEATS = 5
+// A forming kvintet can vote to start once it has this many members.
+const READY_TO_VOTE = 3
+const DAY = 86_400_000
+const PAGE_SIZE = 20
 
-type Stage = keyof typeof STAGE
+type Group = "active" | "canVote" | "waiting"
 
-type Row = {
+const groupOf = (kvintet: AdminKvintet): Group =>
+  kvintet.status === "ACTIVE" ? "active" : kvintet.members >= READY_TO_VOTE ? "canVote" : "waiting"
+
+const GROUPS: Group[] = ["active", "canVote", "waiting"]
+
+const PILL: Record<Group, string> = {
+  active: "bg-highlight text-highlight-foreground",
+  canVote: "bg-highlight-soft text-highlight",
+  waiting: "bg-muted text-muted-foreground",
+}
+
+function Tile({
+  label,
+  value,
+  note,
+  isAccent,
+}: {
   label: string
   value: number | undefined
-  /** Share of all registered people, drawn as a meter under the row. */
-  share?: number
-  /** Colour dot tying the row to its block in the segmented bar. */
-  stage?: Stage
-  /** The group's total: set apart with a larger number, the rows below are its detail. */
-  headline?: boolean
-}
-
-/** A thin bar: a lighter track of the same hue with the filled part on it. */
-function Meter({ share }: { share: number }) {
-  return (
-    <div
-      aria-hidden
-      className="h-2 overflow-hidden rounded-full bg-highlight-soft"
-    >
-      <div
-        className="h-full rounded-full bg-highlight"
-        style={{ width: `${Math.min(share, 1) * 100}%` }}
-      />
-    </div>
-  )
-}
-
-/** One whole split into stages. The list below carries the numbers, so the bar has no text. */
-function StageBar({ parts }: { parts: { stage: Stage; value: number }[] }) {
-  return (
-    <div
-      aria-hidden
-      className="flex h-2 gap-0.5 overflow-hidden rounded-full bg-highlight-soft"
-    >
-      {parts
-        .filter((part) => part.value > 0)
-        .map((part) => (
-          <div
-            key={part.stage}
-            className={STAGE[part.stage]}
-            style={{ flex: `${part.value} 1 0` }}
-          />
-        ))}
-    </div>
-  )
-}
-
-/** One group of numbers: a heading, an optional hint and bar, then label/value rows. */
-function StatGroup({
-  title,
-  hint,
-  bar,
-  rows,
-}: {
-  title: string
-  hint?: string
-  bar?: ReactNode
-  rows: Row[]
+  note?: string
+  isAccent?: boolean
 }) {
   return (
-    <section className="flex flex-col gap-2">
-      <h2 className="text-h3">{title}</h2>
-      {hint ? <p className="text-sm text-muted-foreground">{hint}</p> : null}
-      {bar}
-      <dl className="divide-y divide-border border-y border-border">
-        {rows.map((row) => (
-          <div
+    <Card className="gap-1 p-5">
+      <p className="text-label text-muted-foreground">{label}</p>
+      {value === undefined ? (
+        <Skeleton className="h-12 w-16" />
+      ) : (
+        <p className={cn("text-display", isAccent && "text-highlight")}>{formatNumber(value)}</p>
+      )}
+      <p className="text-small text-muted-foreground">{note ?? " "}</p>
+    </Card>
+  )
+}
+
+function Funnel({ rows, total }: { rows: { label: string; value: number }[]; total: number }) {
+  const { t } = useTranslation()
+
+  return (
+    <Card className="gap-4 p-5">
+      <h2 className="text-h3">{t("admin.funnel.title")}</h2>
+      <ul className="flex flex-col gap-3.5">
+        {rows.map((row, i) => (
+          <li
             key={row.label}
-            className="flex flex-col gap-2 py-2.5 md:py-3"
+            className="grid grid-cols-[minmax(0,8rem)_1fr] items-center gap-x-4 md:grid-cols-[12.5rem_1fr]"
           >
-            <div className="flex items-start justify-between gap-4">
-              <dt
-                className={`flex min-w-0 items-start gap-2 ${row.headline ? "font-medium text-foreground" : "text-body"}`}
-              >
-                {row.stage ? (
-                  <span
-                    aria-hidden
-                    className={`mt-2 size-2 shrink-0 rounded-full ${STAGE[row.stage]}`}
-                  />
-                ) : null}
-                {row.label}
-              </dt>
-              <dd
-                className={`flex shrink-0 flex-col items-end font-medium text-foreground ${row.headline ? "text-heading" : "text-subheading"}`}
-              >
-                {row.value === undefined ? (
-                  <Skeleton className="h-6 w-10" />
-                ) : (
-                  <>
-                    {formatNumber(row.value)}
-                    {row.share === undefined ? null : (
-                      <span className="text-sm font-normal text-muted-foreground">
-                        {formatNumber(row.share, { style: "percent" })}
-                      </span>
-                    )}
-                  </>
+            <span className="text-body">{row.label}</span>
+            <span className="flex items-center gap-2.5">
+              <span
+                aria-hidden
+                className={cn(
+                  "h-3.5 min-w-1.5 rounded-full",
+                  i === rows.length - 1 ? "bg-highlight" : "bg-border",
                 )}
-              </dd>
-            </div>
-            {row.share === undefined || row.value === undefined ? null : (
-              <Meter share={row.share} />
-            )}
-          </div>
+                style={{ width: `${total ? (row.value / total) * 90 : 0}%` }}
+              />
+              <span className="font-medium">{formatNumber(row.value)}</span>
+            </span>
+          </li>
         ))}
-      </dl>
-    </section>
+      </ul>
+    </Card>
+  )
+}
+
+function Seats({ kvintet }: { kvintet: AdminKvintet }) {
+  const { t } = useTranslation()
+  const isActive = kvintet.status === "ACTIVE"
+
+  return (
+    <span
+      role="img"
+      aria-label={t("admin.list.seats", { taken: kvintet.members, total: SEATS })}
+      className="flex shrink-0 items-center gap-1.5"
+    >
+      {Array.from({ length: SEATS }, (_, seat) => {
+        if (seat >= kvintet.members) {
+          return (
+            <FreeSeat
+              key={seat}
+              className="size-6.5"
+            />
+          )
+        }
+        // Seeded by kvintet and seat, never by a real person: the page shows no members.
+        const props = {
+          seed: `${kvintet.id}-${seat}`,
+          motion: "hover" as const,
+          className: "size-6.5",
+        }
+        return isActive ? (
+          <Face
+            key={seat}
+            {...props}
+          />
+        ) : (
+          <AnonymousBlobatar
+            key={seat}
+            {...props}
+          />
+        )
+      })}
+    </span>
+  )
+}
+
+function KvintetRow({ kvintet, now }: { kvintet: AdminKvintet; now: number }) {
+  const { t } = useTranslation()
+  const label = useSlugLabel()
+  const group = groupOf(kvintet)
+  const days = Math.max(0, Math.floor((now - new Date(kvintet.createdAt).getTime()) / DAY))
+
+  return (
+    <li
+      data-group={group}
+      className="flex flex-col gap-3 px-5 py-3.5 md:flex-row md:items-center md:gap-6"
+    >
+      <div className="min-w-0 flex-1">
+        <p className="truncate font-medium">{kvintet.title}</p>
+        <p className="truncate text-small text-muted-foreground">
+          {kvintet.category ? label("categories", kvintet.category) : null}
+        </p>
+      </div>
+      <Seats kvintet={kvintet} />
+      <div className="flex items-center gap-3 md:w-64 md:justify-end">
+        <span className="text-small text-muted-foreground">
+          {days === 0 ? t("admin.list.today") : t("admin.list.age", { count: days })}
+        </span>
+        <span className={cn("rounded-full px-2.5 py-1 text-small", PILL[group])}>
+          {t(`admin.list.status.${group}`)}
+        </span>
+      </div>
+    </li>
+  )
+}
+
+function KvintetList({ kvintets, total }: { kvintets: AdminKvintet[]; total: number }) {
+  const { t } = useTranslation()
+  const [now] = useState(() => Date.now())
+  const [filter, setFilter] = useState<Group | "all">("all")
+  const [page, setPage] = useState(0)
+  const counts = (group: Group) => kvintets.filter((k) => groupOf(k) === group).length
+  const filtered = filter === "all" ? kvintets : kvintets.filter((k) => groupOf(k) === filter)
+  const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
+  // The list can shrink under a refetch: never sit past the last page.
+  const current = Math.min(page, pages - 1)
+  const shown = filtered.slice(current * PAGE_SIZE, (current + 1) * PAGE_SIZE)
+
+  return (
+    <Card className="gap-0 py-0">
+      <div className="flex flex-col gap-3 border-b px-5 py-4 md:flex-row md:items-center md:justify-between">
+        <h2 className="text-h3">{t("admin.list.title")}</h2>
+        <ToggleGroup
+          type="single"
+          variant="outline"
+          spacing={2}
+          value={filter}
+          aria-label={t("admin.list.filter")}
+          className="flex-wrap"
+          // Radix reports "" when the pressed chip is clicked again: stay on it.
+          onValueChange={(value) => {
+            if (!value) return
+            setFilter(value as Group | "all")
+            setPage(0)
+          }}
+        >
+          {(["all", ...GROUPS] as const).map((value) => (
+            <ToggleGroupItem
+              key={value}
+              value={value}
+              className="rounded-full data-[state=on]:border-highlight data-[state=on]:bg-highlight-soft data-[state=on]:text-highlight"
+            >
+              {t(`admin.list.filters.${value}`, {
+                n: formatNumber(value === "all" ? kvintets.length : counts(value)),
+              })}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+      </div>
+      {total > kvintets.length ? (
+        <p className="border-b px-5 py-3 text-small text-muted-foreground">
+          {t("admin.list.truncated", {
+            shown: formatNumber(kvintets.length),
+            total: formatNumber(total),
+          })}
+        </p>
+      ) : null}
+      {shown.length === 0 ? (
+        <p className="px-5 py-6 text-muted-foreground">{t("admin.list.empty")}</p>
+      ) : (
+        <ul className="divide-y">
+          {shown.map((kvintet) => (
+            <KvintetRow
+              key={kvintet.id}
+              kvintet={kvintet}
+              now={now}
+            />
+          ))}
+        </ul>
+      )}
+      {pages > 1 ? (
+        <nav
+          aria-label={t("admin.list.pagination.label")}
+          className="flex items-center justify-between gap-3 border-t px-5 py-3"
+        >
+          <Button
+            variant="outline"
+            disabled={current === 0}
+            onClick={() => setPage(current - 1)}
+          >
+            {t("admin.list.pagination.previous")}
+          </Button>
+          <span className="text-small text-muted-foreground">
+            {t("admin.list.pagination.page", { page: current + 1, pages })}
+          </span>
+          <Button
+            variant="outline"
+            disabled={current === pages - 1}
+            onClick={() => setPage(current + 1)}
+          >
+            {t("admin.list.pagination.next")}
+          </Button>
+        </nav>
+      ) : null}
+    </Card>
   )
 }
 
@@ -137,7 +265,7 @@ function ExportGroup() {
 
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="text-h3">{t("admin.export.title")}</h2>
+      <h2 className="text-label text-muted-foreground">{t("admin.export.title")}</h2>
       <div className="flex flex-wrap gap-2">
         {EXPORTS.map((dataset) => (
           <Button
@@ -158,16 +286,22 @@ function ExportGroup() {
 export function AdminStatsPage() {
   const { t } = useTranslation()
   const stats = useQuery(adminStatsQueryOptions())
-  const { users, kvintets } = stats.data ?? {}
+  const users = stats.data?.users
   // No registrations yet: nothing to take a share of.
-  const shareOfRegistered = (value: number | undefined) =>
-    value === undefined || !users?.registered ? 0 : value / users.registered
+  const percentOfRegistered = formatNumber(
+    users?.registered ? users.onboarded / users.registered : 0,
+    { style: "percent" },
+  )
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-7 md:gap-8 md:py-12">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-h1-mobile md:text-h1">{t("admin.title")}</h1>
-        <p className="text-compact text-muted-foreground md:text-lead">{t("admin.description")}</p>
+    <div className="mx-auto flex w-full max-w-300 flex-col gap-6 px-4 py-7 md:gap-7 md:py-12">
+      <div className="flex items-end justify-end gap-4">
+        <h1 className="sr-only">{t("admin.title")}</h1>
+        {stats.dataUpdatedAt ? (
+          <p className="shrink-0 text-small text-muted-foreground max-sm:hidden">
+            {t("admin.updated", { time: formatTime(stats.dataUpdatedAt) })}
+          </p>
+        ) : null}
       </div>
 
       {stats.isError ? (
@@ -184,53 +318,62 @@ export function AdminStatsPage() {
           </Button>
         </StateAlert>
       ) : (
-        <div className="grid gap-8 md:grid-cols-2">
-          <StatGroup
-            title={t("admin.users.title")}
-            hint={t("admin.users.hint")}
-            rows={[
-              { label: t("admin.users.registered"), value: users?.registered, headline: true },
-              {
-                label: t("admin.users.onboarded"),
-                value: users?.onboarded,
-                share: shareOfRegistered(users?.onboarded),
-              },
-              {
-                label: t("admin.users.activeToday"),
-                value: users?.activeToday,
-                share: shareOfRegistered(users?.activeToday),
-              },
-            ]}
-          />
-          <StatGroup
-            title={t("admin.kvintets.title")}
-            bar={
-              kvintets ? (
-                <StageBar
-                  parts={[
-                    { stage: "forming", value: kvintets.formingSmall },
-                    { stage: "ready", value: kvintets.formingReady },
-                    { stage: "started", value: kvintets.active },
-                  ]}
-                />
-              ) : null
-            }
-            rows={[
-              { label: t("admin.kvintets.total"), value: kvintets?.total, headline: true },
-              {
-                label: t("admin.kvintets.formingSmall"),
-                value: kvintets?.formingSmall,
-                stage: "forming",
-              },
-              {
-                label: t("admin.kvintets.formingReady"),
-                value: kvintets?.formingReady,
-                stage: "ready",
-              },
-              { label: t("admin.kvintets.active"), value: kvintets?.active, stage: "started" },
-            ]}
-          />
-        </div>
+        <>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <Tile
+              label={t("admin.tiles.registered")}
+              value={users?.registered}
+              note={
+                users
+                  ? t("admin.tiles.thisWeek", { n: formatNumber(users.registeredThisWeek) })
+                  : undefined
+              }
+            />
+            <Tile
+              label={t("admin.tiles.onboarded")}
+              value={users?.onboarded}
+              note={
+                users ? t("admin.tiles.ofRegistered", { percent: percentOfRegistered }) : undefined
+              }
+            />
+            <Tile
+              label={t("admin.tiles.activeToday")}
+              value={users?.activeToday}
+              note={t("admin.tiles.signedInToday")}
+              isAccent
+            />
+            <Tile
+              label={t("admin.tiles.inKvintet")}
+              value={users?.inKvintet}
+              note={
+                users
+                  ? t("admin.tiles.inStarted", { n: formatNumber(users.inActiveKvintet) })
+                  : undefined
+              }
+            />
+          </div>
+          {users ? (
+            <Funnel
+              total={users.registered}
+              rows={[
+                { label: t("admin.funnel.registered"), value: users.registered },
+                { label: t("admin.funnel.onboarded"), value: users.onboarded },
+                { label: t("admin.funnel.inKvintet"), value: users.inKvintet },
+                { label: t("admin.funnel.inActive"), value: users.inActiveKvintet },
+              ]}
+            />
+          ) : (
+            <Skeleton className="h-52 w-full rounded-xl" />
+          )}
+          {stats.data ? (
+            <KvintetList
+              kvintets={stats.data.kvintets}
+              total={stats.data.kvintetsTotal}
+            />
+          ) : (
+            <Skeleton className="h-80 w-full rounded-xl" />
+          )}
+        </>
       )}
 
       <ExportGroup />

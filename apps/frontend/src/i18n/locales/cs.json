@@ -11,7 +11,6 @@
     "deleteSuccess": "Tvůj účet byl úspěšně smazán."
   },
   "admin": {
-    "description": "Jen součty. Žádná jména ani zprávy.",
     "error": {
       "retry": "Zkusit znovu",
       "title": "Čísla se nepodařilo načíst"
@@ -23,21 +22,54 @@
       "title": "Data o doporučování",
       "users": "Doby do prvního vstupu do Kvintetu"
     },
-    "kvintets": {
-      "active": "Začaly",
-      "formingReady": "Skládají se, 3–4 lidé (mohou hlasovat pro start)",
-      "formingSmall": "Skládají se, 1–2 lidé",
-      "title": "Kvintety",
-      "total": "Všechny kvintety"
-    },
-    "title": "Přehled pilotu",
-    "users": {
-      "activeToday": "Dnes aktivní uživatelé",
-      "hint": "Procenta jsou podíl ze všech registrovaných.",
+    "funnel": {
+      "inActive": "V aktivním kvintetu",
+      "inKvintet": "V kvintetu",
       "onboarded": "Dokončili profil",
       "registered": "Registrovaní",
-      "title": "Uživatelé"
-    }
+      "title": "Od registrace k aktivnímu kvintetu"
+    },
+    "list": {
+      "age_few": "{{count}} dny",
+      "age_many": "{{count}} dne",
+      "age_one": "{{count}} den",
+      "age_other": "{{count}} dní",
+      "empty": "Žádné kvintety.",
+      "filter": "Filtr kvintetů",
+      "filters": {
+        "active": "Aktivní {{n}}",
+        "all": "Vše {{n}}",
+        "canVote": "Mohou hlasovat {{n}}",
+        "waiting": "Čekají {{n}}"
+      },
+      "pagination": {
+        "label": "Stránky seznamu kvintetů",
+        "next": "Další",
+        "page": "Strana {{page}} z {{pages}}",
+        "previous": "Předchozí"
+      },
+      "seats": "Obsazeno {{taken}} z {{total}} míst",
+      "status": {
+        "active": "Aktivní",
+        "canVote": "Tvoří se · může hlasovat",
+        "waiting": "Čeká na lidi"
+      },
+      "title": "Kvintety",
+      "today": "dnes",
+      "truncated": "Zobrazuje se nejnovějších {{shown}} z {{total}} kvintetů; počty výše platí jen pro ně."
+    },
+    "tiles": {
+      "activeToday": "Dnes aktivní",
+      "inKvintet": "V kvintetu",
+      "inStarted": "{{n}} v aktivním",
+      "ofRegistered": "{{percent}} registrovaných",
+      "onboarded": "Dokončili profil",
+      "registered": "Registrovaní",
+      "signedInToday": "dnes přihlášení",
+      "thisWeek": "+{{n}} tento týden"
+    },
+    "title": "Přehled pilotu",
+    "updated": "Aktualizováno {{time}}"
   },
   "auth": {
     "acceptCodeOfConduct": "Souhlasím s <coc>pravidly komunity</coc>",
