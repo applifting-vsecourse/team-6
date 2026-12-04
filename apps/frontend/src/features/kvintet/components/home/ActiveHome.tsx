@@ -37,11 +37,12 @@ export function ActiveHome({
 }: ActiveHomeProps) {
   const { t } = useTranslation()
   // A system line (the confirmed date of a poll) has no author.
-  const author = lastMessage && !lastMessage.isSystem
-    ? lastMessage.authorId === currentUserId
-      ? t("chat.you")
-      : (lastMessage.authorName ?? t("chat.deletedMember"))
-    : ""
+  const author =
+    lastMessage && !lastMessage.isSystem
+      ? lastMessage.authorId === currentUserId
+        ? t("chat.you")
+        : (lastMessage.authorName ?? t("chat.deletedMember"))
+      : ""
 
   return (
     <div className="flex flex-col gap-7">

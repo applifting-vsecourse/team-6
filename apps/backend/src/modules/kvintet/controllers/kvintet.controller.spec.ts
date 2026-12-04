@@ -1,4 +1,3 @@
-import type { Response } from 'express';
 import { PrismaService } from '@/core/prisma/prisma.service';
 import { FormingPreviewController } from '@/modules/kvintet/controllers/forming-preview.controller';
 import { KvintetController } from '@/modules/kvintet/controllers/kvintet.controller';
@@ -15,6 +14,7 @@ import { MemberGuard } from '@/shared/auth/guards/member.guard';
 import { OnboardedGuard } from '@/shared/auth/guards/onboarded.guard';
 import type { BetterAuth } from '@/shared/auth/providers/better-auth.provider';
 import { ExecutionContext, ForbiddenException } from '@nestjs/common';
+import type { Response } from 'express';
 import { mock } from 'jest-mock-extended';
 
 const matchProfile = (overrides: Partial<MatchProfile> = {}): MatchProfile => ({
