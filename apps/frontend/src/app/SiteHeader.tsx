@@ -23,12 +23,13 @@ type SiteHeaderProps = {
 export function SiteHeader({ hasAccount, onboardingStep }: SiteHeaderProps) {
   const { t } = useTranslation()
   const { user } = useSession()
-  const { isMember } = useKvintetMembership(Boolean(user))
+  const { isOnboarded, isLoading: isProfileLoading } = useOnboardingState(user?.id)
+  // The server only answers an onboarded person, and nobody else can be a member.
+  const { isMember } = useKvintetMembership(isOnboarded)
   // Members can't browse other kvintets; say so instead of letting the page bounce them.
   const navDisabled = isMember ? { [ROUTES.kvintetFeed]: t("nav.kvintetFeedDisabled") } : undefined
   // Only members have a chat; the same poll says whether it has opened yet.
   const { unreadCount } = useUnreadMessages(isMember)
-  const { isOnboarded, isLoading: isProfileLoading } = useOnboardingState(user?.id)
   // Onboarding keeps the hamburger. While the profile loads, neither shows, so nothing flashes.
   const phoneNav = onboardingStep
     ? "menu"

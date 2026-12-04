@@ -62,12 +62,21 @@ describe("SiteHeader", () => {
   })
 
   it("keeps 'Kvintets' available for someone who is in no kvintet", () => {
-    state.user = { id: "u1" }
+    Object.assign(state, { user: { id: "u1" }, isOnboarded: true })
 
     render(<SiteHeader />)
 
     expect(state.membershipEnabled).toBe(true)
     expect(state.appHeaderProps?.navDisabled).toBeUndefined()
+  })
+
+  // Issue #243: the server answers 403 until onboarding is finished.
+  it("does not ask about membership before onboarding is finished", () => {
+    state.user = { id: "u1" }
+
+    render(<SiteHeader />)
+
+    expect(state.membershipEnabled).toBe(false)
   })
 
   it("marks 'Kvintets' unavailable for a member", () => {

@@ -20,21 +20,18 @@ describe("myKvintetQueryOptions", () => {
     vi.mocked(api.get).mockReset()
   })
 
-  it("maps the guard's forbidden code to no kvintet", async () => {
-    vi.mocked(api.get).mockReturnValue({
-      json: () => Promise.reject(apiError(403, "forbidden")),
-    } as never)
+  // Issue #243: the server says "no kvintet" without an error status, so the console stays clean.
+  it("reads 204 as no kvintet", async () => {
+    vi.mocked(api.get).mockResolvedValue({ status: 204 } as never)
 
     await expect(fetchMine()).resolves.toBeNull()
   })
 
   it.each([
-    [403, "not_onboarded"],
+    [403, "forbidden"],
     [404, "not_found"],
   ])("lets a %i %s error surface instead of showing the empty state", async (status, code) => {
-    vi.mocked(api.get).mockReturnValue({
-      json: () => Promise.reject(apiError(status, code)),
-    } as never)
+    vi.mocked(api.get).mockRejectedValue(apiError(status, code))
 
     await expect(fetchMine()).rejects.toBeInstanceOf(HTTPError)
   })

@@ -464,13 +464,11 @@ describe('KvintetService.getMyKvintet', () => {
     expect(repository.findKvintetDetailsByUserId).toHaveBeenCalledWith('u1');
   });
 
-  it('throws 403 Forbidden if caller has no kvintet', async (): Promise<void> => {
+  it('answers null if caller has no kvintet', async (): Promise<void> => {
     const { repository, service } = setup();
     repository.findKvintetDetailsByUserId.mockResolvedValue(null);
 
-    await expect(service.getMyKvintet('u1')).rejects.toThrow(
-      ForbiddenException,
-    );
+    await expect(service.getMyKvintet('u1')).resolves.toBeNull();
   });
 });
 

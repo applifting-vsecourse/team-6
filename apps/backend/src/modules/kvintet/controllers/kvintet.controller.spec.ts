@@ -1,3 +1,4 @@
+import type { Response } from 'express';
 import { PrismaService } from '@/core/prisma/prisma.service';
 import { FormingPreviewController } from '@/modules/kvintet/controllers/forming-preview.controller';
 import { KvintetController } from '@/modules/kvintet/controllers/kvintet.controller';
@@ -257,7 +258,7 @@ describe('KvintetController', () => {
       expect(guards).toContain(MemberGuard);
     });
 
-    it('requires MemberGuard on getMyKvintet, vote, and leave', () => {
+    it('requires MemberGuard on vote and leave, but not on getMyKvintet', () => {
       const getMyKvintetGuards = Reflect.getMetadata(
         '__guards__',
         KvintetController.prototype.getMyKvintet,
@@ -271,7 +272,8 @@ describe('KvintetController', () => {
         KvintetController.prototype.leave,
       );
 
-      expect(getMyKvintetGuards).toContain(MemberGuard);
+      // Being in no kvintet is an answer (204) there, not an error.
+      expect(getMyKvintetGuards ?? []).not.toContain(MemberGuard);
       expect(voteGuards).toContain(MemberGuard);
       expect(leaveGuards).toContain(MemberGuard);
     });
@@ -281,13 +283,27 @@ describe('KvintetController', () => {
       service.getMyKvintet.mockResolvedValue(mockDetails);
       const controller = new KvintetController(service);
 
-      const result = await controller.getMyKvintet(mockUser);
+      const response = mock<Response>();
+      const result = await controller.getMyKvintet(mockUser, response);
 
       expect(service.getMyKvintet).toHaveBeenCalledWith('u1');
-      expect(result.id).toBe('k1');
-      expect(result.description).toBe('Sdílíme prompty, které nám šetří čas.');
-      expect(result.createdAt).toBe('2026-10-21T10:00:00.000Z');
-      expect(result.activatedAt).toBeNull();
+      expect(result?.id).toBe('k1');
+      expect(result?.description).toBe('Sdílíme prompty, které nám šetří čas.');
+      expect(result?.createdAt).toBe('2026-10-21T10:00:00.000Z');
+      expect(result?.activatedAt).toBeNull();
+      expect(response.status).not.toHaveBeenCalled();
+    });
+
+    it('getMyKvintet answers 204 to someone in no kvintet', async () => {
+      const service = mock<KvintetService>();
+      service.getMyKvintet.mockResolvedValue(null);
+      const controller = new KvintetController(service);
+      const response = mock<Response>();
+
+      const result = await controller.getMyKvintet(mockUser, response);
+
+      expect(result).toBeUndefined();
+      expect(response.status).toHaveBeenCalledWith(204);
     });
 
     it('vote returns updated formatted details', async () => {
