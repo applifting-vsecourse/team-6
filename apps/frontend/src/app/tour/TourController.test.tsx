@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { MascotProvider, useMascotContext } from "@/components/Mascot/MascotContext"
 
@@ -84,6 +84,8 @@ const renderController = () =>
   )
 
 describe("TourController", () => {
+  // In a hook, so a failing assertion cannot leak a stub into the next test.
+  afterEach(() => vi.unstubAllGlobals())
   beforeEach(() => {
     router.pathname = "/onboarding"
     session.user = { id: "u1", username: "zong" }
@@ -153,7 +155,6 @@ describe("TourController", () => {
       await userEvent.click(screen.getByRole("button", { name: "cross" }))
 
       expect(screen.getByTestId("text")).toHaveTextContent("from your profile")
-      vi.unstubAllGlobals()
     })
 
     it("says goodbye at the header, and is gone after Done", async () => {

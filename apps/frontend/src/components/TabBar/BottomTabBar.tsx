@@ -23,7 +23,8 @@ const TAB = "flex min-w-0 flex-1 flex-col items-center gap-1 rounded-lg"
 
 /**
  * The navigation of a signed-in person on a phone (Figma `Bottom tab bar`), in place of the
- * hamburger. `data-tab-bar` is how the page makes room for it (see `styles/global.css`).
+ * hamburger. `data-tab-bar` is how the page makes room for it: `--tab-bar-h` in
+ * `styles/global.css` repeats the bar's height, so change it along with the sizes here.
  */
 export function BottomTabBar({
   isMember = false,
