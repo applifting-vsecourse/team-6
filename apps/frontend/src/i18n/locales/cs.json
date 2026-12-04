@@ -525,6 +525,8 @@
   },
   "nav": {
     "admin": "Admin",
+    "chat": "Chat",
+    "chatDisabled": "Chat se otevře, až kvintet začne.",
     "feedTab": "Kvintety",
     "kvintet": "Kvintet",
     "kvintetFeed": "Kvintety",

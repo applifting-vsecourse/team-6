@@ -7,6 +7,7 @@ const state = vi.hoisted(() => ({
   user: null as { id: string } | null,
   isMember: false,
   unreadCount: 0,
+  isChatOpen: true,
   membershipEnabled: undefined as boolean | undefined,
   appHeaderProps: undefined as Record<string, unknown> | undefined,
   tabBarProps: undefined as Record<string, unknown> | undefined,
@@ -22,7 +23,7 @@ vi.mock("@/features/kvintet/hooks/useKvintetMembership", () => ({
   },
 }))
 vi.mock("@/features/chat/hooks/useUnread", () => ({
-  useUnreadMessages: () => ({ unreadCount: state.unreadCount }),
+  useUnreadMessages: () => ({ unreadCount: state.unreadCount, isChatOpen: state.isChatOpen }),
 }))
 vi.mock("@/features/profile/hooks/useOnboardingState", () => ({
   useOnboardingState: () => ({ isOnboarded: state.isOnboarded, isLoading: state.isProfileLoading }),
@@ -46,6 +47,7 @@ describe("SiteHeader", () => {
       user: null,
       isMember: false,
       unreadCount: 0,
+      isChatOpen: true,
       membershipEnabled: undefined,
       appHeaderProps: undefined,
       tabBarProps: undefined,
@@ -91,16 +93,18 @@ describe("SiteHeader", () => {
   })
 
   it("gives an onboarded person the tab bar instead of the menu, with the unread count", () => {
-    Object.assign(state, { user: { id: "u1" }, isOnboarded: true, isMember: true, unreadCount: 2 })
+    Object.assign(state, {
+      user: { id: "u1" },
+      isOnboarded: true,
+      isMember: true,
+      unreadCount: 2,
+      isChatOpen: false,
+    })
 
     render(<SiteHeader />)
 
     expect(state.appHeaderProps?.phoneNav).toBe("tabBar")
-    expect(state.tabBarProps).toMatchObject({
-      isMember: true,
-      unreadCount: 2,
-      navDisabled: { "/kvintet/feed": "You're already in a kvintet, so you can't browse others." },
-    })
+    expect(state.tabBarProps).toMatchObject({ isMember: true, unreadCount: 2, isChatOpen: false })
   })
 
   it.each([

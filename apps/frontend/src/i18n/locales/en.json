@@ -507,6 +507,8 @@
   },
   "nav": {
     "admin": "Admin",
+    "chat": "Chat",
+    "chatDisabled": "The chat opens when your kvintet starts.",
     "feedTab": "Feed",
     "kvintet": "Kvintet",
     "kvintetFeed": "Kvintets",

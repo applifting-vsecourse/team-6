@@ -191,8 +191,8 @@ class TestSignedInScreens:
         phone.get(f"{FRONTEND_URL}/overview")
         profile.wait_for_url(r"/login")
 
-    def test_a_member_has_the_kvintet_tab_with_the_unread_count(self, phone, phone_login, scenario):
-        """#197: a fourth tab with the chat badge; the feed stays, faded, and says why."""
+    def test_a_member_has_the_chat_tab_with_the_unread_count(self, phone, phone_login, scenario):
+        """#197, #243: a member has Kvintet and Chat tabs, the unread badge on Chat, and no feed."""
         _, _, people = scenario.active_kvintet("py-phone-tabs")
         me, other = people[0][1], people[1][1]
         me.session.post(me._url("/kvintets/mine/begins-seen"))
@@ -202,16 +202,16 @@ class TestSignedInScreens:
 
         page.wait_for_text(t("layout.unreadMessages", count=1))
         bar = page.find_visible(*TAB_BAR)
-        assert _tab_names(bar)[1:] == [t("nav.kvintet"), t("nav.feedTab"), t("nav.profile")]
+        assert _tab_names(bar)[1:] == [t("nav.kvintet"), t("nav.chat"), t("nav.profile")]
         _sweep(phone, scope=bar)
-
-        page.click(By.CSS_SELECTOR, "nav[data-tab-bar] button[aria-disabled='true']")
-        page.wait_for_text(t("nav.kvintetFeedDisabled"))
-        assert page.path_and_query == "/overview"
 
         page.click(*_tab("/kvintet"))
         page.wait_for_url(r"/kvintet$")
         assert _current_tab(page) == "/kvintet"
+
+        page.click(*_tab("/kvintet/messages"))
+        page.wait_for_url(r"/kvintet/messages")
+        assert _current_tab(page) == "/kvintet/messages"
 
     def test_join_from_the_feed_through_the_details_sheet(self, phone, phone_login, scenario):
         """On a phone the feed shows compact cards: View opens a details sheet with Join."""
@@ -653,7 +653,7 @@ class TestKvintetScreensOnPhone:
         bar = chat.find_visible(*TAB_BAR)
         assert _page_overflow(phone) <= 1, "the chat page should not scroll"
         assert mobile.rect(phone, composer)["bottom"] <= mobile.rect(phone, bar)["top"]
-        assert _current_tab(chat) == "/kvintet"
+        assert _current_tab(chat) == "/kvintet/messages"
 
         _typing_in(phone, composer)
         assert not bar.is_displayed(), "the tab bar should get out of the keyboard's way"

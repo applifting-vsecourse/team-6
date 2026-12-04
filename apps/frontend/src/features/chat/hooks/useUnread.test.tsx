@@ -105,22 +105,21 @@ describe("useUnreadMessages", () => {
     const { result } = renderHook(() => useUnreadMessages(false), { wrapper })
 
     expect(apiGet).not.toHaveBeenCalled()
-    expect(result.current).toEqual({ unreadCount: 0 })
+    expect(result.current).toEqual({ unreadCount: 0, isChatOpen: true })
   })
 
   it("reports the count", async () => {
     apiGet.mockReturnValue({ active: true, count: 3 })
     const { result } = renderHook(() => useUnreadMessages(true), { wrapper })
 
-    await waitFor(() => expect(result.current).toEqual({ unreadCount: 3 }))
+    await waitFor(() => expect(result.current).toEqual({ unreadCount: 3, isChatOpen: true }))
     expect(apiGet).toHaveBeenCalledWith("kvintets/mine/messages/unread")
   })
 
-  it("counts nothing while the kvintet is forming", async () => {
+  it("counts nothing and says the chat is closed while the kvintet is forming", async () => {
     apiGet.mockReturnValue({ active: false, count: 0 })
     const { result } = renderHook(() => useUnreadMessages(true), { wrapper })
 
-    await waitFor(() => expect(apiGet).toHaveBeenCalled())
-    expect(result.current).toEqual({ unreadCount: 0 })
+    await waitFor(() => expect(result.current).toEqual({ unreadCount: 0, isChatOpen: false }))
   })
 })

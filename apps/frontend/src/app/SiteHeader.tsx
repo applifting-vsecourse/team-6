@@ -17,7 +17,7 @@ type SiteHeaderProps = {
 /**
  * The app header, and on a phone the bottom tab bar of an onboarded person, on every page that
  * shows them, so a member sees the same thing on the landing page as in the app: "Kvintets"
- * unavailable and the unread count. It lives here because the header's feature may not import
+ * unavailable in the header, the chat and its unread count on the bar. It lives here because the header's feature may not import
  * the kvintet, chat and profile features.
  */
 export function SiteHeader({ hasAccount, onboardingStep }: SiteHeaderProps) {
@@ -29,7 +29,7 @@ export function SiteHeader({ hasAccount, onboardingStep }: SiteHeaderProps) {
   // Members can't browse other kvintets; say so instead of letting the page bounce them.
   const navDisabled = isMember ? { [ROUTES.kvintetFeed]: t("nav.kvintetFeedDisabled") } : undefined
   // Only members have a chat; the same poll says whether it has opened yet.
-  const { unreadCount } = useUnreadMessages(isMember)
+  const { unreadCount, isChatOpen } = useUnreadMessages(isMember)
   // Onboarding keeps the hamburger. While the profile loads, neither shows, so nothing flashes.
   const phoneNav = onboardingStep
     ? "menu"
@@ -52,7 +52,7 @@ export function SiteHeader({ hasAccount, onboardingStep }: SiteHeaderProps) {
         <BottomTabBar
           isMember={isMember}
           unreadCount={unreadCount}
-          navDisabled={navDisabled}
+          isChatOpen={isChatOpen}
         />
       ) : null}
     </>

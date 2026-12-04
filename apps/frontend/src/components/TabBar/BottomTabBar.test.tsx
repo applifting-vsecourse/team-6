@@ -24,7 +24,7 @@ vi.mock("@tanstack/react-router", () => ({
     select({ location: { pathname: state.pathname } }),
 }))
 
-const REASON = "You're already in a kvintet, so you can't browse others."
+const CLOSED = "The chat opens when your kvintet starts."
 
 const tabNames = () =>
   within(screen.getByRole("navigation", { name: "Main navigation" }))
@@ -45,22 +45,23 @@ describe("BottomTabBar", () => {
     expect(screen.getByRole("link", { name: "Feed" })).toHaveAttribute("href", "/kvintet/feed")
   })
 
-  it("adds the Kvintet tab for a member", () => {
+  // Issue #243: a member can't browse the feed, so that place goes to the chat.
+  it("gives a member the Kvintet and Chat tabs instead of Feed", () => {
     render(<BottomTabBar isMember />)
 
-    expect(tabNames()).toEqual(["Home", "Kvintet", "Feed", "Profile"])
+    expect(tabNames()).toEqual(["Home", "Kvintet", "Chat", "Profile"])
     expect(screen.getByRole("link", { name: "Kvintet" })).toHaveAttribute("href", "/kvintet")
+    expect(screen.getByRole("link", { name: "Chat" })).toHaveAttribute("href", "/kvintet/messages")
   })
 
   it.each([
     ["/overview", "Home", "page"],
     ["/kvintet", "Kvintet", "page"],
-    ["/kvintet/messages", "Kvintet", "true"],
+    ["/kvintet/messages", "Chat", "page"],
     ["/kvintet/begins", "Kvintet", "true"],
-    ["/kvintet/feed", "Feed", "page"],
     ["/profile", "Profile", "page"],
     ["/admin", "Profile", "true"],
-  ])("on %s marks only %s as current", (pathname, name, current) => {
+  ])("on %s marks only %s as current for a member", (pathname, name, current) => {
     state.pathname = pathname
     render(<BottomTabBar isMember />)
 
@@ -70,6 +71,13 @@ describe("BottomTabBar", () => {
     expect(marked[0]).toHaveAttribute("aria-current", current)
   })
 
+  it("marks Feed as current on the feed", () => {
+    state.pathname = "/kvintet/feed"
+    render(<BottomTabBar />)
+
+    expect(screen.getByRole("link", { name: "Feed" })).toHaveAttribute("aria-current", "page")
+  })
+
   it("marks nothing on a public page", () => {
     state.pathname = "/privacy"
     render(<BottomTabBar isMember />)
@@ -77,7 +85,7 @@ describe("BottomTabBar", () => {
     expect(screen.getAllByRole("link").filter((t) => t.hasAttribute("aria-current"))).toEqual([])
   })
 
-  it("shows the unread count on the Kvintet tab and reads it out", () => {
+  it("shows the unread count on the Chat tab and reads it out", () => {
     render(
       <BottomTabBar
         isMember
@@ -85,9 +93,10 @@ describe("BottomTabBar", () => {
       />,
     )
 
-    const tab = screen.getByRole("link", { name: /Kvintet/ })
+    const tab = screen.getByRole("link", { name: /Chat/ })
     expect(within(tab).getByText("2 unread messages")).toBeInTheDocument()
     expect(within(tab).getByText("2")).toHaveAttribute("aria-hidden", "true")
+    expect(screen.getByRole("link", { name: "Kvintet" })).toBeInTheDocument()
   })
 
   it("shows no badge with nothing unread", () => {
@@ -101,31 +110,31 @@ describe("BottomTabBar", () => {
     expect(screen.queryByText(/unread/)).not.toBeInTheDocument()
   })
 
-  it("keeps an unavailable Feed in place and says why when tapped", async () => {
+  it("keeps the Chat tab faded while the kvintet is forming and says why when tapped", async () => {
     render(
       <BottomTabBar
         isMember
-        navDisabled={{ "/kvintet/feed": REASON }}
+        isChatOpen={false}
       />,
     )
 
-    const feed = screen.getByRole("button", { name: "Feed" })
-    expect(feed).toHaveAttribute("aria-disabled", "true")
-    expect(feed).toHaveAccessibleDescription(REASON)
+    const chat = screen.getByRole("button", { name: "Chat" })
+    expect(chat).toHaveAttribute("aria-disabled", "true")
+    expect(chat).toHaveAccessibleDescription(CLOSED)
 
-    await userEvent.click(feed)
-    expect(toastInfo).toHaveBeenCalledWith(REASON, expect.anything())
+    await userEvent.click(chat)
+    expect(toastInfo).toHaveBeenCalledWith(CLOSED, expect.anything())
   })
 
   it("is walked through with the keyboard in the order shown", async () => {
     render(
       <BottomTabBar
         isMember
-        navDisabled={{ "/kvintet/feed": REASON }}
+        isChatOpen={false}
       />,
     )
 
-    for (const name of ["Home", "Kvintet", "Feed", "Profile"]) {
+    for (const name of ["Home", "Kvintet", "Chat", "Profile"]) {
       await userEvent.tab()
       expect(document.activeElement).toHaveTextContent(name)
     }
