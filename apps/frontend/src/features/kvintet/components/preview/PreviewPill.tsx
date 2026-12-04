@@ -20,6 +20,8 @@ import { previewLabel } from "@/features/kvintet/lib/previewLabel"
 /**
  * The preview on a narrow screen (Figma M3d): the count in a pill under the onboarding's buttons,
  * and "See them" opens the best few in a sheet over the step.
+ * On purpose it never speaks of interests, unlike the wide panel: Figma's pill and its footnote
+ * read the same on every step.
  */
 export function PreviewPill({ preview }: { preview: PreviewState }) {
   const { t } = useTranslation()
