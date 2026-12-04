@@ -4,7 +4,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { formatNumber } from "@/lib/date"
 
 import type { PreviewState } from "@/features/kvintet/api/kvintetPreviewQueryOptions"
-import { MiniKvintet } from "@/features/kvintet/components/preview/MiniKvintet"
+import { MiniKvintet, MoreKvintets } from "@/features/kvintet/components/preview/MiniKvintet"
 import { PreviewError } from "@/features/kvintet/components/preview/PreviewError"
 import { previewLabel } from "@/features/kvintet/lib/previewLabel"
 
@@ -55,6 +55,7 @@ export function LivePreviewPanel({ preview, isAboutInterests }: LivePreviewPanel
               ))}
             </ul>
           ) : null}
+          <MoreKvintets count={data.count - Math.min(data.items.length, PANEL_ITEMS)} />
           <p className="text-small text-muted-foreground">
             {t(
               isAboutInterests

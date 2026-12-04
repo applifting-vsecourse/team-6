@@ -627,6 +627,8 @@
       "fit_other": "kvintets fit you so far",
       "footnoteAnswers": "The list updates with every answer you give.",
       "footnoteInterests": "The list updates with every interest you add.",
+      "more_one": "And {{count}} more. You'll see it after you finish onboarding.",
+      "more_other": "And {{count}} more. You'll see them all after you finish onboarding.",
       "none": "none yet – you'd be the first",
       "open_one": "open kvintet so far",
       "open_other": "open kvintets so far",
