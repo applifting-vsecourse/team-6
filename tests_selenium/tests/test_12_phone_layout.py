@@ -303,7 +303,7 @@ class TestBottomSheets:
         _, _, people = scenario.forming_kvintet(2)
         phone_login(people[0][1])
         overview = KvintetPage(phone).open()
-        overview.wait_for_heading(t("overview.forming.heading"))
+        overview.wait_loaded()
         overview.open_leave_dialog()
 
         mobile.swipe_down(phone, _visible_dialog(phone), 60)
@@ -400,6 +400,48 @@ class TestKvintetScreensOnPhone:
         vote.click()
         overview.wait_for_text(t("kvintet.vote.voted"))
 
+        # #146: who is in the kvintet is one tap away.
+        overview.open_members_tab(3)
+        overview.wait_for_text(t("overview.forming.whoTitle"))
+        _sweep(phone)
+
+    def test_a_long_kvintet_title_fits_the_phone(self, phone, phone_login, scenario):
+        """#174: the title is cut to three lines and a tap shows the rest."""
+        title = ("Supercalifragilisticexpialidocious" * 4)[:120]
+        _, api = scenario.user("py-phone-long")
+        api.create_kvintet(title, "A description long enough.", ["data-ai"])
+        phone_login(api)
+        page = KvintetPage(phone).open().wait_loaded()
+        mobile.assert_no_horizontal_scroll(phone)
+
+        toggle = page.find_visible(By.CSS_SELECTOR, "main h1 button[aria-expanded='false']")
+        lines = "const e = arguments[0]; return e.clientHeight / parseFloat(getComputedStyle(e).lineHeight);"
+        assert phone.execute_script(lines, toggle.find_element(By.XPATH, "./span")) <= 3.1
+        toggle.click()
+        page.find_visible(By.CSS_SELECTOR, "main h1 button[aria-expanded='true']")
+        mobile.assert_no_horizontal_scroll(phone)
+
+    def test_a_member_with_many_topics_fits_the_phone(self, phone, phone_login, scenario):
+        """#174: a row of topics shows three and "+N", which opens that row only."""
+        _, api = scenario.user("py-phone-tags")
+        tag_ids = [str(tag["id"]) for tag in api.reference()["tags"]]
+        api.complete_onboarding(teachTagIds=tag_ids[:50], interestTagIds=tag_ids[50:55])
+        api.create_kvintet(f"py-phone-tags {int(time.time())}", "A description long enough.", ["data-ai"])
+        phone_login(api)
+        page = KvintetPage(phone).open().wait_loaded()
+        page.open_members_tab(1)
+        _sweep(phone)
+
+        label = t("kvintet.members.showAllTags", count=47, heading=t("kvintet.members.teaches"))
+        page.click(By.XPATH, f"//main//button[@aria-label={xp(label)}]")
+
+        less = page.find_visible(*button(t("kvintet.description.showLess"), scope="//main"))
+        row = less.find_element(By.XPATH, "./ancestor::ul[1]")
+        assert len(row.find_elements(By.CSS_SELECTOR, "li[title]")) == 50
+        other = t("kvintet.members.showAllTags", count=2, heading=t("kvintet.members.interests"))
+        assert page.is_visible(By.XPATH, f"//main//button[@aria-label={xp(other)}]"), "the other row stays closed"
+        _sweep(phone)
+
     def test_forming_home_teaser(self, phone, phone_login, scenario):
         _, proposal, people = scenario.forming_kvintet(3, "py-phone-home-forming")
         phone_login(people[0][1])
@@ -458,7 +500,9 @@ class TestKvintetScreensOnPhone:
         api = people[0][1]
         api.session.post(api._url("/kvintets/mine/begins-seen"))
         overview = KvintetPage(phone).open()
-        overview.wait_for_heading(t("overview.active.heading"))
+        overview.wait_for_title(proposal["title"])
+        _sweep(phone)
+        overview.open_members_tab(5)
         _sweep(phone)
 
         # Home is the teaser of the same kvintet.

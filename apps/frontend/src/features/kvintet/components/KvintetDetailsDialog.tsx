@@ -170,7 +170,11 @@ export function KvintetDetailsDialog({
                       clamp="line-clamp-2"
                       className="text-compact font-medium text-foreground"
                     />
-                    <MemberTags member={member} />
+                    <MemberTags
+                      teach={member.teach}
+                      learn={member.learn}
+                      interests={member.interests}
+                    />
                   </div>
                 </li>
               ))}

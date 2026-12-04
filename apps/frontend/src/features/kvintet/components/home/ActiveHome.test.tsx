@@ -44,6 +44,7 @@ const active = makeKvintetDetails({
 const evaSaid = {
   authorId: "u2",
   authorName: "Eva",
+  authorUsername: null,
   body: "Thursday evening works for me. How about Café Lajka?",
   createdAt: "2026-11-30T10:00:00Z",
 }

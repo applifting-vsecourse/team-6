@@ -23,7 +23,7 @@ class TestVoting:
         _, _, people = scenario.forming_kvintet(2)
         page = _signed_in_kvintet(driver, login_as, people[0][1])
 
-        page.wait_for_heading(t("overview.forming.heading"))
+        page.wait_loaded()
         page.wait_for_text(t("overview.forming.waitingTitle"))
         assert not page.can_vote(timeout=1)
 
@@ -33,6 +33,7 @@ class TestVoting:
         page = _signed_in_kvintet(driver, login_as, api)
 
         page.wait_for_text(t("overview.forming.canVoteTitle"))
+        page.wait_for_text(t("overview.forming.canVoteDescription", seats=3))
         page.vote()
 
         page.wait_for_text(t("kvintet.vote.voted"))
@@ -72,7 +73,8 @@ class TestVoting:
         newcomer_api.join_kvintet(kvintet_id)
 
         page = _signed_in_kvintet(driver, login_as, people[0][1])
-        page.wait_for_text(t("overview.forming.canVoteTitle"))
+        # Four now, so the question is about the fifth.
+        page.wait_for_text(t("overview.forming.canVoteTitleLast"))
         assert page.can_vote()
         assert people[0][1].get_my_kvintet().json()["voteStatus"]["votedCount"] == 0
 
@@ -82,11 +84,11 @@ class TestLeaving:
         _, _, people = scenario.forming_kvintet(2)
         page = _signed_in_kvintet(driver, login_as, people[0][1])
 
-        page.wait_for_heading(t("overview.forming.heading"))
+        page.wait_loaded()
         page.open_leave_dialog()
         page.cancel_leave()
 
-        page.wait_for_heading(t("overview.forming.heading"))
+        page.wait_loaded()
         assert people[0][1].get_my_kvintet().status_code == 200
 
     def test_confirm_leaves_and_offers_other_kvintets(self, driver, login_as, scenario):
@@ -94,7 +96,7 @@ class TestLeaving:
         api = people[0][1]
         page = _signed_in_kvintet(driver, login_as, api)
 
-        page.wait_for_heading(t("overview.forming.heading"))
+        page.wait_loaded()
         page.open_leave_dialog()
         page.confirm_leave()
 
@@ -146,4 +148,4 @@ class TestHomeLeadsToTheKvintet:
         overview.open_kvintet()
 
         overview.wait_for_url(r"/kvintet$")
-        KvintetPage(driver).wait_for_heading(t("overview.forming.heading"))
+        KvintetPage(driver).wait_for_title(proposal["title"])

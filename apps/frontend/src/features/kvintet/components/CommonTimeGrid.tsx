@@ -14,12 +14,19 @@ type CommonTimeGridProps = {
   peopleCount: number
   /** Leave the heading out where the page already titles the block (Home). */
   hasHeader?: boolean
+  /** The group may still change (a forming kvintet that cannot vote yet). */
+  isSoFar?: boolean
 }
 
 const metaLabel = "font-mono text-meta tracking-meta text-muted-foreground uppercase"
 
 /** When everyone can meet (Figma "Common time"): days down, parts of the day across. */
-export function CommonTimeGrid({ prefs, peopleCount, hasHeader = true }: CommonTimeGridProps) {
+export function CommonTimeGrid({
+  prefs,
+  peopleCount,
+  hasHeader = true,
+  isSoFar = false,
+}: CommonTimeGridProps) {
   const { t } = useTranslation()
   const cells = commonTimeGrid(prefs)
   const summary = formatSharedPreferences(
@@ -35,7 +42,9 @@ export function CommonTimeGrid({ prefs, peopleCount, hasHeader = true }: CommonT
         <div className="flex items-baseline justify-between gap-3">
           <h3 className={metaLabel}>{t("overview.blocks.commonTime")}</h3>
           <p className="text-small text-muted-foreground">
-            {t("overview.blocks.commonTimeFor", { count: formatNumber(peopleCount) })}
+            {isSoFar
+              ? t("overview.blocks.commonTimeSoFar", { count: peopleCount })
+              : t("overview.blocks.commonTimeFor", { count: formatNumber(peopleCount) })}
           </p>
         </div>
       ) : null}

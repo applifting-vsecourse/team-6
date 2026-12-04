@@ -1,27 +1,17 @@
-import { useState } from "react"
-import { useNavigate } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 
-import { ROUTES } from "@/app/routes"
-import { Seo } from "@/components/Seo"
 import { Button } from "@/components/ui/button"
+import { formatNumber } from "@/lib/date"
 
 import type { KvintetDetails } from "@/features/kvintet/api/kvintetApi"
-import { CommonTime } from "@/features/kvintet/components/CommonTime"
-import { KvintetCover } from "@/features/kvintet/components/KvintetCover"
-import { KvintetDescription } from "@/features/kvintet/components/KvintetDescription"
-import {
-  LeaveKvintetDialog,
-  LeaveKvintetLink,
-} from "@/features/kvintet/components/LeaveKvintetDialog"
-import { MemberRows } from "@/features/kvintet/components/MemberRows"
-import { useLeftKvintet } from "@/features/kvintet/hooks/useLeftKvintet"
+import { KvintetPageLayout, META_LABEL } from "@/features/kvintet/components/KvintetPageLayout"
+import { VoteBar } from "@/features/kvintet/components/VoteBar"
 import { useMyKvintet } from "@/features/kvintet/hooks/useMyKvintet"
-import { seatSeed, youFirst } from "@/features/kvintet/lib/memberSeats"
 
-const COVER_CLASS = "h-48 w-full shrink-0 rounded-md md:h-56 md:w-80"
+/** Fewer people than this cannot vote to start. */
+const VOTE_MINIMUM = 3
 
-/** The kvintet page while it forms: vote to start, who is here, leave. */
+/** The kvintet page while it forms (Figma KP1, KP1b): vote to start, or wait for people. */
 export function FormingKvintetPage({
   kvintet,
   ownSeed,
@@ -31,150 +21,71 @@ export function FormingKvintetPage({
   ownSeed: string
 }) {
   const { t } = useTranslation()
-  const navigate = useNavigate()
   const myKvintet = useMyKvintet()
-  const { remember } = useLeftKvintet()
-  const [isLeaveDialogOpen, setIsLeaveDialogOpen] = useState(false)
-
-  // Home says "You left ..." once, so the title travels with the user.
-  const handleLeave = () => {
-    const title = kvintet.title
-    myKvintet.leave(undefined, {
-      onSuccess: () => {
-        remember(title)
-        setIsLeaveDialogOpen(false)
-        void navigate({ to: ROUTES.overview })
-      },
-    })
+  const { members, capacity, voteStatus } = kvintet
+  const hasVote = voteStatus.canVote || voteStatus.userHasVoted || members.length >= VOTE_MINIMUM
+  // One seat left: the question is whether to wait for exactly one person.
+  const isOneShort = members.length === capacity - 1
+  const counts = {
+    seats: formatNumber(members.length),
+    capacity: formatNumber(capacity),
+    voted: formatNumber(voteStatus.votedCount),
+    total: formatNumber(voteStatus.totalCount),
   }
+  const progressLabel = hasVote
+    ? t("overview.forming.voteProgress", counts)
+    : t("overview.forming.votingOpens", { count: VOTE_MINIMUM })
 
   return (
-    <>
-      <Seo title={t("overview.title")} />
-      <div className="w-full text-foreground">
-        <div className="mx-auto flex max-w-7xl flex-col gap-7 px-6 py-12 pb-22 md:px-16 lg:px-28">
+    <KvintetPageLayout
+      kvintet={kvintet}
+      ownSeed={ownSeed}
+      isCommonTimeSoFar={!hasVote}
+      status={
+        <section className="flex flex-col gap-3.5 rounded-lg border border-border bg-card p-5 md:p-7">
+          <p className={META_LABEL}>
+            {hasVote
+              ? t("overview.forming.seatsStatus", counts)
+              : t("overview.forming.waitingSeatsStatus", counts)}
+          </p>
+          <h2 className="text-h2 font-semibold text-foreground">
+            {!hasVote
+              ? t("overview.forming.waitingTitle")
+              : isOneShort
+                ? t("overview.forming.canVoteTitleLast")
+                : t("overview.forming.canVoteTitle")}
+          </h2>
+          <p className="text-compact text-muted-foreground">
+            {!hasVote
+              ? t("overview.forming.waitingDescription")
+              : isOneShort
+                ? t("overview.forming.canVoteDescriptionLast", counts)
+                : t("overview.forming.canVoteDescription", counts)}
+          </p>
           <div className="flex flex-col gap-1.5">
-            <h1 className="text-h1-mobile font-semibold text-foreground md:text-h1">
-              {t("overview.forming.heading")}
-            </h1>
-            <p className="text-compact text-muted-foreground md:text-lead">{kvintet.title}</p>
-            <KvintetDescription
-              text={kvintet.description}
-              className="max-w-prose"
+            <p className={META_LABEL}>{progressLabel}</p>
+            <VoteBar
+              label={progressLabel}
+              voted={hasVote ? voteStatus.votedCount : members.length}
+              total={hasVote ? voteStatus.totalCount : VOTE_MINIMUM}
             />
           </div>
-
-          <CommonTime kvintet={kvintet} />
-
-          <div className="flex flex-col items-start gap-6 lg:flex-row">
-            {/* Left Card: Vote & Table */}
-            <div className="flex w-full flex-1 flex-col items-center gap-9 rounded-lg border border-border bg-card p-8 md:flex-row">
-              <KvintetCover
-                cover={kvintet.cover}
-                members={youFirst(kvintet.members).map((m, i) => seatSeed(kvintet, m, i, ownSeed))}
-                motion="always"
-                className={COVER_CLASS}
-              />
-
-              <div className="flex w-full flex-1 flex-col items-center gap-3 text-center md:items-start md:text-left">
-                {kvintet.voteStatus.canVote ||
-                kvintet.voteStatus.userHasVoted ||
-                kvintet.members.length >= 3 ? (
-                  <>
-                    <span className="font-mono text-meta font-medium tracking-meta text-highlight uppercase">
-                      {t("overview.forming.seatsStatus", {
-                        seats: kvintet.members.length,
-                        capacity: kvintet.capacity,
-                        voted: kvintet.voteStatus.votedCount,
-                        total: kvintet.voteStatus.totalCount,
-                      })}
-                    </span>
-                    <h2 className="text-subheading font-semibold text-foreground">
-                      {t("overview.forming.canVoteTitle")}
-                    </h2>
-                    <p className="text-compact text-muted-foreground">
-                      {t("overview.forming.canVoteDescription", {
-                        count: kvintet.members.length,
-                      })}
-                    </p>
-                    <div className="pt-1">
-                      {!kvintet.voteStatus.userHasVoted ? (
-                        <div className="flex w-full flex-col items-center gap-3 md:w-auto md:flex-row">
-                          <Button
-                            className="max-md:w-full"
-                            onClick={() => myKvintet.vote()}
-                            disabled={myKvintet.isVoting}
-                          >
-                            {myKvintet.isVoting
-                              ? t("kvintet.vote.voting")
-                              : t("overview.forming.voteButton")}
-                          </Button>
-                          <span className="text-small text-muted-foreground max-md:hidden">
-                            {t("overview.forming.voteHint")}
-                          </span>
-                        </div>
-                      ) : (
-                        <p className="text-label font-medium text-highlight">
-                          ✓ {t("kvintet.vote.voted")}
-                        </p>
-                      )}
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <span className="font-mono text-meta font-medium tracking-meta text-highlight uppercase">
-                      {t("overview.forming.waitingSeatsStatus", {
-                        seats: kvintet.members.length,
-                        capacity: kvintet.capacity,
-                      })}
-                    </span>
-                    <h2 className="text-subheading font-semibold text-foreground">
-                      {t("overview.forming.waitingTitle")}
-                    </h2>
-                    <p className="text-compact text-muted-foreground">
-                      {t("overview.forming.waitingDescription")}
-                    </p>
-                  </>
-                )}
-              </div>
+          {!hasVote ? null : voteStatus.userHasVoted ? (
+            <p className="text-label font-medium text-highlight">✓ {t("kvintet.vote.voted")}</p>
+          ) : (
+            <div className="flex flex-col items-start gap-2">
+              <Button
+                className="max-md:w-full"
+                onClick={() => myKvintet.vote()}
+                disabled={myKvintet.isVoting}
+              >
+                {myKvintet.isVoting ? t("kvintet.vote.voting") : t("overview.forming.voteButton")}
+              </Button>
+              <p className="text-small text-muted-foreground">{t("overview.forming.voteHint")}</p>
             </div>
-
-            {/* Right Card: Who's here */}
-            <div className="flex w-full shrink-0 flex-col gap-3 rounded-lg border border-border bg-card p-5 lg:w-85">
-              <div className="flex flex-col gap-0.5">
-                <h3 className="text-h3 font-semibold text-foreground">
-                  {t("overview.forming.whoTitle")}
-                </h3>
-                <p className="text-small text-muted-foreground">
-                  {t("overview.forming.whoSubtitle")}
-                </p>
-              </div>
-
-              <div className="flex flex-col divide-y divide-border">
-                <MemberRows
-                  kvintet={kvintet}
-                  ownSeed={ownSeed}
-                />
-              </div>
-
-              <LeaveKvintetLink
-                className="mt-1"
-                onClick={() => setIsLeaveDialogOpen(true)}
-              />
-            </div>
-          </div>
-
-          <LeaveKvintetDialog
-            isOpen={isLeaveDialogOpen}
-            onOpenChange={setIsLeaveDialogOpen}
-            onConfirm={handleLeave}
-            isLeaving={myKvintet.isLeaving}
-            isActiveKvintet={false}
-            isLastMember={kvintet.members.length === 1}
-            avatarSeed={ownSeed || undefined}
-          />
-        </div>
-      </div>
-    </>
+          )}
+        </section>
+      }
+    />
   )
 }

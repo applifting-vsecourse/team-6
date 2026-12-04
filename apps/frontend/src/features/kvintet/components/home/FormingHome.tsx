@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next"
 import { ROUTES } from "@/app/routes"
 import { Button } from "@/components/ui/button"
 import { formatNumber } from "@/lib/date"
-import { cn } from "@/lib/utils"
 
 import type { KvintetDetails } from "@/features/kvintet/api/kvintetApi"
 import { HomeHero } from "@/features/kvintet/components/home/HomeHero"
@@ -12,6 +11,7 @@ import { InfoBlock, InfoBlocks } from "@/features/kvintet/components/home/InfoBl
 import { OverviewHeading } from "@/features/kvintet/components/home/OverviewHeading"
 import { SeatFaces } from "@/features/kvintet/components/home/SeatFaces"
 import { KvintetCover } from "@/features/kvintet/components/KvintetCover"
+import { VoteBar } from "@/features/kvintet/components/VoteBar"
 import { seatSeed, youFirst } from "@/features/kvintet/lib/memberSeats"
 
 type FormingHomeProps = {
@@ -19,29 +19,6 @@ type FormingHomeProps = {
   firstName?: string
   /** The seed of your own face: your username, else your id. */
   ownSeed: string
-}
-
-/** One segment per member, filled for each who wants to start. */
-function VoteBar({ voted, total }: { voted: number; total: number }) {
-  const { t } = useTranslation()
-
-  return (
-    <div
-      role="progressbar"
-      aria-label={t("overview.blocks.voting")}
-      aria-valuemin={0}
-      aria-valuemax={total}
-      aria-valuenow={voted}
-      className="flex gap-1.5"
-    >
-      {Array.from({ length: total }, (_, index) => (
-        <span
-          key={index}
-          className={cn("h-1.5 flex-1 rounded-full", index < voted ? "bg-highlight" : "bg-accent")}
-        />
-      ))}
-    </div>
-  )
 }
 
 /** Home while your kvintet forms (Figma "your kvintet is forming", M4): a teaser and a way in. */
@@ -107,6 +84,7 @@ export function FormingHome({ kvintet, firstName, ownSeed }: FormingHomeProps) {
         {hasVote ? (
           <InfoBlock title={t("overview.blocks.voting")}>
             <VoteBar
+              label={t("overview.blocks.voting")}
               voted={voteStatus.votedCount}
               total={voteStatus.totalCount}
             />

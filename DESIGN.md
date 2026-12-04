@@ -22,11 +22,13 @@ The app has **two themes: light and dark**, switched in the header (`ThemeSwitch
 ## Layout
 
 - **Cards are for separable items in a list** — an offer, a search result, a product. They are not page sections and not layout tools.
-- **Four exceptions, all from the Figma.** (A1 / M1) The landing hero puts its illustration, the animated ring of five blobatars, in a framed card (`bg-stage`), on desktop and phone. (B1–B3) In the onboarding form each question is one card on `background`; such a card holds a single question and never another card. (A5) On "How Kvintet works" each of the four steps is one card. (G1) On the admin overview each stat tile, the funnel and the kvintet list is one card on `background`.
+- **Five exceptions, all from the Figma.** (A1 / M1) The landing hero puts its illustration, the animated ring of five blobatars, in a framed card (`bg-stage`), on desktop and phone. (B1–B3) In the onboarding form each question is one card on `background`; such a card holds a single question and never another card. (A5) On "How Kvintet works" each of the four steps is one card. (KP1, KP2) On the kvintet page the cover with the title, the members, the vote or the chat, the common time and "For the group" are one card each; none holds another card. (G1) On the admin overview each stat tile, the funnel and the kvintet list is one card on `background`.
 - **Never nest a card inside a card.** If content needs grouping inside a card, use spacing and a hairline divider.
 - **A page is not a card.** Page content sits on `background` in a centred column (`max-w-105` for the sign-in form, which from `lg` up has a kvintet cover and caption beside it (Figma A3), `max-w-120` for other forms, `max-w-160` for the onboarding steps, `max-w-180` for the community rules, `max-w-2xl` for reading, `max-w-4xl` for wide layouts), not inside a floating panel.
 - **One pinned call to action, on the landing page only** (M1b, below `md`): once the hero's buttons scroll under the header, a bar with the same button sticks to the bottom edge. It is `sticky`, not `fixed`, so it comes to rest above the footer instead of covering it, and it floats, so it may cast a shadow.
 - **Every page keeps the app chrome.** The header and footer (`PageLayout`) are present on every route, including login and sign-up. Pages never render as standalone islands.
+- **Long text on the kvintet page is clamped** (Figma rules board): the title at 2 lines (3 on a phone), a member's name at 1, roles at 2. Use `ClampedText`: only when something is cut, hover or a tap shows the rest.
+- **A member's topics are three labelled chip rows** (`MemberTags`): Teaches (highlight chips), Wants to learn (outline), Interests (filled `secondary`). A row shows three tags and a "+N" button that opens only that row, in place, with "Show less"; no inner scroll. An empty category is left out, a member with none reads "No topics yet". A tag never wraps inside its chip. The label is beside the chips from `lg`, above them below it.
 - Forbidden by default: the centred-hero-plus-three-feature-cards layout, carousels, and any section whose only purpose is to look full. One exception from the Figma (M4): on a phone, Home without a kvintet is a swipe deck of the kvintets that fit you, one card at a time. On Home the hero (H2, H1, H6 and the forming/active frames) is one card with its picture bleeding to the edge, and what sits under it (`InfoBlocks`) is a row of hairline-separated blocks, never cards.
 
 ## Spacing
@@ -63,7 +65,7 @@ Kvintet shows no photos, so every person is represented by a generated avatar fr
   - **Grey** — not met yet. Anyone outside your group: the feed, kvintet cards, "who's here" before the kvintet starts.
   - **Colour** (`Blobatar`) — you, and your group once it has started.
   - **Dashed circle** — a seat nobody has taken. Never a "+" or an empty avatar.
-- **A kvintet is a group of five seats, never a number.** One shared component (`KvintetSeats`) draws it, as a compact row (cards) or as a ring (the table of the home page and "kvintet begins"; seats scale with the container). Its default geometry is Figma K3/M9: seats 27 % of the width on a ring of radius 36.5 % (96 px / 130 px at 356 px wide, 72 px / 100 px at 272 px), with the name directly under the seat. Members first, free seats after, always five in total.
+- **A kvintet is a group of five seats, never a number.** One shared component (`KvintetSeats`) draws it, as a compact row (cards) or as a ring (seats scale with the container). Its default geometry is Figma K3/M9: seats 27 % of the width on a ring of radius 36.5 % (96 px / 130 px at 356 px wide, 72 px / 100 px at 272 px), with the name directly under the seat. Members first, free seats after, always five in total.
 - **Sizes** come from the Figma, so pick the one for the job rather than a new value:
 
   | Use                                               | Size   | Class     |
@@ -71,17 +73,16 @@ Kvintet shows no photos, so every person is represented by a generated avatar fr
   | Inline, in a chip or tile                         | 24 px  | `size-6`  |
   | Compact list ("who's here"), last message on home | 32 px  | `size-8`  |
   | Chat message, seats in a kvintet card on home     | 36 px  | `size-9`  |
+  | Member row on the kvintet page, "Kvintet begins"  | 40 px  | `size-10` |
   | Header of the "Start a kvintet" dialog            | 44 px  | `size-11` |
   | Member row in the feed, nav bar, mobile menu      | 48 px  | `size-12` |
   | Page title accent (onboarding), empty-state group | 56 px  | `size-14` |
-  | "Kvintet begins", profile header                  | 96 px  | `size-24` |
+  | Profile header                                    | 96 px  | `size-24` |
   | Home "finish your profile"                        | 112 px | `size-28` |
   | Sign-up preview                                   | 160 px | `size-40` |
 
-  The ring on home is 76–80 px per seat; size it from the container, not per seat.
-
 - **Animate wherever it is affordable, and follow the mouse.** A blobatar that looks back at you is the point of the app, so give every avatar the eyes-follow-the-cursor motion unless the cost below rules it out. A static blobatar is one `<img>`; an animated one is ~12 SVG nodes, and every animated avatar runs its own gaze driver (its own `pointermove`, `scroll` and `resize` listeners and a frame loop). That is cheap for a handful and wasteful for dozens, so there are two modes, plus one special case:
-  - **`always`** (`GazeBlobatar`, `animate="always"`) for one large avatar or one group of five: sign-up preview, profile header, the ring on home, the best-match cover on Home, the cover beside the desktop sign-in form and "kvintet begins". Keep it to about ten on screen at once.
+  - **`always`** (`GazeBlobatar`, `animate="always"`) for one large avatar or one group of five: sign-up preview, profile header, the best-match cover on Home, your kvintet's cover, the cover beside the desktop sign-in form and "Kvintet begins". Keep it to about ten on screen at once.
   - **`hover`** for everything that comes in a list: chat messages, feed and "who's here" rows, kvintet cards. It is a static `Blobatar` that becomes animated only while the mouse is over it, so a list of any length costs one driver at a time. Never `always` in a list.
   - **Nav bar:** the one avatar that is always on screen is a single `GazeBlobatar` with `animate="hover"` (it idles only while hovered) and a larger `travel`.
   - Both switch themselves off for `prefers-reduced-motion` and on touch. The ~10 and "a list" thresholds are judgement, not measurements: if a profile of a real screen shows jank, move that screen from `always` to `hover`, and write the screen here.

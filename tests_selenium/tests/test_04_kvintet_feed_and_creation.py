@@ -169,7 +169,7 @@ class TestStartKvintet:
 
         # Home is a teaser; the whole description is on the kvintet page.
         kvintet_page = KvintetPage(driver).open()
-        kvintet_page.wait_for_heading(t("overview.forming.heading"))
+        kvintet_page.wait_for_title(proposal["title"])
         assert proposal["description"] in kvintet_page.main_text()
 
         kvintet = fresh_user[1].get_my_kvintet().json()
