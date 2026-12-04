@@ -245,20 +245,12 @@ export function SwipeDeck({ items, joiningId, onJoin, onStartOwn }: SwipeDeckPro
       aria-label={t("overview.deck.label")}
       className="flex flex-col gap-4 rounded-lg outline-offset-4"
     >
-      <div className="flex items-center justify-between gap-3">
-        <p
-          aria-live="polite"
-          className="font-mono text-meta tracking-meta text-muted-foreground uppercase"
-        >
-          {counter}
-        </p>
-        <Button
-          variant="ghost"
-          asChild
-        >
-          <Link to={ROUTES.kvintetFeed}>{t("overview.deck.seeAsList")}</Link>
-        </Button>
-      </div>
+      <p
+        aria-live="polite"
+        className="font-mono text-meta tracking-meta text-muted-foreground uppercase"
+      >
+        {counter}
+      </p>
       <div
         role="progressbar"
         aria-label={counter}

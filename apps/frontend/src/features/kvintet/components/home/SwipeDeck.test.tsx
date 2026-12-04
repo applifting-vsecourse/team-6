@@ -92,10 +92,8 @@ describe("SwipeDeck", () => {
     expect(title()).toBe("AI at work")
     expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "1")
     expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuemax", "3")
-    expect(screen.getByRole("link", { name: "See as list" })).toHaveAttribute(
-      "href",
-      "/kvintet/feed",
-    )
+    // Issue #243: no "See as list" up here; the way to the list is the Kvintets tab.
+    expect(screen.queryByRole("link")).not.toBeInTheDocument()
   })
 
   it("moves on to the next kvintet when the card is dragged far enough to the left", () => {
