@@ -7,7 +7,7 @@ import { toast } from "sonner"
 import { ROUTES } from "@/app/routes"
 import type { NavDisabled } from "@/components/Header/nav"
 import { formatNumber } from "@/lib/date"
-import { useIsKeyboardOpen } from "@/lib/useIsKeyboardOpen"
+import { useIsKeyboardOpen } from "@/lib/useVisualViewportVars"
 import { cn } from "@/lib/utils"
 
 type BottomTabBarProps = {

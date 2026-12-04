@@ -5,7 +5,7 @@ import { api } from "@/lib/api-client"
 
 import { kvintetKeys } from "@/features/kvintet/api/kvintetKeys"
 
-const feedKvintetSchema = z.object({
+export const feedKvintetSchema = z.object({
   id: z.string(),
   title: z.string(),
   description: z.string(),

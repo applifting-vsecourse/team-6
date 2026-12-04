@@ -618,6 +618,18 @@
       "selectedRadius": "{{count}} km radius",
       "useCurrentLocation": "Use my location"
     },
+    "preview": {
+      "fitInterests_one": "kvintet fits your interests so far",
+      "fitInterests_other": "kvintets fit your interests so far",
+      "fit_one": "kvintet fits you so far",
+      "fit_other": "kvintets fit you so far",
+      "footnoteAnswers": "The list updates with every answer you give.",
+      "footnoteInterests": "The list updates with every interest you add.",
+      "none": "none yet – you'd be the first",
+      "open_one": "open kvintet so far",
+      "open_other": "open kvintets so far",
+      "seeThem": "See them ›"
+    },
     "role": {
       "addRole": "Select role {{name}}",
       "none": "No role found",
@@ -734,8 +746,8 @@
       "title": "We couldn't load your home page"
     },
     "forming": {
-      "canVoteDescriptionFour": "Start with four now, or wait for one more. It starts when all four agree.",
-      "canVoteDescriptionThree": "Start with three now, or wait for more people. It starts when all three agree.",
+      "canVoteDescription": "Start with {{seats}} now, or wait for more people. It starts when all {{seats}} agree.",
+      "canVoteDescriptionLast": "Start with {{seats}} now, or wait for one more. It starts when all {{seats}} agree.",
       "canVoteTitle": "Start now or wait for more?",
       "canVoteTitleLast": "Start now or wait for a fifth?",
       "leaveKvintet": "Leave kvintet",

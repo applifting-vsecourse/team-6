@@ -5,10 +5,20 @@ import {
   FormingPreviewItem,
   KvintetDetails,
   NewKvintet,
+  OpenKvintet,
+  Preview,
+  PREVIEW_ITEMS,
+  PreviewAnswers,
+  PreviewItem,
   toFeedItem,
 } from '@/modules/kvintet/domain/kvintet';
 import { KvintetRepository } from '@/modules/kvintet/repositories/kvintet.repository';
-import { MATCH_THRESHOLD, scoreKvintet } from '@/modules/matching/matching';
+import {
+  MATCH_THRESHOLD,
+  scoreKvintet,
+  type MatchProfile,
+  type MatchResult,
+} from '@/modules/matching/matching';
 import { ValidationFailedException } from '@/shared/errors/validation.pipe';
 import {
   ConflictException,
@@ -23,6 +33,51 @@ const alreadyInKvintet = (): ConflictException =>
     code: 'already_in_kvintet',
     message: 'The user is already in a kvintet',
   });
+
+/** What the feed lists for a profile, best first. The feed and the onboarding preview share it. */
+function rankFeed(
+  me: MatchProfile,
+  kvintets: OpenKvintet[],
+): { fallback: boolean; listed: ({ kvintet: OpenKvintet } & MatchResult)[] } {
+  // Computed on every read: profile changes show on the next load. The repository lists
+  // newest first and the sort is stable, so equal scores stay newest first.
+  const ranked = kvintets
+    .map((kvintet) => ({
+      kvintet,
+      ...scoreKvintet(me, {
+        categories: kvintet.categories,
+        members: kvintet.members.map((member) => member.match),
+      }),
+    }))
+    .sort((a, b) => b.score - a.score);
+  const matching = ranked.filter((item) => item.score >= MATCH_THRESHOLD);
+  // A small pilot must never get an empty feed just because nothing fits well.
+  const fallback = matching.length === 0 && ranked.length > 0;
+
+  return { fallback, listed: fallback ? ranked : matching };
+}
+
+/** The part of a feed item the onboarding preview shows. Picked by name, so nothing new leaks. */
+function teaserOf(kvintet: OpenKvintet): PreviewItem {
+  const {
+    id,
+    title,
+    cover,
+    capacity,
+    memberCount,
+    meetingFrequency,
+    commonAvailability,
+  } = toFeedItem(kvintet);
+  return {
+    id,
+    title,
+    cover,
+    capacity,
+    memberCount,
+    meetingFrequency,
+    commonAvailability,
+  };
+}
 
 @Injectable()
 export class KvintetService {
@@ -50,22 +105,7 @@ export class KvintetService {
       this.repository.findOpenKvintets(categorySlug),
     ]);
 
-    // Computed on every read: profile changes show on the next load. The repository lists
-    // newest first and the sort is stable, so equal scores stay newest first.
-    const ranked = kvintets
-      .map((kvintet) => ({
-        kvintet,
-        ...scoreKvintet(me, {
-          categories: kvintet.categories,
-          members: kvintet.members.map((member) => member.match),
-        }),
-      }))
-      .sort((a, b) => b.score - a.score);
-    const matching = ranked.filter((item) => item.score >= MATCH_THRESHOLD);
-    // A small pilot must never get an empty feed just because nothing fits well.
-    const fallback = matching.length === 0 && ranked.length > 0;
-
-    const listed = fallback ? ranked : matching;
+    const { fallback, listed } = rankFeed(me, kvintets);
 
     // Data for tuning the weights (story #132). Analytics must never break the feed.
     try {
@@ -87,6 +127,28 @@ export class KvintetService {
         ...toFeedItem(kvintet),
         reasons: reasons.slice(0, FEED_REASONS),
       })),
+    };
+  }
+
+  /**
+   * How many kvintets the feed would list for onboarding answers that may not be saved yet.
+   * Not a feed load: no snapshot is recorded.
+   */
+  async preview(userId: string, answers: PreviewAnswers): Promise<Preview> {
+    if (await this.repository.isMember(userId)) throw alreadyInKvintet();
+
+    const [me, kvintets] = await Promise.all([
+      this.repository.buildMatchProfile(answers),
+      this.repository.findOpenKvintets(),
+    ]);
+    const { fallback, listed } = rankFeed(me, kvintets);
+
+    return {
+      count: listed.length,
+      fallback,
+      items: listed
+        .slice(0, PREVIEW_ITEMS)
+        .map(({ kvintet }) => teaserOf(kvintet)),
     };
   }
 

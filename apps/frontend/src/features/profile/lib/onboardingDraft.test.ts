@@ -8,6 +8,7 @@ import {
   hasProblem,
   NOTE_MAX_LENGTH,
   payloadFor,
+  previewInputOf,
   type OnboardingDraft,
 } from "./onboardingDraft"
 import { ONBOARDING_PAGES, type OnboardingPageId } from "./onboardingPages"
@@ -139,5 +140,13 @@ describe("payloadFor", () => {
     for (const page of ONBOARDING_PAGES.filter((p) => p.id !== "note")) {
       expect(payloadFor(page.id, empty)?.completeOnboarding).toBeUndefined()
     }
+  })
+})
+
+describe("previewInputOf", () => {
+  it("sends every answer that matching reads, and never the note", () => {
+    const { note, ...answers } = withDraft({ roles: ["copywriter"], note: "private" })
+
+    expect(previewInputOf({ ...answers, note })).toEqual(answers)
   })
 })

@@ -77,7 +77,9 @@ describe('PollService', () => {
     await expect(service.create('u1', [inDays(-1), inDays(2)])).rejects.toThrow(
       ValidationFailedException,
     );
-    await expect(service.create('u1', [inDays(2), inDays(2)])).rejects.toThrow(
+    // One string twice: two `inDays` calls can fall in different milliseconds.
+    const date = inDays(2);
+    await expect(service.create('u1', [date, date])).rejects.toThrow(
       ValidationFailedException,
     );
     expect(repository.create).not.toHaveBeenCalled();

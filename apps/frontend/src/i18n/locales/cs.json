@@ -636,6 +636,24 @@
       "selectedRadius": "Okruh {{count}} km",
       "useCurrentLocation": "Použít moji polohu"
     },
+    "preview": {
+      "fitInterests_few": "kvintety zatím sedí k tvým zájmům",
+      "fitInterests_many": "kvintetu zatím sedí k tvým zájmům",
+      "fitInterests_one": "kvintet zatím sedí k tvým zájmům",
+      "fitInterests_other": "kvintetů zatím sedí k tvým zájmům",
+      "fit_few": "kvintety ti zatím sedí",
+      "fit_many": "kvintetu ti zatím sedí",
+      "fit_one": "kvintet ti zatím sedí",
+      "fit_other": "kvintetů ti zatím sedí",
+      "footnoteAnswers": "Seznam se mění s každou tvou odpovědí.",
+      "footnoteInterests": "Seznam se mění s každým přidaným zájmem.",
+      "none": "zatím žádný – tvůj by byl první",
+      "open_few": "zatím otevřené kvintety",
+      "open_many": "zatím otevřeného kvintetu",
+      "open_one": "zatím otevřený kvintet",
+      "open_other": "zatím otevřených kvintetů",
+      "seeThem": "Ukázat ›"
+    },
     "role": {
       "addRole": "Vybrat roli {{name}}",
       "none": "Žádná role",
@@ -762,8 +780,8 @@
       "title": "Domovskou stránku se nepodařilo načíst"
     },
     "forming": {
-      "canVoteDescriptionFour": "Začněte ve čtyřech hned, nebo počkejte ještě na jednoho. Kvintet začne, až budou souhlasit všichni čtyři.",
-      "canVoteDescriptionThree": "Začněte ve třech hned, nebo počkejte na další. Kvintet začne, až budou souhlasit všichni tři.",
+      "canVoteDescription": "Začněte hned v počtu {{seats}}, nebo počkejte na další. Kvintet začne, až budete souhlasit všichni ({{seats}}).",
+      "canVoteDescriptionLast": "Začněte hned v počtu {{seats}}, nebo počkejte ještě na jednoho. Kvintet začne, až budete souhlasit všichni ({{seats}}).",
       "canVoteTitle": "Začít hned, nebo počkat na další?",
       "canVoteTitleLast": "Začít hned, nebo počkat na pátého?",
       "leaveKvintet": "Opustit kvintet",
