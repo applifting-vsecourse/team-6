@@ -33,7 +33,7 @@ The app has **two themes: light and dark**, switched in the header (`ThemeSwitch
 
 ## Navigation on a phone
 
-- **Below `md`, an onboarded person gets the bottom tab bar** (`components/TabBar/BottomTabBar.tsx`, Figma `Bottom tab bar`) on every page: Home, Kvintet (only in a kvintet, with the unread chat badge), Feed, Profile. Signed out, not yet onboarded and in onboarding the hamburger stays. Desktop is unchanged.
+- **Below `md`, an onboarded person gets the bottom tab bar** (`components/TabBar/BottomTabBar.tsx`, Figma `Bottom tab bar`) on every page: Home, Feed, Profile; in a kvintet: Home, Kvintet, Chat (with the unread badge; faded, with the reason on tap, while the kvintet is forming), Profile. Signed out, not yet onboarded and in onboarding the hamburger stays. Desktop is unchanged.
 - **The bar** is fixed, on `card` with a hairline on top, no shadow; the current tab has a `highlight-soft` pill behind its icon. It hides while the keyboard is open. A tab that cannot be used (Feed for a member) stays in place, faded, and says why in a toast when tapped.
 - **Make room with `--tab-bar-h`**, never a hard-coded height: `PageLayout` pads by it and the full-height chat subtracts it. It is 0 without a bar.
 - **There is no menu and no footer beside the bar.** The header keeps the logo and the avatar, which links to the profile; what the menu and footer held is the Settings section there (`PhoneSettings`). Anything new that would go into the menu goes there too.
