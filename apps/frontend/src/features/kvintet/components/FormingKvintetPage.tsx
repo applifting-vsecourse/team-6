@@ -59,8 +59,8 @@ export function FormingKvintetPage({
             {!hasVote
               ? t("overview.forming.waitingDescription")
               : isOneShort
-                ? t("overview.forming.canVoteDescriptionFour")
-                : t("overview.forming.canVoteDescriptionThree")}
+                ? t("overview.forming.canVoteDescriptionLast", counts)
+                : t("overview.forming.canVoteDescription", counts)}
           </p>
           <div className="flex flex-col gap-1.5">
             <p className={META_LABEL}>{progressLabel}</p>

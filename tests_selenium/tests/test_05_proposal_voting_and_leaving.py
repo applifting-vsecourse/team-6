@@ -33,7 +33,7 @@ class TestVoting:
         page = _signed_in_kvintet(driver, login_as, api)
 
         page.wait_for_text(t("overview.forming.canVoteTitle"))
-        page.wait_for_text(t("overview.forming.canVoteDescriptionThree"))
+        page.wait_for_text(t("overview.forming.canVoteDescription", seats=3))
         page.vote()
 
         page.wait_for_text(t("kvintet.vote.voted"))

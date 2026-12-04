@@ -734,8 +734,8 @@
       "title": "We couldn't load your home page"
     },
     "forming": {
-      "canVoteDescriptionFour": "Start with four now, or wait for one more. It starts when all four agree.",
-      "canVoteDescriptionThree": "Start with three now, or wait for more people. It starts when all three agree.",
+      "canVoteDescription": "Start with {{seats}} now, or wait for more people. It starts when all {{seats}} agree.",
+      "canVoteDescriptionLast": "Start with {{seats}} now, or wait for one more. It starts when all {{seats}} agree.",
       "canVoteTitle": "Start now or wait for more?",
       "canVoteTitleLast": "Start now or wait for a fifth?",
       "leaveKvintet": "Leave kvintet",

@@ -762,8 +762,8 @@
       "title": "Domovskou stránku se nepodařilo načíst"
     },
     "forming": {
-      "canVoteDescriptionFour": "Začněte ve čtyřech hned, nebo počkejte ještě na jednoho. Kvintet začne, až budou souhlasit všichni čtyři.",
-      "canVoteDescriptionThree": "Začněte ve třech hned, nebo počkejte na další. Kvintet začne, až budou souhlasit všichni tři.",
+      "canVoteDescription": "Začněte hned v počtu {{seats}}, nebo počkejte na další. Kvintet začne, až budete souhlasit všichni ({{seats}}).",
+      "canVoteDescriptionLast": "Začněte hned v počtu {{seats}}, nebo počkejte ještě na jednoho. Kvintet začne, až budete souhlasit všichni ({{seats}}).",
       "canVoteTitle": "Začít hned, nebo počkat na další?",
       "canVoteTitleLast": "Začít hned, nebo počkat na pátého?",
       "leaveKvintet": "Opustit kvintet",

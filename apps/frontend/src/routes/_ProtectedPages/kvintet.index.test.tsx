@@ -410,6 +410,9 @@ describe("KvintetPage - forming and active kvintet, voting, leaving, chat", () =
         await screen.findByRole("heading", { name: "Start now or wait for a fifth?" }),
       ).toBeInTheDocument()
       expect(
+        screen.getByText("Start with 4 now, or wait for one more. It starts when all 4 agree."),
+      ).toBeInTheDocument()
+      expect(
         screen.getByRole("progressbar", { name: "3 of 4 have voted to start" }),
       ).toHaveAttribute("aria-valuenow", "3")
     })
