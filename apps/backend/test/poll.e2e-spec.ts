@@ -1,13 +1,12 @@
-import { createHmac, randomBytes } from 'node:crypto';
 import { PrismaService } from '@/core/prisma/prisma.service';
 import { INestApplication } from '@nestjs/common';
 import { createTestApp } from './create-test-app';
+import { signedInUser, type SignedInUser as Member } from './sign-in';
 
 jest.mock('@/core/email/render', () => ({
   renderEmail: () => Promise.resolve(''),
 }));
 
-type Member = { id: string; cookie: string };
 type PollBody = {
   id: number;
   status: 'OPEN' | 'CLOSED';
@@ -63,45 +62,8 @@ describe('date poll against a real Postgres', () => {
       body: body === undefined ? undefined : JSON.stringify(body),
     });
 
-  // Sign-up and sign-in are rate limited (5 and 10 a minute), so sessions are written
-  // straight to the database with the cookie BetterAuth signs: HMAC-SHA256 over the token.
-  const signUp = async (onboarded = true): Promise<Member> => {
-    const n = ++counter;
-    const now = new Date();
-    const user = await prisma.user.create({
-      data: {
-        id: `poll-user-${n}`,
-        name: `Member ${n}`,
-        email: `member${n}@example.com`,
-        emailVerified: true,
-        createdAt: now,
-        updatedAt: now,
-      },
-    });
-    const token = randomBytes(24).toString('hex');
-    await prisma.session.create({
-      data: {
-        id: `poll-session-${n}`,
-        token,
-        userId: user.id,
-        expiresAt: new Date(now.getTime() + 86_400_000),
-        createdAt: now,
-        updatedAt: now,
-      },
-    });
-    if (onboarded) {
-      await prisma.profile.create({
-        data: { userId: user.id, onboardingCompletedAt: now },
-      });
-    }
-    const signature = createHmac('sha256', process.env.BETTER_AUTH_SECRET ?? '')
-      .update(token)
-      .digest('base64');
-    return {
-      id: user.id,
-      cookie: `better-auth.session_token=${encodeURIComponent(`${token}.${signature}`)}`,
-    };
-  };
+  const signUp = (onboarded = true): Promise<Member> =>
+    signedInUser(prisma, `poll-user-${++counter}`, onboarded);
 
   const kvintetOf = async (
     members: Member[],

@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react"
+import { act, fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 
@@ -119,6 +119,65 @@ describe("OnboardingFrame", () => {
     render(frame({ saveError: "An unexpected error occurred." }))
 
     expect(screen.getByRole("alert")).toHaveTextContent("An unexpected error occurred.")
+  })
+
+  describe("with the phone's preview pill", () => {
+    const pill = <p>the pill</p>
+    const submit = () => screen.getByRole("button", { name: "Continue" })
+
+    it("keeps Back, Continue and under them the pill together at the bottom", () => {
+      render(frame({ pill }))
+
+      const stack = screen.getByText("the pill").closest(".sticky")
+      expect(stack).toHaveClass("bottom-0")
+      expect(stack).toContainElement(submit())
+      expect(
+        submit().compareDocumentPosition(screen.getByText("the pill")) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy()
+    })
+
+    it("puts a backdrop behind them only while answers lie underneath", () => {
+      // Every box starts at 400: the answers are under the bar as long as they end below that.
+      let answersBottom = 500
+      const rect = vi
+        .spyOn(Element.prototype, "getBoundingClientRect")
+        .mockImplementation(() => ({ top: 400, bottom: answersBottom }) as DOMRect)
+      render(frame({ pill }))
+      const stack = screen.getByText("the pill").closest(".sticky")
+
+      expect(stack).toHaveClass("before:w-screen", "before:bg-background")
+      // No box of their own: it would cut a frame out of the shapes in the page's corners.
+      expect(submit().parentElement).not.toHaveClass("bg-background")
+
+      answersBottom = 380
+      fireEvent.scroll(window)
+
+      expect(stack).not.toHaveClass("before:bg-background")
+      rect.mockRestore()
+    })
+
+    it("lets them back into the page while the keyboard is open", () => {
+      vi.stubGlobal("visualViewport", {
+        height: window.innerHeight - 300,
+        scale: 1,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })
+
+      render(frame({ pill }))
+
+      expect(screen.getByText("the pill").closest(".sticky")).toBeNull()
+      // The question lets go too, so it cannot cover the field being typed in.
+      expect(screen.getByRole("heading", { level: 1 }).closest(".sticky")).toBeNull()
+      vi.unstubAllGlobals()
+    })
+
+    it("leaves the buttons in the page when there is no pill", () => {
+      render(frame())
+
+      expect(submit().closest(".sticky")).toBeNull()
+    })
   })
 
   it("cannot be continued twice while it saves", () => {

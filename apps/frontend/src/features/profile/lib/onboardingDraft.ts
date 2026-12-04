@@ -68,6 +68,28 @@ export function hasProblem(page: OnboardingPageId, draft: OnboardingDraft): bool
   }
 }
 
+export type PreviewAnswers = Omit<OnboardingDraft, "note">
+
+/** The answers the live preview matches on, saved or not. The note plays no part and stays here. */
+export function previewInputOf(draft: OnboardingDraft): PreviewAnswers {
+  return {
+    roles: draft.roles,
+    teachTagIds: draft.teachTagIds,
+    learnTagIds: draft.learnTagIds,
+    interestTagIds: draft.interestTagIds,
+    weekdays: draft.weekdays,
+    weekends: draft.weekends,
+    mornings: draft.mornings,
+    afternoons: draft.afternoons,
+    evenings: draft.evenings,
+    latitude: draft.latitude,
+    longitude: draft.longitude,
+    radiusKm: draft.radiusKm,
+    expectations: draft.expectations,
+    meetingFrequency: draft.meetingFrequency,
+  }
+}
+
 /**
  * What to save when the person leaves a page: only that page's answers (the backend takes a
  * partial profile). The last page also completes the onboarding. The summary asks nothing.

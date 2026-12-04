@@ -107,6 +107,39 @@ export const toFeedItem = (kvintet: OpenKvintet): Omit<FeedItem, 'reasons'> => {
 /** How many reasons a feed item shows. */
 export const FEED_REASONS = 3;
 
+/** How many kvintets the onboarding preview lists; its count covers all of them. */
+export const PREVIEW_ITEMS = 5;
+
+/** The onboarding answers so far, saved or not: what the preview matches on. */
+export type PreviewAnswers = Partial<
+  Omit<MatchProfile, 'tags' | 'meetingFrequency'> & {
+    teachTagIds: string[];
+    learnTagIds: string[];
+    interestTagIds: string[];
+    meetingFrequency: MeetingFrequency | null;
+  }
+>;
+
+/** A kvintet in the onboarding preview: of its members only their number and shared times. */
+export type PreviewItem = Pick<
+  FeedItem,
+  | 'id'
+  | 'title'
+  | 'cover'
+  | 'capacity'
+  | 'memberCount'
+  | 'meetingFrequency'
+  | 'commonAvailability'
+>;
+
+export type Preview = {
+  /** How many kvintets the feed would list for these answers. */
+  count: number;
+  fallback: boolean;
+  /** The best `PREVIEW_ITEMS` of them. */
+  items: PreviewItem[];
+};
+
 /** One kvintet as a feed load ranked it. The score is internal data, never sent to a client. */
 export type FeedSnapshotItem = { kvintetId: string; score: number };
 

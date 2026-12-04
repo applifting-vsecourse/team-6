@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useMemo, useState, type ComponentType } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { happy } from "blobatar/expression"
@@ -8,6 +8,9 @@ import { ROUTES } from "@/app/routes"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Skeleton } from "@/components/ui/skeleton"
 import { getErrorMessage } from "@/lib/errorMessage"
+import { useDebouncedValue } from "@/lib/useDebouncedValue"
+import { useMediaQuery } from "@/lib/useMediaQuery"
+import { cn } from "@/lib/utils"
 
 import {
   profileQueryOptions,
@@ -22,7 +25,9 @@ import {
   draftFromProfile,
   hasProblem,
   payloadFor,
+  previewInputOf,
   type OnboardingDraft,
+  type PreviewAnswers,
 } from "@/features/profile/lib/onboardingDraft"
 import {
   LAST_ONBOARDING_PAGE,
@@ -32,7 +37,19 @@ import {
   type OnboardingPageId,
 } from "@/features/profile/lib/onboardingPages"
 
+// Long enough that typing or dragging the radius asks once, not on every step.
+const PREVIEW_DEBOUNCE_MS = 500
+
+export type LivePreviewProps = {
+  answers: PreviewAnswers
+  variant: "panel" | "pill"
+  /** The page asks about interests (or sums them up). */
+  isAboutInterests: boolean
+}
+
 type OnboardingFlowProps = {
+  /** What fits the answers so far. It is another feature's, so the route hands it in. */
+  LivePreview?: ComponentType<LivePreviewProps>
   userId?: string
   /** The person's avatar seed: username, id when there is none. Never the e-mail. */
   seed?: string
@@ -52,13 +69,20 @@ const hasErrorText = (page: OnboardingPageId): page is PageWithError =>
 // The API client puts the server's `{ code }` body on `error.data` (see `lib/api-client.ts`).
 const serverCodeOf = (error: unknown) => (error as { data?: { code?: unknown } } | null)?.data?.code
 
-export function OnboardingFlow({ userId, seed, page, from, onPageChange }: OnboardingFlowProps) {
+export function OnboardingFlow({
+  userId,
+  seed,
+  page,
+  from,
+  onPageChange,
+  LivePreview,
+}: OnboardingFlowProps) {
   const referenceQuery = useQuery(referenceQueryOptions())
   const profileQuery = useQuery(profileQueryOptions(userId))
 
   if (referenceQuery.isLoading || profileQuery.isLoading) {
     return (
-      <div className="flex flex-col gap-6 py-8">
+      <div className="mx-auto flex w-full max-w-160 flex-col gap-6 py-8">
         <Skeleton className="h-2 w-full" />
         <Skeleton className="h-24 w-full" />
         <Skeleton className="h-32 w-full" />
@@ -70,7 +94,7 @@ export function OnboardingFlow({ userId, seed, page, from, onPageChange }: Onboa
     return (
       <Alert
         variant="destructive"
-        className="my-8"
+        className="mx-auto my-8 max-w-160"
       >
         <AlertDescription>
           {getErrorMessage(referenceQuery.error ?? profileQuery.error)}
@@ -86,6 +110,7 @@ export function OnboardingFlow({ userId, seed, page, from, onPageChange }: Onboa
       page={page}
       from={from}
       onPageChange={onPageChange}
+      LivePreview={LivePreview}
       profile={profileQuery.data ?? null}
       allTags={referenceQuery.data?.tags ?? []}
       categories={referenceQuery.data?.categories ?? []}
@@ -105,6 +130,7 @@ function OnboardingFlowPages({
   page,
   from,
   onPageChange,
+  LivePreview,
   profile,
   allTags,
   categories,
@@ -119,6 +145,15 @@ function OnboardingFlowPages({
   const [errorPage, setErrorPage] = useState<OnboardingPageId | null>(null)
   const [shakeKey, setShakeKey] = useState(0)
   const [saveError, setSaveError] = useState<string | null>(null)
+
+  // The preview is for someone still going through onboarding, not for editing one answer from the
+  // profile. Decided once: the last Continue finishes the onboarding while this is still on screen.
+  const [isNewcomer] = useState(() => !profile?.onboardingCompletedAt)
+  const Preview = isNewcomer && from !== "profile" ? LivePreview : undefined
+  const isWide = useMediaQuery("(min-width: 64rem)")
+  const settledDraft = useDebouncedValue(draft, PREVIEW_DEBOUNCE_MS)
+  const answers = useMemo(() => previewInputOf(settledDraft), [settledDraft])
+  const isAboutInterests = page === "interests" || page === "summary"
 
   const showError = (target: OnboardingPageId) => {
     setErrorPage(target)
@@ -191,41 +226,68 @@ function OnboardingFlowPages({
           ? t("common.finish")
           : t("common.continue")
 
+  // One tree for both widths, so turning a tablet does not remount the answers.
   return (
-    <OnboardingFrame
-      page={page}
-      seed={seed}
-      title={t(`onboarding.guide.${page}.title`)}
-      hint={hint}
-      error={error}
-      saveError={saveError}
-      expression={page === "summary" ? happy : undefined}
-      shakeKey={shakeKey}
-      onBack={
-        from === "profile"
-          ? () => void navigate({ to: ROUTES.profile })
-          : previous
-            ? () => goTo(previous)
-            : undefined
-      }
-      backLabel={from === "profile" ? t("onboarding.backToProfile") : undefined}
-      onContinue={() => void handleContinue()}
-      continueLabel={continueLabel}
-      isSaving={saveProfile.isPending}
+    <div
+      className={cn(
+        "mx-auto w-full max-w-160",
+        Preview &&
+          "lg:grid lg:max-w-278 lg:grid-cols-[minmax(0,40rem)_minmax(0,25rem)] lg:justify-between lg:gap-12",
+      )}
     >
-      <OnboardingAnswers
-        key={page}
+      <OnboardingFrame
         page={page}
-        draft={draft}
-        onChange={(patch) => {
-          setDraft((current) => ({ ...current, ...patch }))
-          // The person is answering: the error has done its job.
-          if (errorPage === page) setErrorPage(null)
-        }}
-        allTags={allTags}
-        categories={categories}
-        onEdit={goTo}
-      />
-    </OnboardingFrame>
+        seed={seed}
+        title={t(`onboarding.guide.${page}.title`)}
+        hint={hint}
+        error={error}
+        saveError={saveError}
+        expression={page === "summary" ? happy : undefined}
+        shakeKey={shakeKey}
+        onBack={
+          from === "profile"
+            ? () => void navigate({ to: ROUTES.profile })
+            : previous
+              ? () => goTo(previous)
+              : undefined
+        }
+        backLabel={from === "profile" ? t("onboarding.backToProfile") : undefined}
+        onContinue={() => void handleContinue()}
+        continueLabel={continueLabel}
+        isSaving={saveProfile.isPending}
+        pill={
+          Preview && !isWide ? (
+            <Preview
+              variant="pill"
+              answers={answers}
+              isAboutInterests={isAboutInterests}
+            />
+          ) : undefined
+        }
+      >
+        <OnboardingAnswers
+          key={page}
+          page={page}
+          draft={draft}
+          onChange={(patch) => {
+            setDraft((current) => ({ ...current, ...patch }))
+            // The person is answering: the error has done its job.
+            if (errorPage === page) setErrorPage(null)
+          }}
+          allTags={allTags}
+          categories={categories}
+          onEdit={goTo}
+        />
+      </OnboardingFrame>
+      {Preview && isWide ? (
+        <div className="sticky top-24 self-start">
+          <Preview
+            variant="panel"
+            answers={answers}
+            isAboutInterests={isAboutInterests}
+          />
+        </div>
+      ) : null}
+    </div>
   )
 }

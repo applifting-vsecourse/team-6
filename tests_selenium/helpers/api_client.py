@@ -104,6 +104,11 @@ class ApiClient:
         resp.raise_for_status()
         return resp.json()
 
+    def get_feed(self):
+        resp = self.session.get(self._url("/kvintets/feed"))
+        resp.raise_for_status()
+        return resp.json()
+
     def join_kvintet(self, kvintet_id):
         resp = self.session.post(self._url(f"/kvintets/{kvintet_id}/members"))
         resp.raise_for_status()

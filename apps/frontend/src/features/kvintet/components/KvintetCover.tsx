@@ -51,15 +51,19 @@ type FeedCoverProps = Omit<KvintetCoverProps, "cover" | "members"> & {
   kvintet: Pick<FeedKvintet, "id" | "cover"> & { members: readonly unknown[] }
 }
 
+/** Grey seats for the members of a kvintet one may not name yet; the same ones wherever it shows. */
+export const anonymousSeats = (kvintetId: string, count: number): SeatMember[] =>
+  Array.from({ length: count }, (_, index) => ({
+    seed: `${kvintetId}-seat-${index}`,
+    anonymous: true,
+  }))
+
 /** The cover of a kvintet as the feed lists it: no names, so every face is a grey seat. */
 export function FeedKvintetCover({ kvintet, ...props }: FeedCoverProps) {
   return (
     <KvintetCover
       cover={kvintet.cover}
-      members={kvintet.members.map((_, index) => ({
-        seed: `${kvintet.id}-seat-${index}`,
-        anonymous: true,
-      }))}
+      members={anonymousSeats(kvintet.id, kvintet.members.length)}
       {...props}
     />
   )
