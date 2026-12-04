@@ -53,6 +53,27 @@ describe('PollController', () => {
     expect(dto.options[0].startsAt).toBe('2026-12-05T18:00:00.000Z');
   });
 
+  it('says when anyone may close, and lets another member only from then on', async () => {
+    const service = mock<PollService>();
+    const controller = new PollController(service);
+    const createdAt = new Date(Date.now() - 86_400_000);
+    service.get.mockResolvedValue({ ...poll, createdBy: 'u2', createdAt });
+
+    const young = await controller.get(caller, 3);
+    service.get.mockResolvedValue({
+      ...poll,
+      createdBy: 'u2',
+      createdAt: new Date(Date.now() - 4 * 86_400_000),
+    });
+    const old = await controller.get(caller, 3);
+
+    expect(young.canClose).toBe(false);
+    expect(young.anyoneCanCloseAt).toBe(
+      new Date(createdAt.getTime() + 3 * 86_400_000).toISOString(),
+    );
+    expect(old.canClose).toBe(true);
+  });
+
   it('turns an id outside the integer range into poll_not_found', async () => {
     const pipe = new PollIdPipe();
     const metadata: ArgumentMetadata = { type: 'param', data: 'id' };

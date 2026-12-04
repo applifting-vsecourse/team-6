@@ -4,6 +4,7 @@ import {
 } from '@/core/prisma/prisma.service';
 import type { KvintetStatus } from '@/generated/prisma/client';
 import {
+  canClosePoll,
   ClosePollOutcome,
   CreatePollOutcome,
   Poll,
@@ -117,7 +118,7 @@ export class PollRepository {
       const poll = await this.load(tx, kvintetId, pollId);
       if (!poll) return { result: 'not_found' };
       if (poll.status !== 'OPEN') return { result: 'closed' };
-      if (poll.createdBy !== userId && poll.creatorIsMember) {
+      if (!canClosePoll(poll, userId)) {
         return { result: 'forbidden' };
       }
       if (poll.votedCount === 0) return { result: 'no_votes' };

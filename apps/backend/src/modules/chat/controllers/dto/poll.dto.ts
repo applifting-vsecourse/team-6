@@ -85,9 +85,16 @@ export class PollDto {
 
   @ApiProperty({
     description:
-      'The caller may close it: the creator, or any member once the creator has left.',
+      'The caller may close it: the creator; any member once the creator has left or after `anyoneCanCloseAt`.',
   })
   canClose!: boolean;
+
+  @ApiProperty({
+    example: '2026-12-04T18:00:00.000Z',
+    description:
+      'From then on any member may close it, three days after it was created.',
+  })
+  anyoneCanCloseAt!: string;
 
   @ApiProperty({
     type: String,

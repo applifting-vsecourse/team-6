@@ -1,4 +1,8 @@
-import { Poll } from '@/modules/chat/domain/poll';
+import {
+  anyoneCanCloseAt,
+  canClosePoll,
+  Poll,
+} from '@/modules/chat/domain/poll';
 import { PollService } from '@/modules/chat/services/poll.service';
 import { User } from '@/shared/auth/decorators/user.decorator';
 import { Identity } from '@/shared/auth/domain/identity';
@@ -37,9 +41,8 @@ const toDto = (poll: Poll, userId: string): PollDto => ({
   id: poll.id,
   status: poll.status,
   createdBy: poll.createdBy,
-  canClose:
-    poll.status === 'OPEN' &&
-    (poll.createdBy === userId || !poll.creatorIsMember),
+  canClose: poll.status === 'OPEN' && canClosePoll(poll, userId),
+  anyoneCanCloseAt: anyoneCanCloseAt(poll).toISOString(),
   chosenStartsAt: poll.chosenStartsAt?.toISOString() ?? null,
   options: poll.options.map((option) => ({
     id: option.id,

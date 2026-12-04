@@ -458,6 +458,36 @@ describe('date poll against a real Postgres', () => {
     });
   });
 
+  describe('close after three days', () => {
+    it('lets any member close a poll its creator has left open for three days', async () => {
+      const members = await five();
+      await kvintetOf(members);
+      const poll = await createPoll(members[0]);
+      await vote(members[1], poll, [1]);
+      expect(poll.canClose).toBe(true);
+
+      await prisma.kvintetPoll.update({
+        where: { id: poll.id },
+        data: { createdAt: new Date(Date.now() - 3 * 86_400_000) },
+      });
+      const view = (await (
+        await call(members[2], 'GET', `/kvintets/mine/polls/${poll.id}`)
+      ).json()) as PollBody;
+      expect(view.canClose).toBe(true);
+      const res = await call(
+        members[2],
+        'POST',
+        `/kvintets/mine/polls/${poll.id}/close`,
+      );
+
+      expect(res.status).toBe(200);
+      await expect(res.json()).resolves.toMatchObject({
+        status: 'CLOSED',
+        chosenStartsAt: poll.options[1].startsAt,
+      });
+    });
+  });
+
   describe('vote against leave', () => {
     it('never leaves a vote of a member who left, whichever request wins', async () => {
       for (let round = 0; round < 5; round++) {

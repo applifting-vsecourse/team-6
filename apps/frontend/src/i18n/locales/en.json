@@ -137,6 +137,7 @@
     "newMessages": "New messages",
     "pageTitle": "Messages",
     "poll": {
+      "anyoneFrom": "From {{date}} anyone can confirm.",
       "chosen": "Chosen: {{date}}",
       "closedHint": "This poll is closed.",
       "confirm": "Confirm {{date}}",
@@ -247,7 +248,7 @@
     "poll_already_open": "There is already an open poll. Close it first.",
     "poll_closed": "This poll is already closed.",
     "poll_no_votes": "Nobody has voted yet.",
-    "poll_not_creator": "Only the person who started the poll can close it.",
+    "poll_not_creator": "For the first 3 days only the person who started the poll can close it.",
     "poll_not_found": "This poll no longer exists.",
     "poll_option_not_leading": "That date no longer has the most votes. Pick one of the tied dates.",
     "signInFailed": "Sign in failed",
