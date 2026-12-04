@@ -52,6 +52,15 @@ describe("PhoneSettings", () => {
     }
   })
 
+  // DESIGN.md: never a card inside a card, and the rows are already boxed.
+  it("is not a card itself", () => {
+    render(<PhoneSettings />)
+
+    const section = screen.getByRole("region", { name: "Settings" })
+    expect(section).not.toHaveClass("border")
+    expect(section).not.toHaveClass("bg-card")
+  })
+
   it("replays the tour and signs out", async () => {
     render(<PhoneSettings />)
 

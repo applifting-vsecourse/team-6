@@ -44,7 +44,7 @@ export function PhoneSettings() {
   return (
     <section
       aria-labelledby={titleId}
-      className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 md:hidden"
+      className="flex flex-col gap-3 md:hidden"
     >
       <h2
         id={titleId}
