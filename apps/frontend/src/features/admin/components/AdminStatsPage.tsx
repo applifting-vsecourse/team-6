@@ -49,13 +49,24 @@ function Tile({
   note?: string
   isAccent?: boolean
 }) {
+  const number = value === undefined ? undefined : formatNumber(value)
+
   return (
-    <Card className="gap-1 p-5">
-      <p className="text-label text-muted-foreground">{label}</p>
-      {value === undefined ? (
+    <Card className="gap-1.5 p-4 md:gap-1 md:p-5">
+      <p className="text-label text-muted-foreground max-md:font-medium">{label}</p>
+      {number === undefined ? (
         <Skeleton className="h-12 w-16" />
       ) : (
-        <p className={cn("text-display", isAccent && "text-highlight")}>{formatNumber(value)}</p>
+        <p
+          className={cn(
+            // 4–5 digit numbers need the smaller size to fit a half-width tile on a phone.
+            number.length < 5 ? "text-display-mobile" : "text-h1-mobile",
+            "max-md:font-semibold md:text-display",
+            isAccent && "text-highlight",
+          )}
+        >
+          {number}
+        </p>
       )}
       <p className="text-small text-muted-foreground">{note ?? " "}</p>
     </Card>
@@ -66,25 +77,29 @@ function Funnel({ rows, total }: { rows: { label: string; value: number }[]; tot
   const { t } = useTranslation()
 
   return (
-    <Card className="gap-4 p-5">
+    <Card className="gap-3.5 p-5 md:gap-4">
       <h2 className="text-h3">{t("admin.funnel.title")}</h2>
       <ul className="flex flex-col gap-3.5">
         {rows.map((row, i) => (
           <li
             key={row.label}
-            className="grid grid-cols-[minmax(0,8rem)_1fr] items-center gap-x-4 md:grid-cols-[12.5rem_1fr]"
+            className="flex flex-col gap-1 md:grid md:grid-cols-[12.5rem_1fr] md:items-center md:gap-x-4"
           >
-            <span className="text-body">{row.label}</span>
+            <span className="text-body max-md:text-compact max-md:text-foreground">
+              {row.label}
+            </span>
             <span className="flex items-center gap-2.5">
               <span
                 aria-hidden
                 className={cn(
                   "h-3.5 min-w-1.5 rounded-full",
-                  i === rows.length - 1 ? "bg-highlight" : "bg-border",
+                  i === rows.length - 1 ? "bg-highlight" : "bg-border max-md:bg-input",
                 )}
                 style={{ width: `${total ? (row.value / total) * 90 : 0}%` }}
               />
-              <span className="font-medium">{formatNumber(row.value)}</span>
+              <span className="font-medium whitespace-nowrap max-md:text-compact">
+                {formatNumber(row.value)}
+              </span>
             </span>
           </li>
         ))}
@@ -101,14 +116,14 @@ function Seats({ kvintet }: { kvintet: AdminKvintet }) {
     <span
       role="img"
       aria-label={t("admin.list.seats", { taken: kvintet.members, total: SEATS })}
-      className="flex shrink-0 items-center gap-1.5"
+      className="flex shrink-0 items-center gap-1 md:gap-1.5"
     >
       {Array.from({ length: SEATS }, (_, seat) => {
         if (seat >= kvintet.members) {
           return (
             <FreeSeat
               key={seat}
-              className="size-6.5"
+              className="size-6.5 max-md:size-5.5"
             />
           )
         }
@@ -143,20 +158,26 @@ function KvintetRow({ kvintet, now }: { kvintet: AdminKvintet; now: number }) {
   return (
     <li
       data-group={group}
-      className="flex flex-col gap-3 px-5 py-3.5 md:flex-row md:items-center md:gap-6"
+      className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-4 py-3.5 md:flex md:gap-6 md:px-5"
     >
-      <div className="min-w-0 flex-1">
-        <p className="truncate font-medium">{kvintet.title}</p>
+      <div className="col-span-2 min-w-0 md:flex-1">
+        <p className="truncate font-medium max-md:text-compact">{kvintet.title}</p>
         <p className="truncate text-small text-muted-foreground">
           {kvintet.category ? label("categories", kvintet.category) : null}
         </p>
       </div>
       <Seats kvintet={kvintet} />
-      <div className="flex items-center gap-3 md:w-64 md:justify-end">
-        <span className="text-small text-muted-foreground">
+      {/* On a phone the age sits beside the seats and the pill takes its own line. */}
+      <div className="contents md:flex md:w-64 md:items-center md:justify-end md:gap-3">
+        <span className="justify-self-end text-small text-muted-foreground">
           {days === 0 ? t("admin.list.today") : t("admin.list.age", { count: days })}
         </span>
-        <span className={cn("rounded-full px-2.5 py-1 text-small", PILL[group])}>
+        <span
+          className={cn(
+            "col-span-2 justify-self-start rounded-full px-2.5 py-1 text-small",
+            PILL[group],
+          )}
+        >
           {t(`admin.list.status.${group}`)}
         </span>
       </div>
@@ -178,7 +199,7 @@ function KvintetList({ kvintets, total }: { kvintets: AdminKvintet[]; total: num
 
   return (
     <Card className="gap-0 py-0">
-      <div className="flex flex-col gap-3 border-b px-5 py-4 md:flex-row md:items-center md:justify-between">
+      <div className="flex flex-col gap-3 border-b p-4 md:flex-row md:items-center md:justify-between md:px-5">
         <h2 className="text-h3">{t("admin.list.title")}</h2>
         <ToggleGroup
           type="single"
@@ -186,7 +207,7 @@ function KvintetList({ kvintets, total }: { kvintets: AdminKvintet[]; total: num
           spacing={2}
           value={filter}
           aria-label={t("admin.list.filter")}
-          className="flex-wrap"
+          className="flex-wrap max-md:gap-1"
           // Radix reports "" when the pressed chip is clicked again: stay on it.
           onValueChange={(value) => {
             if (!value) return
@@ -198,7 +219,7 @@ function KvintetList({ kvintets, total }: { kvintets: AdminKvintet[]; total: num
             <ToggleGroupItem
               key={value}
               value={value}
-              className="rounded-full data-[state=on]:border-highlight data-[state=on]:bg-highlight-soft data-[state=on]:text-highlight"
+              className="rounded-full data-[state=on]:border-highlight data-[state=on]:bg-highlight-soft data-[state=on]:text-highlight max-md:h-8 max-md:text-small max-md:font-normal"
             >
               {t(`admin.list.filters.${value}`, {
                 n: formatNumber(value === "all" ? kvintets.length : counts(value)),
@@ -208,7 +229,7 @@ function KvintetList({ kvintets, total }: { kvintets: AdminKvintet[]; total: num
         </ToggleGroup>
       </div>
       {total > kvintets.length ? (
-        <p className="border-b px-5 py-3 text-small text-muted-foreground">
+        <p className="border-b px-4 py-3 text-small text-muted-foreground md:px-5">
           {t("admin.list.truncated", {
             shown: formatNumber(kvintets.length),
             total: formatNumber(total),
@@ -216,7 +237,7 @@ function KvintetList({ kvintets, total }: { kvintets: AdminKvintet[]; total: num
         </p>
       ) : null}
       {shown.length === 0 ? (
-        <p className="px-5 py-6 text-muted-foreground">{t("admin.list.empty")}</p>
+        <p className="px-4 py-6 text-muted-foreground md:px-5">{t("admin.list.empty")}</p>
       ) : (
         <ul className="divide-y">
           {shown.map((kvintet) => (
@@ -231,7 +252,7 @@ function KvintetList({ kvintets, total }: { kvintets: AdminKvintet[]; total: num
       {pages > 1 ? (
         <nav
           aria-label={t("admin.list.pagination.label")}
-          className="flex items-center justify-between gap-3 border-t px-5 py-3"
+          className="flex items-center justify-between gap-3 border-t px-4 py-3 md:px-5"
         >
           <Button
             variant="outline"
@@ -265,12 +286,15 @@ function ExportGroup() {
 
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="text-label text-muted-foreground">{t("admin.export.title")}</h2>
-      <div className="flex flex-wrap gap-2">
+      <h2 className="text-small text-muted-foreground max-md:font-normal md:text-label">
+        {t("admin.export.title")}
+      </h2>
+      <div className="flex flex-col gap-2 md:flex-row md:flex-wrap">
         {EXPORTS.map((dataset) => (
           <Button
             key={dataset}
             variant="outline"
+            className="max-md:bg-card"
             asChild
           >
             <a href={`${env.VITE_API_URL}/admin/export/${dataset}`}>
@@ -294,11 +318,11 @@ export function AdminStatsPage() {
   )
 
   return (
-    <div className="mx-auto flex w-full max-w-300 flex-col gap-6 px-4 py-7 md:gap-7 md:py-12">
-      <div className="flex items-end justify-end gap-4">
-        <h1 className="sr-only">{t("admin.title")}</h1>
+    <div className="mx-auto flex w-full max-w-300 flex-col gap-4 px-4 pt-7 pb-8 md:gap-7 md:py-12">
+      <div className="flex items-end justify-between gap-4 md:justify-end">
+        <h1 className="text-h1-mobile md:sr-only">{t("nav.admin")}</h1>
         {stats.dataUpdatedAt ? (
-          <p className="shrink-0 text-small text-muted-foreground max-sm:hidden">
+          <p className="shrink-0 text-small text-muted-foreground">
             {t("admin.updated", { time: formatTime(stats.dataUpdatedAt) })}
           </p>
         ) : null}
@@ -319,7 +343,7 @@ export function AdminStatsPage() {
         </StateAlert>
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2.5 md:gap-4 lg:grid-cols-4">
             <Tile
               label={t("admin.tiles.registered")}
               value={users?.registered}
