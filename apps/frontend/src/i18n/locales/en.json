@@ -143,6 +143,7 @@
       "error": "We couldn't load the poll.",
       "findDate": "Find a date",
       "hint": "Tick every time that works for you.",
+      "preview": "New date poll",
       "progress": "{{voted}} of {{total}} voted",
       "sheet": {
         "add": "Add a time",

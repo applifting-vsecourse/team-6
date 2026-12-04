@@ -676,6 +676,27 @@ describe("KvintetPage - forming and active kvintet, voting, leaving, chat", () =
       expect(screen.queryByText("kvintet_started")).not.toBeInTheDocument()
     })
 
+    it("previews a confirmed date without making up an author", async () => {
+      myKvintetData = activeKvintet
+      messagesData = [
+        {
+          id: 1,
+          kind: "SYSTEM",
+          pollId: null,
+          authorId: null,
+          authorName: null,
+          authorUsername: null,
+          body: "poll_closed:2026-12-09T17:00:00.000Z",
+          createdAt: "2026-12-01T14:00:00Z",
+        },
+      ]
+
+      renderWithClient(<KvintetPage />)
+
+      expect(await screen.findByText(/^The group picked /)).toBeInTheDocument()
+      expect(screen.queryByText("Deleted member")).not.toBeInTheDocument()
+    })
+
     it("sends a member who has not seen the 'Kvintet begins' page there first", async () => {
       myKvintetData = { ...activeKvintet, beginsSeen: false }
 

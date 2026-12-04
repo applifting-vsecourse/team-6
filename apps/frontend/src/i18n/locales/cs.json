@@ -147,6 +147,7 @@
       "error": "Hlasování se nepodařilo načíst.",
       "findDate": "Najít termín",
       "hint": "Zaškrtni všechny termíny, které ti vyhovují.",
+      "preview": "Nové hlasování o termínu",
       "progress": "Hlasovalo {{voted}} z {{total}}",
       "sheet": {
         "add": "Přidat termín",
