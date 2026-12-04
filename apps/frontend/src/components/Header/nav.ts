@@ -12,3 +12,9 @@ export const navItemsFor = (isMember: boolean) =>
 
 /** Nav items that are shown but cannot be used, mapped to the reason shown in a tooltip. */
 export type NavDisabled = Partial<Record<(typeof NAV_ITEMS)[number]["to"], string>>
+
+/**
+ * What a phone gets for navigation: the hamburger menu, the bottom tab bar (rendered beside the
+ * header), or nothing yet, while it is not known which.
+ */
+export type PhoneNav = "menu" | "tabBar" | "pending"

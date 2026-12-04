@@ -289,6 +289,8 @@ describe("LandingPage", () => {
 
       const bar = screen.getByText("Find your kvintet").parentElement!
       expect(within(bar).getByRole("link", { name })).toHaveAttribute("href", href)
+      // Above the phone's tab bar, which is fixed over the bottom edge.
+      expect(bar).toHaveClass("bottom-[var(--tab-bar-h,0px)]")
 
       scroll(true, 80)
       expect(screen.queryByText("Find your kvintet")).not.toBeInTheDocument()

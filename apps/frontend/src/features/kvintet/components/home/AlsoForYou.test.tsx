@@ -37,6 +37,31 @@ describe("AlsoForYou", () => {
     expect(list).not.toHaveClass("md:grid-cols-2")
   })
 
+  it("says so when the members share no time", () => {
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <AlsoForYou
+          items={[
+            makeFeedKvintet({
+              commonAvailability: {
+                mornings: false,
+                afternoons: false,
+                evenings: false,
+                weekdays: false,
+                weekends: false,
+              },
+              meetingFrequency: null,
+            }),
+          ]}
+          joiningId={null}
+          onJoin={vi.fn()}
+        />
+      </QueryClientProvider>,
+    )
+
+    expect(screen.getByText("No shared time yet")).toBeInTheDocument()
+  })
+
   it("gives each card a title and a Details button", () => {
     renderCards()
 

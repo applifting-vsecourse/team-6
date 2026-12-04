@@ -61,21 +61,11 @@ describe("MobileMenu swipe", () => {
 })
 
 describe("MobileMenu", () => {
-  it("lists where to go, with the unread count on the chat", async () => {
-    const menu = await open(
-      <MobileMenu
-        hasNav
-        chat={{ unreadCount: 3 }}
-      />,
-    )
+  it("lists where to go", async () => {
+    const menu = await open(<MobileMenu hasNav />)
 
     const nav = within(menu.getByRole("navigation", { name: "Main navigation" }))
-    expect(nav.getAllByRole("link").map((link) => link.textContent)).toEqual([
-      "Home",
-      "Kvintets",
-      "Group chat3 unread messages3",
-    ])
-    expect(nav.getByText("3 unread messages")).toBeInTheDocument()
+    expect(nav.getAllByRole("link").map((link) => link.textContent)).toEqual(["Home", "Kvintets"])
   })
 
   it("lists the Kvintet page for a member, between Home and the feed", async () => {
@@ -92,24 +82,6 @@ describe("MobileMenu", () => {
       "Kvintet",
       "Kvintets",
     ])
-  })
-
-  it("omits the chat until the kvintet has one", async () => {
-    const menu = await open(<MobileMenu hasNav />)
-
-    expect(menu.queryByRole("link", { name: /Group chat/ })).not.toBeInTheDocument()
-  })
-
-  it("shows the chat without a badge when nothing is unread", async () => {
-    const menu = await open(
-      <MobileMenu
-        hasNav
-        chat={{ unreadCount: 0 }}
-      />,
-    )
-
-    expect(menu.getByRole("link", { name: "Group chat" })).toBeInTheDocument()
-    expect(menu.queryByText(/unread/)).not.toBeInTheDocument()
   })
 
   it("keeps an unavailable item visible and explains why", async () => {

@@ -7,7 +7,7 @@ after scrolling it into view the way a user would, the control is fully inside t
 or a sheet, sits on top of it.
 
 Covers the phone work in #88 (app shell and menu), #106/#113 (bottom sheets, swipe to dismiss),
-#115 (dialogs with the keyboard open), #125/#145/#147/#148 (phone fixes).
+#115 (dialogs with the keyboard open), #125/#145/#147/#148 (phone fixes), #197 (bottom tab bar).
 """
 
 import time
@@ -31,12 +31,29 @@ from ..pages.tour import Tour
 
 pytestmark = pytest.mark.mobile
 
-MENU_BUTTON = (By.CSS_SELECTOR, f"header button[aria-label={xp(t('layout.openMenu'))}]")
+MENU_BUTTON = BasePage.MENU_BUTTON
+TAB_BAR = BasePage.TAB_BAR
 
 
 def _sweep(driver, scope=None, skip=()):
     mobile.assert_no_horizontal_scroll(driver)
     mobile.assert_all_controls_tappable(driver, scope, skip)
+
+
+def _tab(href):
+    return (By.CSS_SELECTOR, f"nav[data-tab-bar] a[href='{href}']")
+
+
+def _current_tab(page):
+    return page.find_visible(By.CSS_SELECTOR, "nav[data-tab-bar] [aria-current]").get_dom_attribute("href")
+
+
+def _tab_names(bar):
+    return [tab.text.split("\n")[-1] for tab in bar.find_elements(By.CSS_SELECTOR, "a, button")]
+
+
+def _page_overflow(driver):
+    return driver.execute_script("return document.documentElement.scrollHeight - window.innerHeight")
 
 
 def _visible_dialog(driver):
@@ -140,26 +157,61 @@ class TestSignedInScreens:
         time.sleep(1)
         _sweep(phone)
 
-    def test_signed_in_menu_has_every_destination_and_works(self, signed_in_phone):
-        """#88 / #125 / #147: profile, Home, Kvintets, tour replay and sign-out are all in the phone menu."""
-        phone, user, _ = signed_in_phone
+    def test_the_tab_bar_replaces_the_menu_and_the_footer(self, signed_in_phone):
+        """#197: three tabs without a kvintet, stuck to the bottom, the current one marked."""
+        phone, _, _ = signed_in_phone
         page = OverviewPage(phone).open()
-        page.click(*MENU_BUTTON)
-        sheet = _visible_dialog(phone)
-        _sweep(phone, scope=sheet)
+        bar = page.find_visible(*TAB_BAR)
 
-        text = sheet.text
-        for expected in (user["name"], t("nav.overview"), t("nav.kvintetFeed"), t("tour.replay"), t("auth.signOut")):
-            assert expected in text, f"'{expected}' missing from the phone menu"
+        assert _tab_names(bar) == [t("nav.overview"), t("nav.feedTab"), t("nav.profile")]
+        assert not phone.find_elements(*MENU_BUTTON)
+        assert not phone.find_element(By.CSS_SELECTOR, "[data-site-footer]").is_displayed()
+        assert abs(mobile.rect(phone, bar)["bottom"] - phone.execute_script("return window.innerHeight")) <= 1
+        _sweep(phone, scope=bar)
+        assert _current_tab(page) == "/overview"
 
-        page.click(By.XPATH, f"{DIALOG}//a[@href='/kvintet/feed']")
+        page.click(*_tab("/kvintet/feed"))
         page.wait_for_url(r"/kvintet/feed")
-        page.wait_until_gone(By.XPATH, DIALOG)
+        assert _current_tab(page) == "/kvintet/feed"
 
-        page.click(*MENU_BUTTON)
-        page.click(*button(t("auth.signOut"), scope=DIALOG))
+    def test_the_profile_holds_what_the_menu_held(self, signed_in_phone):
+        """#197: the header avatar leads to the profile, with settings, links and sign-out."""
+        phone, _, _ = signed_in_phone
+        page = OverviewPage(phone).open()
+        page.click(*BasePage.HEADER_AVATAR)
+        profile = ProfilePage(phone).wait_loaded()
+
+        for href in ("/how-it-works", "/code-of-conduct", "/privacy"):
+            mobile.assert_tappable(phone, profile.find(By.CSS_SELECTOR, f"main a[href='{href}']"), href)
+        profile.find(*button(t("tour.replay"), scope="//main"))
+        _sweep(phone)
+
+        profile.click(*button(t("auth.signOut"), scope="//main"))
+        profile.wait_for_url(r"/login")
         phone.get(f"{FRONTEND_URL}/overview")
-        page.wait_for_url(r"/login")
+        profile.wait_for_url(r"/login")
+
+    def test_a_member_has_the_kvintet_tab_with_the_unread_count(self, phone, phone_login, scenario):
+        """#197: a fourth tab with the chat badge; the feed stays, faded, and says why."""
+        _, _, people = scenario.active_kvintet("py-phone-tabs")
+        me, other = people[0][1], people[1][1]
+        me.session.post(me._url("/kvintets/mine/begins-seen"))
+        other.send_message("Ahoj").raise_for_status()
+        phone_login(me)
+        page = OverviewPage(phone).open()
+
+        page.wait_for_text(t("layout.unreadMessages", count=1))
+        bar = page.find_visible(*TAB_BAR)
+        assert _tab_names(bar)[1:] == [t("nav.kvintet"), t("nav.feedTab"), t("nav.profile")]
+        _sweep(phone, scope=bar)
+
+        page.click(By.CSS_SELECTOR, "nav[data-tab-bar] button[aria-disabled='true']")
+        page.wait_for_text(t("nav.kvintetFeedDisabled"))
+        assert page.path_and_query == "/overview"
+
+        page.click(*_tab("/kvintet"))
+        page.wait_for_url(r"/kvintet$")
+        assert _current_tab(page) == "/kvintet"
 
     def test_join_from_the_feed_through_the_details_sheet(self, phone, phone_login, scenario):
         """On a phone the feed shows compact cards: View opens a details sheet with Join."""
@@ -433,10 +485,9 @@ class TestBottomSheets:
         mobile.swipe_down(phone, sheet, 220)
         home.wait_until_gone(By.XPATH, DIALOG)
 
-    def test_swipe_down_dismisses_the_phone_menu(self, signed_in_phone):
-        phone, _, _ = signed_in_phone
-        page = BasePage(phone).open("/overview")
-        page.click(By.CSS_SELECTOR, f"header button[aria-label={t('layout.openMenu')!r}]")
+    def test_swipe_down_dismisses_the_phone_menu(self, phone):
+        page = BasePage(phone).open("/")
+        page.click(*MENU_BUTTON)
         page.find_visible(By.XPATH, DIALOG)
         time.sleep(0.8)
 
@@ -597,8 +648,15 @@ class TestKvintetScreensOnPhone:
         chat = ChatPage(phone).open().wait_loaded()
         _sweep(phone)
 
+        # #197: the chat fills the room between header and tab bar, so only the messages scroll.
         composer = chat.find_visible(*ChatPage.INPUT)
+        bar = chat.find_visible(*TAB_BAR)
+        assert _page_overflow(phone) <= 1, "the chat page should not scroll"
+        assert mobile.rect(phone, composer)["bottom"] <= mobile.rect(phone, bar)["top"]
+        assert _current_tab(chat) == "/kvintet"
+
         _typing_in(phone, composer)
+        assert not bar.is_displayed(), "the tab bar should get out of the keyboard's way"
         text = f"Z telefonu {int(time.time())}"
         composer.send_keys(text)
         send = chat.find(*ChatPage.SEND)
@@ -607,6 +665,9 @@ class TestKvintetScreensOnPhone:
 
         sent = chat.wait_for_message(text)
         mobile.assert_tappable(phone, sent, "the message just sent")
+
+        mobile.blur(phone)
+        assert bar.is_displayed(), "the tab bar should come back with the keyboard gone"
 
     def test_date_poll_chip_sheet_and_poll_are_tappable(self, phone, phone_login, scenario):
         _, _, people = scenario.active_kvintet("py-phone-poll")

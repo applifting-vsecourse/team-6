@@ -5,13 +5,11 @@ import { useTranslation } from "react-i18next"
 
 import { ROUTES } from "@/app/routes"
 import { DisabledNavItem } from "@/components/Header/DisabledNavItem"
-import { LanguageSwitcher } from "@/components/Header/LanguageSwitcher"
 import { navItemsFor, type NavDisabled } from "@/components/Header/nav"
-import { ThemeSwitcher } from "@/components/Header/ThemeSwitcher"
+import { SettingsCard } from "@/components/Header/SettingsCard"
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { Wordmark } from "@/components/Wordmark"
 import { SUPPORT_EMAIL } from "@/config/support"
-import { formatNumber } from "@/lib/date"
 import { useSwipeDownDismiss } from "@/lib/useSwipeDownDismiss"
 import { cn } from "@/lib/utils"
 
@@ -21,8 +19,6 @@ type MobileMenuProps = {
   // In a kvintet: the list gets the "Kvintet" page.
   isMember?: boolean
   navDisabled?: NavDisabled
-  // Present when the user's kvintet has a chat; adds "Group chat" with the unread badge.
-  chat?: { unreadCount: number }
   // Signed out: the "Learn more" links.
   hasLearnMore?: boolean
   // Auth-aware slots (account card at the top, sign out at the bottom). Passed in so
@@ -36,13 +32,12 @@ const ROW =
 const DOT = "size-2 shrink-0 rounded-full bg-input"
 const META_LABEL = "font-mono text-meta tracking-meta text-muted-foreground uppercase"
 
-/** One row of a menu list: a dot, the label, an optional badge and a chevron. Closes the menu. */
+/** One row of a menu list: a dot, the label and a chevron. Closes the menu. */
 function MenuLink({
   children,
-  badge,
   isNav = false,
   ...props
-}: LinkProps & { children: ReactNode; badge?: ReactNode; isNav?: boolean }) {
+}: LinkProps & { children: ReactNode; isNav?: boolean }) {
   return (
     <SheetClose asChild>
       <Link
@@ -56,7 +51,6 @@ function MenuLink({
           className={cn(DOT, isNav && "group-data-[status=active]:bg-highlight")}
         />
         <span className="flex-1">{children}</span>
-        {badge}
         <ChevronRight
           aria-hidden
           className="size-4 text-muted-foreground"
@@ -71,7 +65,6 @@ export function MobileMenu({
   isAdmin = false,
   isMember = false,
   navDisabled,
-  chat,
   hasLearnMore = false,
   top,
   bottom,
@@ -146,24 +139,6 @@ export function MobileMenu({
                   </MenuLink>
                 )
               })}
-              {chat ? (
-                <MenuLink
-                  to={ROUTES.kvintetMessages}
-                  isNav
-                  badge={
-                    chat.unreadCount > 0 ? (
-                      <span className="grid h-6 min-w-6 place-items-center rounded-full bg-highlight px-1.5 text-sm font-medium text-highlight-foreground">
-                        <span className="sr-only">
-                          {t("layout.unreadMessages", { count: chat.unreadCount })}
-                        </span>
-                        <span aria-hidden>{formatNumber(chat.unreadCount)}</span>
-                      </span>
-                    ) : null
-                  }
-                >
-                  {t("layout.groupChat")}
-                </MenuLink>
-              ) : null}
               {isAdmin ? (
                 <MenuLink
                   to={ROUTES.admin}
@@ -188,16 +163,7 @@ export function MobileMenu({
 
           <section className="flex flex-col gap-1.5">
             <p className={META_LABEL}>{t("layout.settings")}</p>
-            <div className="flex flex-col divide-y divide-border rounded-lg border border-border">
-              <div className="flex items-center justify-between px-3.5 py-2.5 short:py-1.5">
-                <span className="text-compact text-foreground">{t("common.language")}</span>
-                <LanguageSwitcher variant="pills" />
-              </div>
-              <div className="flex items-center justify-between px-3.5 py-2.5 short:py-1.5">
-                <span className="text-compact text-foreground">{t("common.theme")}</span>
-                <ThemeSwitcher variant="pills" />
-              </div>
-            </div>
+            <SettingsCard />
           </section>
 
           <div className="mt-auto flex flex-col gap-3 pt-3 short:gap-2 short:pt-0">

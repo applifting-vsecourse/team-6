@@ -57,6 +57,23 @@ const title = () => screen.getByRole("article").querySelector("h2")?.textContent
 const tucking = () => document.querySelector<HTMLElement>("[data-tucking-card]")
 
 describe("SwipeDeck", () => {
+  it("says so when the members share no time", () => {
+    renderDeck([
+      makeFeedKvintet({
+        commonAvailability: {
+          mornings: false,
+          afternoons: false,
+          evenings: false,
+          weekdays: false,
+          weekends: false,
+        },
+        meetingFrequency: null,
+      }),
+    ])
+
+    expect(within(screen.getByRole("article")).getByText("No shared time yet")).toBeInTheDocument()
+  })
+
   it("is announced as a carousel in the page's language", async () => {
     await i18n.changeLanguage("cs")
     try {

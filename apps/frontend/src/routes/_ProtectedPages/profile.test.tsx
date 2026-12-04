@@ -59,6 +59,11 @@ const defaultUser = {
   username: "jana.novakova",
 }
 
+// Covered by its own test; here only that the page carries it.
+vi.mock("@/features/auth/components/PhoneSettings", () => ({
+  PhoneSettings: () => <div data-testid="phone-settings" />,
+}))
+
 vi.mock("@/features/auth/hooks/useSession", () => ({
   useSession: () => ({ user: defaultUser }),
 }))
@@ -408,6 +413,16 @@ describe("ProfilePage", () => {
     expect(dialog).toBeInTheDocument()
     const dialogAvatar = dialog.querySelector("[data-slot=avatar]")
     expect(dialogAvatar).toBeInTheDocument()
+  })
+
+  it("carries the phone's settings, ahead of deleting the account", () => {
+    mockUseProfile.mockReturnValue(mockProfileData())
+
+    render(<ProfilePage user={defaultUser} />)
+
+    const settings = screen.getByTestId("phone-settings")
+    const danger = screen.getByRole("button", { name: "Delete account" })
+    expect(settings.compareDocumentPosition(danger)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
   })
 
   it("links to the privacy notice from the Your data section", () => {

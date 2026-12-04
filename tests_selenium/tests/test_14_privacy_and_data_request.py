@@ -31,8 +31,10 @@ def _switch_language(page, lang):
     """Picks a language the way a user of this layout does, then reloads to prove it sticks."""
     if page.driver.layout == "desktop":
         page.switch_language(LANGUAGES[lang])
+    elif page.driver.find_elements(*BasePage.TAB_BAR):  # onboarded: the settings are on the profile
+        page.click(By.XPATH, f"//main//button[@aria-label={xp(LANGUAGES[lang])}]")
     else:
-        page.click(By.CSS_SELECTOR, f"header button[aria-label={xp(t('layout.openMenu'))}]")
+        page.click(*BasePage.MENU_BUTTON)
         page.click(By.XPATH, f"{DIALOG}//button[@aria-label={xp(LANGUAGES[lang])}]")
     WebDriverWait(page.driver, page.timeout).until(lambda _: page.html_lang() == lang)
     page.driver.refresh()

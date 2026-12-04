@@ -483,7 +483,6 @@
     "createAccount": "Create account",
     "findYourKvintet": "Find your kvintet.",
     "goTo": "Go to",
-    "groupChat": "Group chat",
     "howItWorks": "How Kvintet works",
     "learnMore": "Learn more",
     "mainNavigation": "Main navigation",
@@ -506,6 +505,7 @@
   },
   "nav": {
     "admin": "Admin",
+    "feedTab": "Feed",
     "kvintet": "Kvintet",
     "kvintetFeed": "Kvintets",
     "kvintetFeedDisabled": "You're already in a kvintet, so you can't browse others.",
@@ -1135,6 +1135,7 @@
     "done": "Done",
     "feed": "Here you see kvintets ordered by how well they suit you. If none of them appeals to you, you can start your own.",
     "header": "That's it! I'm settling in next to your name. Open this menu any time to replay the tour.",
+    "headerPhone": "That's it! I'm settling in next to your name. You can replay the tour any time from your profile.",
     "next": "Next",
     "overviewMember": "This is the home page. Here you see your kvintet: the people, the chat and what's coming up.",
     "overviewNoCount": "This is the home page. Here you see the kvintets that suit you best.",

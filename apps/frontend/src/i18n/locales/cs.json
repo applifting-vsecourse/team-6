@@ -499,7 +499,6 @@
     "createAccount": "Vytvořit účet",
     "findYourKvintet": "Najdi svůj kvintet.",
     "goTo": "Přejít na",
-    "groupChat": "Skupinový chat",
     "howItWorks": "Jak Kvintet funguje",
     "learnMore": "Zjistit více",
     "mainNavigation": "Hlavní navigace",
@@ -524,6 +523,7 @@
   },
   "nav": {
     "admin": "Admin",
+    "feedTab": "Kvintety",
     "kvintet": "Kvintet",
     "kvintetFeed": "Kvintety",
     "kvintetFeedDisabled": "Už jsi v kvintetu, proto nemůžeš procházet další.",
@@ -1171,6 +1171,7 @@
     "done": "Hotovo",
     "feed": "Tady vidíš kvintety seřazené podle toho, jak moc se k tobě hodí. Pokud se ti žádný nezamlouvá, můžeš si založit vlastní.",
     "header": "To je vše! Usadím se u tvého jména. Z tohoto menu můžeš prohlídku kdykoli zopakovat.",
+    "headerPhone": "To je vše! Usadím se u tvého jména. Prohlídku můžeš kdykoli zopakovat ze svého profilu.",
     "next": "Dál",
     "overviewMember": "Toto je domovská stránka. Tady vidíš svůj kvintet: lidi, chat i to, co tě čeká.",
     "overviewNoCount": "Toto je domovská stránka. Tady vidíš kvintety, které se k tobě hodí nejvíce.",

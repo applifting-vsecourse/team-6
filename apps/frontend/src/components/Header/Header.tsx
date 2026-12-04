@@ -5,7 +5,7 @@ import { HeaderLogo } from "@/components/Header/HeaderLogo"
 import { HeaderNav } from "@/components/Header/HeaderNav"
 import { LanguageSwitcher } from "@/components/Header/LanguageSwitcher"
 import { MobileMenu } from "@/components/Header/MobileMenu"
-import type { NavDisabled } from "@/components/Header/nav"
+import type { NavDisabled, PhoneNav } from "@/components/Header/nav"
 import { ThemeSwitcher } from "@/components/Header/ThemeSwitcher"
 
 type HeaderProps = {
@@ -19,8 +19,8 @@ type HeaderProps = {
   navDisabled?: NavDisabled
   // Onboarding: shows "Step 1 of 3" next to the logo.
   step?: { current: number; total: number }
-  // Present when the user's kvintet has a chat: the mobile menu gets "Group chat" and its badge.
-  chat?: { unreadCount: number }
+  // What a phone gets for navigation; only "menu" draws the hamburger here.
+  phoneNav?: PhoneNav
   // Signed out: the mobile menu gets the "Learn more" links.
   hasLearnMore?: boolean
   // Auth-aware slots (sign-in link / user dropdown, mobile menu account card and sign out).
@@ -36,7 +36,7 @@ export function Header({
   isMember = false,
   navDisabled,
   step,
-  chat,
+  phoneNav = "menu",
   hasLearnMore,
   userMenu,
   mobileTop,
@@ -72,16 +72,17 @@ export function Header({
           <LanguageSwitcher className="hidden md:flex" />
           <ThemeSwitcher className="hidden md:inline-flex" />
           {userMenu}
-          <MobileMenu
-            hasNav={hasNav}
-            isAdmin={isAdmin}
-            isMember={isMember}
-            navDisabled={navDisabled}
-            chat={chat}
-            hasLearnMore={hasLearnMore}
-            top={mobileTop}
-            bottom={mobileBottom}
-          />
+          {phoneNav === "menu" ? (
+            <MobileMenu
+              hasNav={hasNav}
+              isAdmin={isAdmin}
+              isMember={isMember}
+              navDisabled={navDisabled}
+              hasLearnMore={hasLearnMore}
+              top={mobileTop}
+              bottom={mobileBottom}
+            />
+          ) : null}
         </div>
       </div>
     </header>
