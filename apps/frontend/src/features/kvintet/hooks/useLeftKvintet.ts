@@ -1,5 +1,5 @@
 import { useCallback } from "react"
-import { useQuery, useQueryClient } from "@tanstack/react-query"
+import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query"
 
 import { kvintetKeys } from "@/features/kvintet/api/kvintetKeys"
 
@@ -12,7 +12,8 @@ export function useLeftKvintet() {
   const queryClient = useQueryClient()
   const { data } = useQuery<string | null>({
     queryKey: kvintetKeys.left(),
-    enabled: false,
+    // Nothing to fetch: only `remember` and `clear` below write it.
+    queryFn: skipToken,
     initialData: null,
     staleTime: Infinity,
   })
