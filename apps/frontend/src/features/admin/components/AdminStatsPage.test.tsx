@@ -73,6 +73,15 @@ describe("AdminStatsPage", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Admin" })).toBeInTheDocument()
   })
 
+  it("shrinks a 4–5 digit tile number on a phone so it fits a half-width tile", async () => {
+    const users = { ...stats.users, registered: 1234, onboarded: 999 }
+    respondWith(() => Promise.resolve({ ...stats, users }))
+    renderPage()
+
+    expect(await screen.findByText("1,234", { selector: "p" })).toHaveClass("text-h1-mobile")
+    expect(screen.getByText("999", { selector: "p" })).toHaveClass("text-display-mobile")
+  })
+
   it("lists every kvintet with its seats and age and filters it by the chips", async () => {
     respondWith(() => Promise.resolve(stats))
     renderPage()
