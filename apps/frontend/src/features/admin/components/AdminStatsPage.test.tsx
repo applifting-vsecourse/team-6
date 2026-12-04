@@ -70,9 +70,7 @@ describe("AdminStatsPage", () => {
     respondWith(() => Promise.resolve(stats))
     renderPage()
 
-    expect(
-      await screen.findByRole("heading", { level: 1, name: "Pilot overview" }),
-    ).toBeInTheDocument()
+    expect(await screen.findByRole("heading", { level: 1, name: "Admin" })).toBeInTheDocument()
   })
 
   it("lists every kvintet with its seats and age and filters it by the chips", async () => {
