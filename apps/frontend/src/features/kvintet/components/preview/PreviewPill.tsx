@@ -13,7 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { formatNumber } from "@/lib/date"
 
 import type { PreviewState } from "@/features/kvintet/api/kvintetPreviewQueryOptions"
-import { MiniKvintet } from "@/features/kvintet/components/preview/MiniKvintet"
+import { MiniKvintet, MoreKvintets } from "@/features/kvintet/components/preview/MiniKvintet"
 import { PreviewError } from "@/features/kvintet/components/preview/PreviewError"
 import { previewLabel } from "@/features/kvintet/lib/previewLabel"
 
@@ -80,6 +80,7 @@ export function PreviewPill({ preview }: { preview: PreviewState }) {
                     />
                   ))}
                 </ul>
+                <MoreKvintets count={data.count - data.items.length} />
               </DialogContent>
             </Dialog>
           ) : null}

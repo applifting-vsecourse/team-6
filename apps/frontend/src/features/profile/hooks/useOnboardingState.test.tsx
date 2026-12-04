@@ -29,16 +29,20 @@ describe("useOnboardingState", () => {
   it("is loading until the profile arrives, then says whether onboarding is done", async () => {
     fetchProfile.mockResolvedValue({ onboardingCompletedAt: "2026-12-01T10:00:00.000Z" })
     const { result } = render("u1")
-    expect(result.current).toEqual({ isOnboarded: false, isLoading: true })
+    expect(result.current).toEqual({ isOnboarded: false, isLoading: true, isError: false })
 
-    await waitFor(() => expect(result.current).toEqual({ isOnboarded: true, isLoading: false }))
+    await waitFor(() =>
+      expect(result.current).toEqual({ isOnboarded: true, isLoading: false, isError: false }),
+    )
   })
 
   it("is not onboarded without a profile", async () => {
     fetchProfile.mockResolvedValue(null)
     const { result } = render("u1")
 
-    await waitFor(() => expect(result.current).toEqual({ isOnboarded: false, isLoading: false }))
+    await waitFor(() =>
+      expect(result.current).toEqual({ isOnboarded: false, isLoading: false, isError: false }),
+    )
   })
 
   // The header then keeps the hamburger, so sign out stays within reach.
@@ -46,14 +50,16 @@ describe("useOnboardingState", () => {
     fetchProfile.mockRejectedValue(new Error("offline"))
     const { result } = render("u1")
 
-    await waitFor(() => expect(result.current).toEqual({ isOnboarded: false, isLoading: false }))
+    await waitFor(() =>
+      expect(result.current).toEqual({ isOnboarded: false, isLoading: false, isError: true }),
+    )
     expect(fetchProfile).toHaveBeenCalled()
   })
 
   it("asks nothing about nobody", () => {
     const { result } = render(undefined)
 
-    expect(result.current).toEqual({ isOnboarded: false, isLoading: false })
+    expect(result.current).toEqual({ isOnboarded: false, isLoading: false, isError: false })
     expect(fetchProfile).not.toHaveBeenCalled()
   })
 })

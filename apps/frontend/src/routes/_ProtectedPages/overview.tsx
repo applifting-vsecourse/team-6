@@ -9,6 +9,7 @@ import { authSessionQueryOptions } from "@/features/auth/api/authSessionQueryOpt
 import { useSession } from "@/features/auth/hooks/useSession"
 import { messagesQueryOptions } from "@/features/chat/api/chatApi"
 import { useUnreadMessages } from "@/features/chat/hooks/useUnread"
+import { lastMessagePreview } from "@/features/chat/lib/lastMessagePreview"
 import { ActiveHome } from "@/features/kvintet/components/home/ActiveHome"
 import { FormingHome } from "@/features/kvintet/components/home/FormingHome"
 import { HomeError } from "@/features/kvintet/components/home/HomeError"
@@ -120,8 +121,7 @@ function OverviewPage() {
         firstName={firstName}
         ownSeed={ownSeed}
         currentUserId={user?.id}
-        // System lines ("kvintet_started", "Eva left") belong in the chat, not in this preview.
-        lastMessage={messagesQuery.data?.messages.findLast((m) => m.kind === "USER")}
+        lastMessage={lastMessagePreview(messagesQuery.data?.messages ?? [], t)}
         unreadCount={unreadCount}
       />
     )

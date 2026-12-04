@@ -10,6 +10,7 @@ import { useSession } from "@/features/auth/hooks/useSession"
 import { messagesQueryOptions } from "@/features/chat/api/chatApi"
 import { useSendMessage } from "@/features/chat/hooks/useMessages"
 import { useUnreadMessages } from "@/features/chat/hooks/useUnread"
+import { lastMessagePreview } from "@/features/chat/lib/lastMessagePreview"
 import { KvintetPage } from "@/features/kvintet/components/KvintetPage"
 import { useMyKvintet } from "@/features/kvintet/hooks/useMyKvintet"
 
@@ -37,8 +38,7 @@ function KvintetRoute() {
     <KvintetPage
       ownSeed={user?.username ?? user?.id ?? ""}
       currentUserId={user?.id}
-      // System lines ("kvintet_started", "Eva left") belong in the chat, not in this preview.
-      lastMessage={messagesQuery.data?.messages.findLast((m) => m.kind === "USER")}
+      lastMessage={lastMessagePreview(messagesQuery.data?.messages ?? [], t)}
       unreadCount={unreadCount}
       isSendingIcebreaker={sendMessage.isPending}
       onSendIcebreaker={(question) =>

@@ -14,9 +14,20 @@ const session = vi.hoisted(() => ({ user: null as { id: string } | null }))
 vi.mock("@/features/auth/hooks/useSession", () => ({ useSession: () => session }))
 // The header has its own tests; this page only needs its content and links.
 vi.mock("@/app/SiteHeader", () => ({ SiteHeader: () => null }))
-const membership = vi.hoisted(() => ({ isMember: false, isPending: false }))
+const membership = vi.hoisted(() => ({
+  isMember: false,
+  isPending: false,
+  isEnabled: undefined as boolean | undefined,
+}))
 vi.mock("@/features/kvintet/hooks/useKvintetMembership", () => ({
-  useKvintetMembership: () => membership,
+  useKvintetMembership: (isEnabled: boolean) => {
+    membership.isEnabled = isEnabled
+    return membership
+  },
+}))
+const onboarding = vi.hoisted(() => ({ isOnboarded: true, isLoading: false, isError: false }))
+vi.mock("@/features/profile/hooks/useOnboardingState", () => ({
+  useOnboardingState: () => onboarding,
 }))
 // The strip has its own tests and fetches; here only who gets it, and with which button, matters.
 vi.mock("@/features/kvintet/components/landing/FormingStrip", () => ({
@@ -61,6 +72,32 @@ describe("LandingPage", () => {
     session.user = null
     membership.isMember = false
     membership.isPending = false
+    Object.assign(onboarding, { isOnboarded: true, isLoading: false, isError: false })
+  })
+
+  // Issue #243: the server answers 403 until onboarding is finished. A query that is switched off
+  // stays pending, which must not hide the strip.
+  it("shows the strip to someone still in onboarding, without asking about membership", () => {
+    session.user = { id: "u1" }
+    onboarding.isOnboarded = false
+    membership.isPending = true
+
+    render(<LandingPage />)
+
+    expect(membership.isEnabled).toBe(false)
+    expect(screen.getByText("forming strip: details")).toBeInTheDocument()
+  })
+
+  it.each([
+    ["loading", { isLoading: true }],
+    ["failed", { isError: true }],
+  ])("holds the strip back while the profile is %s, so a member never sees it", (_state, given) => {
+    session.user = { id: "u1" }
+    Object.assign(onboarding, { isOnboarded: false, ...given })
+
+    render(<LandingPage />)
+
+    expect(screen.queryByText(/forming strip/)).not.toBeInTheDocument()
   })
 
   it("offers an account and sign-in to someone signed out", () => {

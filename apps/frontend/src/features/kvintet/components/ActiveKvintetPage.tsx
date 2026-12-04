@@ -24,6 +24,8 @@ export type LastMessagePreview = {
   authorUsername: string | null
   body: string
   createdAt: string
+  /** A line the app wrote, such as the confirmed date of a poll: it has no author. */
+  isSystem?: boolean
 }
 
 type ActiveKvintetPageProps = {
@@ -31,7 +33,7 @@ type ActiveKvintetPageProps = {
   /** The seed of your own face: your username, else your id. */
   ownSeed: string
   currentUserId: string | undefined
-  /** The newest message a member wrote, never a system line. */
+  /** The newest message, poll or confirmed date (see `lastMessagePreview` in the chat). */
   lastMessage: LastMessagePreview | undefined
   unreadCount: number
   /** Sends the question to the chat; the page that owns the chat decides what happens next. */
@@ -85,11 +87,13 @@ export function ActiveKvintetPage({
                 />
               ) : null}
               <div className="flex min-w-0 flex-1 flex-col rounded-lg bg-secondary px-3.5 py-2.5">
-                <p className="truncate text-small text-muted-foreground">
-                  {isOwnMessage
-                    ? t("chat.you")
-                    : (lastMessage.authorName ?? t("chat.deletedMember"))}
-                </p>
+                {lastMessage.isSystem ? null : (
+                  <p className="truncate text-small text-muted-foreground">
+                    {isOwnMessage
+                      ? t("chat.you")
+                      : (lastMessage.authorName ?? t("chat.deletedMember"))}
+                  </p>
+                )}
                 <p className="line-clamp-3 text-compact wrap-anywhere text-foreground">
                   {lastMessage.body}
                 </p>

@@ -65,6 +65,21 @@ describe("LivePreviewPanel", () => {
     expect(screen.queryByRole("link")).not.toBeInTheDocument()
   })
 
+  // Issue #243: "11 kvintets fit you" over a list of three said nothing about the other eight.
+  it("says how many it does not list", () => {
+    panel()
+
+    expect(
+      screen.getByText("And 9 more. You'll see them all after you finish onboarding."),
+    ).toBeInTheDocument()
+  })
+
+  it("says nothing about more when it lists them all", () => {
+    panel({ preview: state(preview({ count: 2, items: [item(1), item(2)] })) })
+
+    expect(screen.queryByText(/more\./)).not.toBeInTheDocument()
+  })
+
   it("speaks of interests where the question is about them", () => {
     panel({ isAboutInterests: true })
 
@@ -108,6 +123,9 @@ describe("PreviewPill", () => {
     const sheet = screen.getByRole("dialog", { name: "12 kvintets fit you so far" })
     expect(within(sheet).getAllByRole("listitem")).toHaveLength(5)
     expect(within(sheet).getByText(/with every answer you give/)).toBeInTheDocument()
+    expect(
+      within(sheet).getByText("And 7 more. You'll see them all after you finish onboarding."),
+    ).toBeInTheDocument()
 
     await userEvent.click(within(sheet).getByRole("button", { name: "Close" }))
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument())

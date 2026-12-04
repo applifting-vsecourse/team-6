@@ -15,17 +15,20 @@ import {
   ParseUUIDPipe,
   Post,
   Query,
+  Res,
   UseGuards,
 } from '@nestjs/common';
 import {
   ApiCookieAuth,
   ApiForbiddenResponse,
+  ApiNoContentResponse,
   ApiOkResponse,
   ApiOperation,
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { SkipThrottle } from '@nestjs/throttler';
+import type { Response } from 'express';
 import { FeedDto } from './dto/feed-item.dto';
 import { FeedQueryDto } from './dto/feed-query.dto';
 import { KvintetDetailsDto } from './dto/kvintet-details.dto';
@@ -88,17 +91,24 @@ export class KvintetController {
 
   @SkipThrottle()
   @Get('mine')
-  @UseGuards(MemberGuard)
   @ApiOperation({
     summary: 'Get my kvintet',
     description:
       'Returns details of the kvintet or proposal the caller belongs to.',
   })
   @ApiOkResponse({ type: KvintetDetailsDto })
+  @ApiNoContentResponse({ description: 'The caller is in no kvintet' })
   @ApiUnauthorizedResponse({ description: 'Not signed in' })
-  @ApiForbiddenResponse({ description: 'Not a member of any kvintet' })
-  async getMyKvintet(@User() user: Identity): Promise<KvintetDetailsDto> {
+  @ApiForbiddenResponse({ description: 'Onboarding is not finished' })
+  async getMyKvintet(
+    @User() user: Identity,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<KvintetDetailsDto | undefined> {
     const details = await this.service.getMyKvintet(user.id);
+    if (!details) {
+      response.status(HttpStatus.NO_CONTENT);
+      return;
+    }
     return {
       ...details,
       createdAt: details.createdAt.toISOString(),

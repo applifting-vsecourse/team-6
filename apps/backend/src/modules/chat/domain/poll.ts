@@ -10,6 +10,9 @@ export type PollOption = {
   voterIds: string[];
 };
 
+/** From this long after a poll was created, any member may close it. */
+const POLL_OPEN_TO_ALL_AFTER_MS = 3 * 24 * 60 * 60 * 1000;
+
 export type Poll = {
   id: number;
   status: 'OPEN' | 'CLOSED';
@@ -23,6 +26,19 @@ export type Poll = {
   /** Members who ticked at least one option. */
   votedCount: number;
 };
+
+export const anyoneCanCloseAt = (poll: Poll): Date =>
+  new Date(poll.createdAt.getTime() + POLL_OPEN_TO_ALL_AFTER_MS);
+
+/** Whether this member of the kvintet may close an open poll: a quiet creator must not block it. */
+export const canClosePoll = (
+  poll: Poll,
+  userId: string,
+  now: Date = new Date(),
+): boolean =>
+  poll.createdBy === userId ||
+  !poll.creatorIsMember ||
+  now >= anyoneCanCloseAt(poll);
 
 type Denied = { result: 'not_member' } | { result: 'not_active' };
 

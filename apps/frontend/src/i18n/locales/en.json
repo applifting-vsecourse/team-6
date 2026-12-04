@@ -137,12 +137,14 @@
     "newMessages": "New messages",
     "pageTitle": "Messages",
     "poll": {
+      "anyoneFrom": "From {{date}} anyone can confirm.",
       "chosen": "Chosen: {{date}}",
       "closedHint": "This poll is closed.",
       "confirm": "Confirm {{date}}",
       "error": "We couldn't load the poll.",
       "findDate": "Find a date",
       "hint": "Tick every time that works for you.",
+      "preview": "New date poll",
       "progress": "{{voted}} of {{total}} voted",
       "sheet": {
         "add": "Add a time",
@@ -246,7 +248,7 @@
     "poll_already_open": "There is already an open poll. Close it first.",
     "poll_closed": "This poll is already closed.",
     "poll_no_votes": "Nobody has voted yet.",
-    "poll_not_creator": "Only the person who started the poll can close it.",
+    "poll_not_creator": "For the first 3 days only the person who started the poll can close it.",
     "poll_not_found": "This poll no longer exists.",
     "poll_option_not_leading": "That date no longer has the most votes. Pick one of the tied dates.",
     "signInFailed": "Sign in failed",
@@ -505,6 +507,8 @@
   },
   "nav": {
     "admin": "Admin",
+    "chat": "Chat",
+    "chatDisabled": "The chat opens when your kvintet starts.",
     "feedTab": "Feed",
     "kvintet": "Kvintet",
     "kvintetFeed": "Kvintets",
@@ -625,6 +629,8 @@
       "fit_other": "kvintets fit you so far",
       "footnoteAnswers": "The list updates with every answer you give.",
       "footnoteInterests": "The list updates with every interest you add.",
+      "more_one": "And {{count}} more. You'll see it after you finish onboarding.",
+      "more_other": "And {{count}} more. You'll see them all after you finish onboarding.",
       "none": "none yet – you'd be the first",
       "open_one": "open kvintet so far",
       "open_other": "open kvintets so far",
@@ -724,7 +730,6 @@
       "nothingCaught": "Nothing caught your eye?",
       "previous": "Previous kvintet",
       "roleDescription": "carousel",
-      "seeAsList": "See as list",
       "startOwnHint": "Start your own – others will join."
     },
     "error": {

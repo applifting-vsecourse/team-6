@@ -21,7 +21,7 @@ type ActiveHomeProps = {
   /** The seed of your own face: your username, else your id. */
   ownSeed: string
   currentUserId: string | undefined
-  /** The newest message a member wrote, never a system line. */
+  /** The newest message, poll or confirmed date (see `lastMessagePreview` in the chat). */
   lastMessage: LastMessagePreview | undefined
   unreadCount: number
 }
@@ -36,11 +36,13 @@ export function ActiveHome({
   unreadCount,
 }: ActiveHomeProps) {
   const { t } = useTranslation()
-  const author = lastMessage
-    ? lastMessage.authorId === currentUserId
-      ? t("chat.you")
-      : (lastMessage.authorName ?? t("chat.deletedMember"))
-    : ""
+  // A system line (the confirmed date of a poll) has no author.
+  const author =
+    lastMessage && !lastMessage.isSystem
+      ? lastMessage.authorId === currentUserId
+        ? t("chat.you")
+        : (lastMessage.authorName ?? t("chat.deletedMember"))
+      : ""
 
   return (
     <div className="flex flex-col gap-7">
@@ -80,9 +82,11 @@ export function ActiveHome({
         }
       >
         <p className="line-clamp-4 text-compact wrap-anywhere text-muted-foreground">
-          {lastMessage
-            ? t("overview.hero.activeText", { author, body: lastMessage.body })
-            : t("overview.hero.activeTextEmpty")}
+          {!lastMessage
+            ? t("overview.hero.activeTextEmpty")
+            : lastMessage.isSystem
+              ? lastMessage.body
+              : t("overview.hero.activeText", { author, body: lastMessage.body })}
           {unreadCount > 0 ? ` ${t("overview.hero.unreadSentence", { count: unreadCount })}` : ""}
         </p>
       </HomeHero>
@@ -91,7 +95,7 @@ export function ActiveHome({
           {lastMessage ? (
             <>
               <div className="flex flex-col gap-1 rounded-md bg-secondary p-3">
-                <p className="text-small font-medium text-foreground">{author}</p>
+                {author ? <p className="text-small font-medium text-foreground">{author}</p> : null}
                 <p className="line-clamp-2 text-small wrap-anywhere text-muted-foreground">
                   {lastMessage.body}
                 </p>

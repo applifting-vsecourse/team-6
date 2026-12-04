@@ -1,22 +1,21 @@
 import { useId, type ReactNode } from "react"
 import { Link, useRouterState } from "@tanstack/react-router"
-import { House, LayoutGrid, User, Users, type LucideIcon } from "lucide-react"
+import { House, LayoutGrid, MessageCircle, User, Users, type LucideIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 
 import { ROUTES } from "@/app/routes"
-import type { NavDisabled } from "@/components/Header/nav"
 import { formatNumber } from "@/lib/date"
 import { useIsKeyboardOpen } from "@/lib/useVisualViewportVars"
 import { cn } from "@/lib/utils"
 
 type BottomTabBarProps = {
-  // In a kvintet: the bar gets the "Kvintet" tab.
+  // In a kvintet: the "Kvintet" and "Chat" tabs, and no feed (members can't browse it).
   isMember?: boolean
-  // Unread chat messages, shown on the "Kvintet" tab.
+  // Unread chat messages, shown on the "Chat" tab.
   unreadCount?: number
-  // Tabs that stay in place but can't be used, with the reason said on tap.
-  navDisabled?: NavDisabled
+  // False while a member's kvintet is still forming: the tab stays in place and says why.
+  isChatOpen?: boolean
 }
 
 const TAB = "flex min-w-0 flex-1 flex-col items-center gap-1 rounded-lg"
@@ -29,7 +28,7 @@ const TAB = "flex min-w-0 flex-1 flex-col items-center gap-1 rounded-lg"
 export function BottomTabBar({
   isMember = false,
   unreadCount = 0,
-  navDisabled,
+  isChatOpen = true,
 }: BottomTabBarProps) {
   const { t } = useTranslation()
   const pathname = useRouterState({ select: (state) => state.location.pathname })
@@ -44,6 +43,7 @@ export function BottomTabBar({
     to:
       | typeof ROUTES.overview
       | typeof ROUTES.kvintet
+      | typeof ROUTES.kvintetMessages
       | typeof ROUTES.profile
       | typeof ROUTES.kvintetFeed,
     label: string,
@@ -66,8 +66,6 @@ export function BottomTabBar({
     </Link>
   )
 
-  const feedReason = navDisabled?.[ROUTES.kvintetFeed]
-
   return (
     <nav
       aria-label={t("layout.mainNavigation")}
@@ -76,33 +74,37 @@ export function BottomTabBar({
       className="fixed inset-x-0 bottom-0 z-40 flex border-t border-border bg-card pt-2 pr-[max(0.5rem,env(safe-area-inset-right))] pb-[max(0.5rem,env(safe-area-inset-bottom))] pl-[max(0.5rem,env(safe-area-inset-left))] md:hidden"
     >
       {tab(ROUTES.overview, t("nav.overview"), House)}
-      {isMember
-        ? tab(
-            ROUTES.kvintet,
-            t("nav.kvintet"),
-            Users,
-            [ROUTES.kvintetMessages, ROUTES.kvintetBegins],
-            unreadCount > 0 ? (
-              <>
-                <span
-                  aria-hidden
-                  className="absolute top-0 right-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-highlight px-1 text-meta font-medium text-highlight-foreground"
-                >
-                  {formatNumber(unreadCount)}
-                </span>
-                <span className="sr-only">
-                  {t("layout.unreadMessages", { count: unreadCount })}
-                </span>
-              </>
-            ) : null,
-          )
-        : null}
-      {feedReason ? (
-        <DisabledTab
-          icon={LayoutGrid}
-          label={t("nav.feedTab")}
-          reason={feedReason}
-        />
+      {isMember ? (
+        <>
+          {tab(ROUTES.kvintet, t("nav.kvintet"), Users, [ROUTES.kvintetBegins])}
+          {isChatOpen ? (
+            tab(
+              ROUTES.kvintetMessages,
+              t("nav.chat"),
+              MessageCircle,
+              undefined,
+              unreadCount > 0 ? (
+                <>
+                  <span
+                    aria-hidden
+                    className="absolute top-0 right-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-highlight px-1 text-meta font-medium text-highlight-foreground"
+                  >
+                    {formatNumber(unreadCount)}
+                  </span>
+                  <span className="sr-only">
+                    {t("layout.unreadMessages", { count: unreadCount })}
+                  </span>
+                </>
+              ) : null,
+            )
+          ) : (
+            <DisabledTab
+              icon={MessageCircle}
+              label={t("nav.chat")}
+              reason={t("nav.chatDisabled")}
+            />
+          )}
+        </>
       ) : (
         tab(ROUTES.kvintetFeed, t("nav.feedTab"), LayoutGrid)
       )}

@@ -192,18 +192,9 @@ export class KvintetService {
     }
   }
 
-  async getMyKvintet(userId: string): Promise<KvintetDetails> {
-    const details = await this.repository.findKvintetDetailsByUserId(userId);
-
-    if (!details) {
-      throw new ForbiddenException({
-        statusCode: 403,
-        code: 'forbidden',
-        message: 'Caller is not a member of any kvintet',
-      });
-    }
-
-    return details;
+  /** `null` for someone in no kvintet: an answer, not an error. */
+  getMyKvintet(userId: string): Promise<KvintetDetails | null> {
+    return this.repository.findKvintetDetailsByUserId(userId);
   }
 
   async vote(userId: string): Promise<KvintetDetails> {

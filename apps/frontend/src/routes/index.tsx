@@ -15,6 +15,7 @@ import { useScrolledPast } from "@/lib/useScrolledPast"
 import { useSession } from "@/features/auth/hooks/useSession"
 import { FormingStrip } from "@/features/kvintet/components/landing/FormingStrip"
 import { useKvintetMembership } from "@/features/kvintet/hooks/useKvintetMembership"
+import { useOnboardingState } from "@/features/profile/hooks/useOnboardingState"
 
 export const Route = createFileRoute("/")({
   component: LandingPage,
@@ -29,11 +30,15 @@ const isWide = () => window.matchMedia?.("(min-width: 768px)").matches ?? false
 function LandingPage() {
   const { t } = useTranslation()
   const { user, isPending: isSessionPending } = useSession()
-  const membership = useKvintetMembership(Boolean(user))
+  const profile = useOnboardingState(user?.id)
+  // The server only answers an onboarded person, and nobody else can be a member.
+  const membership = useKvintetMembership(profile.isOnboarded)
   // Someone already in a kvintet, forming or started, is not shown others. Wait until that is
-  // known, so the strip never flashes at them.
-  const shouldShowStrip =
-    !isSessionPending && (!user || (!membership.isPending && !membership.isMember))
+  // known, so the strip never flashes at them. (A query that is switched off stays pending.)
+  const isKnownNonMember = profile.isOnboarded
+    ? !membership.isPending && !membership.isMember
+    : !profile.isLoading && !profile.isError
+  const shouldShowStrip = !isSessionPending && (!user || isKnownNonMember)
   const [mascotAnchorRef] = useMascotAnchor("landing-cta")
   const { ref: heroButtonsRef, isPast: isHeroPast } = useScrolledPast()
   // The greeting would cover the sign-in button or the text above, so it speaks only while the

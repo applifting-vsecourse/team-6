@@ -124,7 +124,7 @@ export class PollService {
     if (outcome.result === 'forbidden') {
       throw new ForbiddenException({
         code: 'poll_not_creator',
-        message: 'Only the creator can close the poll',
+        message: 'Only the creator can close the poll in its first three days',
       });
     }
     if (outcome.result === 'no_votes') {

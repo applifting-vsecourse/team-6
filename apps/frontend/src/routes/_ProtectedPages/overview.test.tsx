@@ -153,7 +153,7 @@ describe("OverviewPage - which Home state is shown", () => {
         return createResponseMock(messagesData, 200) as never
       }
       if (p.includes("kvintets/mine")) {
-        if (!myKvintetData) return createErrorResponseMock(apiError(403, "forbidden")) as never
+        if (!myKvintetData) return createResponseMock(null, 204) as never
         return createResponseMock(myKvintetData, 200) as never
       }
       if (p.includes("kvintets/feed")) {

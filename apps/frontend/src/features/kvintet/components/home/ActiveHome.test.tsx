@@ -128,4 +128,20 @@ describe("ActiveHome", () => {
     expect(screen.getByRole("heading", { level: 3, name: "Members" })).toBeInTheDocument()
     expect(screen.getByText(/^5 people since /)).toBeInTheDocument()
   })
+
+  it("shows a confirmed date without an author", () => {
+    renderHome({
+      lastMessage: {
+        ...evaSaid,
+        authorId: null,
+        authorName: null,
+        body: "The group picked Wed 9 Dec.",
+        isSystem: true,
+      },
+    })
+
+    const hero = screen.getByRole("region", { name: "AI at work – what really works" })
+    expect(within(hero).getByText(/^The group picked Wed 9 Dec\./)).toBeInTheDocument()
+    expect(screen.queryByText(/Former member|Deleted/i)).not.toBeInTheDocument()
+  })
 })

@@ -225,6 +225,8 @@
   --corner-lilac: #d1ccfa;
   --corner-coral: #ffc2bf;
   --corner-yellow: #ffe09e;
+  /* how strong the whole corner decoration is */
+  --corner-strength: 1;
 }
 
 /* Dark palette (Figma dark frames). Only colours change; type, radius and shadows are shared. */
@@ -275,6 +277,8 @@
   --corner-lilac: #d1ccfa;
   --corner-coral: #ffc2bf;
   --corner-yellow: #ffe09e;
+  /* the same hues turn brown on dark paper: dimmed until grey text over them reads (4.5:1) */
+  --corner-strength: 0.2;
 }
 
 @layer base {

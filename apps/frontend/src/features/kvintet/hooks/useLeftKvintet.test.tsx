@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { act, renderHook, waitFor } from "@testing-library/react"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 
 import { useLeftKvintet } from "@/features/kvintet/hooks/useLeftKvintet"
 
@@ -18,6 +18,17 @@ describe("useLeftKvintet", () => {
     const { wrapper } = setup()
 
     expect(renderHook(() => useLeftKvintet(), { wrapper }).result.current.title).toBeNull()
+  })
+
+  // Issue #243: a query with no queryFn is reported by TanStack Query as a console error.
+  it("mounts without a console error", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined)
+    const { wrapper } = setup()
+
+    renderHook(() => useLeftKvintet(), { wrapper })
+
+    expect(error).not.toHaveBeenCalled()
+    error.mockRestore()
   })
 
   it("hands the title to a hook that mounts later on the same client", async () => {
