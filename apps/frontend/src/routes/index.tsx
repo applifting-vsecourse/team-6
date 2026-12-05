@@ -164,7 +164,8 @@ function LandingPage() {
               <ProductVideo />
             </section>
 
-            <section className="flex flex-col gap-4 md:gap-5">
+            {/* Not on a phone: the pinned bar already offers the same button at the end. */}
+            <section className="flex flex-col gap-4 max-md:hidden md:gap-5">
               <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between md:gap-6">
                 <div className="flex flex-col gap-1.5">
                   <h2 className="text-h3">{t("landing.ready.title")}</h2>
