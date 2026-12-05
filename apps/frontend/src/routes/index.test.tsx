@@ -265,6 +265,14 @@ describe("LandingPage", () => {
     )
   })
 
+  // #248. jsdom applies no CSS, so the class is what can be checked here; Selenium checks the phone.
+  it("leaves the closing sign-up out on a phone, where the pinned bar offers it", () => {
+    render(<LandingPage />)
+
+    const heading = screen.getByRole("heading", { level: 2, name: "Ready to find your four?" })
+    expect(heading.closest("section")).toHaveClass("max-md:hidden")
+  })
+
   it("shows someone signed in the same page, with the details of each kvintet", () => {
     session.user = { id: "u1" }
     render(<LandingPage />)
