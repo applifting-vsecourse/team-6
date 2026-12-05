@@ -591,7 +591,7 @@ class TestKvintetScreensOnPhone:
         _, api = scenario.user("py-phone-deck-me")
         phone_login(api)
         home = OverviewPage(phone).open()
-        total = len(api.session.get(api._url("/kvintets/feed")).json()["items"])
+        total = len(api.get_suggested())
 
         counter = By.XPATH, f"//main//p[@aria-live='polite']"
         home.find_visible(*counter)

@@ -173,6 +173,23 @@ describe("NoKvintetHome on a desktop", () => {
     ).toBeInTheDocument()
   })
 
+  it("does not suggest a kvintet that fits poorly", async () => {
+    const poorFit = makeFeedKvintet({ id: "f2", title: "From Excel to Python", matches: false })
+    feed = { items: [...three.slice(0, 1), poorFit], fallback: false }
+    renderHome()
+
+    await screen.findByRole("region", { name: "AI at work" })
+    expect(screen.queryByText("From Excel to Python")).not.toBeInTheDocument()
+  })
+
+  it("picks from every open kvintet when none fits closely", async () => {
+    feed = { items: three.map((item) => ({ ...item, matches: false })), fallback: true }
+    renderHome()
+
+    await screen.findByRole("region", { name: "AI at work" })
+    expect(screen.getByRole("heading", { name: "From Excel to Python" })).toBeInTheDocument()
+  })
+
   it("shows an alert with a retry that asks for the feed again", async () => {
     vi.mocked(api.get).mockImplementation((path: unknown) => {
       if (String(path).includes("kvintets/feed")) throw apiError(500, "internal")
@@ -191,13 +208,27 @@ describe("NoKvintetHome on a desktop", () => {
 describe("NoKvintetHome on a phone", () => {
   beforeEach(() => stubMatchMedia(false))
 
-  it("swaps the hero and the cards for the swipe deck over the whole feed", async () => {
+  it("swaps the hero and the cards for the swipe deck", async () => {
     renderHome()
 
     expect(await screen.findByText("1 OF 3")).toBeInTheDocument()
     expect(screen.getByText("Swipe through the kvintets that fit you.")).toBeInTheDocument()
     expect(screen.queryByRole("heading", { name: "These suit you too" })).not.toBeInTheDocument()
     expect(screen.queryByText("BEST MATCH FOR YOU")).not.toBeInTheDocument()
+  })
+
+  it("keeps a kvintet that fits poorly out of the deck", async () => {
+    feed = { items: [...three, makeFeedKvintet({ id: "f4", matches: false })], fallback: false }
+    renderHome()
+
+    expect(await screen.findByText("1 OF 3")).toBeInTheDocument()
+  })
+
+  it("swipes through every open kvintet when none fits closely", async () => {
+    feed = { items: three.map((item) => ({ ...item, matches: false })), fallback: true }
+    renderHome()
+
+    expect(await screen.findByText("1 OF 3")).toBeInTheDocument()
   })
 
   it("starts your own kvintet from under the deck", async () => {

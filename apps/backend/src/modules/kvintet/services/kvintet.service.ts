@@ -34,27 +34,32 @@ const alreadyInKvintet = (): ConflictException =>
     message: 'The user is already in a kvintet',
   });
 
-/** What the feed lists for a profile, best first. The feed and the onboarding preview share it. */
+type RankedKvintet = { kvintet: OpenKvintet; matches: boolean } & MatchResult;
+
+/**
+ * Every open kvintet ranked for a profile, and the ones to suggest. The feed lists `ranked`;
+ * the onboarding preview counts `suggested`.
+ */
 function rankFeed(
   me: MatchProfile,
   kvintets: OpenKvintet[],
-): { fallback: boolean; listed: ({ kvintet: OpenKvintet } & MatchResult)[] } {
+): { fallback: boolean; ranked: RankedKvintet[]; suggested: RankedKvintet[] } {
   // Computed on every read: profile changes show on the next load. The repository lists
   // newest first and the sort is stable, so equal scores stay newest first.
   const ranked = kvintets
-    .map((kvintet) => ({
-      kvintet,
-      ...scoreKvintet(me, {
+    .map((kvintet) => {
+      const result = scoreKvintet(me, {
         categories: kvintet.categories,
         members: kvintet.members.map((member) => member.match),
-      }),
-    }))
+      });
+      return { kvintet, ...result, matches: result.score >= MATCH_THRESHOLD };
+    })
     .sort((a, b) => b.score - a.score);
-  const matching = ranked.filter((item) => item.score >= MATCH_THRESHOLD);
-  // A small pilot must never get an empty feed just because nothing fits well.
+  const matching = ranked.filter((item) => item.matches);
+  // A small pilot must never go without suggestions just because nothing fits well.
   const fallback = matching.length === 0 && ranked.length > 0;
 
-  return { fallback, listed: fallback ? ranked : matching };
+  return { fallback, ranked, suggested: fallback ? ranked : matching };
 }
 
 /** The part of a feed item the onboarding preview shows. Picked by name, so nothing new leaks. */
@@ -105,14 +110,14 @@ export class KvintetService {
       this.repository.findOpenKvintets(categorySlug),
     ]);
 
-    const { fallback, listed } = rankFeed(me, kvintets);
+    const { fallback, ranked } = rankFeed(me, kvintets);
 
     // Data for tuning the weights (story #132). Analytics must never break the feed.
     try {
       await this.repository.recordFeedSnapshot(
         userId,
         fallback,
-        listed.map(({ kvintet, score }) => ({
+        ranked.map(({ kvintet, score }) => ({
           kvintetId: kvintet.id,
           score,
         })),
@@ -123,15 +128,16 @@ export class KvintetService {
 
     return {
       fallback,
-      items: listed.map(({ kvintet, reasons }) => ({
+      items: ranked.map(({ kvintet, reasons, matches }) => ({
         ...toFeedItem(kvintet),
         reasons: reasons.slice(0, FEED_REASONS),
+        matches,
       })),
     };
   }
 
   /**
-   * How many kvintets the feed would list for onboarding answers that may not be saved yet.
+   * How many kvintets fit onboarding answers that may not be saved yet.
    * Not a feed load: no snapshot is recorded.
    */
   async preview(userId: string, answers: PreviewAnswers): Promise<Preview> {
@@ -141,12 +147,12 @@ export class KvintetService {
       this.repository.buildMatchProfile(answers),
       this.repository.findOpenKvintets(),
     ]);
-    const { fallback, listed } = rankFeed(me, kvintets);
+    const { fallback, suggested } = rankFeed(me, kvintets);
 
     return {
-      count: listed.length,
+      count: suggested.length,
       fallback,
-      items: listed
+      items: suggested
         .slice(0, PREVIEW_ITEMS)
         .map(({ kvintet }) => teaserOf(kvintet)),
     };

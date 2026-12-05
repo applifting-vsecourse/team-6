@@ -103,6 +103,7 @@ describe("FormingStrip", () => {
       ...kvintet(id),
       members: [{ position: "Backend developer", teach: [], learn: [], interests: [] }],
       reasons: [],
+      matches: true,
     }))
     renderSignedIn({ items, fallback: false })
 
@@ -112,6 +113,26 @@ describe("FormingStrip", () => {
     expect(screen.getByRole("button", { name: "Join this kvintet" })).toBeEnabled()
     expect(screen.queryByText("Kvintet d")).not.toBeInTheDocument()
     expect(screen.queryByText("Kvintet public")).not.toBeInTheDocument()
+  })
+
+  const feedItem = (id: string, isMatch: boolean) => ({
+    ...kvintet(id),
+    members: [{ position: "Backend developer", teach: [], learn: [], interests: [] }],
+    reasons: [],
+    matches: isMatch,
+  })
+
+  it("skips the ones that fit them poorly", async () => {
+    renderSignedIn({ items: [feedItem("a", true), feedItem("b", false)], fallback: false })
+
+    expect(await screen.findByRole("button", { name: "View Kvintet a" })).toBeInTheDocument()
+    expect(screen.queryByText("Kvintet b")).not.toBeInTheDocument()
+  })
+
+  it("picks from all of them when none fits closely", async () => {
+    renderSignedIn({ items: [feedItem("a", false)], fallback: true })
+
+    expect(await screen.findByRole("button", { name: "View Kvintet a" })).toBeInTheDocument()
   })
 
   it("sends them Home when the feed is refused, such as with an unfinished profile", async () => {

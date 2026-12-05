@@ -932,8 +932,8 @@
       "title": "Co uchováváme, proč a na jakém právním základě"
     },
     "ranking": {
-      "effect": "Rozhoduje to jen o tom, co a v jakém pořadí nabídka ukáže. Do kterého kvintetu se přidáte, vybíráte Vy. Žádné rozhodnutí, které by pro Vás mělo právní nebo podobně závažné účinky, se nedělá automaticky.",
-      "how": "Nabídka porovnává Váš profil se členy každého otevřeného kvintetu (témata, s čím poradíte a co se chcete naučit, dny a časy, vzdálenost, četnost, očekávání a role) a řadí kvintety podle shody. Ty se slabou shodou vynechá, pokud se aspoň některý hodí dobře.",
+      "effect": "Rozhoduje to jen o pořadí v nabídce a o tom, které kvintety Vám doporučíme. Do kterého kvintetu se přidáte, vybíráte Vy. Žádné rozhodnutí, které by pro Vás mělo právní nebo podobně závažné účinky, se nedělá automaticky.",
+      "how": "Nabídka porovnává Váš profil se členy každého otevřeného kvintetu (témata, s čím poradíte a co se chcete naučit, dny a časy, vzdálenost, četnost, očekávání a role) a ukazuje všechny otevřené kvintety seřazené podle shody. Domovská a úvodní stránka doporučují jen ty, které se hodí dobře; když se tak nehodí žádný, vybírají ze všech.",
       "title": "Jak se kvintety doporučují"
     },
     "retention": {

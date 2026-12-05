@@ -34,6 +34,7 @@ const kvintet: FeedKvintet = {
     { position: null, teach: [], learn: [], interests: ["startups"] },
   ],
   reasons: [],
+  matches: true,
 }
 
 const renderDialog = (onJoin = vi.fn(), isDisabled = false, isJoining = false) => {

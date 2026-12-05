@@ -184,6 +184,7 @@ describe('KvintetController', () => {
       'cover',
       'description',
       'id',
+      'matches',
       'meetingFrequency',
       'memberCount',
       'members',
