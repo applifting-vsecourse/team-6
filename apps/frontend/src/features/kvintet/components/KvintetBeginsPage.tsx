@@ -3,38 +3,28 @@ import { Link, Navigate } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 
 import { ROUTES } from "@/app/routes"
-import { KvintetSeats, type SeatMember } from "@/components/KvintetSeats"
+import { Face } from "@/components/AnonymousBlobatar"
 import { Seo } from "@/components/Seo"
 import { Button } from "@/components/ui/button"
-import { Skeleton } from "@/components/ui/skeleton"
 import { formatDayAndMonth, formatTime } from "@/lib/date"
 
-import type { KvintetMember } from "@/features/kvintet/api/kvintetApi"
+import { HomeHero } from "@/features/kvintet/components/home/HomeHero"
+import { KvintetCover } from "@/features/kvintet/components/KvintetCover"
+import {
+  KvintetPageError,
+  KvintetPageLoading,
+} from "@/features/kvintet/components/KvintetPageStates"
 import { useMarkBeginsSeen } from "@/features/kvintet/hooks/useMarkBeginsSeen"
 import { useMyKvintet } from "@/features/kvintet/hooks/useMyKvintet"
+import { seatSeed, youFirst } from "@/features/kvintet/lib/memberSeats"
+import { roleLabel, useSlugLabel } from "@/features/kvintet/lib/useSlugLabel"
 
 const TITLE_KEYS = { 3: "three", 4: "four", 5: "five" } as const
 
-/** You first (the seat at the top), then the others in the order the server sent them. */
-function toSeats(
-  members: KvintetMember[],
-  you: string,
-  fallback: (number: number) => string,
-): SeatMember[] {
-  const ordered = [...members].sort((a, b) => Number(b.isCurrentUser) - Number(a.isCurrentUser))
-  return ordered.map((member, index) => {
-    // `find(Boolean)` rather than `??`: an empty or blank name must fall through too.
-    const name =
-      [member.name?.trim().split(/\s+/)[0], member.role].find(Boolean) ?? fallback(index + 1)
-    return {
-      seed: member.username ?? member.userId,
-      label: member.isCurrentUser ? `${name} ${you}` : name,
-    }
-  })
-}
-
-export function KvintetBeginsPage() {
+/** The moment a kvintet starts (Figma KP3, MKP3): who is in it, and the way to the chat. */
+export function KvintetBeginsPage({ ownSeed }: { ownSeed: string }) {
   const { t } = useTranslation()
+  const label = useSlugLabel()
   const { data: kvintet, isLoading, isError, refetch } = useMyKvintet()
   const isActive = kvintet?.status === "ACTIVE"
   const hasSeen = kvintet?.beginsSeen
@@ -44,28 +34,13 @@ export function KvintetBeginsPage() {
     if (isActive && hasSeen === false) markSeen()
   }, [isActive, hasSeen, markSeen])
 
-  if (isLoading) {
-    return (
-      <div className="mx-auto flex w-full max-w-300 flex-col items-center gap-5 px-4 pt-7 pb-10 md:pt-14 md:pb-22">
-        <Skeleton className="h-3 w-48 rounded-full" />
-        <Skeleton className="h-14 w-full max-w-lg rounded-md" />
-        <Skeleton className="size-68 rounded-full md:size-89" />
-      </div>
-    )
-  }
-
+  if (isLoading) return <KvintetPageLoading />
   if (isError) {
     return (
-      <div className="flex flex-col items-center justify-center gap-4 px-4 py-16 text-center">
-        <h2 className="text-subheading text-destructive">{t("errors.somethingWentWrong")}</h2>
-        <p className="text-body text-muted-foreground">{t("errors.internal_error")}</p>
-        <Button
-          variant="outline"
-          onClick={() => void refetch()}
-        >
-          {t("common.reload")}
-        </Button>
-      </div>
+      <KvintetPageError
+        ownSeed={ownSeed}
+        onRetry={() => void refetch()}
+      />
     )
   }
 
@@ -83,51 +58,82 @@ export function KvintetBeginsPage() {
   // Members can leave an ACTIVE kvintet, so a smaller group gets a title that names no number.
   const titleKey = TITLE_KEYS[count as keyof typeof TITLE_KEYS] ?? "other"
   const startedAt = kvintet.activatedAt ?? kvintet.createdAt
+  const people = youFirst(kvintet.members).map((member, index) => {
+    // `find(Boolean)` rather than `??`: an empty or blank name must fall through too.
+    const name = [
+      member.name?.trim().split(/\s+/)[0],
+      member.role ? roleLabel(member.role, label) : null,
+    ].find(Boolean)
+    return {
+      id: member.userId,
+      name: name ?? t("kvintet.diagram.memberNumber", { number: index + 1 }),
+      seat: seatSeed(kvintet, member, index, ownSeed),
+    }
+  })
 
   return (
     <>
       <Seo title={t(`kvintet.begins.title.${titleKey}`)} />
-      <div className="mx-auto flex w-full max-w-300 flex-col items-center gap-5 px-4 pt-7 pb-10 text-center md:pt-14 md:pb-22">
-        <p className="font-mono text-meta tracking-meta text-highlight uppercase">
-          {/* The date is left out on a phone, as in M9. */}
-          <span className="max-md:hidden">
-            {t("kvintet.begins.dateAt", {
+      <div className="w-full px-4 text-foreground">
+        <div className="mx-auto w-full max-w-300 pt-4 pb-10 md:pt-12 md:pb-22">
+          <HomeHero
+            eyebrow={`${t("kvintet.begins.dateAt", {
               date: formatDayAndMonth(startedAt),
               time: formatTime(startedAt),
-            })}{" "}
-          </span>
-          {count === 5 ? t("kvintet.begins.eyebrowFive") : t("kvintet.begins.eyebrowStarted")}
-        </p>
-        <h1 className="text-hero-mobile text-balance md:text-hero">
-          {t(`kvintet.begins.title.${titleKey}`)}
-        </h1>
-        <p className="text-compact text-muted-foreground md:text-lead">
-          {t("kvintet.begins.lead")}
-        </p>
-
-        {/* The Figma table is taller than the ring: its top seat overhangs it, names hang below. */}
-        <div className="mt-1 mb-6 w-68 md:-mt-1.5 md:mb-2.5 md:w-89">
-          <KvintetSeats
-            hasGuide={false}
-            className="[--seat-radius:36.5%] [--seat:26.5%] md:[--seat-radius:36.5%] md:[--seat:27%]"
-            members={toSeats(kvintet.members, t("kvintet.members.you"), (number) =>
-              t("kvintet.diagram.memberNumber", { number }),
-            )}
-          />
-        </div>
-
-        <p className="text-h2 font-semibold text-foreground max-md:hidden">{kvintet.title}</p>
-
-        <div className="flex w-full flex-col gap-5 md:w-auto md:flex-row md:gap-3">
-          <Button asChild>
-            <Link to={ROUTES.kvintetMessages}>{t("kvintet.begins.messageGroup")}</Link>
-          </Button>
-          <Button
-            asChild
-            variant="outline"
+            })} · ${count === 5 ? t("kvintet.begins.eyebrowFive") : t("kvintet.begins.eyebrowStarted")}`}
+            title={t(`kvintet.begins.title.${titleKey}`)}
+            titleAs="h1"
+            titleClassName="line-clamp-none"
+            actions={
+              <>
+                <Button
+                  asChild
+                  className="max-md:w-full"
+                >
+                  <Link to={ROUTES.kvintetMessages}>{t("kvintet.begins.openChat")}</Link>
+                </Button>
+                <Button
+                  asChild
+                  variant="ghost"
+                  className="max-md:w-full"
+                >
+                  <Link to={ROUTES.kvintet}>{t("kvintet.begins.seeMembers")}</Link>
+                </Button>
+              </>
+            }
+            media={
+              <KvintetCover
+                cover={kvintet.cover}
+                members={people.map((person) => person.seat)}
+                motion="always"
+                className="h-56 w-full md:h-full md:min-h-82"
+              />
+            }
           >
-            <Link to={ROUTES.overview}>{t("kvintet.begins.seeMembers")}</Link>
-          </Button>
+            <p className="text-compact text-muted-foreground md:text-lead">
+              {t("kvintet.begins.lead")}
+            </p>
+            <ul className="flex flex-wrap gap-x-2 gap-y-3 py-1">
+              {people.map((person) => (
+                <li
+                  key={person.id}
+                  className="flex w-14 flex-col items-center gap-1.5"
+                >
+                  <Face
+                    seed={person.seat.seed}
+                    motion="hover"
+                    className="size-10"
+                  />
+                  <span
+                    title={person.name}
+                    className="w-full truncate text-center text-small"
+                  >
+                    {person.name}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </HomeHero>
         </div>
       </div>
     </>

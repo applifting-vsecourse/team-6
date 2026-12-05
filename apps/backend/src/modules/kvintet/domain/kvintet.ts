@@ -3,6 +3,16 @@ import type { MatchProfile, MatchReason } from '@/modules/matching/matching';
 
 export const KVINTET_CAPACITY = 5;
 
+/** The scene used when a kvintet has no category (should not happen; one bad row must not break the feed). */
+export const DEFAULT_COVER = 'software-development';
+
+/**
+ * The cover scene of a kvintet is named after its first category (reference order, so it is
+ * stable). A kvintet has 1-3 categories; an empty list falls back to `DEFAULT_COVER`.
+ */
+export const coverOf = (categorySlugs: string[]): string =>
+  categorySlugs[0] ?? DEFAULT_COVER;
+
 /** What the feed may know about a member: no name, e-mail or user id. */
 export type MemberProfile = {
   position: string | null;
@@ -36,6 +46,8 @@ export type FeedItem = {
   title: string;
   description: string;
   categories: string[];
+  /** Category slug that names the cover scene (the first category). */
+  cover: string;
   capacity: number;
   memberCount: number;
   /** Set only when every member picked the same meeting frequency. */
@@ -47,14 +59,86 @@ export type FeedItem = {
   reasons: MatchReason[];
 };
 
+/** What a signed-out visitor may see of a forming kvintet: a role per member, never tags or names. */
+export type FormingPreviewItem = Omit<FeedItem, 'reasons' | 'members'> & {
+  members: Pick<MemberProfile, 'position'>[];
+};
+
+/** How many forming kvintets the landing page shows. */
+export const FORMING_PREVIEW_COUNT = 3;
+
 export type Feed = {
   items: FeedItem[];
   /** No kvintet reached the match threshold, so every open one is listed, best first. */
   fallback: boolean;
 };
 
+/** One open kvintet as the feed lists it, without the reasons that depend on who is asking. */
+export const toFeedItem = (kvintet: OpenKvintet): Omit<FeedItem, 'reasons'> => {
+  const frequencies = new Set(
+    kvintet.members.map((member) => member.meetingFrequency),
+  );
+  return {
+    id: kvintet.id,
+    title: kvintet.title,
+    description: kvintet.description,
+    categories: kvintet.categories,
+    cover: coverOf(kvintet.categories),
+    capacity: KVINTET_CAPACITY,
+    memberCount: kvintet.members.length,
+    // Only when every member agrees; null otherwise.
+    meetingFrequency: frequencies.size === 1 ? [...frequencies][0] : null,
+    commonAvailability: {
+      weekdays: kvintet.members.every(({ match }) => match.weekdays),
+      weekends: kvintet.members.every(({ match }) => match.weekends),
+      mornings: kvintet.members.every(({ match }) => match.mornings),
+      afternoons: kvintet.members.every(({ match }) => match.afternoons),
+      evenings: kvintet.members.every(({ match }) => match.evenings),
+    },
+    members: kvintet.members.map((member) => ({
+      position: member.position,
+      teach: member.teach,
+      learn: member.learn,
+      interests: member.interests,
+    })),
+  };
+};
+
 /** How many reasons a feed item shows. */
 export const FEED_REASONS = 3;
+
+/** How many kvintets the onboarding preview lists; its count covers all of them. */
+export const PREVIEW_ITEMS = 5;
+
+/** The onboarding answers so far, saved or not: what the preview matches on. */
+export type PreviewAnswers = Partial<
+  Omit<MatchProfile, 'tags' | 'meetingFrequency'> & {
+    teachTagIds: string[];
+    learnTagIds: string[];
+    interestTagIds: string[];
+    meetingFrequency: MeetingFrequency | null;
+  }
+>;
+
+/** A kvintet in the onboarding preview: of its members only their number and shared times. */
+export type PreviewItem = Pick<
+  FeedItem,
+  | 'id'
+  | 'title'
+  | 'cover'
+  | 'capacity'
+  | 'memberCount'
+  | 'meetingFrequency'
+  | 'commonAvailability'
+>;
+
+export type Preview = {
+  /** How many kvintets the feed would list for these answers. */
+  count: number;
+  fallback: boolean;
+  /** The best `PREVIEW_ITEMS` of them. */
+  items: PreviewItem[];
+};
 
 /** One kvintet as a feed load ranked it. The score is internal data, never sent to a client. */
 export type FeedSnapshotItem = { kvintetId: string; score: number };
@@ -112,6 +196,8 @@ export interface KvintetDetails {
   id: string;
   title: string;
   description: string;
+  /** Category slug that names the cover scene (the first category). */
+  cover: string;
   status: KvintetStatusType;
   createdAt: Date;
   activatedAt: Date | null;

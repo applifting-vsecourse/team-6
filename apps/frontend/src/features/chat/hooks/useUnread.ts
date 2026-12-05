@@ -5,12 +5,13 @@ import { markMessagesRead, unreadQueryOptions } from "@/features/chat/api/chatAp
 import { chatKeys } from "@/features/chat/api/chatKeys"
 
 /**
- * Unread count for the app header. Only members have a chat, so the caller says when to ask;
- * until the server answers (or while the kvintet is still forming) there is no chat to show.
+ * Unread count for the tab bar's badge, and whether the chat exists yet. Only members have a chat,
+ * so the caller says when to ask. Until the server answers the count is zero and the chat counts
+ * as open, so an active kvintet's tab never flashes as unavailable.
  */
 export function useUnreadMessages(isEnabled: boolean) {
   const { data } = useQuery({ ...unreadQueryOptions(), enabled: isEnabled })
-  return { isChatActive: isEnabled && (data?.active ?? false), unreadCount: data?.count ?? 0 }
+  return { unreadCount: data?.count ?? 0, isChatOpen: data?.active ?? true }
 }
 
 /**

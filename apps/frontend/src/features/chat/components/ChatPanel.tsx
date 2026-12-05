@@ -1,4 +1,4 @@
-import { Fragment, useRef } from "react"
+import { Fragment, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 
 import { Button } from "@/components/ui/button"
@@ -9,22 +9,27 @@ import { useMessages, useSendMessage } from "@/features/chat/hooks/useMessages"
 import { useStickToBottom } from "@/features/chat/hooks/useStickToBottom"
 import { useMarkMessagesRead } from "@/features/chat/hooks/useUnread"
 
+import { CreatePollSheet } from "./CreatePollSheet"
 import { DaySeparator } from "./DaySeparator"
 import { MessageComposer } from "./MessageComposer"
 import { MessageItem } from "./MessageItem"
+import type { PollMember } from "./PollMessage"
 
 type ChatPanelProps = {
   kvintetId: string
   currentUserId: string | undefined
+  /** The kvintet's members, to draw who voted. */
+  members: PollMember[]
 }
 
 const dayOf = (iso: string) => new Date(iso).toDateString()
 
-export function ChatPanel({ kvintetId, currentUserId }: ChatPanelProps) {
+export function ChatPanel({ kvintetId, currentUserId, members }: ChatPanelProps) {
   const { t } = useTranslation()
   const chat = useMessages(kvintetId)
   const send = useSendMessage(kvintetId)
   const { messages } = chat
+  const [isPollSheetOpen, setIsPollSheetOpen] = useState(false)
   const scrollerRef = useRef<HTMLDivElement>(null)
   const scroll = useStickToBottom(scrollerRef, messages?.at(-1)?.id)
   useMarkMessagesRead(messages?.at(-1)?.id)
@@ -36,13 +41,13 @@ export function ChatPanel({ kvintetId, currentUserId }: ChatPanelProps) {
   }
 
   return (
-    <div className="flex flex-col overflow-hidden md:rounded-lg md:border md:border-border md:bg-card">
-      <div className="relative">
+    <div className="flex flex-col overflow-hidden max-md:min-h-0 max-md:flex-1 md:rounded-lg md:border md:border-border md:bg-card">
+      <div className="relative max-md:flex max-md:min-h-0 max-md:flex-1 max-md:flex-col">
         {/* flex column: a short list sits at the bottom, next to the composer (mt-auto on the list). */}
         <div
           ref={scrollerRef}
           onScroll={scroll.onScroll}
-          className="flex h-[65dvh] min-h-80 flex-col overflow-y-auto px-4 py-4 md:h-[60dvh] md:px-7 md:py-6"
+          className="flex flex-col overflow-y-auto px-4 py-4 max-md:min-h-0 max-md:flex-1 md:h-[60dvh] md:min-h-80 md:px-7 md:py-6"
         >
           {chat.isLoading ? (
             <div
@@ -99,6 +104,7 @@ export function ChatPanel({ kvintetId, currentUserId }: ChatPanelProps) {
                       <MessageItem
                         message={message}
                         isOwn={message.authorId !== null && message.authorId === currentUserId}
+                        poll={{ kvintetId, currentUserId, members }}
                       />
                     </Fragment>
                   )
@@ -122,6 +128,12 @@ export function ChatPanel({ kvintetId, currentUserId }: ChatPanelProps) {
         onSend={sendAndFollow}
         isSending={send.isPending}
         error={send.error}
+        onFindDate={() => setIsPollSheetOpen(true)}
+      />
+      <CreatePollSheet
+        kvintetId={kvintetId}
+        isOpen={isPollSheetOpen}
+        onOpenChange={setIsPollSheetOpen}
       />
     </div>
   )

@@ -241,6 +241,12 @@ describe('KvintetRepository (Postgres)', () => {
     expect(inOther.map((p) => p.id)).not.toContain(kvintetId);
   });
 
+  it('cuts the list at the limit', async () => {
+    await expect(
+      repository.findOpenKvintets(undefined, 1),
+    ).resolves.toHaveLength(1);
+  });
+
   it('knows which category slugs exist', async () => {
     const { slug } = await prisma.category.findUniqueOrThrow({
       where: { id: categoryId },
@@ -344,6 +350,59 @@ describe('KvintetRepository (Postgres)', () => {
     );
   });
 
+  it('builds from unsaved answers the same match profile as from the saved ones', async () => {
+    const [user] = await createUsers(1, 'preview');
+    const tagId = async (slug: string): Promise<string> =>
+      String(
+        (await prisma.tag.findUniqueOrThrow({ where: { slug } })).id as number,
+      );
+    const [python, excel] = [await tagId('python'), await tagId('excel')];
+    const answers = {
+      roles: ['developer'],
+      weekdays: true,
+      evenings: true,
+      latitude: 50.08,
+      longitude: 14.44,
+      radiusKm: 25,
+      meetingFrequency: 'BIWEEKLY' as const,
+      expectations: ['learn_new'],
+    };
+    await prisma.profile.create({
+      data: {
+        userId: user,
+        ...answers,
+        expectations: JSON.stringify(answers.expectations),
+        tags: {
+          create: [
+            { kind: 'LEARN', tagId: Number(python) },
+            { kind: 'TEACH', tagId: Number(excel) },
+          ],
+        },
+      },
+    });
+
+    const built = await repository.buildMatchProfile({
+      ...answers,
+      // A repeated id counts once and an unknown one not at all.
+      learnTagIds: [python, python, '999999999'],
+      teachTagIds: [excel],
+    });
+
+    const saved = await repository.findMatchProfile(user);
+    const byKind = (tags: typeof saved.tags): typeof saved.tags =>
+      [...tags].sort((a, b) => a.kind.localeCompare(b.kind));
+    expect({ ...built, tags: byKind(built.tags) }).toEqual({
+      ...saved,
+      tags: byKind(saved.tags),
+    });
+  });
+
+  it('builds an empty match profile from no answers', async () => {
+    await expect(repository.buildMatchProfile({})).resolves.toEqual(
+      emptyMatchProfile(),
+    );
+  });
+
   it('retrieves kvintet details, votes, and leaves', async () => {
     const users = await createUsers(3, 'voting');
     const kvintetId = await createKvintet(users);
@@ -352,6 +411,11 @@ describe('KvintetRepository (Postgres)', () => {
     expect(details).not.toBeNull();
     expect(details?.id).toBe(kvintetId);
     expect(details?.description).toBe(`${prefix} description`);
+    // The cover is named after the (only) category.
+    const { slug } = await prisma.category.findUniqueOrThrow({
+      where: { id: categoryId },
+    });
+    expect(details?.cover).toBe(slug);
     expect(details?.status).toBe('FORMING');
     expect(details?.members).toHaveLength(3);
     expect(details?.voteStatus.canVote).toBe(true);

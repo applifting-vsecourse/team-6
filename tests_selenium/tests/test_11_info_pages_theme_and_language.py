@@ -81,3 +81,36 @@ class TestPhoneMenu:
         page = BasePage(mobile_driver).open("/")
         page.find_visible(By.CSS_SELECTOR, f"header button[aria-label={xp(t('layout.openMenu'))}]")
         assert not page.find_all_visible(By.CSS_SELECTOR, "header button[aria-label='English']")
+
+
+def getComputedStyle_pointer_events(driver, element):
+    return driver.execute_script("return getComputedStyle(arguments[0]).pointerEvents", element)
+
+
+class TestCornerBackground:
+    """The warm decorative corner background (#195): two big shapes, aria-hidden, themed by tokens."""
+
+    BACKGROUND = (By.CSS_SELECTOR, "main [data-testid='corner-background']")
+
+    def _shape_colours(self, driver):
+        return driver.execute_script(
+            "return [...document.querySelectorAll(\"[data-testid='corner-background'] svg\")]"
+            ".filter(s => s.getBoundingClientRect().width > 0)"
+            ".map(s => getComputedStyle(s).color)"
+        )
+
+    def test_is_decorative_and_sits_behind_the_content(self, driver):
+        page = BasePage(driver).open("/code-of-conduct")
+        background = page.find(*self.BACKGROUND)
+        assert background.get_attribute("aria-hidden") == "true"
+        assert getComputedStyle_pointer_events(driver, background) == "none"
+        # The two big blobs show at 1280 wide; the small ones need 1440 so they stay out of the content.
+        assert len(self._shape_colours(driver)) == 2
+
+    def test_colours_come_from_tokens_in_both_themes(self, driver):
+        page = BasePage(driver).open("/code-of-conduct")
+        page.find(*self.BACKGROUND)
+        light = self._shape_colours(driver)
+        page.toggle_theme()
+        assert self._shape_colours(driver) == light  # Figma uses the same hues in the dark frames
+        assert light == ["rgb(255, 214, 194)", "rgb(250, 204, 214)"]

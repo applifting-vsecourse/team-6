@@ -3,8 +3,6 @@ import { z } from "zod"
 
 import { api } from "@/lib/api-client"
 
-import { isApiError } from "@/features/kvintet/lib/apiError"
-
 import { kvintetKeys } from "./kvintetKeys"
 
 export const kvintetMemberSchema = z.object({
@@ -46,6 +44,8 @@ export const kvintetDetailsSchema = z.object({
   id: z.string(),
   title: z.string(),
   description: z.string(),
+  // Category slug that names the cover scene: the first category.
+  cover: z.string(),
   status: z.enum(["FORMING", "ACTIVE"]),
   createdAt: z.string(),
   activatedAt: z.string().nullable(),
@@ -64,15 +64,10 @@ export const myKvintetQueryOptions = () =>
   queryOptions({
     queryKey: kvintetKeys.mine(),
     queryFn: async (): Promise<KvintetDetails | null> => {
-      try {
-        const json = await api.get("kvintets/mine").json<unknown>()
-        return kvintetDetailsSchema.parse(json)
-      } catch (error) {
-        // The backend's MemberGuard answers `forbidden` for a signed-in user who is in no
-        // kvintet (empty state). Any other failure, including other 403/404s, must surface.
-        if (isApiError(error, "forbidden")) return null
-        throw error
-      }
+      const response = await api.get("kvintets/mine")
+      // 204: the caller is in no kvintet (the empty state). Every failure surfaces.
+      if (response.status === 204) return null
+      return kvintetDetailsSchema.parse(await response.json<unknown>())
     },
     // Architecture principle: Polling vote status every 10s without background refetching
     refetchInterval: 10_000,

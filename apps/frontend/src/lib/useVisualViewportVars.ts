@@ -1,4 +1,4 @@
-import { useEffect } from "react"
+import { useEffect, useSyncExternalStore } from "react"
 
 // Several dialogs can be mounted at once; the variables go away only with the last one.
 let activeUsers = 0
@@ -40,4 +40,27 @@ export function useVisualViewportVars() {
       }
     }
   }, [])
+}
+
+// A browser bar sliding in or out also resizes the visual viewport; a keyboard takes far more.
+const KEYBOARD_MIN_PX = 150
+
+const subscribeToViewport = (notify: () => void) => {
+  const viewport = window.visualViewport
+  viewport?.addEventListener("resize", notify)
+  return () => viewport?.removeEventListener("resize", notify)
+}
+
+const isKeyboardOpen = () => {
+  const viewport = window.visualViewport
+  if (viewport?.scale !== 1) return false
+  return window.innerHeight - viewport.height > KEYBOARD_MIN_PX
+}
+
+/**
+ * Whether the on-screen keyboard covers part of the page. Read from the visual viewport, not from
+ * focus: a layout that follows focus would move a button away between its press and its click.
+ */
+export function useIsKeyboardOpen(): boolean {
+  return useSyncExternalStore(subscribeToViewport, isKeyboardOpen, () => false)
 }

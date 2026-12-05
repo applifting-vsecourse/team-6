@@ -7,6 +7,7 @@ export const ROUTES = {
   howItWorks: "/how-it-works",
   overview: "/overview",
   profile: "/profile",
+  kvintet: "/kvintet",
   kvintetFeed: "/kvintet/feed",
   kvintetMessages: "/kvintet/messages",
   kvintetBegins: "/kvintet/begins",

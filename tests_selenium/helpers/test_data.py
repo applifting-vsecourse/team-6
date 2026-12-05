@@ -3,8 +3,9 @@ import random
 import re
 import time
 
-FRONTEND_URL = "http://localhost:3050"
-BACKEND_URL = "http://localhost:4050"
+# Override to run the suite against a second instance (another worktree on other ports).
+FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:3050")
+BACKEND_URL = os.environ.get("BACKEND_URL", "http://localhost:4050")
 
 _SUPPORT_TS = os.path.join(
     os.path.dirname(__file__), "..", "..", "apps", "frontend", "src", "config", "support.ts"
@@ -98,3 +99,11 @@ def generate_random_proposal(prefix="Python Kvintet"):
         "category_slugs": ["data-ai"],
         "category_label": "Data a AI",
     }
+
+
+def in_days(days, hour=18):
+    """An ISO 8601 UTC timestamp `days` from now at `hour`:00, as the poll API wants it."""
+    from datetime import datetime, timedelta, timezone
+
+    when = datetime.now(timezone.utc) + timedelta(days=days)
+    return when.replace(hour=hour, minute=0, second=0, microsecond=0).isoformat().replace("+00:00", "Z")

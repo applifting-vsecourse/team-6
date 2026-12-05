@@ -12,6 +12,7 @@ import {
 import { KVINTET_STARTED } from '@/modules/chat/domain/message';
 import {
   CommonPreferences,
+  coverOf,
   FEED_SNAPSHOTS_KEPT,
   FeedSnapshotItem,
   JoinOutcome,
@@ -20,11 +21,13 @@ import {
   KvintetMemberDetails,
   NewKvintet,
   OpenKvintet,
+  PreviewAnswers,
   StartOutcome,
 } from '@/modules/kvintet/domain/kvintet';
 import {
   emptyMatchProfile,
   type MatchProfile,
+  type MatchTag,
 } from '@/modules/matching/matching';
 import { matchingSubject } from '@/modules/matching/subject';
 import { Config } from '@/shared/config/config.service';
@@ -39,6 +42,20 @@ const isUniqueViolation = (error: unknown): boolean =>
   error instanceof Prisma.PrismaClientKnownRequestError &&
   error.code === 'P2002';
 
+const matchTagSelect = {
+  slug: true,
+  categories: { select: { category: { select: { slug: true } } } },
+} satisfies Prisma.TagSelect;
+
+const toMatchTag = (
+  kind: ProfileTagKind,
+  tag: Prisma.TagGetPayload<{ select: typeof matchTagSelect }>,
+): MatchTag => ({
+  slug: tag.slug,
+  kind,
+  categories: tag.categories.map(({ category }) => category.slug),
+});
+
 // The profile fields matching scores, for the caller and for every feed member.
 const matchProfileSelect = {
   roles: true,
@@ -52,17 +69,7 @@ const matchProfileSelect = {
   radiusKm: true,
   meetingFrequency: true,
   expectations: true,
-  tags: {
-    select: {
-      kind: true,
-      tag: {
-        select: {
-          slug: true,
-          categories: { select: { category: { select: { slug: true } } } },
-        },
-      },
-    },
-  },
+  tags: { select: { kind: true, tag: { select: matchTagSelect } } },
 } satisfies Prisma.ProfileSelect;
 
 type MatchProfileRow = Prisma.ProfileGetPayload<{
@@ -86,11 +93,7 @@ const toMatchProfile = (profile: MatchProfileRow | null): MatchProfile =>
   profile
     ? {
         ...profile,
-        tags: profile.tags.map(({ kind, tag }) => ({
-          slug: tag.slug,
-          kind,
-          categories: tag.categories.map(({ category }) => category.slug),
-        })),
+        tags: profile.tags.map(({ kind, tag }) => toMatchTag(kind, tag)),
         expectations: parseExpectations(profile.expectations),
       }
     : emptyMatchProfile();
@@ -130,7 +133,10 @@ export class KvintetRepository {
     return category !== null;
   }
 
-  async findOpenKvintets(categorySlug?: string): Promise<OpenKvintet[]> {
+  async findOpenKvintets(
+    categorySlug?: string,
+    limit?: number,
+  ): Promise<OpenKvintet[]> {
     const kvintets = await this.prisma.kvintet.findMany({
       where: {
         status: 'FORMING',
@@ -140,6 +146,7 @@ export class KvintetRepository {
           : {}),
       },
       orderBy: { createdAt: 'desc' },
+      take: limit,
       // Select only what the feed shows: never the user's name, e-mail or id.
       select: {
         id: true,
@@ -226,6 +233,44 @@ export class KvintetRepository {
       select: matchProfileSelect,
     });
     return toMatchProfile(profile);
+  }
+
+  /**
+   * The match profile of answers that may not be saved yet (onboarding preview). Unknown tag ids
+   * are ignored here; saving the profile is what rejects them.
+   */
+  async buildMatchProfile(answers: PreviewAnswers): Promise<MatchProfile> {
+    const picked: [ProfileTagKind, Set<number>][] = [
+      ['TEACH', new Set(answers.teachTagIds?.map(Number))],
+      ['LEARN', new Set(answers.learnTagIds?.map(Number))],
+      ['INTEREST', new Set(answers.interestTagIds?.map(Number))],
+    ];
+    const ids = picked.flatMap(([, set]) => [...set]);
+    const tags = ids.length
+      ? await this.prisma.tag.findMany({
+          where: { id: { in: ids } },
+          select: { id: true, ...matchTagSelect },
+        })
+      : [];
+    const empty = emptyMatchProfile();
+    return {
+      roles: answers.roles ?? empty.roles,
+      weekdays: answers.weekdays ?? empty.weekdays,
+      weekends: answers.weekends ?? empty.weekends,
+      mornings: answers.mornings ?? empty.mornings,
+      afternoons: answers.afternoons ?? empty.afternoons,
+      evenings: answers.evenings ?? empty.evenings,
+      latitude: answers.latitude ?? empty.latitude,
+      longitude: answers.longitude ?? empty.longitude,
+      radiusKm: answers.radiusKm ?? empty.radiusKm,
+      meetingFrequency: answers.meetingFrequency ?? empty.meetingFrequency,
+      expectations: answers.expectations ?? empty.expectations,
+      tags: picked.flatMap(([kind, set]) =>
+        tags
+          .filter((tag) => set.has(tag.id))
+          .map((tag) => toMatchTag(kind, tag)),
+      ),
+    };
   }
 
   /** Starts a new kvintet (status FORMING) with the caller as its first member. */
@@ -377,6 +422,10 @@ export class KvintetRepository {
       include: {
         kvintet: {
           include: {
+            categories: {
+              orderBy: { category: { sortOrder: 'asc' } },
+              select: { category: { select: { slug: true } } },
+            },
             members: {
               include: {
                 user: {
@@ -516,6 +565,7 @@ export class KvintetRepository {
       id: kvintet.id,
       title: kvintet.title,
       description: kvintet.description,
+      cover: coverOf(kvintet.categories.map(({ category }) => category.slug)),
       status: kvintet.status,
       createdAt: kvintet.createdAt,
       activatedAt: kvintet.activatedAt,

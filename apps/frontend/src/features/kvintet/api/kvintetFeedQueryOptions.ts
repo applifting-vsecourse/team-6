@@ -5,11 +5,13 @@ import { api } from "@/lib/api-client"
 
 import { kvintetKeys } from "@/features/kvintet/api/kvintetKeys"
 
-const feedKvintetSchema = z.object({
+export const feedKvintetSchema = z.object({
   id: z.string(),
   title: z.string(),
   description: z.string(),
   categories: z.array(z.string()),
+  // Category slug that names the cover scene: the first category.
+  cover: z.string(),
   capacity: z.number(),
   memberCount: z.number(),
   // Set only when every member picked the same value.

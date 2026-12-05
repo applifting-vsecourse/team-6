@@ -5,6 +5,7 @@ import { AnonymousBlobatar, FreeSeat } from "@/components/AnonymousBlobatar"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -16,6 +17,11 @@ import { formatNumber } from "@/lib/date"
 import { cn } from "@/lib/utils"
 
 import type { FeedKvintet } from "@/features/kvintet/api/kvintetFeedQueryOptions"
+import { ClampedText } from "@/features/kvintet/components/ClampedText"
+import { FeedKvintetCover } from "@/features/kvintet/components/KvintetCover"
+import { MemberTags } from "@/features/kvintet/components/MemberTags"
+import { describeReason } from "@/features/kvintet/lib/describeReason"
+import { formatSharedPreferences } from "@/features/kvintet/lib/formatPreferences"
 import { roleLabel, useSlugLabel } from "@/features/kvintet/lib/useSlugLabel"
 
 type KvintetDetailsDialogProps = {
@@ -25,11 +31,19 @@ type KvintetDetailsDialogProps = {
   onJoin: (kvintetId: string) => void
   /** Classes for the button that opens it. */
   triggerClassName?: string
+  /** "default" where the button is the main action of its block (the best match on Home). */
+  triggerVariant?: "default" | "outline"
+  /** Text of the button that opens it; "View" unless the card says otherwise. */
+  triggerLabel?: string
 }
 
+const metaLabel = "font-mono text-meta tracking-meta text-muted-foreground uppercase"
+
 /**
- * A phone has no room for the people inside an offer card, so the card shows this button instead
- * of them and of Join: a bottom sheet with who is in the kvintet and the Join button.
+ * The details view of a kvintet (Figma K2, M8c): the card is a teaser, this is where the whole
+ * title and description, when and where, why it fits and who is in (role, what each teaches,
+ * wants to learn and is interested in) are read, and where joining happens. A dialog on a desktop,
+ * a bottom sheet on a phone. Members stay anonymous: grey faces, no names.
  */
 export function KvintetDetailsDialog({
   kvintet,
@@ -37,79 +51,163 @@ export function KvintetDetailsDialog({
   isDisabled,
   onJoin,
   triggerClassName,
+  triggerLabel,
+  triggerVariant = "outline",
 }: KvintetDetailsDialogProps) {
   const { t } = useTranslation()
   const label = useSlugLabel()
   const freeSeats = Math.max(kvintet.capacity - kvintet.members.length, 0)
-  const subtitle = [
-    ...kvintet.categories.map((slug) => label("categories", slug)),
-    t("kvintet.seatCount", {
-      filled: formatNumber(kvintet.members.length),
-      total: formatNumber(kvintet.capacity),
-    }),
-  ].join(" · ")
 
   return (
     <Dialog>
       <DialogTrigger asChild>
         <Button
-          variant="outline"
+          variant={triggerVariant}
+          data-details-trigger
           // Every card has one, so a screen reader needs the topic to tell them apart.
           aria-label={t("kvintet.viewNamed", { title: kvintet.title })}
           className={cn("h-11", triggerClassName)}
         >
-          {t("kvintet.view")}
+          {triggerLabel ?? t("kvintet.view")}
         </Button>
       </DialogTrigger>
       <DialogContent
         isBottomSheet
-        className="max-sm:gap-4 max-sm:p-4 max-sm:pt-3"
+        showCloseButton={false}
+        // Focus the dialog itself: its first control sits far down the body and would scroll to it.
+        onOpenAutoFocus={(event) => {
+          event.preventDefault()
+          ;(event.currentTarget as HTMLElement).focus()
+        }}
+        // Only the body scrolls; the handle and the footer with Join stay put.
+        className="grid-cols-1 grid-rows-[minmax(0,1fr)_auto] gap-0 overflow-hidden p-0 max-sm:max-h-[calc(var(--vv-height,100dvh)*0.88)] max-sm:grid-rows-[auto_minmax(0,1fr)_auto] max-sm:gap-0 max-sm:overflow-hidden max-sm:p-0 sm:max-h-[calc(100dvh-3rem)] sm:max-w-[min(55rem,calc(100%-3rem))] sm:gap-0 sm:p-0"
       >
-        <DialogHeader className="gap-1 text-left">
-          <DialogDescription className="font-mono text-meta tracking-meta text-muted-foreground uppercase">
-            {subtitle}
-          </DialogDescription>
-          <DialogTitle className="text-subheading leading-tight font-semibold">
-            {kvintet.title}
-          </DialogTitle>
-        </DialogHeader>
+        <div className="grid min-h-0 grid-cols-1 content-start gap-3.5 overflow-y-auto overscroll-contain max-sm:px-4 max-sm:pt-3 max-sm:pb-4 sm:grid-cols-2 sm:gap-10 sm:px-8 sm:pt-8 sm:pb-7">
+          {/* A phone has one column, so its parts join the body's and "Why it fits" moves last. */}
+          <div className="flex min-w-0 flex-col gap-3.5 max-sm:contents">
+            <FeedKvintetCover
+              kvintet={kvintet}
+              motion="hover"
+              className="h-42.5 shrink-0 rounded-lg"
+            />
 
-        {/* The feed never carries a name, so the faces are grey and seeded by the seat. */}
-        <ul className="flex flex-col divide-y divide-border">
-          {kvintet.members.map((member, index) => (
-            <li
-              key={index}
-              className="flex items-center gap-3 py-2.5 text-compact font-medium text-foreground"
-            >
-              <AnonymousBlobatar
-                seed={`${kvintet.id}-seat-${index}`}
-                motion="hover"
-                className="size-8 shrink-0"
-              />
-              {member.position ? roleLabel(member.position, label) : t("kvintet.member")}
-            </li>
-          ))}
-          {Array.from({ length: freeSeats }, (_, index) => (
-            <li
-              key={`free-${index}`}
-              className="flex items-center gap-3 py-2.5 text-compact text-muted-foreground"
-            >
-              <span className="grid size-8 shrink-0 place-items-center">
-                <FreeSeat className="size-7" />
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex min-w-0 flex-wrap gap-2">
+                {kvintet.categories.map((slug) => (
+                  <span
+                    key={slug}
+                    className="rounded-full border border-border bg-card px-3 py-1.5 text-small text-foreground"
+                  >
+                    {label("categories", slug)}
+                  </span>
+                ))}
+              </div>
+              <span className={cn(metaLabel, "shrink-0 pt-2")}>
+                {t("kvintet.details.seats", {
+                  filled: formatNumber(kvintet.members.length),
+                  total: formatNumber(kvintet.capacity),
+                })}
               </span>
-              {t("kvintet.vacancy")}
-            </li>
-          ))}
-        </ul>
+            </div>
 
-        <DialogFooter>
+            <DialogHeader className="min-w-0 gap-3.5 text-left">
+              {/* The whole title, wrapping even for one very long word. */}
+              <DialogTitle className="text-h2 font-semibold wrap-anywhere">
+                {kvintet.title}
+              </DialogTitle>
+              <DialogDescription className="text-compact wrap-anywhere whitespace-pre-line text-muted-foreground">
+                {kvintet.description}
+              </DialogDescription>
+            </DialogHeader>
+
+            <section className="flex flex-col gap-1">
+              <h3 className={metaLabel}>{t("kvintet.details.whenWhere")}</h3>
+              <p className="text-compact text-foreground">
+                {formatSharedPreferences(kvintet, t) || t("kvintet.preferences.nothingShared")}
+              </p>
+            </section>
+
+            {kvintet.reasons.length ? (
+              <section className="flex flex-col gap-2 max-sm:order-last">
+                <h3 className={metaLabel}>{t("kvintet.details.whyFits")}</h3>
+                <ul className="flex flex-wrap gap-2">
+                  {kvintet.reasons.map((reason) => {
+                    const text = describeReason(reason, t, label)
+                    return (
+                      <li
+                        key={text}
+                        className="rounded-full border border-highlight bg-highlight-soft px-3 py-1.5 text-small wrap-anywhere text-highlight"
+                      >
+                        {text}
+                      </li>
+                    )
+                  })}
+                </ul>
+              </section>
+            ) : null}
+          </div>
+
+          <section className="flex min-w-0 flex-col">
+            <h3 className={metaLabel}>{t("kvintet.details.whoIsIn")}</h3>
+            {/* The feed never carries a name, so the faces are grey and seeded by the seat. */}
+            <ul className="flex flex-col">
+              {kvintet.members.map((member, index) => (
+                <li
+                  key={index}
+                  className="flex gap-3 border-b border-border py-3.5"
+                >
+                  <AnonymousBlobatar
+                    seed={`${kvintet.id}-seat-${index}`}
+                    motion="hover"
+                    className="size-11 shrink-0"
+                  />
+                  <div className="flex min-w-0 flex-1 flex-col gap-2">
+                    {/* Up to twenty roles: two lines, tap for the rest. */}
+                    <ClampedText
+                      text={
+                        member.position ? roleLabel(member.position, label) : t("kvintet.member")
+                      }
+                      clamp="line-clamp-2"
+                      className="text-compact font-medium text-foreground"
+                    />
+                    <MemberTags
+                      teach={member.teach}
+                      learn={member.learn}
+                      interests={member.interests}
+                    />
+                  </div>
+                </li>
+              ))}
+            </ul>
+            {freeSeats ? (
+              <div className="flex items-center gap-3 pt-2.5">
+                {Array.from({ length: freeSeats }, (_, index) => (
+                  <FreeSeat key={index} />
+                ))}
+                <span className="text-small text-muted-foreground">
+                  {t("kvintet.freeSeats", { count: freeSeats })}
+                </span>
+              </div>
+            ) : null}
+          </section>
+        </div>
+
+        <DialogFooter className="border-t border-border max-sm:px-4 max-sm:pt-3 max-sm:pb-6 sm:items-center sm:gap-3 sm:px-8 sm:py-4">
+          <DialogClose asChild>
+            <Button
+              variant="ghost"
+              className="h-11 sm:px-6"
+            >
+              {t("common.close")}
+            </Button>
+          </DialogClose>
           <Button
-            className="h-11"
+            className="h-11 sm:px-6"
             disabled={isJoining || isDisabled}
             onClick={() => onJoin(kvintet.id)}
           >
             {isJoining ? <Loader2 className="animate-spin" /> : null}
-            {t("kvintet.join")}
+            {t("kvintet.details.join")}
           </Button>
         </DialogFooter>
       </DialogContent>

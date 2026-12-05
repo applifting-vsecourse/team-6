@@ -179,6 +179,7 @@ describe('KvintetService.feed', () => {
       title: 'Using AI at work',
       description: 'Prompts that actually help with everyday work.',
       categories: ['software-development'],
+      cover: 'software-development',
       capacity: 5,
       memberCount: 1,
       meetingFrequency: 'WEEKLY',
@@ -308,6 +309,44 @@ describe('KvintetService.feed', () => {
   });
 });
 
+describe('KvintetService.formingPreview', () => {
+  it('asks for the three newest, ranks nothing and records nothing', async () => {
+    const { repository, service } = setup();
+    repository.findOpenKvintets.mockResolvedValue([]);
+
+    await expect(service.formingPreview()).resolves.toEqual({ items: [] });
+
+    expect(repository.findOpenKvintets).toHaveBeenCalledWith(undefined, 3);
+    expect(repository.findMatchProfile).not.toHaveBeenCalled();
+    expect(repository.recordFeedSnapshot).not.toHaveBeenCalled();
+  });
+
+  it('shows a role per member and never their tags, nor reasons', async () => {
+    const { repository, service } = setup();
+    repository.findOpenKvintets.mockResolvedValue([
+      kvintet([member('WEEKLY'), member('WEEKLY')]),
+    ]);
+
+    const { items } = await service.formingPreview();
+
+    expect(items[0]).toMatchObject({
+      id: 'kvintet-1',
+      title: 'Using AI at work',
+      cover: 'software-development',
+      capacity: 5,
+      memberCount: 2,
+      meetingFrequency: 'WEEKLY',
+      members: [
+        { position: 'Backend developer' },
+        { position: 'Backend developer' },
+      ],
+    });
+    expect(JSON.stringify(items)).not.toMatch(
+      /python|ux-design|startups|reasons/,
+    );
+  });
+});
+
 describe('KvintetService.start', () => {
   const input = {
     title: 'Topic',
@@ -378,6 +417,7 @@ describe('KvintetService.getMyKvintet', () => {
     id: 'k1',
     title: 'AI v práci',
     description: 'Sdílíme prompty, které nám šetří čas.',
+    cover: 'data-ai',
     status: 'FORMING',
     createdAt: new Date('2026-10-21T10:00:00Z'),
     activatedAt: null,
@@ -424,13 +464,11 @@ describe('KvintetService.getMyKvintet', () => {
     expect(repository.findKvintetDetailsByUserId).toHaveBeenCalledWith('u1');
   });
 
-  it('throws 403 Forbidden if caller has no kvintet', async (): Promise<void> => {
+  it('answers null if caller has no kvintet', async (): Promise<void> => {
     const { repository, service } = setup();
     repository.findKvintetDetailsByUserId.mockResolvedValue(null);
 
-    await expect(service.getMyKvintet('u1')).rejects.toThrow(
-      ForbiddenException,
-    );
+    await expect(service.getMyKvintet('u1')).resolves.toBeNull();
   });
 });
 
@@ -439,6 +477,7 @@ describe('KvintetService.vote', () => {
     id: 'k1',
     title: 'AI v práci',
     description: 'Sdílíme prompty, které nám šetří čas.',
+    cover: 'data-ai',
     status: 'FORMING',
     createdAt: new Date('2026-10-21T10:00:00Z'),
     activatedAt: null,

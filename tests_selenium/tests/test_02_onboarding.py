@@ -1,10 +1,13 @@
-"""Onboarding wizard (#43, #91, #111, #116, #123) and the unfinished-profile gate (#117)."""
+"""Onboarding wizard (#43, #91, #111, #116, #123), its live preview (#192) and the unfinished-profile
+gate (#117)."""
+
+import time
 
 import pytest
 from selenium.webdriver.common.by import By
 
 from ..helpers.api_client import ApiClient
-from ..helpers.i18n import t
+from ..helpers.i18n import t, xp
 from ..helpers.test_data import FRONTEND_URL, generate_random_user
 from ..pages.onboarding_page import OnboardingPage
 from ..pages.overview_page import OverviewPage
@@ -110,7 +113,55 @@ class TestOnboarding:
         page, _ = new_account
         page.complete()
         page.wait_for_url(r"/overview")
-        OverviewPage(driver).wait_for_heading(t("overview.greeting", name="User"))
+        # The generated first name is "User"; Czech greets it in the vocative.
+        OverviewPage(driver).wait_for_heading(t("overview.greeting", name="Usere"))
+
+
+class TestLivePreview:
+    """#192: while answering, the onboarding shows how many kvintets already fit."""
+
+    def test_wording_follows_what_is_counted(self, new_account, scenario):
+        scenario.forming_kvintet(prefix="py-preview")  # in the Data & AI category
+        page, _ = new_account
+        page.driver.refresh()
+        # Nothing answered: nothing fits closely, so everything open is counted and no fit claimed.
+        page.wait_for_preview("onboarding.preview.open")
+
+        page.pick_role()
+        page.continue_to("teach")
+        page.continue_to("learn")
+        page.add_tag(t("categories.data-ai"), t("tags.python"))
+        page.wait_for_preview("onboarding.preview.fit")
+        page.continue_to("interests")
+        page.wait_for_preview("onboarding.preview.fitInterests")
+        page.continue_to("summary")
+        page.wait_for_preview("onboarding.preview.fitInterests")
+        page.continue_to("days")
+        page.wait_for_preview("onboarding.preview.fit")
+
+    def test_count_on_the_last_page_is_what_the_feed_then_lists(self, new_account, scenario):
+        scenario.forming_kvintet(prefix="py-preview")
+        page, api = new_account
+        page.walk_to_note()
+        time.sleep(1.5)  # the preview waits for the answers to settle before it asks
+        text = page.find_visible(*OnboardingPage.PANEL).find_element(By.CSS_SELECTOR, "[role=status]").text
+        count = int(text.split()[0])
+
+        page.continue_()
+        page.wait_for_url(r"/overview")
+
+        assert count > 0
+        assert len(api.get_feed()["items"]) == count
+
+    def test_a_failing_preview_does_not_block_continue(self, new_account):
+        page, _ = new_account
+        page.driver.execute_cdp_cmd("Network.enable", {})
+        page.driver.execute_cdp_cmd("Network.setBlockedURLs", {"urls": ["*/kvintets/preview"]})
+        page.driver.refresh()
+        page.find_visible(By.XPATH, f"//aside//button[normalize-space()={xp(t('common.retry'))}]")
+
+        page.pick_role()
+        page.continue_to("teach")
 
 
 class TestMapPin:

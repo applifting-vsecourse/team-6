@@ -46,6 +46,7 @@ const kvintet = (
     id: "k1",
     title: "AI v práci – co opravdu funguje",
     description: "Sdílíme prompty, které nám šetří čas.",
+    cover: "data-ai",
     status,
     createdAt: "2026-10-21T10:00:00.000Z",
     activatedAt: "2026-10-22T16:00:00.000Z",
@@ -84,44 +85,50 @@ const five = [
 beforeEach(() => {
   mockUseMyKvintet.mockReset()
   mockMarkSeen.mockReset()
+  // jsdom has no layout: give the cover a size so it draws its seats.
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
+    width: 640,
+    height: 400,
+  } as DOMRect)
 })
 
 describe("KvintetBeginsPage", () => {
-  it("greets a full kvintet with the topic, first names and you on top", () => {
+  it("greets a full kvintet with first names, you first", () => {
     give(kvintet(five))
 
-    const { container } = render(<KvintetBeginsPage />)
+    const { container } = render(<KvintetBeginsPage ownSeed="jana" />)
 
     expect(
       screen.getByRole("heading", { level: 1, name: "There are five of you. The kvintet begins." }),
     ).toBeInTheDocument()
-    expect(screen.getByText("The fifth person joined")).toBeInTheDocument()
-    expect(screen.getByText("AI v práci – co opravdu funguje")).toBeInTheDocument()
-    expect(screen.getByText("Jana (you)")).toBeInTheDocument()
-    for (const name of ["Petr", "Eva", "Ondřej", "Lucie"]) {
-      expect(screen.getByText(name)).toBeInTheDocument()
-    }
-    // The seat at the top is yours, even though the server listed Petr first.
-    expect(container.querySelector("[data-seat]")).toHaveTextContent("Jana (you)")
+    expect(screen.getByText(/October 22.* · The fifth person joined/)).toBeInTheDocument()
+    // Yours comes first, even though the server listed Petr first.
+    expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual([
+      "Jana",
+      "Petr",
+      "Eva",
+      "Ondřej",
+      "Lucie",
+    ])
     expect(container.querySelectorAll('[data-seat="free"]')).toHaveLength(0)
   })
 
   it("links to the group chat and to the members", () => {
     give(kvintet(five))
 
-    render(<KvintetBeginsPage />)
+    render(<KvintetBeginsPage ownSeed="jana" />)
 
-    expect(screen.getByRole("link", { name: "Message the group" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Open the chat" })).toHaveAttribute(
       "href",
       "/kvintet/messages",
     )
-    expect(screen.getByRole("link", { name: "See members" })).toHaveAttribute("href", "/overview")
+    expect(screen.getByRole("link", { name: "See members" })).toHaveAttribute("href", "/kvintet")
   })
 
   it("says how many there are and keeps free seats when fewer than five started", () => {
     give(kvintet(five.slice(0, 3)))
 
-    const { container } = render(<KvintetBeginsPage />)
+    const { container } = render(<KvintetBeginsPage ownSeed="jana" />)
 
     expect(
       screen.getByRole("heading", {
@@ -129,7 +136,7 @@ describe("KvintetBeginsPage", () => {
         name: "There are three of you. The kvintet begins.",
       }),
     ).toBeInTheDocument()
-    expect(screen.getByText("The kvintet has started")).toBeInTheDocument()
+    expect(screen.getByText(/The kvintet has started/)).toBeInTheDocument()
     expect(container.querySelectorAll('[data-seat="member"]')).toHaveLength(3)
     expect(container.querySelectorAll('[data-seat="free"]')).toHaveLength(2)
   })
@@ -137,7 +144,7 @@ describe("KvintetBeginsPage", () => {
   it("names no number when members have left an active kvintet", () => {
     give(kvintet(five.slice(0, 2)))
 
-    const { container } = render(<KvintetBeginsPage />)
+    const { container } = render(<KvintetBeginsPage ownSeed="jana" />)
 
     expect(
       screen.getByRole("heading", { level: 1, name: "The kvintet begins." }),
@@ -148,41 +155,41 @@ describe("KvintetBeginsPage", () => {
   it("falls back to the role, then to a numbered member, when there is no name", () => {
     give(kvintet([{ ...member("u1", null, true), role: "Designérka" }, member("u2", null)]))
 
-    render(<KvintetBeginsPage />)
+    render(<KvintetBeginsPage ownSeed="jana" />)
 
-    expect(screen.getByText("Designérka (you)")).toBeInTheDocument()
+    expect(screen.getByText("Designérka")).toBeInTheDocument()
     expect(screen.getByText("Member 2")).toBeInTheDocument()
   })
 
   it("treats an empty or blank name like a missing one", () => {
     give(kvintet([{ ...member("u1", "  ", true), role: "Designérka" }, member("u2", "")]))
 
-    render(<KvintetBeginsPage />)
+    render(<KvintetBeginsPage ownSeed="jana" />)
 
-    expect(screen.getByText("Designérka (you)")).toBeInTheDocument()
+    expect(screen.getByText("Designérka")).toBeInTheDocument()
     expect(screen.getByText("Member 2")).toBeInTheDocument()
   })
 
   it("tells the server the start was seen, but only while it has not been", () => {
     give(kvintet(five))
-    const { unmount } = render(<KvintetBeginsPage />)
+    const { unmount } = render(<KvintetBeginsPage ownSeed="jana" />)
     expect(mockMarkSeen).toHaveBeenCalledTimes(1)
     unmount()
     mockMarkSeen.mockClear()
 
     give(kvintet(five, "ACTIVE", true))
-    render(<KvintetBeginsPage />)
+    render(<KvintetBeginsPage ownSeed="jana" />)
     expect(mockMarkSeen).not.toHaveBeenCalled()
   })
 
   it("sends a user without an active kvintet to Home", () => {
     give(null)
-    const { unmount } = render(<KvintetBeginsPage />)
+    const { unmount } = render(<KvintetBeginsPage ownSeed="jana" />)
     expect(screen.getByTestId("navigate")).toHaveTextContent(/^\/overview$/)
     unmount()
 
     give(kvintet(five, "FORMING"))
-    render(<KvintetBeginsPage />)
+    render(<KvintetBeginsPage ownSeed="jana" />)
     expect(screen.getByTestId("navigate")).toHaveTextContent(/^\/overview$/)
     expect(mockMarkSeen).not.toHaveBeenCalled()
   })
@@ -191,8 +198,8 @@ describe("KvintetBeginsPage", () => {
     const refetch = vi.fn()
     give(undefined, { isError: true, refetch })
 
-    render(<KvintetBeginsPage />)
+    render(<KvintetBeginsPage ownSeed="jana" />)
 
-    expect(screen.getByRole("button", { name: "Reload" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument()
   })
 })

@@ -15,18 +15,28 @@ The app has **two themes: light and dark**, switched in the header (`ThemeSwitch
 - **Never hardcode a colour.** No `#hex`, no `bg-blue-500`, no `rgb()`. Use the semantic classes only: `bg-background`, `text-foreground`, `text-muted-foreground`, `bg-card`, `bg-primary`, `bg-secondary`, `border-border`, `bg-destructive`.
 - **`primary` is for actions, not decoration.** One primary button per view. Everything else is `outline`, `ghost` or a plain link.
 - **`destructive` only for destructive actions and errors.** Never for emphasis.
-- **`accent` is a hover/active surface, not a brand colour.** It tints menu items and ghost buttons on hover, so it must stay quiet. The brand colour is `primary`.
+- **`accent` is a hover/active surface, not a brand colour.** It tints menu items and outline and ghost buttons on hover, so it must stay quiet, but still show on both `background` and `card`. Every enabled button shows the pointer cursor (a base rule in `global.css`); do not add `cursor-pointer` to buttons. The brand colour is `primary`.
 - Text has three levels: `text-foreground` (ink-900: headings, labels, input values), `text-body` (ink-700: running copy) and `text-muted-foreground` (ink-500: hints, captions, meta). There is no fourth level.
 - `background` is the paper colour of every page; `secondary`/`muted` (paper-100) is the only other surface tone.
 
 ## Layout
 
 - **Cards are for separable items in a list** — an offer, a search result, a product. They are not page sections and not layout tools.
-- **Three exceptions, all from the Figma.** (A1) On desktop the landing hero puts its illustration, the ring of five blobatars, in a card; on a phone the ring sits bare on `background`, as in M1. (B1–B3) In the onboarding form each question is one card on `background`; such a card holds a single question and never another card. (A5) On "How Kvintet works" each of the four steps is one card.
+- **Five exceptions, all from the Figma.** (A1 / M1) The landing hero puts its illustration, the animated ring of five blobatars, in a framed card (`bg-stage`), on desktop and phone. (B1–B3) In the onboarding form each question is one card on `background`; such a card holds a single question and never another card. (A5) On "How Kvintet works" each of the four steps is one card. (KP1, KP2) On the kvintet page the cover with the title, the members, the vote or the chat, the common time and "For the group" are one card each; none holds another card. (G1) On the admin overview each stat tile, the funnel and the kvintet list is one card on `background`.
 - **Never nest a card inside a card.** If content needs grouping inside a card, use spacing and a hairline divider.
-- **A page is not a card.** Page content sits on `background` in a centred column (`max-w-105` for the sign-in form, `max-w-120` for other forms, `max-w-160` for the onboarding steps, `max-w-180` for the community rules, `max-w-2xl` for reading, `max-w-4xl` for wide layouts), not inside a floating panel.
-- **Every page keeps the app chrome.** The header and footer (`PageLayout`) are present on every route, including login and sign-up. Pages never render as standalone islands.
-- Forbidden by default: the centred-hero-plus-three-feature-cards layout, carousels, and any section whose only purpose is to look full.
+- **A page is not a card.** Page content sits on `background` in a centred column (`max-w-105` for the sign-in form, which from `lg` up has a kvintet cover and caption beside it (Figma A3), `max-w-120` for other forms, `max-w-160` for the onboarding steps, `max-w-180` for the community rules, `max-w-2xl` for reading, `max-w-4xl` for wide layouts), not inside a floating panel.
+- **One pinned call to action, on the landing page only** (M1b, below `md`): once the hero's buttons scroll under the header, a bar with the same button sticks to the bottom edge. It is `sticky`, not `fixed`, so it comes to rest above the footer instead of covering it, and it floats, so it may cast a shadow. With the phone's tab bar it sticks above the bar.
+- **Every page keeps the app chrome.** The header and footer (`PageLayout`) are present on every route, including login and sign-up. Pages never render as standalone islands. The one exception is the footer on a phone with the bottom tab bar (see Navigation on a phone).
+- **Long text on the kvintet page is clamped** (Figma rules board): the title at 2 lines (3 on a phone), a member's name at 1, roles at 2. Use `ClampedText`: only when something is cut, hover or a tap shows the rest.
+- **A member's topics are three labelled chip rows** (`MemberTags`): Teaches (highlight chips), Wants to learn (outline), Interests (filled `secondary`). A row shows three tags and a "+N" button that opens only that row, in place, with "Show less"; no inner scroll. An empty category is left out, a member with none reads "No topics yet". A tag never wraps inside its chip. The label is beside the chips from `lg`, above them below it.
+- Forbidden by default: the centred-hero-plus-three-feature-cards layout, carousels, and any section whose only purpose is to look full. One exception from the Figma (M4): on a phone, Home without a kvintet is a swipe deck of the kvintets that fit you, one card at a time. On Home the hero (H2, H1, H6 and the forming/active frames) is one card with its picture bleeding to the edge, and what sits under it (`InfoBlocks`) is a row of hairline-separated blocks, never cards.
+
+## Navigation on a phone
+
+- **Below `md`, an onboarded person gets the bottom tab bar** (`components/TabBar/BottomTabBar.tsx`, Figma `Bottom tab bar`) on every page: Home, Feed, Profile; in a kvintet: Home, Kvintet, Chat (with the unread badge; faded, with the reason on tap, while the kvintet is forming), Profile. Signed out, not yet onboarded and in onboarding the hamburger stays. Desktop is unchanged.
+- **The bar** is fixed, on `card` with a hairline on top, no shadow; the current tab has a `highlight-soft` pill behind its icon. It hides while the keyboard is open. A tab that cannot be used (Feed for a member) stays in place, faded, and says why in a toast when tapped.
+- **Make room with `--tab-bar-h`**, never a hard-coded height: `PageLayout` pads by it and the full-height chat subtracts it. It is 0 without a bar.
+- **There is no menu and no footer beside the bar.** The header keeps the logo and the avatar, which links to the profile; what the menu and footer held is the Settings section there (`PhoneSettings`). Anything new that would go into the menu goes there too.
 
 ## Spacing
 
@@ -36,7 +46,7 @@ Use the scale only: `0.75, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 6, 7, 8, 9, 10, 12
 
 - One `h1` per page. Headings step down without skipping.
 - Three families: **Newsreader** (`font-serif`, headings and the logo; `h1`–`h3` get it from the base layer), **Source Sans 3** (`font-sans`, everything else) and **IBM Plex Mono** (`font-mono`, meta labels only).
-- Sizes come from the scale: `text-sm` hints, `text-label` (15px, semibold) buttons and form labels, `text-base` body, `text-lg` lead text, `text-subheading` (21px) item titles, `text-heading` (28px) section titles, `text-title` (40px) page titles, `text-display` (64px) the landing headline only. Forms and reading pages (sign in, community rules) use the smaller Figma `C/h1`: `text-h1-mobile md:text-h1` (27px / 32px) for the `h1`, `text-compact md:text-lead` (15px / 17px) under it, and `text-h3` (17px) for a short block title. Letter-spacing is part of the size token; do not add `tracking-*` to headings.
+- Sizes come from the scale: `text-sm` hints, `text-label` (15px, semibold) buttons and form labels, `text-base` body, `text-lg` lead text, `text-subheading` (21px) item titles, `text-heading` (28px) section titles, `text-title` (40px) page titles, `text-display` (56px, `text-display-mobile` 44px on a phone) the landing headline only. Forms and reading pages (sign in, community rules) use the smaller Figma `C/h1`: `text-h1-mobile md:text-h1` (27px / 32px) for the `h1`, `text-compact md:text-lead` (15px / 17px) under it, and `text-h3` (17px) for a short block title. Letter-spacing is part of the size token; do not add `tracking-*` to headings.
 - Sentence case everywhere. No ALL CAPS except the one meta label style: `font-mono text-xs uppercase tracking-meta text-muted-foreground`, used for dates, step numbers and the footer line.
 - One italic accent word per hero or greeting at most (`<em>` inside an `h1`).
 
@@ -62,7 +72,7 @@ Kvintet shows no photos, so every person is represented by a generated avatar fr
   - **Grey** — not met yet. Anyone outside your group: the feed, kvintet cards, "who's here" before the kvintet starts.
   - **Colour** (`Blobatar`) — you, and your group once it has started.
   - **Dashed circle** — a seat nobody has taken. Never a "+" or an empty avatar.
-- **A kvintet is a group of five seats, never a number.** One shared component (`KvintetSeats`) draws it, as a compact row (cards) or as a ring (the table of the home page and "kvintet begins"; seats scale with the container). Its default geometry is Figma K3/M9: seats 27 % of the width on a ring of radius 36.5 % (96 px / 130 px at 356 px wide, 72 px / 100 px at 272 px), with the name directly under the seat. Members first, free seats after, always five in total.
+- **A kvintet is a group of five seats, never a number.** One shared component (`KvintetSeats`) draws it, as a compact row (cards) or as a ring (seats scale with the container). Its default geometry is Figma K3/M9: seats 27 % of the width on a ring of radius 36.5 % (96 px / 130 px at 356 px wide, 72 px / 100 px at 272 px), with the name directly under the seat. Members first, free seats after, always five in total.
 - **Sizes** come from the Figma, so pick the one for the job rather than a new value:
 
   | Use                                               | Size   | Class     |
@@ -70,17 +80,16 @@ Kvintet shows no photos, so every person is represented by a generated avatar fr
   | Inline, in a chip or tile                         | 24 px  | `size-6`  |
   | Compact list ("who's here"), last message on home | 32 px  | `size-8`  |
   | Chat message, seats in a kvintet card on home     | 36 px  | `size-9`  |
+  | Member row on the kvintet page, "Kvintet begins"  | 40 px  | `size-10` |
   | Header of the "Start a kvintet" dialog            | 44 px  | `size-11` |
   | Member row in the feed, nav bar, mobile menu      | 48 px  | `size-12` |
   | Page title accent (onboarding), empty-state group | 56 px  | `size-14` |
-  | "Kvintet begins", profile header                  | 96 px  | `size-24` |
+  | Profile header                                    | 96 px  | `size-24` |
   | Home "finish your profile"                        | 112 px | `size-28` |
   | Sign-up preview                                   | 160 px | `size-40` |
 
-  The ring on home is 76–80 px per seat; size it from the container, not per seat.
-
 - **Animate wherever it is affordable, and follow the mouse.** A blobatar that looks back at you is the point of the app, so give every avatar the eyes-follow-the-cursor motion unless the cost below rules it out. A static blobatar is one `<img>`; an animated one is ~12 SVG nodes, and every animated avatar runs its own gaze driver (its own `pointermove`, `scroll` and `resize` listeners and a frame loop). That is cheap for a handful and wasteful for dozens, so there are two modes, plus one special case:
-  - **`always`** (`GazeBlobatar`, `animate="always"`) for one large avatar or one group of five: sign-up preview, profile header, the ring on home and "kvintet begins". Keep it to about ten on screen at once.
+  - **`always`** (`GazeBlobatar`, `animate="always"`) for one large avatar or one group of five: sign-up preview, profile header, the best-match cover on Home, your kvintet's cover, the cover beside the desktop sign-in form and "Kvintet begins". Keep it to about ten on screen at once.
   - **`hover`** for everything that comes in a list: chat messages, feed and "who's here" rows, kvintet cards. It is a static `Blobatar` that becomes animated only while the mouse is over it, so a list of any length costs one driver at a time. Never `always` in a list.
   - **Nav bar:** the one avatar that is always on screen is a single `GazeBlobatar` with `animate="hover"` (it idles only while hovered) and a larger `travel`.
   - Both switch themselves off for `prefers-reduced-motion` and on touch. The ~10 and "a list" thresholds are judgement, not measurements: if a profile of a real screen shows jank, move that screen from `always` to `hover`, and write the screen here.
@@ -107,9 +116,18 @@ One yellow blobatar, seed `jana` (the "you" of the landing animation), guides a 
 - **It never rides over the header.** An anchor that scrolls under the sticky header takes the mascot out of sight with it; only an anchor inside the header shows it there. A sticky anchor (`data-mascot-sticky`, as the pinned sign-up avatar has) instead stays just under the header while its holder is on screen.
 - **The bubble covers nothing.** On landing it shows only while the button or the mascot is hovered or focused, below the mascot (above it on a phone, where below would cover the sign-in button), and takes no clicks; where there is nothing to hover with (a phone) it shows for four seconds when the page opens and after a tap. On sign-up it sits in room the page reserved (`MascotBubbleSlot`, named by `bubble.slotId`). It is as wide as its text and appears once the mascot has landed.
 - **Sign-up on a phone.** The avatar stays pinned, small and silent, under the header while the form scrolls, so the face changing with the username stays in view.
-- **The cross.** On Home and the feed it ends the tour: the mascot flies to the header, says where the tour can be replayed, and the tour is saved as done at that moment (`tourCompletedAt`), not at "Done". A replay from the avatar menu writes nothing.
+- **The cross.** On Home and the feed it ends the tour: the mascot flies to the header, says where the tour can be replayed, and the tour is saved as done at that moment (`tourCompletedAt`), not at "Done". A replay writes nothing. It is in the avatar menu, and on a phone with the tab bar on the profile page, which is what the mascot says there (`tour.headerPhone`).
 - **It looks away from a password.** While a password field has focus on sign-up its eyes shut (`isEyesClosed`, the `sleepy` pose) and look the other way from the cursor.
 - **Words and motion.** The face is `aria-hidden`; the words are `role="status"`. Copy comes from `landing.mascot.*`, `auth.mascot.*` and `tour.*`, in the first person, and never names the mascot. Movement is a spring flight with `motion`; under `prefers-reduced-motion` it only appears on its target.
+
+## Modals
+
+- **One component.** Every modal is `Dialog` + `DialogContent` from `components/ui/dialog.tsx`, with `isBottomSheet`: a centred dialog from `sm` up, a bottom sheet on a phone. Do not hand-roll an overlay, and do not use `Sheet` for a new modal.
+- **A modal on a phone can always be swiped down to close.** `isBottomSheet` does it. A swipe that starts on the handle always works; elsewhere it works when the content is scrolled to the top, and never from a text field or a slider, which keep their own gestures.
+- **The page stays visible above it.** A sheet is at most 88 % of the visible height, so it reads as something stacked on the screen. A taller one scrolls inside; when it has a main action, only the body scrolls and the footer with the action stays put (see `KvintetDetailsDialog`).
+- **Leave the sheet's phone layout alone.** The handle is sticky at the very top, so do not add top padding on a phone (`max-sm:pt-*`) or override its height there.
+- **The one other overlay is the phone menu** (`components/Header/MobileMenu.tsx`, a full-height `Sheet` from the top, only where there is no bottom tab bar). It closes with the same swipe through `lib/useSwipeDownDismiss.ts`; anything else that has to be a `Sheet` on a phone uses that hook too.
+- A dropdown, a select list or a tooltip is not a modal.
 
 ## Every list has three states
 
@@ -136,6 +154,8 @@ The UI uses one name for one thing, in every locale file (`cs.json`, `en.json`).
 | Starting with three or four people | vote to start        | hlasovat pro start  | —                                    |
 | A free place in a kvintet          | free seat / Free     | volné místo / Volné | spot                                 |
 | The rules everyone agrees to       | community rules      | pravidla komunity   | code of conduct, kodex               |
+| What a member can help others with | Teaches              | Poradí s            | Učí                                  |
+| What a member wants to learn       | Wants to learn       | Chce se naučit      | —                                    |
 
 "Group" / "skupina" appears only in fixed phrases about the people in a kvintet ("group chat", "message the group", "tip for the group"), never as another name for the kvintet. Every screen says in one or two plain sentences what it is for and what to do next; error and empty states say what happened and what to do, with the words above.
 

@@ -22,15 +22,18 @@ vi.mock("@tanstack/react-router", () => ({
     to,
     hash,
     className,
+    "aria-label": ariaLabel,
   }: {
     children?: ReactNode
     to: string
     hash?: string
     className?: string
+    "aria-label"?: string
   }) => (
     <a
       href={hash ? `${to}#${hash}` : to}
       className={className}
+      aria-label={ariaLabel}
     >
       {children}
     </a>
@@ -122,9 +125,28 @@ describe("AppHeader", () => {
     expect(screen.queryByRole("link", { name: "Sign up" })).not.toBeInTheDocument()
   })
 
-  it("shows the account card, the chat and sign out in a signed-in user's mobile menu", async () => {
+  it("swaps the hamburger for a link to the profile on the avatar when there is a tab bar", () => {
     useSession.mockReturnValue({ user: jana })
-    render(<AppHeader chat={{ unreadCount: 2 }} />)
+    render(<AppHeader phoneNav="tabBar" />)
+
+    expect(screen.queryByRole("button", { name: "Open menu" })).not.toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "View your profile" })).toHaveAttribute(
+      "href",
+      "/profile",
+    )
+  })
+
+  it("shows neither the hamburger nor the profile link while it does not know yet", () => {
+    useSession.mockReturnValue({ user: jana })
+    render(<AppHeader phoneNav="pending" />)
+
+    expect(screen.queryByRole("button", { name: "Open menu" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: "View your profile" })).not.toBeInTheDocument()
+  })
+
+  it("shows the account card and sign out in a signed-in user's mobile menu", async () => {
+    useSession.mockReturnValue({ user: jana })
+    render(<AppHeader />)
 
     await userEvent.click(screen.getByRole("button", { name: "Open menu" }))
 
@@ -132,11 +154,6 @@ describe("AppHeader", () => {
     // The account card is the phone's way to the profile.
     expect(menu.getByRole("link", { name: /Jana Nováková/ })).toHaveAttribute("href", "/profile")
     expect(menu.getByText("View your profile")).toBeInTheDocument()
-    expect(menu.getByRole("link", { name: /Group chat/ })).toHaveAttribute(
-      "href",
-      "/kvintet/messages",
-    )
-    expect(menu.getByText("2 unread messages")).toBeInTheDocument()
     expect(menu.getByRole("button", { name: "Sign out" })).toBeInTheDocument()
     expect(menu.queryByText("Find your kvintet.")).not.toBeInTheDocument()
   })

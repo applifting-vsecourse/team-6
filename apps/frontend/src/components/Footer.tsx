@@ -7,8 +7,12 @@ import { SUPPORT_EMAIL } from "@/config/support"
 export function Footer() {
   const { t } = useTranslation()
 
+  // On a phone with the bottom tab bar it is hidden; its links are on the profile page.
   return (
-    <footer className="border-t border-border bg-background px-4 py-6 md:py-0">
+    <footer
+      data-site-footer
+      className="border-t border-border bg-background px-4 py-6 md:py-0"
+    >
       <div className="mx-auto flex w-full max-w-300 flex-col gap-2.5 md:h-16 md:flex-row md:items-center md:gap-6">
         <div className="flex flex-wrap gap-x-5 gap-y-1 text-small text-muted-foreground md:gap-6">
           <Link

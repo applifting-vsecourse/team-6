@@ -9,7 +9,7 @@ from selenium.webdriver.common.by import By
 from ..conftest import inject_session
 from ..helpers.api_client import create_onboarded_user
 from ..helpers.i18n import t, xp
-from ..pages.base_page import DIALOG
+from ..pages.base_page import BasePage, button
 from ..pages.overview_page import OverviewPage
 from ..pages.tour import Tour
 
@@ -52,10 +52,14 @@ class TestProductTour:
 
 @pytest.mark.mobile
 class TestProductTourOnPhone:
-    def test_replay_tour_is_in_the_phone_menu(self, mobile_driver, scenario):
-        """#147: the phone menu offers 'Replay the tour' to a signed-in user."""
+    def test_tour_is_replayed_from_the_profile(self, mobile_driver, scenario):
+        """#147, #197: with the tab bar, 'Replay the tour' is in the profile's settings."""
         _, api = scenario.user("py-tour-phone")
         inject_session(mobile_driver, api)
-        page = OverviewPage(mobile_driver).open()
-        page.click(By.CSS_SELECTOR, f"header button[aria-label={xp(t('layout.openMenu'))}]")
-        page.find_visible(By.XPATH, f"{DIALOG}//*[normalize-space()={xp(t('tour.replay'))}]")
+        page = BasePage(mobile_driver).open("/profile")
+        page.click(*button(t("tour.replay"), scope="//main"))
+
+        tour = Tour(mobile_driver)
+        tour.wait_for_url(r"/overview")
+        tour.close()
+        tour.wait_for_text(t("tour.headerPhone"))

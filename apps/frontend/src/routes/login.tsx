@@ -14,6 +14,7 @@ import { AppHeader } from "@/features/auth/components/AppHeader"
 import { SignInForm } from "@/features/auth/components/SignInForm"
 import { useSignIn } from "@/features/auth/hooks/useSignIn"
 import { isOnboarded, postSignInLocation } from "@/features/auth/lib/redirect"
+import { SignInCover } from "@/features/kvintet/components/SignInCover"
 import { profileQueryOptions } from "@/features/profile/api/profileApi"
 
 const loginSearchParamsSchema = z.object({
@@ -65,6 +66,7 @@ function LoginPage() {
         header={<AppHeader hasAccount={false} />}
         title={t("auth.signInTitle")}
         description={t("auth.signInDescription")}
+        cover={<SignInCover />}
         footer={
           <>
             {t("auth.noAccountYet")}

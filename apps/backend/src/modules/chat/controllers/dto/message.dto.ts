@@ -4,8 +4,15 @@ export class MessageDto {
   @ApiProperty({ example: 121 })
   id!: number;
 
-  @ApiProperty({ enum: ['USER', 'SYSTEM'], example: 'USER' })
-  kind!: 'USER' | 'SYSTEM';
+  @ApiProperty({ enum: ['USER', 'SYSTEM', 'POLL'], example: 'USER' })
+  kind!: 'USER' | 'SYSTEM' | 'POLL';
+
+  @ApiProperty({
+    example: 3,
+    nullable: true,
+    description: 'The poll a POLL message shows; null for other kinds.',
+  })
+  pollId!: number | null;
 
   @ApiProperty({ example: 'usr_123', nullable: true })
   authorId!: string | null;

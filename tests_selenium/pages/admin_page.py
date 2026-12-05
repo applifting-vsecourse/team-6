@@ -8,5 +8,5 @@ class AdminPage(BasePage):
     path = "/admin"
 
     def wait_loaded(self):
-        self.find_visible(By.XPATH, f"//main//h1[normalize-space()={xp(t('admin.title'))}]")
+        self.find_visible(By.XPATH, f"//main//h2[normalize-space()={xp(t('admin.funnel.title'))}]")
         return self

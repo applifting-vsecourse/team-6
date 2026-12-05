@@ -55,7 +55,12 @@ class ApiClient:
         resp.raise_for_status()
         return resp.json()
 
-    def complete_onboarding(self, roles=None, frequency="WEEKLY"):
+    def reference(self):
+        resp = self.session.get(self._url("/reference"))
+        resp.raise_for_status()
+        return resp.json()
+
+    def complete_onboarding(self, roles=None, frequency="WEEKLY", **extra):
         resp = self.session.put(
             self._url("/me/profile"),
             json={
@@ -66,10 +71,17 @@ class ApiClient:
                 "radiusKm": 25,
                 "meetingFrequency": frequency,
                 "completeOnboarding": True,
+                **extra,
             },
         )
         resp.raise_for_status()
         return resp.json()
+
+    def set_teach_tags(self, count):
+        """Gives the profile the first `count` reference tags to teach."""
+        tags = self.session.get(self._url("/reference")).json()["tags"][:count]
+        resp = self.session.put(self._url("/me/profile"), json={"teachTagIds": [tag["id"] for tag in tags]})
+        resp.raise_for_status()
 
     def mark_tour_completed(self):
         resp = self.session.post(self._url("/me/profile/tour-completed"))
@@ -92,6 +104,11 @@ class ApiClient:
         resp.raise_for_status()
         return resp.json()
 
+    def get_feed(self):
+        resp = self.session.get(self._url("/kvintets/feed"))
+        resp.raise_for_status()
+        return resp.json()
+
     def join_kvintet(self, kvintet_id):
         resp = self.session.post(self._url(f"/kvintets/{kvintet_id}/members"))
         resp.raise_for_status()
@@ -109,6 +126,22 @@ class ApiClient:
 
     def send_message(self, body):
         return self.session.post(self._url("/kvintets/mine/messages"), json={"body": body})
+
+    def create_poll(self, options):
+        return self.session.post(self._url("/kvintets/mine/polls"), json={"options": options})
+
+    def get_poll(self, poll_id):
+        resp = self.session.get(self._url(f"/kvintets/mine/polls/{poll_id}"))
+        resp.raise_for_status()
+        return resp.json()
+
+    def vote_poll(self, poll_id, option_ids):
+        return self.session.put(
+            self._url(f"/kvintets/mine/polls/{poll_id}/votes"), json={"optionIds": option_ids}
+        )
+
+    def close_poll(self, poll_id):
+        return self.session.post(self._url(f"/kvintets/mine/polls/{poll_id}/close"))
 
 
 def create_onboarded_user(prefix="py-user", tour_done=True):

@@ -5,8 +5,9 @@ from selenium.webdriver.common.by import By
 
 from ..helpers.i18n import t, xp
 from ..helpers.test_data import generate_random_proposal
-from ..pages.base_page import DIALOG
+from ..pages.base_page import DIALOG, button
 from ..pages.feed_page import FeedPage
+from ..pages.kvintet_page import KvintetPage
 from ..pages.overview_page import OverviewPage
 
 
@@ -17,7 +18,17 @@ class TestFeed:
         assert cards, "the seeded feed has forming kvintets"
         for card in cards:
             assert "/ 5" in card.text, f"seat count missing on card: {card.text!r}"
-            assert t("kvintet.join") in card.text
+            assert t("kvintet.details.open") in card.text
+
+    def test_cards_show_the_cover_of_their_first_category(self, user_no_kvintet, scenario):
+        """#171: the cover scene is named after the first category and shows five seats."""
+        _, proposal, _ = scenario.forming_kvintet(2, prefix="py-cover")
+        feed = FeedPage(user_no_kvintet).open().wait_loaded()
+        cover = feed.card(proposal["title"]).find_element(By.CSS_SELECTOR, "[data-cover]")
+        assert cover.get_attribute("data-cover") == proposal["category_slugs"][0]
+        feed.find_visible(By.CSS_SELECTOR, "[data-cover] [data-seat]")  # drawn once it is measured
+        assert len(cover.find_elements(By.CSS_SELECTOR, "[data-seat]")) == 5
+        assert len(cover.find_elements(By.CSS_SELECTOR, "[data-seat='member']")) == 2
 
     def test_active_kvintets_are_not_in_the_feed(self, user_no_kvintet):
         feed = FeedPage(user_no_kvintet).open().wait_loaded()
@@ -25,25 +36,92 @@ class TestFeed:
 
     def test_category_filter_narrows_the_feed(self, user_no_kvintet, scenario):
         """#51: filtering by category keeps the matching kvintets and is kept in the URL."""
+        # The feed lists only kvintets that match the user well enough (MATCH_THRESHOLD), so the
+        # other-category kvintet must be one the freshly seeded Lenka matches: this one scores
+        # well above the cut-off, while e.g. "Spanish conversation over lunch" falls below it.
+        business = "Negotiating your first client deal"
         _, data_ai, _ = scenario.forming_kvintet(1, prefix="py-filter-data")
         feed = FeedPage(user_no_kvintet).open().wait_loaded()
-        assert data_ai["title"] in feed.card_titles()
+        feed.find_visible(*_title(data_ai["title"]))
+        feed.find_visible(*_title(business))
 
-        feed.toggle_category_filter("languages")
-        feed.wait_for_url(r"category=.*languages")
+        feed.toggle_category_filter("business")
+        feed.wait_for_url(r"category=.*business")
         feed.wait_until_gone(*_title(data_ai["title"]))
-        assert "Spanish conversation over lunch" in feed.card_titles()
+        feed.find_visible(*_title(business))
 
-        feed.toggle_category_filter("languages")  # off again
+        feed.toggle_category_filter("business")  # off again
         feed.toggle_category_filter("data-ai")
         feed.wait_for_url(r"category=.*data-ai")
         feed.find_visible(*_title(data_ai["title"]))
-        assert "Spanish conversation over lunch" not in feed.card_titles()
+        feed.wait_until_gone(*_title(business))
+
+    def test_long_content_cannot_break_the_card(self, user_no_kvintet, scenario):
+        """#173: the card is a teaser (KE1 rules); the details view carries the whole text."""
+        title = ("Supercalifragilisticexpialidocious" * 4)[:120]
+        description = ("Pneumonoultramicroscopicsilicovolcanoconiosis" * 7)[:280]
+        _, api = scenario.user("py-long")
+        api.create_kvintet(title, description, ["data-ai", "software-development", "business"])
+
+        feed = FeedPage(user_no_kvintet).open().wait_loaded()
+        card = feed.card(title)
+        sizes = feed.driver.execute_script(
+            "const c = arguments[0], h = c.querySelector('h2');"
+            "return {cardOverflow: c.scrollWidth - c.clientWidth,"
+            " pageOverflow: document.documentElement.scrollWidth - window.innerWidth,"
+            " titleLines: h.clientHeight / parseFloat(getComputedStyle(h).lineHeight)};",
+            card.find_element(By.XPATH, "./*[@aria-labelledby]"),
+        )
+        assert sizes["cardOverflow"] <= 1, "the card is wider than its column"
+        assert sizes["pageOverflow"] <= 1, "the page scrolls sideways"
+        assert sizes["titleLines"] <= 2.1, "the title is longer than two lines"
+
+        dialog = feed.open_details(title)
+        assert dialog.find_element(By.XPATH, ".//h2").text == title, "the details show the whole title"
+        assert description in dialog.text, "the details show the whole description"
+        feed.driver.switch_to.active_element.send_keys("\ue00c")  # Escape
+        feed.wait_until_gone(By.XPATH, DIALOG)
+
+    def test_details_view_shows_member_tags_three_at_a_time(self, user_no_kvintet, scenario):
+        """#232: a tag row shows three tags, "+N" opens the rest, and Join stays on screen."""
+        _, api = scenario.user("py-tags")
+        api.set_teach_tags(5)
+        proposal = generate_random_proposal("py-tags")
+        api.create_kvintet(proposal["title"], proposal["description"], proposal["category_slugs"])
+
+        feed = FeedPage(user_no_kvintet).open().wait_loaded()
+        dialog = feed.open_details(proposal["title"])
+        rows = ".//ul[@aria-labelledby]/li[not(.//button)]"
+        assert len(dialog.find_elements(By.XPATH, rows)) == 3
+        show_all = t("kvintet.members.showAllTags", count=2, heading=t("kvintet.members.teaches"))
+        feed.click(By.XPATH, f"{DIALOG}//button[@aria-label={xp(show_all)}]")
+        feed.find_visible(By.XPATH, f"{DIALOG}//button[normalize-space()={xp(t('kvintet.description.showLess'))}]")
+        assert len(dialog.find_elements(By.XPATH, rows)) == 5
+
+        join = dialog.find_element(*button(t("kvintet.details.join"), scope="."))
+        bottom, height = feed.driver.execute_script(
+            "return [arguments[0].getBoundingClientRect().bottom, window.innerHeight]", join
+        )
+        assert bottom <= height, "Join is pinned inside the window"
+
+    def test_search_narrows_the_feed_by_title_and_description(self, user_no_kvintet, scenario):
+        """#173: the search box filters the loaded kvintets as you type."""
+        _, proposal, _ = scenario.forming_kvintet(1, prefix="py-search")
+        feed = FeedPage(user_no_kvintet).open().wait_loaded()
+        feed.find_visible(*_title(proposal["title"]))
+
+        feed.search(proposal["title"])
+        feed.wait_until_gone(*_title("Spanish conversation over lunch"))
+        assert feed.card_titles() == [proposal["title"]]
+
+        feed.search("zzz-nothing-matches")
+        feed.wait_for_text(t("kvintet.emptyFiltered.titleMany"))
 
     def test_filter_without_results_shows_empty_state(self, user_no_kvintet):
+        # Every category has demo kvintets, so an empty result comes from a search nothing matches.
         feed = FeedPage(user_no_kvintet).open().wait_loaded()
-        feed.toggle_category_filter("cloud-security")
-        feed.wait_for_text(t("kvintet.emptyFiltered.title", filter=t("categories.cloud-security")))
+        feed.search("zzz-nothing-matches")
+        feed.wait_for_text(t("kvintet.emptyFiltered.titleMany"))
 
     def test_joining_from_the_feed_makes_you_a_member(self, driver, fresh_user, scenario):
         """#40: Join puts you in the kvintet and shows it on Home."""
@@ -55,8 +133,7 @@ class TestFeed:
 
         overview = OverviewPage(driver)
         overview.wait_for_url(r"/overview")
-        overview.wait_for_heading(t("overview.forming.heading"))
-        assert proposal["title"] in overview.main_text()
+        overview.wait_for_hero(proposal["title"], "overview.hero.eyebrowForming")
         assert len(api.get_my_kvintet().json()["members"]) == 2
 
 
@@ -88,9 +165,12 @@ class TestStartKvintet:
 
         overview = OverviewPage(driver)
         overview.wait_for_url(r"/overview")
-        overview.wait_for_heading(t("overview.forming.heading"))
-        assert proposal["title"] in overview.main_text()
-        assert proposal["description"] in overview.main_text()
+        overview.wait_for_hero(proposal["title"], "overview.hero.eyebrowForming")
+
+        # Home is a teaser; the whole description is on the kvintet page.
+        kvintet_page = KvintetPage(driver).open()
+        kvintet_page.wait_for_title(proposal["title"])
+        assert proposal["description"] in kvintet_page.main_text()
 
         kvintet = fresh_user[1].get_my_kvintet().json()
         assert kvintet["status"] == "FORMING"
