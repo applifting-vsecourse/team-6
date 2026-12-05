@@ -126,6 +126,21 @@ class TestStickySignUpOnPhone:
         footer = page.find_visible(By.CSS_SELECTOR, "footer a[href='/how-it-works']")
         mobile.assert_tappable(phone, footer, "a footer link, with the sticky bar shown")
 
+    def test_the_end_of_the_page_offers_sign_up_only_once(self, phone):
+        """#248: the closing block under the video repeated the sticky bar's button."""
+        reduce_motion(phone)
+        page = BasePage(phone).open("/")
+        page.find_visible(By.CSS_SELECTOR, "main h1")
+
+        phone.execute_script("window.scrollTo(0, document.body.scrollHeight)")
+        page.wait_for_text(t("landing.sticky.title"))
+
+        assert not page.has_text(t("landing.ready.title"), timeout=1)
+        buttons = page.find_all_visible(By.XPATH, f"//main//a[normalize-space()={xp(t('landing.createAccount'))}]")
+        assert len(buttons) == 2, "expected only the hero's button and the sticky bar's"
+        # The rules line went with the block; the footer still leads to them.
+        page.find_visible(By.CSS_SELECTOR, "footer a[href='/code-of-conduct']")
+
 
 # --- the yellow mascot --------------------------------------------------------------------------
 
