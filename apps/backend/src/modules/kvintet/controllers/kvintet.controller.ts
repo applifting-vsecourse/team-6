@@ -57,7 +57,7 @@ export class KvintetController {
   @ApiOperation({
     summary: 'Open kvintets',
     description:
-      'Kvintets that still have a free seat, ranked by how well they suit the caller and cut at the match threshold (all of them, flagged `fallback`, when none reach it), optionally only those in one category. Each lists up to three reasons; the score is never sent. Members appear by role and interests only. 400 for an unknown category, 409 if the caller is already in a kvintet.',
+      'Every kvintet that still has a free seat, ranked by how well it suits the caller, optionally only those in one category. `matches` says whether an item reaches the match threshold; `fallback` is true when none does. Each lists up to three reasons; the score is never sent. Members appear by role and interests only. 400 for an unknown category, 409 if the caller is already in a kvintet.',
   })
   feed(@User() user: Identity, @Query() query: FeedQueryDto): Promise<FeedDto> {
     return this.service.feed(user.id, query.category);

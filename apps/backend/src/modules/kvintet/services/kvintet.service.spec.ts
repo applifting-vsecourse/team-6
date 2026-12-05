@@ -199,6 +199,7 @@ describe('KvintetService.feed', () => {
         },
       ],
       reasons: [],
+      matches: false,
     });
   });
 
@@ -221,7 +222,7 @@ describe('KvintetService.feed', () => {
     });
     const neutral = matchProfile();
 
-    it('ranks by score, hides kvintets below the threshold and caps reasons at three', async () => {
+    it('lists every kvintet by score, flags the matching ones and caps reasons at three', async () => {
       const { repository, service } = setup();
       repository.isMember.mockResolvedValue(false);
       repository.findMatchProfile.mockResolvedValue(me);
@@ -234,12 +235,15 @@ describe('KvintetService.feed', () => {
       const feed = await service.feed('u1');
 
       expect(feed.fallback).toBe(false);
-      expect(feed.items.map((item) => item.id)).toEqual(['strong']);
+      expect(feed.items.map(({ id, matches }) => [id, matches])).toEqual([
+        ['strong', true],
+        ['unrelated', false],
+      ]);
       expect(feed.items[0].reasons).toHaveLength(3);
       expect(repository.findMatchProfile).toHaveBeenCalledWith('u1');
     });
 
-    it('keeps a kvintet scoring exactly the threshold', async () => {
+    it('counts a kvintet scoring exactly the threshold as matching', async () => {
       const { repository, service } = setup();
       repository.isMember.mockResolvedValue(false);
       // One TEACH tag in the topic (a quarter of the topic weight) on top of all-neutral criteria.
@@ -261,14 +265,18 @@ describe('KvintetService.feed', () => {
       const feed = await service.feed('u1');
 
       expect(feed.fallback).toBe(false);
-      expect(feed.items.map((item) => item.id)).toEqual(['boundary']);
+      expect(feed.items.map(({ id, matches }) => [id, matches])).toEqual([
+        ['boundary', true],
+        ['below', false],
+      ]);
     });
 
-    it('records the ranked list with scores, and still answers when recording fails', async () => {
+    it('records the whole ranked list with scores, and still answers when recording fails', async () => {
       const { repository, service } = setup();
       repository.isMember.mockResolvedValue(false);
       repository.findMatchProfile.mockResolvedValue(me);
       repository.findOpenKvintets.mockResolvedValue([
+        kvintet([member(null, neutral)], 'unrelated', ['leisure']),
         kvintet([member(null, teacher)], 'strong', ['data-ai']),
       ]);
 
@@ -276,15 +284,16 @@ describe('KvintetService.feed', () => {
 
       expect(repository.recordFeedSnapshot).toHaveBeenCalledWith('u1', false, [
         { kvintetId: 'strong', score: expect.any(Number) as number },
+        { kvintetId: 'unrelated', score: expect.any(Number) as number },
       ]);
 
       repository.recordFeedSnapshot.mockRejectedValue(new Error('db down'));
       await expect(service.feed('u1')).resolves.toMatchObject({
-        items: [{ id: 'strong' }],
+        items: [{ id: 'strong' }, { id: 'unrelated' }],
       });
     });
 
-    it('lists every kvintet, flagged as fallback, when none reaches the threshold', async () => {
+    it('flags the feed as fallback when none reaches the threshold', async () => {
       const { repository, service } = setup();
       repository.isMember.mockResolvedValue(false);
       repository.findMatchProfile.mockResolvedValue(me);
@@ -305,6 +314,7 @@ describe('KvintetService.feed', () => {
         'newer',
         'older',
       ]);
+      expect(feed.items.some((item) => item.matches)).toBe(false);
     });
   });
 });

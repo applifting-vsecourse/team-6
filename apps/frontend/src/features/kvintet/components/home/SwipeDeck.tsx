@@ -24,7 +24,7 @@ import { formatSharedPreferences } from "@/features/kvintet/lib/formatPreference
 import { useSlugLabel } from "@/features/kvintet/lib/useSlugLabel"
 
 type SwipeDeckProps = {
-  /** The whole feed, best match first. */
+  /** The suggested kvintets, best match first. */
   items: FeedKvintet[]
   joiningId: string | null
   onJoin: (kvintetId: string) => void
