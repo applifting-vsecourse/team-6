@@ -98,11 +98,14 @@ on a real device once.
 `TestTheLayoutChecksCatchProblems` breaks a page on purpose (a covering element, a button under
 the keyboard, an overly wide element) to prove the checks can fail.
 
-## Real iOS Safari (`test_13_ios_keyboard.py`, opt-in)
+## Real iOS Safari (`test_13_ios_keyboard.py`, `test_16_ios_layout_and_gestures.py`, opt-in)
 
-Five keyboard tests also run in real Safari on the iOS Simulator, with Apple's own keyboard:
-sign-in, sign-up, the start-kvintet sheet (#115), chat and the onboarding note. They are
-skipped unless you ask for them, because the simulator is heavy (about 2–3 GB of RAM):
+These run in real Safari on the iOS Simulator. `test_13` covers Apple's own keyboard: sign-in,
+sign-up, the start-kvintet sheet (#115), chat and the onboarding note. `test_16` covers the phone
+screens: every control on screen and uncovered, the tab bar and sheets docked where Safari really
+shows the page, real taps on tabs, sheets, the poll and the tour, and real swipes (sheet dismiss,
+the home deck, scrolling inside a sheet). They are skipped unless you ask for them, because the
+simulator is heavy (about 2–3 GB of RAM):
 
 ```shell
 sudo xcodebuild -runFirstLaunch   # once per Xcode install, needs your password
@@ -118,7 +121,12 @@ Shut the simulator down afterwards with `xcrun simctl shutdown all`.
 What is special about real Safari, all handled in `helpers/ios.py`:
 
 - Fields are tapped with real touches at their true screen position. Safari draws the page
-  below the status bar, so the offset is calibrated against the text fields iOS reports.
+  below the status bar, so the offset is calibrated against the text fields iOS reports (on a
+  page without one, against a throwaway field). A tap that would land outside the page, on
+  Safari's own bars, fails instead: it would leave Safari editing its address for the next test.
+- iOS 26 Safari shrinks `innerHeight` with the keyboard, yet keeps the document as tall as the
+  full screen. So `innerHeight` cannot tell whether the keyboard is open, and a full-height page
+  can be left scrolled by the keyboard's height.
 - iOS's "Save password?" sheet appears after a sign-in and blocks taps; the tests answer
   "Never for this website".
 - In a sign-up password field (`new-password`), the simulator shows no keyboard, because iOS
@@ -145,4 +153,5 @@ and it would otherwise cover the bottom-left corner.
 | `test_11_info_pages_theme_and_language.py` | Info pages, 404, theme, language, the public phone menu                                                                |
 | `test_12_phone_layout.py`                  | Phone layout: every screen, menus, bottom sheets and swipe (#113), keyboard (#115), chat, tour                         |
 | `test_13_ios_keyboard.py`                  | Opt-in: the real iOS keyboard in Safari on the iOS Simulator (sign-in, sign-up, start sheet, chat, note)               |
+| `test_16_ios_layout_and_gestures.py`       | Opt-in: phone screens, tab bar, sheets, real taps and swipes in Safari on the iOS Simulator                            |
 | `test_14_privacy_and_data_request.py`      | "Your data" on the profile, the privacy notice and its links, no export endpoint; desktop and phones (#178)            |
