@@ -1,4 +1,4 @@
-import type { ReactNode } from "react"
+import { useRef, type ReactNode } from "react"
 import { Link, Navigate } from "@tanstack/react-router"
 import { ArrowLeft } from "lucide-react"
 import { useTranslation } from "react-i18next"
@@ -8,6 +8,8 @@ import { GazeBlobatar } from "@/components/GazeBlobatar"
 import { Seo } from "@/components/Seo"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
+import { useMediaQuery } from "@/lib/useMediaQuery"
+import { useUndoKeyboardScroll } from "@/lib/useUndoKeyboardScroll"
 import { useVisualViewportVars } from "@/lib/useVisualViewportVars"
 
 import { useMyKvintet } from "@/features/kvintet/hooks/useMyKvintet"
@@ -27,6 +29,10 @@ export function KvintetMessagesPage({ renderChat }: KvintetMessagesPageProps) {
   const { data: kvintet, isLoading, isError, refetch } = useMyKvintet()
   // `--vv-height`: the chat fills what the keyboard leaves visible.
   useVisualViewportVars()
+  // On a phone the page is exactly as tall as what is visible, so opening the keyboard must not
+  // leave it scrolled (iOS Safari would push the header and the messages off the top).
+  const pageRef = useRef<HTMLDivElement>(null)
+  useUndoKeyboardScroll(pageRef, useMediaQuery("(max-width: 47.99rem)"))
 
   // The chat exists only for an active kvintet; everyone else (or someone who just left) goes back.
   if (!isLoading && !isError && kvintet?.status !== "ACTIVE") {
@@ -44,7 +50,10 @@ export function KvintetMessagesPage({ renderChat }: KvintetMessagesPageProps) {
   return (
     <>
       <Seo title={t("chat.pageTitle")} />
-      <div className="mx-auto flex w-full max-w-300 flex-col max-md:h-[calc(var(--vv-height,100dvh)-3.5625rem-var(--tab-bar-h,0px))] max-md:min-h-64 md:gap-5 md:px-4 md:py-12">
+      <div
+        ref={pageRef}
+        className="mx-auto flex w-full max-w-300 flex-col max-md:h-[calc(var(--vv-height,100dvh)-3.5625rem-var(--tab-bar-h,0px))] max-md:min-h-64 md:gap-5 md:px-4 md:py-12"
+      >
         {isLoading ? (
           <div className="flex flex-col gap-3 px-4 py-8 md:px-0 md:py-0">
             <Skeleton className="h-5 w-24 rounded-md" />

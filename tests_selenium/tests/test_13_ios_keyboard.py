@@ -12,33 +12,16 @@ import pytest
 from selenium.webdriver.common.by import By
 
 from ..helpers import ios, mobile
-from ..helpers.api_client import SESSION_COOKIE, ApiClient
+from ..helpers.api_client import ApiClient
 from ..helpers.i18n import t, xp
-from ..helpers.test_data import FRONTEND_URL, generate_random_proposal, generate_random_user
-from ..pages.base_page import DIALOG, BasePage, button
+from ..helpers.test_data import generate_random_proposal, generate_random_user
+from ..pages.base_page import DIALOG, button
 
 pytestmark = pytest.mark.ios
 
 
-def _sign_in(drv, api):
-    drv.get(FRONTEND_URL)
-    drv.add_cookie({"name": SESSION_COOKIE, "value": api.session_token, "path": "/"})
-
-
-def _open(drv, path):
-    page = BasePage(drv, timeout=20)
-    for attempt in range(2):
-        page.open(path)
-        page.find_visible(By.CSS_SELECTOR, "main h1")
-        if drv.current_url.replace(FRONTEND_URL, "", 1) == path:
-            break
-        ios.dismiss_system_prompts(drv)  # a system sheet can swallow the navigation
-    else:
-        raise AssertionError(f"Safari did not open {path}; it is on {drv.current_url}")
-    time.sleep(1.5)  # the simulator is slow; let data load and the layout settle
-    ios.dismiss_system_prompts(drv)
-    ios.install_viewport_probe(drv)
-    return page
+_sign_in = ios.sign_in
+_open = ios.open_page
 
 
 def _tap_field(drv, field, label):
