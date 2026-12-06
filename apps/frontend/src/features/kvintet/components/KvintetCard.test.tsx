@@ -37,6 +37,7 @@ const kvintet: FeedKvintet = {
     { code: "topic", category: "data-ai" },
     { code: "frequency" },
   ],
+  matches: true,
 }
 
 const renderCard = (overrides: Partial<FeedKvintet> = {}, onJoin = vi.fn()) => {

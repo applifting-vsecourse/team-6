@@ -65,7 +65,7 @@ describe('KvintetService.preview', () => {
     ['some kvintets match', matchProfile({ tags: [tag('LEARN')] }), 2, false],
     ['none reaches the threshold', matchProfile(), 3, true],
   ])(
-    'counts what the feed would list when %s',
+    'counts the kvintets of the feed that fit when %s',
     async (_label, me, count, fallback) => {
       const { service } = setup(me, open());
 
@@ -74,10 +74,14 @@ describe('KvintetService.preview', () => {
 
       expect(preview.count).toBe(count);
       expect(preview.fallback).toBe(fallback);
-      expect(feed.items).toHaveLength(preview.count);
+      const suggested = feed.items.filter(
+        (item) => feed.fallback || item.matches,
+      );
+      expect(suggested).toHaveLength(preview.count);
+      expect(feed.items).toHaveLength(3);
       expect(feed.fallback).toBe(preview.fallback);
       expect(preview.items.map((item) => item.id)).toEqual(
-        feed.items.map((item) => item.id),
+        suggested.map((item) => item.id),
       );
     },
   );

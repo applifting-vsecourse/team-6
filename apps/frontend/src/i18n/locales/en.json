@@ -894,8 +894,8 @@
       "title": "What we keep, why and on what legal basis"
     },
     "ranking": {
-      "effect": "This only decides what the feed lists and in what order. You choose which kvintet to join. No decision with a legal or similarly significant effect on you is made automatically.",
-      "how": "The feed compares your profile with the members of each open kvintet (topics, what you can teach and want to learn, days and times, distance, how often, expectations and roles) and orders kvintets by how well they fit. Those that fit poorly are left out, unless none fits well.",
+      "effect": "This only decides the order of the feed and which kvintets are suggested to you. You choose which kvintet to join. No decision with a legal or similarly significant effect on you is made automatically.",
+      "how": "The feed compares your profile with the members of each open kvintet (topics, what you can teach and want to learn, days and times, distance, how often, expectations and roles) and lists every open kvintet, ordered by how well it fits. Home and the landing page suggest only those that fit well, or choose from all of them when none does.",
       "title": "How kvintets are suggested"
     },
     "retention": {

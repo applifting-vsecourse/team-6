@@ -8,7 +8,10 @@ import { Blobatar } from "@/components/ui/blobatar"
 import { Button } from "@/components/ui/button"
 import { useMediaQuery } from "@/lib/useMediaQuery"
 
-import { kvintetFeedQueryOptions } from "@/features/kvintet/api/kvintetFeedQueryOptions"
+import {
+  kvintetFeedQueryOptions,
+  suggestedKvintets,
+} from "@/features/kvintet/api/kvintetFeedQueryOptions"
 import { AlsoForYou } from "@/features/kvintet/components/home/AlsoForYou"
 import { HomeError } from "@/features/kvintet/components/home/HomeError"
 import { HomeHero } from "@/features/kvintet/components/home/HomeHero"
@@ -77,7 +80,7 @@ export function NoKvintetHome({ firstName, ownSeed }: NoKvintetHomeProps) {
     )
   }
 
-  const items = feedQuery.data?.items ?? []
+  const items = feedQuery.data ? suggestedKvintets(feedQuery.data) : []
   const [best, ...others] = items
   const alsoForYou = others.slice(0, 2)
   const hasDeck = !isDesktop && items.length > 0

@@ -44,11 +44,13 @@ export class FeedItemDto {
   members!: FeedMemberDto[];
   /** Up to three, strongest first. */
   reasons!: FeedReasonDto[];
+  /** It reaches the match threshold; Home and the landing page suggest only these. */
+  matches!: boolean;
 }
 
 export class FeedDto {
-  /** Best match first. */
+  /** Every open kvintet, best match first. */
   items!: FeedItemDto[];
-  /** True when no kvintet reached the match threshold, so every open one is listed. */
+  /** True when no kvintet reaches the match threshold, so suggestions pick from all of them. */
   fallback!: boolean;
 }
