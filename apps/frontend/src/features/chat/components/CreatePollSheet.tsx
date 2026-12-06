@@ -152,6 +152,8 @@ export function CreatePollSheet({ kvintetId, isOpen, onOpenChange }: CreatePollS
                     type="time"
                     value={row.time}
                     onChange={(event) => update(row.key, { time: event.target.value })}
+                    // iOS Safari's native time control ignores the set height and width unless its appearance is reset.
+                    className="appearance-none"
                   />
                 </div>
                 {/* Two are the least a poll needs, so there is nothing to remove until a third is added. */}
