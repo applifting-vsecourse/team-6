@@ -51,21 +51,20 @@ const subscribeToViewport = (notify: () => void) => {
   return () => viewport?.removeEventListener("resize", notify)
 }
 
-let svhProbe: HTMLDivElement | undefined
-
 /**
  * The page's height with the browser bars shown and no keyboard (`100svh`). iOS 26 Safari shrinks
  * `innerHeight` along with the visual viewport when the keyboard opens, so that alone can't tell.
+ * Measured with a throwaway element, which is removed again at once.
  */
 const fullHeight = () => {
-  if (!svhProbe) {
-    svhProbe = document.createElement("div")
-    svhProbe.setAttribute("aria-hidden", "true")
-    svhProbe.style.cssText =
-      "position:fixed;top:0;left:0;width:0;height:100svh;visibility:hidden;pointer-events:none"
-    document.body.appendChild(svhProbe)
-  }
-  return Math.max(window.innerHeight, svhProbe.offsetHeight)
+  const probe = document.createElement("div")
+  probe.setAttribute("aria-hidden", "true")
+  probe.style.cssText =
+    "position:fixed;top:0;left:0;width:0;height:100svh;visibility:hidden;pointer-events:none"
+  document.body.appendChild(probe)
+  const svh = probe.offsetHeight
+  probe.remove()
+  return Math.max(window.innerHeight, svh)
 }
 
 const isKeyboardOpen = () => {

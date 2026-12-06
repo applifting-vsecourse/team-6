@@ -200,6 +200,7 @@ def swipe_down(driver, element, distance, from_top=10):
 
 def swipe_up(driver, element, distance, fy=0.7):
     x, y = screen_point(driver, element, fx=0.5, fy=fy)
+    _assert_on_page(driver, x, y)
     native_drag(driver, (x, y), (x, y - distance))
 
 
@@ -213,6 +214,7 @@ def swipe_left(driver, element, distance):
     )
     _, dy = page_offset_on_screen(driver)
     y = dy + (top + bottom) / 2
+    _assert_on_page(driver, x, y)
     native_drag(driver, (x, y), (x - distance, y))
 
 

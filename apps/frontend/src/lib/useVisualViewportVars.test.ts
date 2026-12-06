@@ -91,6 +91,10 @@ describe("useIsKeyboardOpen", () => {
       viewport.dispatchEvent(new Event("resize"))
     })
     expect(result.current).toBe(true)
+    expect(
+      document.body.querySelector("[aria-hidden]"),
+      "the 100svh probe is left behind",
+    ).toBeNull()
     svh.mockRestore()
   })
 

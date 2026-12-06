@@ -436,28 +436,5 @@ class TestKvintetScreensInSafari:
         _settled(drv)
         drv.recorder.shot("poll-sheet")
 
-        rows = drv.execute_script(
-            """
-            const box = (e) => { const r = e.getBoundingClientRect(); return {l: r.left, r: r.right, t: r.top, b: r.bottom}; };
-            const sheet = arguments[0];
-            return [...sheet.querySelectorAll("li")].filter((li) => li.querySelector("input[type=time]")).map((li) => {
-              const time = li.querySelector("input[type=time]");
-              const day = [...li.querySelectorAll("button")].find((b) => !b.contains(time) && b.getBoundingClientRect().width > 100);
-              const labels = [...li.querySelectorAll("label")].map(box);
-              return {sheet: box(sheet), vw: innerWidth, time: box(time), day: box(day), labels};
-            });
-            """,
-            sheet,
-        )
-        assert rows, "the poll sheet should have at least one day-and-time row"
-        for i, row in enumerate(rows, start=1):
-            time_box, day, edge = row["time"], row["day"], min(row["sheet"]["r"], row["vw"])
-            assert time_box["r"] <= edge + 0.5, f"row {i}: the time field ends at x={time_box['r']:.0f}, past the sheet's edge at {edge:.0f}"
-            assert abs((time_box["b"] - time_box["t"]) - (day["b"] - day["t"])) <= 1, (
-                f"row {i}: the time field is {time_box['b'] - time_box['t']:.0f}px tall, the day field "
-                f"{day['b'] - day['t']:.0f}px"
-            )
-            assert abs(time_box["t"] - day["t"]) <= 1, f"row {i}: the time and day fields do not line up"
-            tops = [label["t"] for label in row["labels"]]
-            assert max(tops) - min(tops) <= 1, f"row {i}: the day and time labels are not on one line ({tops})"
+        mobile.assert_day_and_time_rows_line_up(drv, sheet)
         _sweep(drv, scope=sheet)

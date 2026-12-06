@@ -385,3 +385,34 @@ def _settle(driver):
         "const done = arguments[arguments.length - 1];"
         "requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done, 300)));"
     )
+
+
+_DAY_TIME_ROWS_JS = """
+const box = (e) => { const r = e.getBoundingClientRect(); return {l: r.left, r: r.right, t: r.top, b: r.bottom}; };
+const scope = arguments[0];
+return [...scope.querySelectorAll("li")].filter((li) => li.querySelector("input[type=time]")).map((li) => {
+  const time = li.querySelector("input[type=time]");
+  const day = [...li.querySelectorAll("button")].find((b) => b.getBoundingClientRect().width > 100);
+  return {scope: box(scope), vw: innerWidth, time: box(time), day: box(day), labels: [...li.querySelectorAll("label")].map(box)};
+});
+"""
+
+
+def assert_day_and_time_rows_line_up(driver, scope):
+    """Each day-and-time row of the date poll sheet: the time field stays inside the sheet, is as
+    tall as the day field and level with it, and the two labels sit on one line.
+
+    (Reported on an iPhone: Safari drew the time field at its own size, 138x66 in a 112px column.)
+    """
+    rows = driver.execute_script(_DAY_TIME_ROWS_JS, scope)
+    assert rows, "the sheet should have at least one day-and-time row"
+    for i, row in enumerate(rows, start=1):
+        time_box, day, edge = row["time"], row["day"], min(row["scope"]["r"], row["vw"])
+        assert time_box["r"] <= edge + 0.5, f"row {i}: the time field ends at x={time_box['r']:.0f}, past the edge at {edge:.0f}"
+        assert abs((time_box["b"] - time_box["t"]) - (day["b"] - day["t"])) <= 1, (
+            f"row {i}: the time field is {time_box['b'] - time_box['t']:.0f}px tall, the day field "
+            f"{day['b'] - day['t']:.0f}px"
+        )
+        assert abs(time_box["t"] - day["t"]) <= 1, f"row {i}: the time and day fields do not line up"
+        tops = [label["t"] for label in row["labels"]]
+        assert max(tops) - min(tops) <= 1, f"row {i}: the day and time labels are not on one line ({tops})"
