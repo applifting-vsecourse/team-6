@@ -98,6 +98,18 @@ describe("useIsKeyboardOpen", () => {
     svh.mockRestore()
   })
 
+  // The snapshot runs on every render; measuring 100svh there would force a layout each time.
+  it("measures the page height on resize, not on every render", () => {
+    stubViewport(800)
+    const { rerender } = renderHook(() => useIsKeyboardOpen())
+    const append = vi.spyOn(document.body, "appendChild")
+
+    rerender()
+    rerender()
+    expect(append).not.toHaveBeenCalled()
+    append.mockRestore()
+  })
+
   // A browser's collapsing address bar also changes the height, by much less than a keyboard.
   it("ignores the browser bars", () => {
     stubViewport(710)
