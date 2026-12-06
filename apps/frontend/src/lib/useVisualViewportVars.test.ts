@@ -79,6 +79,21 @@ describe("useIsKeyboardOpen", () => {
     expect(result.current).toBe(false)
   })
 
+  // iOS 26 Safari shrinks the window along with the visual viewport; `100svh` keeps the full height.
+  it("sees the keyboard when the window shrinks with it", () => {
+    const svh = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(800)
+    const viewport = stubViewport(800)
+    const { result } = renderHook(() => useIsKeyboardOpen())
+
+    act(() => {
+      vi.stubGlobal("innerHeight", 404)
+      viewport.height = 404
+      viewport.dispatchEvent(new Event("resize"))
+    })
+    expect(result.current).toBe(true)
+    svh.mockRestore()
+  })
+
   // A browser's collapsing address bar also changes the height, by much less than a keyboard.
   it("ignores the browser bars", () => {
     stubViewport(710)

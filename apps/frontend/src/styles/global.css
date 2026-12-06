@@ -300,6 +300,17 @@
   h3 {
     @apply font-semibold text-foreground;
   }
+  /* iOS Safari draws date and time fields natively at its own size (wider and taller than the
+     field it is given, e.g. 138x66 for an h-11 w-28 time field): they overflow their column and
+     push their label out of line. Without the native look they keep the size we give them. */
+  input:is([type="date"], [type="time"], [type="datetime-local"]) {
+    appearance: none;
+    min-width: 0;
+  }
+  input:is([type="date"], [type="time"], [type="datetime-local"])::-webkit-date-and-time-value {
+    min-height: 1lh;
+    text-align: left;
+  }
 }
 
 /* The phone's bottom tab bar (components/TabBar). `--tab-bar-h` is the room it takes at the bottom,
