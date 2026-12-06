@@ -139,7 +139,7 @@ class TestLivePreview:
         page.continue_to("days")
         page.wait_for_preview("onboarding.preview.fit")
 
-    def test_count_on_the_last_page_is_what_the_feed_then_lists(self, new_account, scenario):
+    def test_count_on_the_last_page_is_what_is_then_suggested(self, new_account, scenario):
         scenario.forming_kvintet(prefix="py-preview")
         page, api = new_account
         page.walk_to_note()
@@ -151,7 +151,7 @@ class TestLivePreview:
         page.wait_for_url(r"/overview")
 
         assert count > 0
-        assert len(api.get_feed()["items"]) == count
+        assert len(api.get_suggested()) == count
 
     def test_a_failing_preview_does_not_block_continue(self, new_account):
         page, _ = new_account

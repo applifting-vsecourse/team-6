@@ -41,17 +41,23 @@ export const feedKvintetSchema = z.object({
       z.object({ code: z.enum(["availability", "frequency", "roleMix"]) }),
     ]),
   ),
+  // It reaches the match threshold.
+  matches: z.boolean(),
 })
 
 export type FeedKvintet = z.infer<typeof feedKvintetSchema>
 export type FeedReason = FeedKvintet["reasons"][number]
 
 const feedSchema = z.object({
-  // Best match first.
+  // Every open kvintet, best match first.
   items: z.array(feedKvintetSchema),
-  // Nothing reached the match threshold, so every open proposal is listed.
+  // Nothing reaches the match threshold.
   fallback: z.boolean(),
 })
+
+/** What Home and the landing page suggest: the ones that fit, or any of them when none does. */
+export const suggestedKvintets = (feed: z.infer<typeof feedSchema>) =>
+  feed.fallback ? feed.items : feed.items.filter((kvintet) => kvintet.matches)
 
 // The whole feed is fetched once; the page filters it by category and frequency.
 export const kvintetFeedQueryOptions = () =>

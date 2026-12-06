@@ -5,6 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { MascotProvider, useMascotContext } from "@/components/Mascot/MascotContext"
 
+import type * as FeedQueryOptions from "@/features/kvintet/api/kvintetFeedQueryOptions"
+
 import { TourController } from "./TourController"
 
 // One `navigate` for the whole file, as the real hook gives: a new one per render would make
@@ -35,17 +37,25 @@ vi.mock("@/features/profile/api/profileApi", () => ({
   profileKeys: { me: () => ["profile", "me"] },
 }))
 
-const kvintet = vi.hoisted(() => ({ mine: null as object | null, feedSize: 3 }))
+const kvintet = vi.hoisted(() => ({ mine: null as object | null, feedSize: 3, poorFits: 0 }))
 vi.mock("@/features/kvintet/api/kvintetApi", () => ({
   myKvintetQueryOptions: () => ({
     queryKey: ["kvintet", "mine"],
     queryFn: () => Promise.resolve(kvintet.mine),
   }),
 }))
-vi.mock("@/features/kvintet/api/kvintetFeedQueryOptions", () => ({
+vi.mock("@/features/kvintet/api/kvintetFeedQueryOptions", async (importOriginal) => ({
+  ...(await importOriginal<typeof FeedQueryOptions>()),
   kvintetFeedQueryOptions: () => ({
     queryKey: ["kvintet", "feed"],
-    queryFn: () => Promise.resolve({ items: Array.from({ length: kvintet.feedSize }, () => ({})) }),
+    queryFn: () =>
+      Promise.resolve({
+        fallback: false,
+        // The poor fits come last, as the feed orders them.
+        items: Array.from({ length: kvintet.feedSize }, (_, index) => ({
+          matches: index < kvintet.feedSize - kvintet.poorFits,
+        })),
+      }),
   }),
 }))
 
@@ -94,6 +104,7 @@ describe("TourController", () => {
     router.navigate.mockClear()
     kvintet.mine = null
     kvintet.feedSize = 3
+    kvintet.poorFits = 0
   })
 
   it("runs the tour for a new person who has no profile yet", async () => {
@@ -178,6 +189,15 @@ describe("TourController", () => {
 
     it("counts the kvintets Home really shows", async () => {
       kvintet.feedSize = 2
+      renderController()
+
+      await waitFor(() =>
+        expect(screen.getByTestId("text")).toHaveTextContent("you see the 2 kvintets"),
+      )
+    })
+
+    it("leaves the kvintets that fit poorly out of the count", async () => {
+      kvintet.poorFits = 1
       renderController()
 
       await waitFor(() =>

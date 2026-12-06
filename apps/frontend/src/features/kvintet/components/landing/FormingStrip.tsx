@@ -13,7 +13,10 @@ import {
   formingPreviewQueryOptions,
   type FormingPreviewItem,
 } from "@/features/kvintet/api/formingPreviewQueryOptions"
-import { kvintetFeedQueryOptions } from "@/features/kvintet/api/kvintetFeedQueryOptions"
+import {
+  kvintetFeedQueryOptions,
+  suggestedKvintets,
+} from "@/features/kvintet/api/kvintetFeedQueryOptions"
 import { FeedKvintetCover } from "@/features/kvintet/components/KvintetCover"
 import { KvintetDetailsDialog } from "@/features/kvintet/components/KvintetDetailsDialog"
 import { useJoinKvintet } from "@/features/kvintet/hooks/useJoinKvintet"
@@ -123,17 +126,18 @@ function CardLink({
 
 /**
  * "Forming right now". A visitor sees the newest forming kvintets, anonymised by the server, and
- * is asked to sign up. Someone signed in without a kvintet (`canJoin`) sees the top of their own
- * feed instead, because only the feed carries what the details view shows; if the feed is refused
- * (an unfinished profile), they get the public ones with a way Home. Renders nothing while
- * loading, on an error and when there are none, so no heading ever stands over an empty strip.
+ * is asked to sign up. Someone signed in without a kvintet (`canJoin`) sees the top suggestions
+ * of their own feed instead, because only the feed carries what the details view shows; if the
+ * feed is refused (an unfinished profile), they get the public ones with a way Home. Renders
+ * nothing while loading, on an error and when there are none, so no heading ever stands over an
+ * empty strip.
  */
 export function FormingStrip({ canJoin = false }: { canJoin?: boolean }) {
   const { t } = useTranslation()
   const preview = useQuery(formingPreviewQueryOptions())
   const feed = useQuery({ ...kvintetFeedQueryOptions(), enabled: canJoin })
   const join = useJoinKvintet()
-  const own = canJoin ? feed.data?.items.slice(0, STRIP_SIZE) : undefined
+  const own = canJoin && feed.data ? suggestedKvintets(feed.data).slice(0, STRIP_SIZE) : undefined
   const items = canJoin && feed.isPending ? undefined : (own ?? preview.data?.items)
   if (!items?.length) return null
 

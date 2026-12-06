@@ -109,6 +109,11 @@ class ApiClient:
         resp.raise_for_status()
         return resp.json()
 
+    def get_suggested(self):
+        """What Home suggests: the kvintets of the feed that fit, or all of them when none does."""
+        feed = self.get_feed()
+        return [k for k in feed["items"] if feed["fallback"] or k["matches"]]
+
     def join_kvintet(self, kvintet_id):
         resp = self.session.post(self._url(f"/kvintets/{kvintet_id}/members"))
         resp.raise_for_status()

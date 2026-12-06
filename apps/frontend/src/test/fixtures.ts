@@ -60,5 +60,6 @@ export const makeFeedKvintet = (overrides: Partial<FeedKvintet> = {}): FeedKvint
     { position: "product-manager", teach: [], learn: [], interests: [] },
   ],
   reasons: [{ code: "availability" }],
+  matches: true,
   ...overrides,
 })

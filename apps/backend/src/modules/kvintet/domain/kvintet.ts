@@ -57,10 +57,15 @@ export type FeedItem = {
   members: Pick<MemberProfile, 'position' | 'teach' | 'learn' | 'interests'>[];
   /** Up to three reasons it suits the caller, strongest first. The score itself is never sent. */
   reasons: MatchReason[];
+  /** It reaches the match threshold, so Home and the landing page may suggest it. */
+  matches: boolean;
 };
 
 /** What a signed-out visitor may see of a forming kvintet: a role per member, never tags or names. */
-export type FormingPreviewItem = Omit<FeedItem, 'reasons' | 'members'> & {
+export type FormingPreviewItem = Omit<
+  FeedItem,
+  'reasons' | 'matches' | 'members'
+> & {
   members: Pick<MemberProfile, 'position'>[];
 };
 
@@ -69,12 +74,14 @@ export const FORMING_PREVIEW_COUNT = 3;
 
 export type Feed = {
   items: FeedItem[];
-  /** No kvintet reached the match threshold, so every open one is listed, best first. */
+  /** No open kvintet reaches the match threshold, so the suggestions pick from all of them. */
   fallback: boolean;
 };
 
-/** One open kvintet as the feed lists it, without the reasons that depend on who is asking. */
-export const toFeedItem = (kvintet: OpenKvintet): Omit<FeedItem, 'reasons'> => {
+/** One open kvintet as the feed lists it, without the fields that depend on who is asking. */
+export const toFeedItem = (
+  kvintet: OpenKvintet,
+): Omit<FeedItem, 'reasons' | 'matches'> => {
   const frequencies = new Set(
     kvintet.members.map((member) => member.meetingFrequency),
   );
@@ -133,7 +140,7 @@ export type PreviewItem = Pick<
 >;
 
 export type Preview = {
-  /** How many kvintets the feed would list for these answers. */
+  /** How many open kvintets fit these answers; all of them when `fallback`. */
   count: number;
   fallback: boolean;
   /** The best `PREVIEW_ITEMS` of them. */

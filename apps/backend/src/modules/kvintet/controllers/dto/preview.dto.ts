@@ -127,7 +127,7 @@ export class PreviewItemDto {
 }
 
 export class PreviewDto {
-  /** How many kvintets the feed would list for these answers. */
+  /** How many open kvintets fit these answers; all of them when `fallback`. */
   count!: number;
   /** True when none reached the match threshold, so every open one counts. */
   fallback!: boolean;

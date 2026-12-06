@@ -15,7 +15,10 @@ import { useMediaQuery } from "@/lib/useMediaQuery"
 
 import { useSession } from "@/features/auth/hooks/useSession"
 import { myKvintetQueryOptions } from "@/features/kvintet/api/kvintetApi"
-import { kvintetFeedQueryOptions } from "@/features/kvintet/api/kvintetFeedQueryOptions"
+import {
+  kvintetFeedQueryOptions,
+  suggestedKvintets,
+} from "@/features/kvintet/api/kvintetFeedQueryOptions"
 import { profileQueryOptions } from "@/features/profile/api/profileApi"
 import { useMarkTourCompleted } from "@/features/profile/hooks/useMarkTourCompleted"
 
@@ -54,7 +57,7 @@ export function TourController() {
     enabled: isOnboarded && myKvintetQuery.isSuccess && !isMember,
   })
   // Home lists at most three; the text says how many there really are.
-  const suggestedCount = Math.min(3, feedQuery.data?.items.length ?? 0)
+  const suggestedCount = feedQuery.data ? Math.min(3, suggestedKvintets(feedQuery.data).length) : 0
   // Which Home the person has is not known yet: the first words must fit it.
   const isMembershipPending = isOnboarded && myKvintetQuery.isPending
   // `mutate` is stable; the mutation object is not, and the stage below must not change every render.

@@ -27,9 +27,9 @@ export class KvintetPreviewController {
   // Per client IP, and a campus shares one: room for several people onboarding at once.
   @Throttle({ default: { limit: 120, ttl: 60000 } })
   @ApiOperation({
-    summary: 'Preview the feed for onboarding answers',
+    summary: 'Preview the matches for onboarding answers',
     description:
-      'How many open kvintets the feed would list for the answers sent (saved or not), and the best five of them by title, cover, seats and shared times. No members, reasons or scores; nothing is stored. 409 if the caller is already in a kvintet.',
+      'How many open kvintets fit the answers sent (saved or not; all of them, flagged `fallback`, when none reaches the match threshold), and the best five of them by title, cover, seats and shared times. No members, reasons or scores; nothing is stored. 409 if the caller is already in a kvintet.',
   })
   @ApiOkResponse({ type: PreviewDto })
   @ApiUnauthorizedResponse({ description: 'Not signed in' })
