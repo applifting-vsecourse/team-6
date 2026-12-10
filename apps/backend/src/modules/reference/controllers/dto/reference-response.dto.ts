@@ -19,16 +19,13 @@ export class CityDto {
   lng!: number;
 }
 
-export class TagDto {
+export class ReferenceTagDto {
   @ApiProperty({ example: '1' })
   id!: string;
 
   @ApiProperty({ example: 'excel' })
   slug!: string;
-}
 
-// The reference list also says which categories a tag belongs to; a profile's tags do not.
-export class ReferenceTagDto extends TagDto {
   @ApiProperty({
     type: [String],
     example: ['software-development', 'business'],

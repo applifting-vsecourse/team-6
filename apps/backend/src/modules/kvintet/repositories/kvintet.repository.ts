@@ -1,4 +1,3 @@
-import { createHmac } from 'crypto';
 import {
   PrismaService,
   type TransactionClient,
@@ -9,7 +8,7 @@ import {
   type MeetingFrequency,
   type ProfileTagKind,
 } from '@/generated/prisma/client';
-import { KVINTET_STARTED } from '@/modules/chat/domain/message';
+import { KVINTET_STARTED, MEMBER_LEFT } from '@/modules/chat/domain/message';
 import {
   CommonPreferences,
   coverOf,
@@ -24,6 +23,7 @@ import {
   PreviewAnswers,
   StartOutcome,
 } from '@/modules/kvintet/domain/kvintet';
+import { maskedMemberId } from '@/modules/kvintet/domain/masked-member';
 import {
   emptyMatchProfile,
   type MatchProfile,
@@ -487,7 +487,7 @@ export class KvintetRepository {
       const memberUserId =
         isKvintetActive || isCurrentUser
           ? m.userId
-          : `anon-${createHmac('sha256', kvintet.id).update(m.userId).digest('hex').slice(0, 12)}`;
+          : maskedMemberId(this.config.betterAuthSecret, kvintet.id, m.userId);
 
       return {
         userId: memberUserId,
@@ -751,6 +751,16 @@ export class KvintetRepository {
     } else if (kvintet.status === 'FORMING') {
       // Votes agreed to the old roster; the rest must vote again.
       await tx.kvintetVote.deleteMany({ where: { kvintetId } });
+    } else {
+      // The kvintet row is locked, as every message insert needs (ids commit in order).
+      await tx.message.create({
+        data: {
+          kvintetId,
+          authorId: userId,
+          kind: 'SYSTEM',
+          body: MEMBER_LEFT,
+        },
+      });
     }
   }
 

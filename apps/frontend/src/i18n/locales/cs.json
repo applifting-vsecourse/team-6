@@ -191,6 +191,8 @@
     "subtitle": "Zprávy čtou jen členové kvintetu.",
     "system": {
       "kvintetStarted": "Kvintet začal. Pozdravte se!",
+      "memberLeft": "{{name}} už není v kvintetu.",
+      "memberLeftUnnamed": "Z kvintetu odešel jeden člen.",
       "pollClosed": "Skupina vybrala termín {{date}}."
     },
     "you": "Ty"
@@ -231,6 +233,7 @@
     "PROFILE_AVAILABILITY_REQUIRED": "Vyber alespoň jeden den a denní dobu.",
     "PROFILE_FREQUENCY_REQUIRED": "Vyber, jak často se chceš potkávat.",
     "PROFILE_LOCATION_REQUIRED": "Zvol místo na mapě.",
+    "PROFILE_NOT_FOUND": "Tvůj profil jsme nenašli.",
     "PROFILE_ROLE_REQUIRED": "Vyber alespoň jednu roli.",
     "TAGS_NOT_FOUND": "Některé vybrané štítky už neexistují. Vyber je prosím znovu.",
     "already_in_kvintet": "Už jsi v kvintetu.",
@@ -974,7 +977,7 @@
       "forming": "Dokud se Váš kvintet skládá, jeho členové vidí Vaši roli, Vaše témata a to, zda od Vás přišel hlas pro start, ale ne Vaše jméno ani uživatelské jméno.",
       "hidden": "Ostatním se neukazuje Váš e-mail, bod na mapě ani poznámka.",
       "operators": "Lidé, kteří provozují Kvintet a jeho server, mají technický přístup k databázi a záznamům. Kdo vyřizuje adresu podpory, čte, co na ni pošlete.",
-      "started": "Jakmile začne, vidí také Vaše jméno, uživatelské jméno a zprávy v chatu. Pokud kvintet opustíte, Vaše zprávy v něm zůstanou i se jménem.",
+      "started": "Jakmile začne, vidí také Vaše jméno, uživatelské jméno a zprávy v chatu. Pokud kvintet opustíte, Vaše zprávy v něm zůstanou i se jménem a v chatu se objeví, že v něm už nejste.",
       "title": "Kdo Vaše údaje vidí"
     }
   },

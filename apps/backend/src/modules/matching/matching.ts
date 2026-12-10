@@ -1,13 +1,14 @@
-import type {
-  MeetingFrequency,
-  ProfileTagKind,
-} from '@/generated/prisma/client';
-
 // Pure scoring for the kvintet feed: no database, no Nest. See docs/ARCHITECTURE.md (Matching).
+
+/** From the most to the least often; neighbours score half. */
+export const MEETING_FREQUENCIES = ['WEEKLY', 'BIWEEKLY', 'MONTHLY'] as const;
+export type MeetingFrequency = (typeof MEETING_FREQUENCIES)[number];
+
+export type TagKind = 'TEACH' | 'LEARN' | 'INTEREST';
 
 export type MatchTag = {
   slug: string;
-  kind: ProfileTagKind;
+  kind: TagKind;
   /** Category slugs the tag counts towards (tag_category). */
   categories: string[];
 };
@@ -74,7 +75,7 @@ export const MATCH_THRESHOLD = 30;
 /** Score for a criterion one side has no data for: neither helps nor hurts. */
 const NEUTRAL = 0.5;
 
-const TOPIC_KIND_WEIGHT: Record<ProfileTagKind, number> = {
+const TOPIC_KIND_WEIGHT: Record<TagKind, number> = {
   LEARN: 1,
   INTEREST: 1,
   TEACH: 0.5,
@@ -85,8 +86,6 @@ const TOPIC_SATURATION = 2;
 const PAIR_WEIGHT = { learn: 1, teach: 0.75, interest: 0.5 } as const;
 /** Weighted tag matches at which complementarity is full. */
 const COMPLEMENTARITY_SATURATION = 3;
-
-const FREQUENCY_ORDER: MeetingFrequency[] = ['WEEKLY', 'BIWEEKLY', 'MONTHLY'];
 
 const EARTH_RADIUS_KM = 6371;
 
@@ -105,7 +104,7 @@ export function distanceKm(
   return 2 * EARTH_RADIUS_KM * Math.asin(Math.sqrt(h));
 }
 
-const slugs = (profile: MatchProfile, kind: ProfileTagKind): Set<string> =>
+const slugs = (profile: MatchProfile, kind: TagKind): Set<string> =>
   new Set(profile.tags.filter((tag) => tag.kind === kind).map((t) => t.slug));
 
 const union = (sets: Set<string>[]): Set<string> =>
@@ -204,8 +203,8 @@ function distance(me: MatchProfile, member: MatchProfile): number | null {
 function frequency(me: MatchProfile, member: MatchProfile): number {
   if (!me.meetingFrequency || !member.meetingFrequency) return NEUTRAL;
   const gap = Math.abs(
-    FREQUENCY_ORDER.indexOf(me.meetingFrequency) -
-      FREQUENCY_ORDER.indexOf(member.meetingFrequency),
+    MEETING_FREQUENCIES.indexOf(me.meetingFrequency) -
+      MEETING_FREQUENCIES.indexOf(member.meetingFrequency),
   );
   return gap === 0 ? 1 : gap === 1 ? 0.5 : 0;
 }

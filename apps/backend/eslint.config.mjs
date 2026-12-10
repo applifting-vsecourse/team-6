@@ -3,6 +3,21 @@ import eslintConfigPrettier from "eslint-config-prettier"
 import globals from "globals"
 import tseslint from "typescript-eslint"
 
+const NO_PARENT_IMPORTS = {
+  regex: "^\\.\\./",
+  message:
+    "Use the `@/` alias instead of climbing out of the folder with `../`. Relative imports are fine for siblings (`./`).",
+}
+const NO_DTO_IMPORTS = {
+  group: ["**/dto/**", "**/*.dto"],
+  message:
+    "DTOs are presentation-layer types and must only be imported by controllers (or other DTOs). Depend on the domain type instead.",
+}
+const NO_PRISMA_IMPORTS = {
+  group: ["@/generated/prisma/**", "@/core/prisma/prisma.service"],
+  message: "Only repositories touch Prisma. Use a domain type, or ask a repository.",
+}
+
 export default tseslint.config(
   { ignores: ["dist/**", "coverage/**", "node_modules/**", "prisma/**", "src/generated/**"] },
   js.configs.recommended,
@@ -31,16 +46,9 @@ export default tseslint.config(
         "error",
         {
           patterns: [
-            {
-              regex: "^\\.\\./",
-              message:
-                "Use the `@/` alias instead of climbing out of the folder with `../`. Relative imports are fine for siblings (`./`).",
-            },
-            {
-              group: ["**/dto/**", "**/*.dto"],
-              message:
-                "DTOs are presentation-layer types and must only be imported by controllers (or other DTOs). Depend on the domain type instead.",
-            },
+            NO_PARENT_IMPORTS,
+            NO_DTO_IMPORTS,
+            NO_PRISMA_IMPORTS,
           ],
         },
       ],
@@ -55,14 +63,24 @@ export default tseslint.config(
         "error",
         {
           patterns: [
-            {
-              regex: "^\\.\\./",
-              message:
-                "Use the `@/` alias instead of climbing out of the folder with `../`. Relative imports are fine for siblings (`./`).",
-            },
+            NO_PARENT_IMPORTS,
+            NO_PRISMA_IMPORTS,
           ],
         },
       ],
+    },
+  },
+  {
+    // Where Prisma belongs: repositories, its own module, the auth adapter and the scripts.
+    files: [
+      "src/**/repositories/**",
+      "src/core/prisma/**",
+      "src/shared/auth/providers/**",
+      "src/shared/auth/utils/**",
+      "src/scripts/**",
+    ],
+    rules: {
+      "no-restricted-imports": ["error", { patterns: [NO_PARENT_IMPORTS, NO_DTO_IMPORTS] }],
     },
   },
   eslintConfigPrettier,

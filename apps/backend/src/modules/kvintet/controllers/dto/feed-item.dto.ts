@@ -1,4 +1,4 @@
-import { MeetingFrequency } from '@/generated/prisma/client';
+import type { MeetingFrequency } from '@/modules/matching/matching';
 
 /** A member as the feed shows them: role and interests only, never a name. */
 export class FeedMemberDto {

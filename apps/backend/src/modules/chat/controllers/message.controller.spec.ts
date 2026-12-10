@@ -1,13 +1,13 @@
-import { PrismaService } from '@/core/prisma/prisma.service';
 import { ListMessagesQueryDto } from '@/modules/chat/controllers/dto/list-messages-query.dto';
 import { MarkReadDto } from '@/modules/chat/controllers/dto/mark-read.dto';
 import { SendMessageDto } from '@/modules/chat/controllers/dto/send-message.dto';
 import { MessageController } from '@/modules/chat/controllers/message.controller';
 import { ChatMessage } from '@/modules/chat/domain/message';
 import { MessageService } from '@/modules/chat/services/message.service';
+import { MemberGuard } from '@/modules/kvintet/guards/member.guard';
+import { KvintetRepository } from '@/modules/kvintet/repositories/kvintet.repository';
+import { OnboardedGuard } from '@/modules/profile/guards/onboarded.guard';
 import { AuthenticatedUserGuard } from '@/shared/auth/guards/authenticated-user.guard';
-import { MemberGuard } from '@/shared/auth/guards/member.guard';
-import { OnboardedGuard } from '@/shared/auth/guards/onboarded.guard';
 import type { BetterAuth } from '@/shared/auth/providers/better-auth.provider';
 import {
   createValidationPipe,
@@ -38,10 +38,9 @@ describe('MessageController', () => {
   });
 
   it('gives an admin who is not in the kvintet no access', async () => {
-    const prisma = {
-      kvintetMember: { findUnique: jest.fn().mockResolvedValue(null) },
-    } as unknown as PrismaService;
-    const guard = new MemberGuard({} as BetterAuth, prisma);
+    const kvintets = mock<KvintetRepository>();
+    kvintets.isMember.mockResolvedValue(false);
+    const guard = new MemberGuard({} as BetterAuth, kvintets);
     const context = {
       switchToHttp: () => ({
         getRequest: (): unknown => ({

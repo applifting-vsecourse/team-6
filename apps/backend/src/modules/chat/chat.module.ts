@@ -5,11 +5,14 @@ import { MessageRepository } from '@/modules/chat/repositories/message.repositor
 import { PollRepository } from '@/modules/chat/repositories/poll.repository';
 import { MessageService } from '@/modules/chat/services/message.service';
 import { PollService } from '@/modules/chat/services/poll.service';
+import { KvintetModule } from '@/modules/kvintet/kvintet.module';
+import { ProfileModule } from '@/modules/profile/profile.module';
 import { AuthModule } from '@/shared/auth/auth.module';
 import { Module } from '@nestjs/common';
 
 @Module({
-  imports: [PrismaModule, AuthModule],
+  // OnboardedGuard reads the profile, MemberGuard the membership.
+  imports: [PrismaModule, AuthModule, ProfileModule, KvintetModule],
   controllers: [MessageController, PollController],
   providers: [MessageService, MessageRepository, PollService, PollRepository],
 })

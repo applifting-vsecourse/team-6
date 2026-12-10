@@ -1,6 +1,7 @@
 import { PrismaService } from '@/core/prisma/prisma.service';
-import { KVINTET_STARTED } from '@/modules/chat/domain/message';
+import { KVINTET_STARTED, MEMBER_LEFT } from '@/modules/chat/domain/message';
 import { FEED_SNAPSHOTS_KEPT } from '@/modules/kvintet/domain/kvintet';
+import { maskedMemberId } from '@/modules/kvintet/domain/masked-member';
 import { KvintetRepository } from '@/modules/kvintet/repositories/kvintet.repository';
 import { emptyMatchProfile } from '@/modules/matching/matching';
 import { matchingSubject } from '@/modules/matching/subject';
@@ -492,6 +493,12 @@ describe('KvintetRepository (Postgres)', () => {
     const remaining = await repository.findKvintetDetailsByUserId(users[1]);
     expect(remaining?.status).toBe('ACTIVE');
     expect(remaining?.members).toHaveLength(3);
+    await expect(
+      prisma.message.findMany({
+        where: { kvintetId, body: MEMBER_LEFT },
+        select: { kind: true, authorId: true },
+      }),
+    ).resolves.toEqual([{ kind: 'SYSTEM', authorId: users[0] }]);
   });
 
   it('deletes kvintet when the last member leaves', async () => {
@@ -522,6 +529,10 @@ describe('KvintetRepository (Postgres)', () => {
     expect(afterLeave?.members).toHaveLength(3);
     expect(afterLeave?.voteStatus.votedCount).toBe(0);
     expect(afterLeave?.voteStatus.userHasVoted).toBe(false);
+    // There is no chat yet to say it in.
+    await expect(prisma.message.count({ where: { kvintetId } })).resolves.toBe(
+      0,
+    );
   });
 
   it('does not let votes for the old roster start a kvintet after a leave and a re-join', async () => {
@@ -545,6 +556,9 @@ describe('KvintetRepository (Postgres)', () => {
     const users = await createUsers(3, 'names');
     const kvintetId = await createKvintet(users);
 
+    const maskedId = (userId: string): string =>
+      maskedMemberId(secret, kvintetId, userId);
+
     const forming = await repository.findKvintetDetailsByUserId(users[0]);
     expect(forming?.status).toBe('FORMING');
     for (const member of forming?.members ?? []) {
@@ -554,6 +568,7 @@ describe('KvintetRepository (Postgres)', () => {
         expect(member.userId).toMatch(/^anon-/);
         expect(member.userId).not.toBe(users[1]);
         expect(member.userId).not.toBe(users[2]);
+        expect([users[1], users[2]].map(maskedId)).toContain(member.userId);
       } else {
         expect(member.userId).toBe(users[0]);
       }
