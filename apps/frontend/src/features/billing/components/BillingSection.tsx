@@ -19,6 +19,7 @@ function describe(status: BillingStatus, t: TFunction) {
   const date = subscription?.periodEnd ? formatLongDate(subscription.periodEnd) : ""
   if (!subscription || ENDED.includes(subscription.status)) {
     if (status.via === "student") return t("billing.status.student")
+    if (status.via === "free") return t("billing.status.free")
     return subscription ? t("billing.status.ended") : t("billing.status.none")
   }
   if (subscription.status === "past_due" || subscription.status === "unpaid") {
@@ -41,7 +42,8 @@ export function BillingSection() {
 
   const subscription = status.data?.subscription
   const canManage = Boolean(subscription && !ENDED.includes(subscription.status))
-  const canSubscribe = !canManage && status.data?.via !== "student"
+  const isFree = status.data?.via === "student" || status.data?.via === "free"
+  const canSubscribe = !canManage && !isFree
 
   return (
     <section

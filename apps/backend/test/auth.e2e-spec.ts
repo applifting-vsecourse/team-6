@@ -2,6 +2,7 @@ import { PrismaService } from '@/core/prisma/prisma.service';
 import { CODE_OF_CONDUCT_VERSION } from '@/shared/auth/code-of-conduct';
 import { INestApplication } from '@nestjs/common';
 import { createTestApp } from './create-test-app';
+import { signedInUser } from './sign-in';
 
 // The verification mail renders through a dynamic import that Jest's VM rejects;
 // the mail is not what these tests are about.
@@ -49,19 +50,42 @@ describe('auth against a real Postgres', () => {
     expect(await prisma.user.count()).toBe(0);
   });
 
-  it('ignores role: "admin" and stamps consent with the server time and version', async () => {
+  it('ignores role: "admin" and freeAccess and stamps consent with the server time and version', async () => {
     const before = Date.now();
 
-    const res = await signUp({ acceptCodeOfConduct: true, role: 'admin' });
+    const res = await signUp({
+      acceptCodeOfConduct: true,
+      role: 'admin',
+      freeAccess: true,
+    });
 
     expect(res.status).toBe(200);
     const user = await prisma.user.findFirstOrThrow();
     expect(user.role).toBe('user');
+    expect(user.freeAccess).toBe(false);
     expect(user.codeOfConductVersion).toBe(CODE_OF_CONDUCT_VERSION);
     const acceptedAt = user.codeOfConductAcceptedAt;
     expect(acceptedAt).not.toBeNull();
     expect(acceptedAt?.getTime()).toBeGreaterThanOrEqual(before);
     expect(acceptedAt?.getTime()).toBeLessThanOrEqual(Date.now());
+  });
+
+  it('never lets a user grant themselves free access (#254)', async () => {
+    const user = await signedInUser(prisma, 'free-access-seeker');
+
+    const res = await fetch(`${baseUrl}/api/auth/update-user`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', cookie: user.cookie },
+      body: JSON.stringify({ name: 'Renamed', freeAccess: true }),
+    });
+
+    // The name proves the request was accepted; the flag still did not move.
+    expect(res.status).toBe(200);
+    const stored = await prisma.user.findUniqueOrThrow({
+      where: { id: user.id },
+    });
+    expect(stored.name).toBe('Renamed');
+    expect(stored.freeAccess).toBe(false);
   });
 
   it('rejects a sign-up that brings its own consent timestamp', async () => {

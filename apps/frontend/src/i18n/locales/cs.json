@@ -133,6 +133,7 @@
       "active": "Vaše měsíční předplatné se obnoví {{date}}.",
       "cancelled": "Předplatné je zrušené. Do kvintetů se můžete přidávat a zakládat je do {{date}}.",
       "ended": "Předplatné skončilo. Předplaťte si ho znovu, abyste se mohli přidat do kvintetu nebo ho založit.",
+      "free": "Kvintet máte zdarma jako člen týmu Kvintetu.",
       "none": "Přidat se do kvintetu nebo ho založit jde s měsíčním předplatným. Studenti českých vysokých škol mají Kvintet zdarma: potvrďte svůj univerzitní e-mail výše.",
       "paymentFailed": "Poslední platba neprošla. Aktualizujte kartu, abyste se mohli znovu přidat do kvintetu nebo ho založit.",
       "student": "Kvintet máte zdarma jako ověřený student."

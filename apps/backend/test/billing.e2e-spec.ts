@@ -181,6 +181,22 @@ describe('billing (#253) against a real Postgres', () => {
     expect(await billing(user)).toMatchObject({ via: 'student' });
   });
 
+  it('lets a flagged team account start and join without paying (#254)', async () => {
+    const user = await signUp();
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { freeAccess: true },
+    });
+
+    expect((await start(user)).status).toBe(201);
+    expect(await billing(user)).toEqual({
+      enabled: true,
+      hasAccess: true,
+      via: 'free',
+      subscription: null,
+    });
+  });
+
   it('refuses a past_due subscriber (failed payment cuts access at once)', async () => {
     const user = await signUp();
     await seedSubscription(user, 'past_due');

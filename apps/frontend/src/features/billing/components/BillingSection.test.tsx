@@ -91,4 +91,11 @@ describe("BillingSection", () => {
     expect(await screen.findByText(/for free as a confirmed student/)).toBeInTheDocument()
     expect(screen.queryByRole("button")).not.toBeInTheDocument()
   })
+
+  it("tells a team account it uses Kvintet for free, with nothing to buy (#254)", async () => {
+    renderSection({ enabled: true, hasAccess: true, via: "free", subscription: null })
+
+    expect(await screen.findByText(/for free as part of the Kvintet team/)).toBeInTheDocument()
+    expect(screen.queryByRole("button")).not.toBeInTheDocument()
+  })
 })

@@ -102,6 +102,9 @@ model User {
   stripeCustomerId String?
   subscriptions    Subscription[]
 
+  // #254: access without paying for team accounts; set by hand in the database, never through the API.
+  freeAccess Boolean @default(false)
+
   @@unique([email])
   @@unique([username])
   @@map("user")
