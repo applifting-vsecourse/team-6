@@ -104,7 +104,11 @@ describe("BillingSection", () => {
       enabled: true,
       hasAccess: true,
       via: "free",
-      subscription: { status: "past_due", periodEnd: "2027-01-10T12:00:00Z", cancelAtPeriodEnd: false },
+      subscription: {
+        status: "past_due",
+        periodEnd: "2027-01-10T12:00:00Z",
+        cancelAtPeriodEnd: false,
+      },
     })
 
     expect(await screen.findByText(/for free as part of the Kvintet team/)).toBeInTheDocument()

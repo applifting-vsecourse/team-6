@@ -74,7 +74,12 @@ export class BillingService {
       };
     }
     if (await this.billingRepository.hasFreeAccess(userId)) {
-      return { enabled: true, hasAccess: true, via: 'free', subscription: shown };
+      return {
+        enabled: true,
+        hasAccess: true,
+        via: 'free',
+        subscription: shown,
+      };
     }
     const student = await this.studentService.getStatus(userId, now);
     return {
