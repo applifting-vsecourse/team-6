@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react"
+import { useMemo, useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Link } from "@tanstack/react-router"
 import type { TFunction } from "i18next"
@@ -21,6 +21,7 @@ import {
   FormMessage,
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
+import { applyFieldErrors } from "@/lib/errorMessage"
 
 const PASSWORD_MIN_LENGTH = 8
 
@@ -64,20 +65,16 @@ const defaultValues: FormValues = {
 
 type SignUpFormProps = {
   isLoading: boolean
-  errorMessage?: string | null
-  /** Server rejected the e-mail (already taken): shown under the field, not in the alert. */
-  emailError?: string | null
   /** Lets the page draw the live avatar preview from what is being typed. */
   onUsernameChange?: (value: string) => void
   /** The avatar looks away while a password is typed. */
   onPasswordFocusChange?: (isFocused: boolean) => void
+  /** Rejects when the sign-up fails; the form shows why, under the field it is about if it can. */
   onSubmit: (values: FormValues) => void | Promise<void>
 }
 
 export function SignUpForm({
   isLoading,
-  errorMessage,
-  emailError,
   onUsernameChange,
   onPasswordFocusChange,
   onSubmit,
@@ -88,17 +85,22 @@ export function SignUpForm({
     resolver: zodResolver(schema),
     defaultValues,
   })
-  const { setError } = form
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
-  useEffect(() => {
-    if (emailError) setError("email", { message: emailError })
-  }, [emailError, setError])
+  const handleSubmit = async (values: FormValues) => {
+    setErrorMessage(null)
+    try {
+      await onSubmit(values)
+    } catch (error) {
+      setErrorMessage(applyFieldErrors(error, form, "errors.signUpFailed"))
+    }
+  }
 
   return (
     <Form {...form}>
       <form
         noValidate
-        onSubmit={form.handleSubmit(onSubmit)}
+        onSubmit={form.handleSubmit(handleSubmit)}
         className="space-y-5"
       >
         <FormField
