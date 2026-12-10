@@ -20,6 +20,7 @@ const adminStatsSchema = z.object({
       category: z.string().nullable(),
       status: z.enum(["FORMING", "ACTIVE"]),
       members: z.number(),
+      votingOpen: z.boolean(),
       createdAt: z.string(),
     }),
   ),

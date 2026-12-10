@@ -20,6 +20,8 @@ export const kvintetMemberSchema = z.object({
 export type KvintetMember = z.infer<typeof kvintetMemberSchema>
 
 export const kvintetVoteStatusSchema = z.object({
+  isOpen: z.boolean(),
+  minMembers: z.number(),
   canVote: z.boolean(),
   userHasVoted: z.boolean(),
   votedCount: z.number(),

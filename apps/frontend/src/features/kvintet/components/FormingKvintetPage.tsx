@@ -8,9 +8,6 @@ import { KvintetPageLayout, META_LABEL } from "@/features/kvintet/components/Kvi
 import { VoteBar } from "@/features/kvintet/components/VoteBar"
 import { useMyKvintet } from "@/features/kvintet/hooks/useMyKvintet"
 
-/** Fewer people than this cannot vote to start. */
-const VOTE_MINIMUM = 3
-
 /** The kvintet page while it forms (Figma KP1, KP1b): vote to start, or wait for people. */
 export function FormingKvintetPage({
   kvintet,
@@ -23,7 +20,7 @@ export function FormingKvintetPage({
   const { t } = useTranslation()
   const myKvintet = useMyKvintet()
   const { members, capacity, voteStatus } = kvintet
-  const hasVote = voteStatus.canVote || voteStatus.userHasVoted || members.length >= VOTE_MINIMUM
+  const hasVote = voteStatus.isOpen
   // One seat left: the question is whether to wait for exactly one person.
   const isOneShort = members.length === capacity - 1
   const counts = {
@@ -34,7 +31,7 @@ export function FormingKvintetPage({
   }
   const progressLabel = hasVote
     ? t("overview.forming.voteProgress", counts)
-    : t("overview.forming.votingOpens", { count: VOTE_MINIMUM })
+    : t("overview.forming.votingOpens", { count: voteStatus.minMembers })
 
   return (
     <KvintetPageLayout
@@ -67,7 +64,7 @@ export function FormingKvintetPage({
             <VoteBar
               label={progressLabel}
               voted={hasVote ? voteStatus.votedCount : members.length}
-              total={hasVote ? voteStatus.totalCount : VOTE_MINIMUM}
+              total={hasVote ? voteStatus.totalCount : voteStatus.minMembers}
             />
           </div>
           {!hasVote ? null : voteStatus.userHasVoted ? (

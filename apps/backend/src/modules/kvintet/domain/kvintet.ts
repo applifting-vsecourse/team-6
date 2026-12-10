@@ -6,6 +6,22 @@ import type {
 
 export const KVINTET_CAPACITY = 5;
 
+/** Fewer people than this cannot vote to start. */
+export const VOTE_MIN_MEMBERS = 3;
+
+/**
+ * Whether the members may vote to start now. The only place that knows the rule: the vote itself,
+ * `GET /kvintets/mine` and the admin list all ask here, and the clients are told the answer.
+ * A full kvintet starts by itself, so there is nothing to vote about.
+ */
+export const isVotingOpen = (
+  status: KvintetStatusType,
+  memberCount: number,
+): boolean =>
+  status === 'FORMING' &&
+  memberCount >= VOTE_MIN_MEMBERS &&
+  memberCount < KVINTET_CAPACITY;
+
 /** The scene used when a kvintet has no category (should not happen; one bad row must not break the feed). */
 export const DEFAULT_COVER = 'software-development';
 
@@ -170,6 +186,11 @@ export type StartOutcome =
 export type JoinOutcome =
   'joined' | 'not_found' | 'not_open' | 'already_member';
 
+export type VoteOutcome =
+  'voted' | 'not_found' | 'not_member' | 'not_voting' | 'already_voted';
+
+export type LeaveOutcome = 'left' | 'not_found' | 'not_member';
+
 export type KvintetStatusType = 'FORMING' | 'ACTIVE';
 
 export interface KvintetMemberDetails {
@@ -186,6 +207,11 @@ export interface KvintetMemberDetails {
 }
 
 export interface KvintetVoteStatus {
+  /** Voting is open to the members (see `isVotingOpen`). */
+  isOpen: boolean;
+  /** How many members it takes for voting to open. */
+  minMembers: number;
+  /** Voting is open and the caller has not voted yet. */
   canVote: boolean;
   userHasVoted: boolean;
   votedCount: number;

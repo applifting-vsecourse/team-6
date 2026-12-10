@@ -230,6 +230,8 @@ describe('KvintetController', () => {
       openSeatsCount: 1,
       members: [],
       voteStatus: {
+        isOpen: true,
+        minMembers: 3,
         canVote: true,
         userHasVoted: false,
         votedCount: 3,
