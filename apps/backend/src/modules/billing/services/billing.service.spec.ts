@@ -85,6 +85,23 @@ describe('BillingService', () => {
       });
     });
 
+    it('grants a flagged user with a failing subscription access, still showing the row', async () => {
+      repository.hasFreeAccess.mockResolvedValue(true);
+      repository.findSubscriptions.mockResolvedValue([
+        { ...active, status: 'past_due' },
+      ]);
+      expect(await service().getStatus('u1', now)).toEqual({
+        enabled: true,
+        hasAccess: true,
+        via: 'free',
+        subscription: {
+          status: 'past_due',
+          periodEnd: active.periodEnd,
+          cancelAtPeriodEnd: false,
+        },
+      });
+    });
+
     it('grants a verified student access', async () => {
       studentService.getStatus.mockResolvedValue({
         status: 'verified',
