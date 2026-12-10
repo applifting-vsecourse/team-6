@@ -1,9 +1,12 @@
 import {
+  checkoutTrialEnd,
   isChargeable,
+  isTrialRunning,
   relevantSubscription,
   RENEWAL_GRACE_MS,
   subscriptionGrantsAccess,
   SubscriptionState,
+  trialEnd,
 } from './billing';
 
 const now = new Date('2026-12-10T12:00:00Z');
@@ -85,5 +88,38 @@ describe('isChargeable', () => {
 
   it('needs a Stripe subscription id', () => {
     expect(isChargeable(sub({ stripeSubscriptionId: null }))).toBe(false);
+  });
+});
+
+describe('trialEnd (#256)', () => {
+  it.each([
+    ['2026-12-10T12:00:00Z', '2027-01-10T12:00:00Z'],
+    ['2027-01-31T08:00:00Z', '2027-02-28T08:00:00Z'],
+    ['2028-01-31T08:00:00Z', '2028-02-29T08:00:00Z'],
+    ['2027-03-31T08:00:00Z', '2027-04-30T08:00:00Z'],
+  ])('is one calendar month after %s', (start, end) => {
+    expect(trialEnd(new Date(start)).toISOString()).toBe(
+      new Date(end).toISOString(),
+    );
+  });
+});
+
+describe('isTrialRunning', () => {
+  it('runs until its end, not at it', () => {
+    expect(isTrialRunning(later, now)).toBe(true);
+    expect(isTrialRunning(now, now)).toBe(false);
+    expect(isTrialRunning(null, now)).toBe(false);
+  });
+});
+
+describe('checkoutTrialEnd', () => {
+  it('keeps the rest of the trial in seconds', () => {
+    expect(checkoutTrialEnd(later, now)).toBe(later.getTime() / 1000);
+  });
+
+  it('charges at once when less than the 48 h Stripe accepts are left, or no trial', () => {
+    const soon = new Date(now.getTime() + 47 * 60 * 60 * 1000);
+    expect(checkoutTrialEnd(soon, now)).toBeUndefined();
+    expect(checkoutTrialEnd(null, now)).toBeUndefined();
   });
 });

@@ -39,7 +39,10 @@ describe('BillingService', () => {
   beforeEach(() => {
     jest.resetAllMocks();
     repository.findSubscriptions.mockResolvedValue([]);
-    repository.hasFreeAccess.mockResolvedValue(false);
+    repository.findGrants.mockResolvedValue({
+      freeAccess: false,
+      trialEndsAt: null,
+    });
     studentService.getStatus.mockResolvedValue({
       status: 'none',
       domain: null,
@@ -54,6 +57,7 @@ describe('BillingService', () => {
         hasAccess: true,
         via: null,
         subscription: null,
+        trialEndsAt: null,
       });
       expect(repository.findSubscriptions).not.toHaveBeenCalled();
     });
@@ -68,17 +72,64 @@ describe('BillingService', () => {
     });
 
     it('grants a flagged team account access without paying (#254)', async () => {
-      repository.hasFreeAccess.mockResolvedValue(true);
+      repository.findGrants.mockResolvedValue({
+        freeAccess: true,
+        trialEndsAt: null,
+      });
       expect(await service().getStatus('u1', now)).toEqual({
         enabled: true,
         hasAccess: true,
         via: 'free',
         subscription: null,
+        trialEndsAt: null,
+      });
+    });
+
+    it('grants access during an invite trial and gives its end (#256)', async () => {
+      const trialEndsAt = new Date('2026-12-20T12:00:00Z');
+      repository.findGrants.mockResolvedValue({
+        freeAccess: false,
+        trialEndsAt,
+      });
+      expect(await service().getStatus('u1', now)).toEqual({
+        enabled: true,
+        hasAccess: true,
+        via: 'trial',
+        subscription: null,
+        trialEndsAt,
+      });
+    });
+
+    it('refuses once the trial has ended, computed when read', async () => {
+      repository.findGrants.mockResolvedValue({
+        freeAccess: false,
+        trialEndsAt: new Date('2026-12-10T11:59:59Z'),
+      });
+      expect(await service().getStatus('u1', now)).toMatchObject({
+        hasAccess: false,
+        via: null,
+        trialEndsAt: null,
+      });
+    });
+
+    it('shows a trial user who subscribed as a subscriber', async () => {
+      repository.findGrants.mockResolvedValue({
+        freeAccess: false,
+        trialEndsAt: new Date('2026-12-20T12:00:00Z'),
+      });
+      repository.findSubscriptions.mockResolvedValue([
+        { ...active, status: 'trialing' },
+      ]);
+      expect(await service().getStatus('u1', now)).toMatchObject({
+        via: 'subscription',
       });
     });
 
     it('shows a flagged user who also pays their subscription, to manage it', async () => {
-      repository.hasFreeAccess.mockResolvedValue(true);
+      repository.findGrants.mockResolvedValue({
+        freeAccess: true,
+        trialEndsAt: null,
+      });
       repository.findSubscriptions.mockResolvedValue([active]);
       expect(await service().getStatus('u1', now)).toMatchObject({
         via: 'subscription',
@@ -86,7 +137,10 @@ describe('BillingService', () => {
     });
 
     it('grants a flagged user with a failing subscription access, still showing the row', async () => {
-      repository.hasFreeAccess.mockResolvedValue(true);
+      repository.findGrants.mockResolvedValue({
+        freeAccess: true,
+        trialEndsAt: null,
+      });
       repository.findSubscriptions.mockResolvedValue([
         { ...active, status: 'past_due' },
       ]);
@@ -99,6 +153,7 @@ describe('BillingService', () => {
           periodEnd: active.periodEnd,
           cancelAtPeriodEnd: false,
         },
+        trialEndsAt: null,
       });
     });
 

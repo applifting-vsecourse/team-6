@@ -25,7 +25,7 @@ describe('billing (#253) against a real Postgres', () => {
   });
 
   beforeEach(async () => {
-    await prisma.$executeRaw`TRUNCATE "user", "kvintet" CASCADE`;
+    await prisma.$executeRaw`TRUNCATE "user", "kvintet", "trial_invite" CASCADE`;
   });
 
   afterAll(async () => {
@@ -152,6 +152,7 @@ describe('billing (#253) against a real Postgres', () => {
       hasAccess: false,
       via: null,
       subscription: null,
+      trialEndsAt: null,
     });
   });
 
@@ -196,6 +197,7 @@ describe('billing (#253) against a real Postgres', () => {
       hasAccess: true,
       via: 'free',
       subscription: null,
+      trialEndsAt: null,
     });
   });
 
@@ -309,5 +311,135 @@ describe('billing (#253) against a real Postgres', () => {
 
     expect(res.status).toBeLessThan(300);
     expect(await subscriptionRow(user)).toHaveLength(0);
+  });
+
+  describe('trial invites (#256)', () => {
+    const asAdmin = async (): Promise<SignedInUser> => {
+      const admin = await signedInUser(prisma, `billing-admin-${++counter}`);
+      await prisma.user.update({
+        where: { id: admin.id },
+        data: { role: 'admin' },
+      });
+      return admin;
+    };
+
+    const createInvite = (
+      user: SignedInUser,
+      expiresAt: Date,
+    ): Promise<Response> =>
+      fetch(`${baseUrl}/api/admin/trial-invites`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', cookie: user.cookie },
+        body: JSON.stringify({ expiresAt }),
+      });
+
+    // A real sign-up through BetterAuth, so the hook runs as in production.
+    const signUpWith = async (inviteCode: string): Promise<SignedInUser> => {
+      const res = await fetch(`${baseUrl}/api/auth/sign-up/email`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          email: `invited-${++counter}@example.com`,
+          password: 'password1',
+          name: 'Invited',
+          acceptCodeOfConduct: true,
+          inviteCode,
+        }),
+      });
+      expect(res.status).toBe(200);
+      const { user } = (await res.json()) as { user: { id: string } };
+      const cookie = res.headers
+        .getSetCookie()
+        .map((c) => c.split(';')[0])
+        .join('; ');
+      return { id: user.id, cookie };
+    };
+
+    it('refuses a non-admin', async () => {
+      const user = await signUp();
+      expect(
+        (await createInvite(user, new Date(Date.now() + DAY))).status,
+      ).toBe(403);
+      expect(
+        (
+          await fetch(`${baseUrl}/api/admin/trial-invites`, {
+            headers: { cookie: user.cookie },
+          })
+        ).status,
+      ).toBe(403);
+    });
+
+    it('grants a month through a valid link, counted on the link', async () => {
+      const admin = await asAdmin();
+      const created = await createInvite(admin, new Date(Date.now() + DAY));
+      expect(created.status).toBe(201);
+      const invite = (await created.json()) as { id: string; code: string };
+
+      const check = await fetch(`${baseUrl}/api/trial-invites/${invite.code}`);
+      expect(check.status).toBe(200);
+
+      const user = await signUpWith(invite.code);
+      const status = await billing(user);
+      expect(status).toMatchObject({ hasAccess: true, via: 'trial' });
+      const days =
+        (new Date(status.trialEndsAt as string).getTime() - Date.now()) / DAY;
+      expect(days).toBeGreaterThan(27);
+      expect(days).toBeLessThan(32);
+
+      const list = (await (
+        await fetch(`${baseUrl}/api/admin/trial-invites`, {
+          headers: { cookie: admin.cookie },
+        })
+      ).json()) as { id: string; signUps: number }[];
+      expect(list).toEqual([
+        expect.objectContaining({ id: invite.id, signUps: 1 }),
+      ]);
+    });
+
+    it('signs up without a trial through an expired or unknown link', async () => {
+      const admin = await asAdmin();
+      const invite = (await (
+        await createInvite(admin, new Date(Date.now() + DAY))
+      ).json()) as { id: string; code: string };
+      expect(
+        (
+          await fetch(
+            `${baseUrl}/api/admin/trial-invites/${invite.id}/expire`,
+            {
+              method: 'POST',
+              headers: { cookie: admin.cookie },
+            },
+          )
+        ).status,
+      ).toBe(204);
+
+      const expired = await fetch(
+        `${baseUrl}/api/trial-invites/${invite.code}`,
+      );
+      expect(expired.status).toBe(410);
+      expect(((await expired.json()) as { code: string }).code).toBe(
+        'trial_invite_expired',
+      );
+      expect((await fetch(`${baseUrl}/api/trial-invites/nope`)).status).toBe(
+        404,
+      );
+
+      for (const code of [invite.code, 'nope']) {
+        const user = await signUpWith(code);
+        expect(await billing(user)).toMatchObject({
+          hasAccess: false,
+          trialEndsAt: null,
+        });
+      }
+    });
+
+    it('refuses an expiry in the past', async () => {
+      const admin = await asAdmin();
+      const res = await createInvite(admin, new Date(Date.now() - DAY));
+      expect(res.status).toBe(400);
+      expect(((await res.json()) as { code: string }).code).toBe(
+        'trial_invite_expiry_past',
+      );
+    });
   });
 });

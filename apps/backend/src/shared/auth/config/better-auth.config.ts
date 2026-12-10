@@ -1,3 +1,4 @@
+import { checkoutTrialEnd } from '@/modules/billing/domain/billing';
 import { stripe } from '@better-auth/stripe';
 import { openAPI, username } from 'better-auth/plugins';
 import { BetterAuthOptions, BetterAuthPlugin } from 'better-auth/types';
@@ -13,6 +14,8 @@ export type StripeSettings = {
   secretKey: string;
   webhookSecret: string;
   priceId: string;
+  /** The end of the user's invite trial (#256), so subscribing during it keeps the free days. */
+  findTrialEnd?: (userId: string) => Promise<Date | null>;
 };
 
 export type StripeClient = InstanceType<typeof StripeConstructor>;
@@ -37,8 +40,14 @@ export const stripePlugin = (settings: StripeSettings): BetterAuthPlugin =>
     subscription: {
       enabled: true,
       plans: [{ name: BILLING_PLAN, priceId: settings.priceId }],
-      getCheckoutSessionParams: () => ({
+      getCheckoutSessionParams: async ({ user }) => ({
         params: {
+          subscription_data: {
+            trial_end: checkoutTrialEnd(
+              (await settings.findTrialEnd?.(user.id)) ?? null,
+              new Date(),
+            ),
+          },
           billing_address_collection: 'required',
           tax_id_collection: { enabled: true },
           custom_fields: [

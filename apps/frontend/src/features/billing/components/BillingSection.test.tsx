@@ -10,7 +10,7 @@ vi.mock("@/lib/api-client", () => ({ api: { get: apiGet, post: vi.fn() } }))
 const json = (body: unknown) => ({ json: () => Promise.resolve(body) })
 
 const renderSection = (status: unknown) => {
-  apiGet.mockReturnValue(json(status))
+  apiGet.mockReturnValue(json({ trialEndsAt: null, ...(status as object) }))
   return render(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
@@ -42,6 +42,19 @@ describe("BillingSection", () => {
 
     await vi.waitFor(() => expect(apiGet).toHaveBeenCalledWith("me/billing"))
     await vi.waitFor(() => expect(container).toBeEmptyDOMElement())
+  })
+
+  it("tells a trial user when the free month ends and still offers to subscribe (#256)", async () => {
+    renderSection({
+      enabled: true,
+      hasAccess: true,
+      via: "trial",
+      subscription: null,
+      trialEndsAt: "2027-01-10T10:00:00.000Z",
+    })
+
+    expect(await screen.findByText(/You have a free month until/)).toHaveTextContent("2027")
+    expect(screen.getByRole("button", { name: "Subscribe" })).toBeInTheDocument()
   })
 
   it("offers to subscribe to someone without access", async () => {

@@ -29,6 +29,27 @@
       "registered": "Registrovaní",
       "title": "Od registrace k aktivnímu kvintetu"
     },
+    "invites": {
+      "copied": "Odkaz zkopírován.",
+      "copy": "Kopírovat odkaz",
+      "copyFailed": "Odkaz se nepodařilo zkopírovat. Označte ho a zkopírujte ručně.",
+      "create": "Vytvořit odkaz",
+      "creating": "Vytvářím…",
+      "dayRequired": "Vyberte poslední den, kdy odkaz platí.",
+      "description": "Kdo si přes odkaz založí účet, dostane měsíc zdarma, dokud odkaz platí. Stávající účty nedostanou nic.",
+      "empty": "Zatím žádné odkazy. Vytvořený odkaz se objeví tady, připravený ke zkopírování.",
+      "expire": "Ukončit",
+      "expired": "Odkaz už neplatí. Už rozdané měsíce zdarma zůstávají.",
+      "expiredOn": "Vypršel {{date}}",
+      "pickDay": "Vyberte poslední den",
+      "signUps_few": "{{n}} registrace",
+      "signUps_many": "{{n}} registrace",
+      "signUps_one": "{{n}} registrace",
+      "signUps_other": "{{n}} registrací",
+      "title": "Odkazy na měsíc zdarma",
+      "validTo": "Platí do {{date}}",
+      "validUntil": "Odkaz platí do"
+    },
     "list": {
       "age_few": "{{count}} dny",
       "age_many": "{{count}} dne",
@@ -136,10 +157,16 @@
       "free": "Kvintet máte zdarma jako člen týmu Kvintetu.",
       "none": "Přidat se do kvintetu nebo ho založit jde s měsíčním předplatným. Studenti českých vysokých škol mají Kvintet zdarma: potvrďte svůj univerzitní e-mail výše.",
       "paymentFailed": "Poslední platba neprošla. Aktualizujte kartu, abyste se mohli znovu přidat do kvintetu nebo ho založit.",
-      "student": "Kvintet máte zdarma jako ověřený student."
+      "student": "Kvintet máte zdarma jako ověřený student.",
+      "trial": "Máte měsíc zdarma do {{date}}. Když si předplatné objednáte už teď, první platba se strhne až po jeho skončení."
     },
     "subscribe": "Předplatit",
-    "title": "Předplatné"
+    "title": "Předplatné",
+    "trial": {
+      "banner": "Máte měsíc zdarma: do {{date}} se můžete přidávat do kvintetů a zakládat je, bez karty.",
+      "invite": "Tahle pozvánka vám dává měsíc Kvintetu zdarma. Karta není potřeba a po skončení se nic nestrhne.",
+      "signUpAnyway": "Účet si i tak můžete založit; přidat se do kvintetu nebo ho založit pak půjde s předplatným."
+    }
   },
   "categories": {
     "business": "Podnikání",
@@ -297,6 +324,9 @@
     "student_email_taken": "Tenhle univerzitní e-mail už potvrzuje jiný účet v Kvintetu.",
     "subscription_required": "Přidat se do kvintetu nebo ho založit jde s předplatným nebo s potvrzeným studentským e-mailem.",
     "too_many_requests": "Příliš mnoho požadavků. Zpomal prosím a zkus to za chvíli znovu.",
+    "trial_invite_expired": "Platnost pozvánky vypršela, měsíc zdarma už nedává.",
+    "trial_invite_expiry_past": "Vyberte den, který ještě nebyl.",
+    "trial_invite_not_found": "Tuhle pozvánku neznáme, měsíc zdarma nedává.",
     "unauthorized": "Nejdřív se musíš přihlásit.",
     "unexpected": "Došlo k neočekávané chybě.",
     "validation_failed": "Některé zadané hodnoty nejsou platné."
@@ -935,7 +965,7 @@
       },
       "billing": {
         "title": "Předplatné",
-        "what": "Jen pokud si Kvintet předplatíte: Vaše zákaznické číslo u Stripe, stav předplatného (například aktivní, platba neprošla nebo zrušené), zaplacené období a zda jste předplatné zrušili. Kartu, fakturační adresu a firemní údaje zadáváte na stránce Stripe a uchovává je Stripe, ne Kvintet.",
+        "what": "Jen pokud si Kvintet předplatíte: Vaše zákaznické číslo u Stripe, stav předplatného (například aktivní, platba neprošla nebo zrušené), zaplacené období a zda jste předplatné zrušili. Kartu, fakturační adresu a firemní údaje zadáváte na stránce Stripe a uchovává je Stripe, ne Kvintet. Pokud jste si účet založili přes pozvánku na měsíc zdarma: kdy tento měsíc končí a kterou pozvánku jste použili.",
         "why": "Aby se předplatitelé mohli přidávat do kvintetů a zakládat je, a abychom mohli účtovat měsíční poplatek. Právní základ: naše smlouva s Vámi (čl. 6 odst. 1 písm. b). Předplatné je dobrovolné; studenti českých vysokých škol mají Kvintet zdarma."
       },
       "kvintet": {
