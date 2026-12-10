@@ -23,6 +23,7 @@ import { TagBadge } from "@/features/profile/components/TagBadge"
 import { useProfile } from "@/features/profile/hooks/useProfile"
 import type { OnboardingPageId } from "@/features/profile/lib/onboardingPages"
 import { fieldOfRole, ROLE_FIELDS } from "@/features/profile/lib/roleFields"
+import { StudentStatusSection } from "@/features/student/components/StudentStatusSection"
 
 type Profile = ProfileResponse | null | undefined
 
@@ -368,6 +369,8 @@ export function ProfilePage({ user: propUser }: ProfilePageProps = {}) {
       </section>
 
       <PhoneSettings />
+
+      <StudentStatusSection />
 
       <DataRequestSection />
 
