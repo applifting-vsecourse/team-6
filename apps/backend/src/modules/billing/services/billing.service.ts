@@ -8,12 +8,38 @@ import { BillingRepository } from '@/modules/billing/repositories/billing.reposi
 import { StudentService } from '@/modules/student/services/student.service';
 import { StripeClient } from '@/shared/auth/config/better-auth.config';
 import { Config } from '@/shared/config/config.service';
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  Inject,
+  Injectable,
+  InternalServerErrorException,
+  NotFoundException,
+} from '@nestjs/common';
 
 /** Null while Stripe is not configured. */
 export const STRIPE_CLIENT = 'StripeClient';
 
 export type Price = { amount: number; currency: string };
+
+// Stripe amounts are in the smallest unit; these currencies have none below the main one.
+// https://docs.stripe.com/currencies#zero-decimal
+const ZERO_DECIMAL_CURRENCIES = [
+  'BIF',
+  'CLP',
+  'DJF',
+  'GNF',
+  'JPY',
+  'KMF',
+  'KRW',
+  'MGA',
+  'PYG',
+  'RWF',
+  'UGX',
+  'VND',
+  'VUV',
+  'XAF',
+  'XOF',
+  'XPF',
+];
 
 @Injectable()
 export class BillingService {
@@ -67,9 +93,19 @@ export class BillingService {
       });
     }
     const price = await this.stripe.prices.retrieve(this.config.stripePriceId);
+    // A tiered, metered or customer-chosen price has no flat amount: never show it as free.
+    if (price.unit_amount === null) {
+      throw new InternalServerErrorException({
+        code: 'billing_misconfigured',
+        message: 'The Stripe price has no flat unit amount',
+      });
+    }
+    const currency = price.currency.toUpperCase();
     return {
-      amount: (price.unit_amount ?? 0) / 100,
-      currency: price.currency.toUpperCase(),
+      amount: ZERO_DECIMAL_CURRENCIES.includes(currency)
+        ? price.unit_amount
+        : price.unit_amount / 100,
+      currency,
     };
   }
 

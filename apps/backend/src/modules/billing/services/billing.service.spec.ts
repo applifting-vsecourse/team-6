@@ -21,7 +21,11 @@ describe('BillingService', () => {
   const repository = mock<BillingRepository>();
   const studentService = mock<StudentService>();
   const cancel = jest.fn();
-  const stripe = { subscriptions: { cancel } } as unknown as StripeClient;
+  const retrievePrice = jest.fn();
+  const stripe = {
+    subscriptions: { cancel },
+    prices: { retrieve: retrievePrice },
+  } as unknown as StripeClient;
   const config = (billingEnabled: boolean): Config =>
     ({ billingEnabled, stripePriceId: 'price_1' }) as unknown as Config;
   const service = (billingEnabled = true): BillingService =>
@@ -92,6 +96,36 @@ describe('BillingService', () => {
         verifiedUntil: new Date('2026-01-01'),
       });
       expect((await service().getStatus('u1', now)).hasAccess).toBe(false);
+    });
+  });
+
+  describe('getPrice', () => {
+    it('gives the monthly price in major units', async () => {
+      retrievePrice.mockResolvedValue({ unit_amount: 14900, currency: 'czk' });
+      expect(await service().getPrice()).toEqual({
+        amount: 149,
+        currency: 'CZK',
+      });
+      expect(retrievePrice).toHaveBeenCalledWith('price_1');
+    });
+
+    it('does not divide a zero-decimal currency', async () => {
+      retrievePrice.mockResolvedValue({ unit_amount: 500, currency: 'jpy' });
+      expect((await service().getPrice()).amount).toBe(500);
+    });
+
+    it('refuses to show a price without a flat amount rather than 0', async () => {
+      retrievePrice.mockResolvedValue({ unit_amount: null, currency: 'czk' });
+      await expect(service().getPrice()).rejects.toMatchObject({
+        response: { code: 'billing_misconfigured' },
+      });
+    });
+
+    it('is 404 billing_disabled while billing is not configured', async () => {
+      await expect(service(false).getPrice()).rejects.toMatchObject({
+        status: 404,
+        response: { code: 'billing_disabled' },
+      });
     });
   });
 
