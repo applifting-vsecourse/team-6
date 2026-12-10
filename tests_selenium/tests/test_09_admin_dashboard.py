@@ -42,6 +42,7 @@ def _fake_kvintet(i, title, status="FORMING", members=3):
         "category": "technology",
         "status": status,
         "members": members,
+        "votingOpen": status == "FORMING" and 3 <= members < 5,
         "createdAt": "2025-01-01T00:00:00.000Z",
     }
 
