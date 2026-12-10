@@ -1200,6 +1200,7 @@
     "invalid": "Neplatná hodnota",
     "isDateString": "Neplatné datum",
     "isEmail": "Neplatný e-mail",
+    "isIn": "Tato možnost není dostupná",
     "isNotEmpty": "Hodnota je povinná",
     "isOptionOfPoll": "Tato možnost nepatří k hlasování",
     "isString": "Hodnota musí být text",

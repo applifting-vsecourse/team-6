@@ -40,7 +40,7 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { formatNumber } from "@/lib/date"
-import { getErrorMessage } from "@/lib/errorMessage"
+import { applyFieldErrors } from "@/lib/errorMessage"
 import { referenceQueryOptions } from "@/lib/reference"
 import { useMediaQuery } from "@/lib/useMediaQuery"
 import { cn } from "@/lib/utils"
@@ -93,6 +93,7 @@ export function StartKvintetDialog({ isOpen, onOpenChange, avatarSeed }: StartKv
   const form = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues })
   const { data: reference } = useQuery(referenceQueryOptions())
   const start = useStartKvintet()
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   const [isDiscardOpen, setIsDiscardOpen] = useState(false)
   // Read while rendering: react-hook-form only tracks what is subscribed to.
@@ -100,7 +101,9 @@ export function StartKvintetDialog({ isOpen, onOpenChange, avatarSeed }: StartKv
 
   const discard = () => {
     form.reset()
+    // Also drops a request still on its way, so its error cannot land in the next draft.
     start.reset()
+    setErrorMessage(null)
     onOpenChange(false)
   }
 
@@ -112,12 +115,17 @@ export function StartKvintetDialog({ isOpen, onOpenChange, avatarSeed }: StartKv
     else discard()
   }
 
-  const handleSubmit = (values: FormValues) =>
-    start.mutate({
-      title: values.title,
-      categorySlugs: values.categorySlugs,
-      description: values.description,
-    })
+  const handleSubmit = (values: FormValues) => {
+    setErrorMessage(null)
+    start.mutate(
+      {
+        title: values.title,
+        categorySlugs: values.categorySlugs,
+        description: values.description,
+      },
+      { onError: (error) => setErrorMessage(applyFieldErrors(error, form)) },
+    )
+  }
 
   return (
     <Dialog
@@ -256,9 +264,9 @@ export function StartKvintetDialog({ isOpen, onOpenChange, avatarSeed }: StartKv
 
             <p className="text-small text-muted-foreground">{t("kvintet.dialog.note")}</p>
 
-            {start.isError ? (
+            {errorMessage ? (
               <Alert variant="destructive">
-                <AlertDescription>{getErrorMessage(start.error)}</AlertDescription>
+                <AlertDescription>{errorMessage}</AlertDescription>
               </Alert>
             ) : null}
 
