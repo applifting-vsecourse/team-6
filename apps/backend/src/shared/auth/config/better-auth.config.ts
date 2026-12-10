@@ -23,18 +23,45 @@ export type StripeClient = InstanceType<typeof StripeConstructor>;
 export const createStripeClient = (secretKey: string): StripeClient =>
   new StripeConstructor(secretKey);
 
+/** Checkout's optional IČO field (key `ico`) and its label on Checkout and on invoices. */
+const ICO_FIELD = 'ico';
+const ICO_LABEL = 'IČO';
+
+/**
+ * Invoices (#255): Checkout keeps the IČO only on its session, so copy it to the Stripe customer's
+ * invoice fields; every invoice, renewals included, then shows it. Repeating it writes the same value.
+ * Logs nothing; a Stripe error fails the webhook and Stripe retries.
+ */
+export async function copyIcoToInvoices(
+  stripe: Pick<StripeClient, 'customers'>,
+  event: StripeConstructor.Event,
+): Promise<void> {
+  if (event.type !== 'checkout.session.completed') return;
+  const session = event.data.object;
+  const field = session.custom_fields.find((f) => f.key === ICO_FIELD);
+  const ico = field?.numeric?.value ?? field?.text?.value;
+  if (!ico || typeof session.customer !== 'string') return;
+  await stripe.customers.update(session.customer, {
+    invoice_settings: { custom_fields: [{ name: ICO_LABEL, value: ico }] },
+  });
+}
+
 /**
  * The BetterAuth Stripe plugin: Checkout, Customer Portal and the signed webhook at
  * `/api/auth/stripe/webhook`. Billing details (company name, address, VAT ID, IČO) are collected
- * on Stripe Checkout and stay in Stripe; we store none of them.
+ * on Stripe Checkout and stay in Stripe; we store none of them. Stripe puts them on the invoice of
+ * every payment (#255): the plugin's `customer_update` copies name and address, `onEvent` the IČO.
  */
-export const stripePlugin = (settings: StripeSettings): BetterAuthPlugin =>
-  stripe({
+export const stripePlugin = (settings: StripeSettings): BetterAuthPlugin => {
+  const client = createStripeClient(settings.secretKey);
+  return stripe({
     // The plugin's types come from Stripe's ESM build, ours from its CJS build: same class, two declarations.
-    stripeClient: createStripeClient(
-      settings.secretKey,
-    ) as unknown as Parameters<typeof stripe>[0]['stripeClient'],
+    stripeClient: client as unknown as Parameters<
+      typeof stripe
+    >[0]['stripeClient'],
     stripeWebhookSecret: settings.webhookSecret,
+    onEvent: (event) =>
+      copyIcoToInvoices(client, event as unknown as StripeConstructor.Event),
     // Nobody's data goes to Stripe until they start a checkout.
     createCustomerOnSignUp: false,
     subscription: {
@@ -52,10 +79,12 @@ export const stripePlugin = (settings: StripeSettings): BetterAuthPlugin =>
           tax_id_collection: { enabled: true },
           custom_fields: [
             {
-              key: 'ico',
+              key: ICO_FIELD,
               // The Czech company ID's own name, the same on an English and a Czech Checkout page.
-              label: { type: 'custom', custom: 'IČO' },
-              type: 'text',
+              label: { type: 'custom', custom: ICO_LABEL },
+              // Eight digits, so the copy to the invoice (max 140 chars) can never be refused.
+              type: 'numeric',
+              numeric: { minimum_length: 8, maximum_length: 8 },
               optional: true,
             },
           ],
@@ -63,6 +92,7 @@ export const stripePlugin = (settings: StripeSettings): BetterAuthPlugin =>
       }),
     },
   }) as unknown as BetterAuthPlugin;
+};
 
 export function resolveBetterAuthPlugins(
   nodeEnv?: string,
