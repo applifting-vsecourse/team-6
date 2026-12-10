@@ -1,4 +1,5 @@
 import { PrismaService } from '@/core/prisma/prisma.service';
+import { StudentRepository } from '@/modules/student/repositories/student.repository';
 import { INestApplication } from '@nestjs/common';
 import { createTestApp } from './create-test-app';
 import { signedInUser, type SignedInUser } from './sign-in';
@@ -170,6 +171,23 @@ describe('student verification against a real Postgres', () => {
       await prisma.studentEmailCode.count({ where: { userId: user.id } }),
     ).toBe(0);
     expect((await call(user, 'GET', '')).status).toBe(200);
+  });
+
+  it('allows five tries even when guesses arrive at once', async () => {
+    const user = await signUp();
+    await call(user, 'POST', '/email', { email: 'jan@upol.cz' });
+    const { codeHash } = await prisma.studentEmailCode.findUniqueOrThrow({
+      where: { userId: user.id },
+    });
+    const repository = app.get(StudentRepository);
+
+    const taken = await Promise.all(
+      Array.from({ length: 10 }, () =>
+        repository.takeAttempt(user.id, codeHash, 5),
+      ),
+    );
+
+    expect(taken.filter(Boolean)).toHaveLength(5);
   });
 
   it('reads as expired a year after verifying', async () => {

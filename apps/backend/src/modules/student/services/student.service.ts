@@ -85,8 +85,17 @@ export class StudentService {
       userId,
       code,
     );
+    const tryLeft = await this.studentRepository.takeAttempt(
+      userId,
+      pending.codeHash,
+      MAX_CODE_ATTEMPTS,
+    );
+    if (!tryLeft) throw codeInvalid();
     if (!sameHash(codeHash, pending.codeHash)) {
-      await this.studentRepository.recordWrongCode(userId, MAX_CODE_ATTEMPTS);
+      await this.studentRepository.deleteExhaustedCode(
+        userId,
+        MAX_CODE_ATTEMPTS,
+      );
       throw codeInvalid();
     }
     const verified = await this.studentRepository.verify(

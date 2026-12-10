@@ -61,16 +61,29 @@ export class StudentRepository {
     });
   }
 
-  /** Counts a wrong code; the code is deleted once `maxAttempts` is reached. */
-  async recordWrongCode(userId: string, maxAttempts: number): Promise<void> {
-    const { attempts } = await this.prisma.studentEmailCode.update({
-      where: { userId },
+  /**
+   * Spends one try on this exact code, atomically, before it is compared: parallel guesses cannot
+   * exceed `maxAttempts`. False when the tries are used up or the code was replaced or deleted.
+   */
+  async takeAttempt(
+    userId: string,
+    codeHash: string,
+    maxAttempts: number,
+  ): Promise<boolean> {
+    const { count } = await this.prisma.studentEmailCode.updateMany({
+      where: { userId, codeHash, attempts: { lt: maxAttempts } },
       data: { attempts: { increment: 1 } },
-      select: { attempts: true },
     });
-    if (attempts >= maxAttempts) {
-      await this.prisma.studentEmailCode.deleteMany({ where: { userId } });
-    }
+    return count === 1;
+  }
+
+  async deleteExhaustedCode(
+    userId: string,
+    maxAttempts: number,
+  ): Promise<void> {
+    await this.prisma.studentEmailCode.deleteMany({
+      where: { userId, attempts: { gte: maxAttempts } },
+    });
   }
 
   /**

@@ -96,20 +96,37 @@ describe('StudentService', () => {
       expect(repository.verify).not.toHaveBeenCalled();
     });
 
-    it('counts a wrong code', async () => {
+    it('spends a try on a wrong code and drops the code once tries run out', async () => {
       repository.findPendingCode.mockResolvedValue(pending());
+      repository.takeAttempt.mockResolvedValue(true);
       await expect(service.confirmCode('u1', '654321')).rejects.toMatchObject({
         response: { code: 'student_code_invalid' },
       });
-      expect(repository.recordWrongCode).toHaveBeenCalledWith(
+      expect(repository.takeAttempt).toHaveBeenCalledWith(
+        'u1',
+        pending().codeHash,
+        MAX_CODE_ATTEMPTS,
+      );
+      expect(repository.deleteExhaustedCode).toHaveBeenCalledWith(
         'u1',
         MAX_CODE_ATTEMPTS,
       );
       expect(repository.verify).not.toHaveBeenCalled();
     });
 
+    it('rejects even the right code once no try is left', async () => {
+      repository.findPendingCode.mockResolvedValue(pending());
+      repository.takeAttempt.mockResolvedValue(false);
+      await expect(service.confirmCode('u1', '123456')).rejects.toMatchObject({
+        response: { code: 'student_code_invalid' },
+      });
+      expect(repository.verify).not.toHaveBeenCalled();
+    });
+
     it('verifies the user for a year with the right code', async () => {
       repository.findPendingCode.mockResolvedValue(pending());
+      repository.takeAttempt.mockResolvedValue(true);
+      repository.takeAttempt.mockResolvedValue(true);
       repository.verify.mockResolvedValue(true);
 
       const status = await service.confirmCode('u1', '123456');
@@ -126,6 +143,8 @@ describe('StudentService', () => {
 
     it('reports the address as taken when another account won the race', async () => {
       repository.findPendingCode.mockResolvedValue(pending());
+      repository.takeAttempt.mockResolvedValue(true);
+      repository.takeAttempt.mockResolvedValue(true);
       repository.verify.mockResolvedValue(false);
       await expect(service.confirmCode('u1', '123456')).rejects.toMatchObject({
         response: { code: 'student_email_taken' },
