@@ -17,9 +17,10 @@ const ENDED = ["canceled", "incomplete", "incomplete_expired"]
 function describe(status: BillingStatus, t: TFunction) {
   const subscription = status.subscription
   const date = subscription?.periodEnd ? formatLongDate(subscription.periodEnd) : ""
+  // Access without paying wins over a leftover failing subscription: no "update your card".
+  if (status.via === "student") return t("billing.status.student")
+  if (status.via === "free") return t("billing.status.free")
   if (!subscription || ENDED.includes(subscription.status)) {
-    if (status.via === "student") return t("billing.status.student")
-    if (status.via === "free") return t("billing.status.free")
     return subscription ? t("billing.status.ended") : t("billing.status.none")
   }
   if (subscription.status === "past_due" || subscription.status === "unpaid") {

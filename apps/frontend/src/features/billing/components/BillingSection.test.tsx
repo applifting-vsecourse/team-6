@@ -98,4 +98,18 @@ describe("BillingSection", () => {
     expect(await screen.findByText(/for free as part of the Kvintet team/)).toBeInTheDocument()
     expect(screen.queryByRole("button")).not.toBeInTheDocument()
   })
+
+  it("does not ask a team account with a failing old subscription to update the card", async () => {
+    renderSection({
+      enabled: true,
+      hasAccess: true,
+      via: "free",
+      subscription: { status: "past_due", periodEnd: "2027-01-10T12:00:00Z", cancelAtPeriodEnd: false },
+    })
+
+    expect(await screen.findByText(/for free as part of the Kvintet team/)).toBeInTheDocument()
+    expect(screen.queryByText(/did not go through/)).not.toBeInTheDocument()
+    // The row can still charge the card, so cancelling it stays possible.
+    expect(screen.getByRole("button", { name: "Manage subscription" })).toBeInTheDocument()
+  })
 })
