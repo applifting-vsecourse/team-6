@@ -222,6 +222,7 @@
     "PROFILE_ROLE_REQUIRED": "Pick at least one role.",
     "TAGS_NOT_FOUND": "Some of the selected tags no longer exist. Please pick them again.",
     "already_in_kvintet": "You are already in a kvintet.",
+    "already_voted": "You have already voted.",
     "auth": {
       "CODE_OF_CONDUCT_REQUIRED": "Please agree to the community rules.",
       "EMAIL_NOT_VERIFIED": "Verify your email first.",
@@ -257,7 +258,8 @@
     "too_many_requests": "Too many requests. Please slow down and try again later.",
     "unauthorized": "You need to sign in first.",
     "unexpected": "An unexpected error occurred.",
-    "validation_failed": "Some of the entered values are not valid."
+    "validation_failed": "Some of the entered values are not valid.",
+    "voting_not_open": "Voting isn't open right now. Either the members have changed or the kvintet has already started."
   },
   "howItWorks": {
     "seoTitle": "How Kvintet works",

@@ -15,14 +15,18 @@ import {
   coverOf,
   FEED_SNAPSHOTS_KEPT,
   FeedSnapshotItem,
+  isVotingOpen,
   JoinOutcome,
   KVINTET_CAPACITY,
   KvintetDetails,
   KvintetMemberDetails,
+  LeaveOutcome,
   NewKvintet,
   OpenKvintet,
   PreviewAnswers,
   StartOutcome,
+  VOTE_MIN_MEMBERS,
+  VoteOutcome,
 } from '@/modules/kvintet/domain/kvintet';
 import {
   emptyMatchProfile,
@@ -31,12 +35,7 @@ import {
 } from '@/modules/matching/matching';
 import { matchingSubject } from '@/modules/matching/subject';
 import { Config } from '@/shared/config/config.service';
-import {
-  BadRequestException,
-  ConflictException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 
 const isUniqueViolation = (error: unknown): boolean =>
   error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -97,10 +96,6 @@ const toMatchProfile = (profile: MatchProfileRow | null): MatchProfile =>
         expectations: parseExpectations(profile.expectations),
       }
     : emptyMatchProfile();
-
-export interface LeaveOptions {
-  silentIfNotMember?: boolean;
-}
 
 @Injectable()
 export class KvintetRepository {
@@ -505,11 +500,7 @@ export class KvintetRepository {
     const userHasVoted = kvintet.votes.some((v) => v.userId === userId);
     const totalCount = members.length;
     const votedCount = kvintet.votes.length;
-    const canVote =
-      kvintet.status === 'FORMING' &&
-      totalCount >= 3 &&
-      totalCount <= 4 &&
-      !userHasVoted;
+    const isOpen = isVotingOpen(kvintet.status, totalCount);
 
     const memberProfiles = kvintet.members.map((km) => km.user.profile);
     const hasAnyProfile = memberProfiles.some(Boolean);
@@ -574,7 +565,9 @@ export class KvintetRepository {
       openSeatsCount: Math.max(0, KVINTET_CAPACITY - totalCount),
       members,
       voteStatus: {
-        canVote,
+        isOpen,
+        minMembers: VOTE_MIN_MEMBERS,
+        canVote: isOpen && !userHasVoted,
         userHasVoted,
         votedCount,
         totalCount,
@@ -595,130 +588,44 @@ export class KvintetRepository {
     });
   }
 
-  async vote(kvintetId: string, userId: string): Promise<void> {
-    await this.prisma.$transaction(async (tx) => {
-      const locked = await tx.$queryRaw<Array<{ id: string }>>`
-        SELECT id FROM "kvintet" WHERE id = ${kvintetId}::uuid FOR UPDATE
-      `;
-
-      if (!locked || locked.length === 0) {
-        throw new NotFoundException({
-          statusCode: 404,
-          code: 'not_found',
-          message: 'Kvintet not found',
-        });
-      }
-
+  /** Locks the kvintet row, so the roster and the votes cannot change under the decision. */
+  async vote(kvintetId: string, userId: string): Promise<VoteOutcome> {
+    return this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`
+        SELECT "id" FROM "kvintet" WHERE "id" = ${kvintetId}::uuid FOR UPDATE`;
       const kvintet = await tx.kvintet.findUnique({
         where: { id: kvintetId },
-        include: {
-          members: true,
-          votes: true,
-        },
+        include: { members: true, votes: true },
       });
+      if (!kvintet) return 'not_found';
 
-      if (!kvintet) {
-        throw new NotFoundException({
-          statusCode: 404,
-          code: 'not_found',
-          message: 'Kvintet not found',
-        });
-      }
+      const { status, members, votes } = kvintet;
+      if (!members.some((m) => m.userId === userId)) return 'not_member';
+      if (!isVotingOpen(status, members.length)) return 'not_voting';
+      if (votes.some((v) => v.userId === userId)) return 'already_voted';
 
-      if (kvintet.status !== 'FORMING') {
-        throw new BadRequestException({
-          statusCode: 400,
-          code: 'bad_request',
-          message: 'Voting is only available for proposals',
-        });
-      }
-
-      const memberCount = kvintet.members.length;
-      if (memberCount < 3 || memberCount > 4) {
-        throw new BadRequestException({
-          statusCode: 400,
-          code: 'bad_request',
-          message: 'Voting requires 3 or 4 members',
-        });
-      }
-
-      const isMember = kvintet.members.some((m) => m.userId === userId);
-      if (!isMember) {
-        throw new BadRequestException({
-          statusCode: 400,
-          code: 'bad_request',
-          message: 'Caller is not a member of this kvintet',
-        });
-      }
-
-      const existingVote = kvintet.votes.some((v) => v.userId === userId);
-      if (existingVote) {
-        throw new ConflictException({
-          statusCode: 409,
-          code: 'conflict',
-          message: 'User has already voted',
-        });
-      }
-
-      await tx.kvintetVote.create({
-        data: {
-          kvintetId,
-          userId,
-        },
-      });
-
-      const updatedVotesCount = kvintet.votes.length + 1;
-      if (updatedVotesCount >= memberCount) {
+      await tx.kvintetVote.create({ data: { kvintetId, userId } });
+      if (votes.length + 1 >= members.length) {
         await this.activateInTransaction(tx, kvintetId);
       }
+      return 'voted';
     });
   }
 
+  /** The Leave flow inside the caller's transaction; account deletion runs it too. */
   async leaveInTransaction(
     tx: TransactionClient,
     kvintetId: string,
     userId: string,
-    options: LeaveOptions = {},
-  ): Promise<void> {
-    const locked = await tx.$queryRaw<Array<{ id: string }>>`
-      SELECT id FROM "kvintet" WHERE id = ${kvintetId}::uuid FOR UPDATE
-    `;
-
-    if (!locked || locked.length === 0) {
-      if (options.silentIfNotMember) return;
-      throw new NotFoundException({
-        statusCode: 404,
-        code: 'not_found',
-        message: 'Kvintet not found',
-      });
-    }
-
+  ): Promise<LeaveOutcome> {
+    await tx.$queryRaw`
+      SELECT "id" FROM "kvintet" WHERE "id" = ${kvintetId}::uuid FOR UPDATE`;
     const kvintet = await tx.kvintet.findUnique({
       where: { id: kvintetId },
-      include: {
-        members: true,
-        votes: true,
-      },
+      include: { members: true },
     });
-
-    if (!kvintet) {
-      if (options.silentIfNotMember) return;
-      throw new NotFoundException({
-        statusCode: 404,
-        code: 'not_found',
-        message: 'Kvintet not found',
-      });
-    }
-
-    const isMember = kvintet.members.some((m) => m.userId === userId);
-    if (!isMember) {
-      if (options.silentIfNotMember) return;
-      throw new BadRequestException({
-        statusCode: 400,
-        code: 'bad_request',
-        message: 'Caller is not a member of this kvintet',
-      });
-    }
+    if (!kvintet) return 'not_found';
+    if (!kvintet.members.some((m) => m.userId === userId)) return 'not_member';
 
     await tx.kvintetMember.delete({
       where: {
@@ -752,20 +659,12 @@ export class KvintetRepository {
       // Votes agreed to the old roster; the rest must vote again.
       await tx.kvintetVote.deleteMany({ where: { kvintetId } });
     }
+    return 'left';
   }
 
-  async leave(
-    kvintetId: string,
-    userId: string,
-    tx?: TransactionClient,
-    options?: LeaveOptions,
-  ): Promise<void> {
-    if (tx) {
-      await this.leaveInTransaction(tx, kvintetId, userId, options);
-    } else {
-      await this.prisma.$transaction((innerTx) =>
-        this.leaveInTransaction(innerTx, kvintetId, userId, options),
-      );
-    }
+  async leave(kvintetId: string, userId: string): Promise<LeaveOutcome> {
+    return this.prisma.$transaction((tx) =>
+      this.leaveInTransaction(tx, kvintetId, userId),
+    );
   }
 }

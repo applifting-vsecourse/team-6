@@ -44,6 +44,9 @@ export class AdminKvintetDto {
   @ApiProperty({ example: 3, description: 'Seats taken, 0–5' })
   members!: number;
 
+  @ApiProperty({ example: true, description: 'Its members can vote to start' })
+  votingOpen!: boolean;
+
   @ApiProperty({ type: String, format: 'date-time' })
   createdAt!: Date;
 }

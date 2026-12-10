@@ -6,6 +6,8 @@ export type AdminKvintet = {
   category: string | null;
   status: 'FORMING' | 'ACTIVE';
   members: number;
+  /** Its members can vote to start. */
+  votingOpen: boolean;
   createdAt: Date;
 };
 

@@ -5,7 +5,6 @@ import { KvintetRepository } from '@/modules/kvintet/repositories/kvintet.reposi
 import { emptyMatchProfile } from '@/modules/matching/matching';
 import { matchingSubject } from '@/modules/matching/subject';
 import { Config } from '@/shared/config/config.service';
-import { BadRequestException, ConflictException } from '@nestjs/common';
 import 'dotenv/config';
 import { randomUUID } from 'node:crypto';
 
@@ -456,8 +455,8 @@ describe('KvintetRepository (Postgres)', () => {
     await repository.vote(kvintetId, users[1]);
     await repository.vote(kvintetId, users[2]);
 
-    await expect(repository.vote(kvintetId, users[0])).rejects.toThrow(
-      BadRequestException,
+    await expect(repository.vote(kvintetId, users[0])).resolves.toBe(
+      'not_voting',
     );
   });
 
@@ -465,8 +464,8 @@ describe('KvintetRepository (Postgres)', () => {
     const users = await createUsers(2, 'vote-few');
     const kvintetId = await createKvintet(users);
 
-    await expect(repository.vote(kvintetId, users[0])).rejects.toThrow(
-      BadRequestException,
+    await expect(repository.vote(kvintetId, users[0])).resolves.toBe(
+      'not_voting',
     );
   });
 
@@ -476,8 +475,50 @@ describe('KvintetRepository (Postgres)', () => {
 
     await repository.vote(kvintetId, users[0]);
 
-    await expect(repository.vote(kvintetId, users[0])).rejects.toThrow(
-      ConflictException,
+    await expect(repository.vote(kvintetId, users[0])).resolves.toBe(
+      'already_voted',
+    );
+  });
+
+  it('refuses the vote of someone who is not a member, and for a kvintet that is gone', async () => {
+    const users = await createUsers(4, 'vote-outsider');
+    const kvintetId = await createKvintet(users.slice(0, 3));
+
+    await expect(repository.vote(kvintetId, users[3])).resolves.toBe(
+      'not_member',
+    );
+    await expect(repository.vote(randomUUID(), users[0])).resolves.toBe(
+      'not_found',
+    );
+    expect(await prisma.kvintetVote.count({ where: { kvintetId } })).toBe(0);
+  });
+
+  it('closes voting again when a member leaves and too few are left', async () => {
+    const users = await createUsers(3, 'vote-left');
+    const kvintetId = await createKvintet(users);
+
+    await expect(repository.leave(kvintetId, users[2])).resolves.toBe('left');
+
+    await expect(repository.vote(kvintetId, users[0])).resolves.toBe(
+      'not_voting',
+    );
+    const details = await repository.findKvintetDetailsByUserId(users[0]);
+    expect(details?.voteStatus).toMatchObject({
+      isOpen: false,
+      minMembers: 3,
+      canVote: false,
+    });
+  });
+
+  it('reports a leave with nothing to leave', async () => {
+    const users = await createUsers(2, 'leave-nothing');
+    const kvintetId = await createKvintet(users.slice(0, 1));
+
+    await expect(repository.leave(kvintetId, users[1])).resolves.toBe(
+      'not_member',
+    );
+    await expect(repository.leave(randomUUID(), users[0])).resolves.toBe(
+      'not_found',
     );
   });
 

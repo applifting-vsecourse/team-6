@@ -19,6 +19,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import {
+  ApiConflictResponse,
   ApiCookieAuth,
   ApiForbiddenResponse,
   ApiNoContentResponse,
@@ -129,6 +130,10 @@ export class KvintetController {
   @ApiOkResponse({ type: KvintetDetailsDto })
   @ApiUnauthorizedResponse({ description: 'Not signed in' })
   @ApiForbiddenResponse({ description: 'Not a member of any kvintet' })
+  @ApiConflictResponse({
+    description:
+      '`voting_not_open` (started, or too few members) or `already_voted`',
+  })
   async vote(@User() user: Identity): Promise<KvintetDetailsDto> {
     const details = await this.service.vote(user.id);
     return {
