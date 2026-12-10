@@ -153,9 +153,20 @@ describe('BillingService', () => {
       await expect(service().cancelNow('u1')).rejects.toThrow('network');
     });
 
-    it('does nothing while billing is not configured', async () => {
-      await service(false).cancelNow('u1');
-      expect(repository.findSubscriptions).not.toHaveBeenCalled();
+    it('does nothing while billing is not configured and nothing would charge', async () => {
+      repository.findSubscriptions.mockResolvedValue([
+        { ...active, status: 'canceled' },
+      ]);
+      await expect(service(false).cancelNow('u1')).resolves.toBeUndefined();
+      expect(cancel).not.toHaveBeenCalled();
+    });
+
+    it('refuses when a subscription would still charge but Stripe is not configured', async () => {
+      repository.findSubscriptions.mockResolvedValue([active]);
+      await expect(service(false).cancelNow('u1')).rejects.toMatchObject({
+        status: 503,
+        response: { code: 'billing_unavailable' },
+      });
     });
   });
 });

@@ -273,6 +273,7 @@
     },
     "bad_request": "Požadavek nebyl platný.",
     "billing_disabled": "Platby zatím nejsou zapnuté.",
+    "billing_unavailable": "Předplatné teď nejde zrušit, a proto jsme účet nesmazali. Zkuste to prosím později.",
     "conflict": "Tohle je v rozporu s existujícími daty.",
     "forbidden": "Nemáš k tomu přístup.",
     "internal_error": "Na naší straně se něco pokazilo. Zkus to prosím znovu.",

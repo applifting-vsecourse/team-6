@@ -44,7 +44,8 @@ export const stripePlugin = (settings: StripeSettings): BetterAuthPlugin =>
           custom_fields: [
             {
               key: 'ico',
-              label: { type: 'custom', custom: 'IČO (company ID)' },
+              // The Czech company ID's own name, the same on an English and a Czech Checkout page.
+              label: { type: 'custom', custom: 'IČO' },
               type: 'text',
               optional: true,
             },

@@ -13,6 +13,7 @@ import {
   Injectable,
   InternalServerErrorException,
   NotFoundException,
+  ServiceUnavailableException,
 } from '@nestjs/common';
 
 /** Null while Stripe is not configured. */
@@ -114,10 +115,17 @@ export class BillingService {
    * Account deletion calls it first: a failure here must stop the deletion.
    */
   async cancelNow(userId: string): Promise<void> {
-    if (!this.stripe) return;
     const chargeable = (
       await this.billingRepository.findSubscriptions(userId)
     ).filter(isChargeable);
+    if (chargeable.length === 0) return;
+    // Keys removed or mistyped after people subscribed: Stripe would go on charging them.
+    if (!this.stripe) {
+      throw new ServiceUnavailableException({
+        code: 'billing_unavailable',
+        message: 'A subscription is running but Stripe is not configured',
+      });
+    }
     for (const subscription of chargeable) {
       try {
         await this.stripe.subscriptions.cancel(
