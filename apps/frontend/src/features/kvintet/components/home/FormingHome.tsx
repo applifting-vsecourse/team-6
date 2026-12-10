@@ -25,8 +25,8 @@ type FormingHomeProps = {
 export function FormingHome({ kvintet, firstName, ownSeed }: FormingHomeProps) {
   const { t } = useTranslation()
   const { members, capacity, voteStatus } = kvintet
-  // With fewer than three people nobody can vote yet, as on the kvintet page.
-  const hasVote = voteStatus.canVote || voteStatus.userHasVoted || members.length >= 3
+  // With too few people nobody can vote yet, as on the kvintet page.
+  const hasVote = voteStatus.isOpen
   const counts = {
     seats: formatNumber(members.length),
     capacity: formatNumber(capacity),

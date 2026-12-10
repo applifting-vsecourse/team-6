@@ -29,7 +29,14 @@ const active = makeKvintetDetails({
     makeMember({ userId: "u4", name: "Karel", username: "karel" }),
     makeMember({ userId: "u5", name: "Lucie", username: "lucie" }),
   ],
-  voteStatus: { canVote: false, userHasVoted: true, votedCount: 5, totalCount: 5 },
+  voteStatus: {
+    isOpen: false,
+    minMembers: 3,
+    canVote: false,
+    userHasVoted: true,
+    votedCount: 5,
+    totalCount: 5,
+  },
   commonPreferences: {
     city: null,
     meetingFrequency: "BIWEEKLY",

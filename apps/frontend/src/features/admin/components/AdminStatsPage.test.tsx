@@ -15,6 +15,7 @@ const kvintet = (id: string, status: "FORMING" | "ACTIVE", members: number, titl
   category: "technology",
   status,
   members,
+  votingOpen: status === "FORMING" && members >= 3,
   createdAt: new Date(Date.now() - 3 * 86_400_000).toISOString(),
 })
 
