@@ -9,6 +9,8 @@ import {
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 
+import { toAuthError } from "@/lib/errorMessage"
+
 import { SignUpForm } from "./SignUpForm"
 
 type FormExtras = Partial<ComponentProps<typeof SignUpForm>>
@@ -170,11 +172,36 @@ describe("SignUpForm password focus", () => {
   })
 })
 
-describe("SignUpForm taken e-mail", () => {
-  it("shows the server's e-mail error under the field", async () => {
-    await renderForm(vi.fn(), { emailError: "You already have an account with this email." })
+describe("SignUpForm server errors", () => {
+  const submitRejected = async (error: unknown) => {
+    const user = userEvent.setup()
+    const onSubmit = await renderForm(vi.fn().mockRejectedValue(error))
+    await fillRequiredFields(user)
+    await user.click(screen.getByRole("checkbox"))
+    await user.click(screen.getByRole("button", { name: "Create account" }))
+    return { user, onSubmit }
+  }
 
-    expect(await screen.findByText("You already have an account with this email.")).toBeVisible()
-    expect(screen.getByLabelText("Email")).toHaveAttribute("aria-invalid", "true")
+  it.each([
+    ["USERNAME_IS_ALREADY_TAKEN", "Username", "This username is already taken."],
+    ["PASSWORD_TOO_LONG", "Password", "This password is too long."],
+  ])("shows %s under its field and focuses it", async (code, label, message) => {
+    await submitRejected(toAuthError({ code }))
+
+    expect(await screen.findByText(message)).toBeVisible()
+    expect(screen.getByLabelText(label)).toHaveAttribute("aria-invalid", "true")
+    expect(screen.getByLabelText(label)).toHaveFocus()
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument()
+  })
+
+  it("can be sent again after a rejected field, and clears the alert", async () => {
+    const { user, onSubmit } = await submitRejected(toAuthError({ code: "SOMETHING_ELSE" }))
+    expect(await screen.findByRole("alert")).toHaveTextContent("Sign up failed")
+
+    onSubmit.mockResolvedValue(undefined)
+    await user.click(screen.getByRole("button", { name: "Create account" }))
+
+    expect(onSubmit).toHaveBeenCalledTimes(2)
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument()
   })
 })

@@ -1,4 +1,4 @@
-import { useMemo } from "react"
+import { useMemo, useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useQuery } from "@tanstack/react-query"
 import type { TFunction } from "i18next"
@@ -30,7 +30,7 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { formatNumber } from "@/lib/date"
-import { getErrorMessage } from "@/lib/errorMessage"
+import { applyFieldErrors } from "@/lib/errorMessage"
 import { useMediaQuery } from "@/lib/useMediaQuery"
 import { cn } from "@/lib/utils"
 
@@ -83,21 +83,29 @@ export function StartKvintetDialog({ isOpen, onOpenChange, avatarSeed }: StartKv
   const form = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues })
   const { data: reference } = useQuery(referenceQueryOptions())
   const start = useStartKvintet()
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   const handleOpenChange = (isNextOpen: boolean) => {
     if (!isNextOpen) {
       form.reset()
+      // Also drops a request still on its way, so its error cannot land in the next draft.
       start.reset()
+      setErrorMessage(null)
     }
     onOpenChange(isNextOpen)
   }
 
-  const handleSubmit = (values: FormValues) =>
-    start.mutate({
-      title: values.title,
-      categorySlugs: values.categorySlugs,
-      description: values.description,
-    })
+  const handleSubmit = (values: FormValues) => {
+    setErrorMessage(null)
+    start.mutate(
+      {
+        title: values.title,
+        categorySlugs: values.categorySlugs,
+        description: values.description,
+      },
+      { onError: (error) => setErrorMessage(applyFieldErrors(error, form)) },
+    )
+  }
 
   return (
     <Dialog
@@ -236,9 +244,9 @@ export function StartKvintetDialog({ isOpen, onOpenChange, avatarSeed }: StartKv
 
             <p className="text-small text-muted-foreground">{t("kvintet.dialog.note")}</p>
 
-            {start.isError ? (
+            {errorMessage ? (
               <Alert variant="destructive">
-                <AlertDescription>{getErrorMessage(start.error)}</AlertDescription>
+                <AlertDescription>{errorMessage}</AlertDescription>
               </Alert>
             ) : null}
 

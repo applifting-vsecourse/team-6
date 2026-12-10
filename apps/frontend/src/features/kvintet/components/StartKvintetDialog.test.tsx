@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import { HTTPError } from "ky"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { api } from "@/lib/api-client"
@@ -147,6 +148,37 @@ describe("StartKvintetDialog", () => {
     expect(description).toHaveValue(`${"a".repeat(279)}b`)
     expect(screen.getByText("280 / 280")).toHaveClass("text-destructive")
     expect(description).toHaveClass("border-destructive")
+  })
+
+  describe("when the server refuses", () => {
+    const submitRejected = async (data: unknown) => {
+      vi.mocked(api.post).mockRejectedValue(
+        Object.assign(Object.create(HTTPError.prototype) as HTTPError, { data }),
+      )
+      renderDialog()
+      await typeTopicAndDescription()
+      await userEvent.click(await screen.findByRole("button", { name: "Languages" }))
+      await userEvent.click(screen.getByRole("button", { name: "Start a kvintet" }))
+    }
+
+    it("shows a rejected category under the picker, not in the alert", async () => {
+      await submitRejected({
+        code: "validation_failed",
+        errors: [{ field: "categorySlugs", code: "isIn" }],
+      })
+
+      const message = await screen.findByText("This option is not available")
+      const picker = screen.getByRole("group", { name: "Categories (1–3)" })
+      expect(picker).toHaveAttribute("aria-invalid", "true")
+      expect(picker.getAttribute("aria-describedby")).toContain(message.id)
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument()
+    })
+
+    it("keeps an error about no field in the alert", async () => {
+      await submitRejected({ code: "already_in_kvintet" })
+
+      expect(await screen.findByRole("alert")).toHaveTextContent("You are already in a kvintet.")
+    })
   })
 
   it("explains what the others will see, and shows the person starting it", () => {

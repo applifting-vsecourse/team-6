@@ -1156,6 +1156,7 @@
     "invalid": "Invalid value",
     "isDateString": "Invalid date",
     "isEmail": "Invalid email",
+    "isIn": "This option is not available",
     "isNotEmpty": "Value is required",
     "isOptionOfPoll": "This option does not belong to the poll",
     "isString": "Value must be a string",
