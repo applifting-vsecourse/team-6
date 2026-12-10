@@ -266,6 +266,9 @@
     "signInFailed": "Přihlášení se nezdařilo",
     "signUpFailed": "Registrace se nezdařila",
     "somethingWentWrong": "Něco se pokazilo",
+    "student_code_invalid": "Kód je špatně nebo už vypršel. Zkontroluj ho, nebo si pošli nový.",
+    "student_email_domain_not_allowed": "Tohle není e-mail české vysoké školy, kterou známe. Použij svůj univerzitní e-mail, nebo nám napiš, pokud tvoje škola chybí.",
+    "student_email_taken": "Tenhle univerzitní e-mail už potvrzuje jiný účet v Kvintetu.",
     "too_many_requests": "Příliš mnoho požadavků. Zpomal prosím a zkus to za chvíli znovu.",
     "unauthorized": "Nejdřív se musíš přihlásit.",
     "unexpected": "Došlo k neočekávané chybě.",
@@ -924,6 +927,11 @@
         "what": "U každého přihlášení Vaše IP adresa, údaje o prohlížeči a časy. Server také krátce počítá požadavky z jedné IP adresy a vede technické záznamy, které mohou obsahovat Vaši IP adresu, požadované adresy a podrobnosti o chybách.",
         "why": "Pro udržení Vašeho přihlášení (smlouva s Vámi) a abychom chránili účty, bránili zneužití a opravovali chyby (náš oprávněný zájem na bezpečné a funkční službě, čl. 6 odst. 1 písm. f)."
       },
+      "student": {
+        "title": "Studentský status",
+        "what": "Jen pokud potvrdíte univerzitní e-mail: doménu školy, ke které patří (například cuni.cz), kdy jste ho potvrdili, a otisk adresy vytvořený s tajným klíčem, aby jedna adresa potvrdila jen jeden účet. Samotnou adresu neukládáme; z otisku ji nejde zpětně získat bez klíče, který v databázi není. Dokud čeká kód, také otisk kódu, kdy vyprší a kolikrát byl zadán špatně. Kód pošleme na adresu jednou a neuchováváme ho.",
+        "why": "Aby studenti českých vysokých škol měli Kvintet zdarma. Právní základ: naše smlouva s Vámi (čl. 6 odst. 1 písm. b). Potvrzení je dobrovolné."
+      },
       "support": {
         "title": "Když nám napíšete",
         "what": "Vaše e-mailová adresa a to, co napíšete.",
@@ -938,11 +946,12 @@
     },
     "retention": {
       "account": "Účet a profil: dokud účet nesmažete. Nepoužívané účty se automaticky nemažou.",
-      "deletion": "Smazáním účtu se odstraní účet, profil, záznamy o přihlášení, Vaše místo v kvintetu a hlas. Zprávy v chatu a popisy kvintetů zůstanou, dokud kvintet existuje, a to včetně všeho, co do nich napíšete; u zpráv se už neukazuje Vaše jméno. Záznamy o párování zůstanou bez identifikátoru účtu, jména a e-mailu, zatím bez časového omezení. Ve spojení s tím, co si pamatují ostatní, na Vás mohou ve výjimečných případech stále ukazovat.",
+      "deletion": "Smazáním účtu se odstraní účet, profil, záznamy o přihlášení, studentský status, Vaše místo v kvintetu a hlas. Zprávy v chatu a popisy kvintetů zůstanou, dokud kvintet existuje, a to včetně všeho, co do nich napíšete; u zpráv se už neukazuje Vaše jméno. Záznamy o párování zůstanou bez identifikátoru účtu, jména a e-mailu, zatím bez časového omezení. Ve spojení s tím, co si pamatují ostatní, na Vás mohou ve výjimečných případech stále ukazovat.",
       "kvintet": "Vaše místo v kvintetu: dokud neodejdete. Váš hlas: dokud neodejdete; dokud se kvintet skládá, také jen do změny členů. Kvintet, jeho popis a chat: dokud neodejde poslední člen.",
       "matching": "Záznamy o párování: uchováváme jen 50 posledních podob Vaší nabídky. Záznam o tom, kdy proběhlo Vaše přidání do kvintetu a odchod z něj, zatím nemá časové omezení.",
       "other": "Pro záznamy serveru, e-maily podpoře a případné zálohy zatím není stanovená doba uchování a smazání účtu je neodstraní.",
       "sessions": "Záznamy o přihlášení: přihlášení platí jeden den. Přihlášení vytvořené spolu s novým účtem platí sedm dní a při používání se prodlužuje. Odhlášením se záznam smaže. Záznam, kterému vypršela platnost, může zůstat, dokud nesmažete účet.",
+      "student": "Studentský status: potvrzení platí jeden rok a uchováváme ho, dokud ho nepotvrdíte znovu nebo nesmažete účet. Čekající kód vyprší po 10 minutách a smaže se, když ho potvrdíte, požádáte o nový nebo smažete účet.",
       "title": "Jak dlouho údaje uchováváme"
     },
     "rights": {
@@ -1077,6 +1086,29 @@
     "ui-designer": "UI designér",
     "ux-designer": "UX designér",
     "ux-ui-designer": "UX/UI designér"
+  },
+  "student": {
+    "changeEmail": "Použít jinou adresu",
+    "code": "Kód z e-mailu",
+    "codeSent": "Na {{email}} jsme poslali šestimístný kód. Platí 10 minut.",
+    "confirm": "Potvrdit",
+    "email": "Univerzitní e-mail",
+    "emailPlaceholder": "jan.novak@student.cuni.cz",
+    "expired": "Tvoje studentské potvrzení přes {{domain}} vypršelo {{date}}. Potvrď univerzitní e-mail znovu, ať máš Kvintet dál zdarma.",
+    "intro": "Studenti českých vysokých škol mají Kvintet zdarma. Potvrď, že ti chodí pošta na tvůj univerzitní e-mail.",
+    "loadError": "Studentský status se nepodařilo načíst.",
+    "privacy": "Uchováváme jen doménu tvé školy a otisk adresy, nikdy adresu samotnou.",
+    "retry": "Zkusit znovu",
+    "sendAgain": "Poslat nový kód",
+    "sendCode": "Poslat kód",
+    "success": "Studentský status je potvrzený.",
+    "title": "Studentský status",
+    "validation": {
+      "codeInvalid": "Kód má 6 číslic.",
+      "emailInvalid": "Tohle nevypadá jako e-mailová adresa.",
+      "emailRequired": "Zadej svůj univerzitní e-mail."
+    },
+    "verified": "Potvrzeno přes {{domain}}, platí do {{date}}."
   },
   "tags": {
     "3d-printing": "3D tisk",

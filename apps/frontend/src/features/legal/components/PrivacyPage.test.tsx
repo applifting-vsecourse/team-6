@@ -35,10 +35,11 @@ describe("PrivacyPage", () => {
       "Profile",
       "Kvintets and chat",
       "Matching records",
+      "Student status",
       "Sign-in and security",
       "When you write to us",
     ])
-    expect(screen.getByText("Last updated December 5, 2026")).toBeInTheDocument()
+    expect(screen.getByText("Last updated December 10, 2026")).toBeInTheDocument()
   })
 
   it("shows that the controller is still to be named, with a way to get in touch", () => {

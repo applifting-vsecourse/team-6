@@ -254,6 +254,9 @@
     "signInFailed": "Sign in failed",
     "signUpFailed": "Sign up failed",
     "somethingWentWrong": "Something went wrong",
+    "student_code_invalid": "The code is wrong or has expired. Check it, or send a new one.",
+    "student_email_domain_not_allowed": "This isn't an e-mail address of a Czech university we know. Use your university address, or write to us if your university is missing.",
+    "student_email_taken": "This university e-mail already confirms another Kvintet account.",
     "too_many_requests": "Too many requests. Please slow down and try again later.",
     "unauthorized": "You need to sign in first.",
     "unexpected": "An unexpected error occurred.",
@@ -886,6 +889,11 @@
         "what": "For each sign-in, your IP address, browser details and times. The server also counts requests per IP address for a short time, and keeps technical logs that can contain your IP address, the addresses requested and error details.",
         "why": "To keep you signed in (our contract with you), and to protect accounts, stop abuse and fix faults (our legitimate interest in a safe, working service, Art. 6(1)(f))."
       },
+      "student": {
+        "title": "Student status",
+        "what": "Only if you confirm a university e-mail: the university domain it belongs to (for example cuni.cz), when you confirmed it, and a keyed fingerprint of the address, so that one address confirms only one account. The address itself is not stored; the fingerprint cannot be turned back into it without a key that is not in the database. While a code is waiting, also the code's fingerprint, when it expires and how many wrong tries were made. The code is sent to the address once and not kept.",
+        "why": "To let students of Czech universities use Kvintet for free. Legal basis: our contract with you (Art. 6(1)(b)). Confirming is voluntary."
+      },
       "support": {
         "title": "When you write to us",
         "what": "Your e-mail address and what you write.",
@@ -900,11 +908,12 @@
     },
     "retention": {
       "account": "Account and profile: until you delete your account. Unused accounts are not deleted automatically.",
-      "deletion": "Deleting your account removes your account, profile, sign-in records, place in a kvintet and vote. Your chat messages and kvintet descriptions stay while the kvintet exists, including anything you typed in them; messages no longer show your name. Matching records stay without your account ID, name or e-mail, with no time limit yet. Combined with what others remember, they could in rare cases still point to you.",
+      "deletion": "Deleting your account removes your account, profile, sign-in records, student status, place in a kvintet and vote. Your chat messages and kvintet descriptions stay while the kvintet exists, including anything you typed in them; messages no longer show your name. Matching records stay without your account ID, name or e-mail, with no time limit yet. Combined with what others remember, they could in rare cases still point to you.",
       "kvintet": "Your place in a kvintet: until you leave. Your vote: until you leave; while the kvintet is forming, also until its members change. A kvintet, its description and its chat: until its last member leaves.",
       "matching": "Matching records: only your 50 latest feed lists are kept. The record of when you joined and left kvintets has no time limit yet.",
       "other": "Server logs, e-mails to support and any backups have no set retention period yet, and deleting your account does not remove them.",
       "sessions": "Sign-in records: signing in lasts one day. The sign-in created with a new account lasts seven days and is extended while you use it. Signing out removes the record. An expired record can stay until you delete your account.",
+      "student": "Student status: a confirmation counts for one year and is kept until you confirm again or delete your account. A waiting code expires after 10 minutes and is removed when you confirm, ask for another one or delete your account.",
       "title": "How long we keep it"
     },
     "rights": {
@@ -1039,6 +1048,29 @@
     "ui-designer": "UI Designer",
     "ux-designer": "UX Designer",
     "ux-ui-designer": "UX/UI Designer"
+  },
+  "student": {
+    "changeEmail": "Use another address",
+    "code": "Code from the e-mail",
+    "codeSent": "We sent a 6-digit code to {{email}}. It is valid for 10 minutes.",
+    "confirm": "Confirm",
+    "email": "University e-mail",
+    "emailPlaceholder": "jan.novak@student.cuni.cz",
+    "expired": "Your student confirmation through {{domain}} ran out on {{date}}. Confirm your university e-mail again to keep using Kvintet for free.",
+    "intro": "Students of Czech universities use Kvintet for free. Confirm that you receive mail at your university e-mail address.",
+    "loadError": "We couldn't load your student status.",
+    "privacy": "We keep only your university's domain and a fingerprint of the address, never the address itself.",
+    "retry": "Try again",
+    "sendAgain": "Send a new code",
+    "sendCode": "Send code",
+    "success": "You're confirmed as a student.",
+    "title": "Student status",
+    "validation": {
+      "codeInvalid": "The code has 6 digits.",
+      "emailInvalid": "This doesn't look like an e-mail address.",
+      "emailRequired": "Enter your university e-mail."
+    },
+    "verified": "Confirmed through {{domain}}, valid until {{date}}."
   },
   "tags": {
     "3d-printing": "3D Printing",
