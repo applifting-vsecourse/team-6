@@ -1,6 +1,7 @@
 import { PrismaService } from '@/core/prisma/prisma.service';
 import { AccountRepository } from '@/modules/account/repositories/account.repository';
 import { AccountService } from '@/modules/account/services/account.service';
+import { MEMBER_LEFT } from '@/modules/chat/domain/message';
 import { KvintetRepository } from '@/modules/kvintet/repositories/kvintet.repository';
 import { Config } from '@/shared/config/config.service';
 import { NotFoundException } from '@nestjs/common';
@@ -236,6 +237,14 @@ describe('Account integration against Postgres', () => {
     expect(updatedMsg).not.toBeNull();
     expect(updatedMsg!.authorId).toBeNull();
     expect(updatedMsg!.body).toBe('Hello team');
+
+    // The others are told that someone left, but no longer who.
+    await expect(
+      prisma.message.findMany({
+        where: { kvintetId: kvintet.id, kind: 'SYSTEM' },
+        select: { body: true, authorId: true },
+      }),
+    ).resolves.toEqual([{ body: MEMBER_LEFT, authorId: null }]);
   });
 
   it('leaves nothing that finds the deleted user: no verification, no matching-data link, and the e-mail and username can be reused', async () => {

@@ -1,4 +1,4 @@
-import { MeetingFrequency } from '@/generated/prisma/client';
+import type { MeetingFrequency } from '@/modules/matching/matching';
 import { CommonAvailabilityDto } from './feed-item.dto';
 
 /** A member as a signed-out visitor sees them: a role, never a name, tag or id. */

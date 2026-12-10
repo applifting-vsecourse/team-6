@@ -119,7 +119,7 @@ describe('ProfileController', () => {
   });
 
   describe('saveProfile', () => {
-    it('uses roles array and derives position from roles[0]', async (): Promise<void> => {
+    it('passes the roles on as they came and returns the saved ones', async (): Promise<void> => {
       const savedProfile = new ProfileEntity(
         'u1',
         'lead-architect',
@@ -155,97 +155,13 @@ describe('ProfileController', () => {
       expect(service.saveProfile).toHaveBeenCalledWith(
         'u1',
         expect.objectContaining({
-          position: 'lead-architect',
+          position: undefined,
           roles: ['lead-architect', 'consultant'],
           completeOnboarding: false,
         }),
       );
       expect(result.roles).toEqual(['lead-architect', 'consultant']);
       expect(result.position).toBe('lead-architect');
-    });
-
-    it('falls back to position when roles is not provided or empty', async (): Promise<void> => {
-      const savedProfile = new ProfileEntity(
-        'u1',
-        'Designer',
-        [],
-        null,
-        false,
-        false,
-        false,
-        false,
-        false,
-        null,
-        null,
-        null,
-        null,
-        null,
-        [],
-        ['Designer'],
-      );
-      service.saveProfile.mockResolvedValue(savedProfile);
-
-      await controller.saveProfile(mockUser, {
-        position: 'Designer',
-        roles: [],
-        teachTagIds: [],
-        learnTagIds: [],
-        interestTagIds: [],
-        weekdays: false,
-        weekends: false,
-        mornings: false,
-        afternoons: false,
-        evenings: false,
-      });
-
-      expect(service.saveProfile).toHaveBeenCalledWith(
-        'u1',
-        expect.objectContaining({
-          position: 'Designer',
-          roles: ['Designer'],
-        }),
-      );
-    });
-
-    it('leaves roles and position undefined when neither is provided to preserve existing values', async (): Promise<void> => {
-      const savedProfile = new ProfileEntity(
-        'u1',
-        null,
-        [],
-        null,
-        false,
-        false,
-        false,
-        false,
-        false,
-        null,
-        null,
-        null,
-        null,
-        null,
-        [],
-        [],
-      );
-      service.saveProfile.mockResolvedValue(savedProfile);
-
-      await controller.saveProfile(mockUser, {
-        teachTagIds: [],
-        learnTagIds: [],
-        interestTagIds: [],
-        weekdays: false,
-        weekends: false,
-        mornings: false,
-        afternoons: false,
-        evenings: false,
-      });
-
-      expect(service.saveProfile).toHaveBeenCalledWith(
-        'u1',
-        expect.objectContaining({
-          position: undefined,
-          roles: undefined,
-        }),
-      );
     });
 
     it('passes completeOnboarding: true to service and propagates validation errors when service rejects incomplete profile', async (): Promise<void> => {

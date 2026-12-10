@@ -4,11 +4,11 @@ import {
   Poll,
 } from '@/modules/chat/domain/poll';
 import { PollService } from '@/modules/chat/services/poll.service';
+import { MemberGuard } from '@/modules/kvintet/guards/member.guard';
+import { OnboardedGuard } from '@/modules/profile/guards/onboarded.guard';
 import { User } from '@/shared/auth/decorators/user.decorator';
 import { Identity } from '@/shared/auth/domain/identity';
 import { AuthenticatedUserGuard } from '@/shared/auth/guards/authenticated-user.guard';
-import { MemberGuard } from '@/shared/auth/guards/member.guard';
-import { OnboardedGuard } from '@/shared/auth/guards/onboarded.guard';
 import {
   Body,
   Controller,

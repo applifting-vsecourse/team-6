@@ -11,6 +11,8 @@ export const MESSAGE_POLL_LIMIT = 100
 export const MESSAGE_MAX_LENGTH = 1000
 /** Body of the SYSTEM line the backend posts when a kvintet starts: a code, translated here. */
 export const KVINTET_STARTED = "kvintet_started"
+/** The same when a member leaves; the line's author is who left. */
+export const MEMBER_LEFT = "member_left"
 const POLL_INTERVAL_MS = 5_000
 const UNREAD_POLL_INTERVAL_MS = 10_000
 
@@ -19,7 +21,7 @@ export const messageSchema = z.object({
   kind: z.enum(["USER", "SYSTEM", "POLL"]),
   // Set on POLL messages, whose body is empty; the poll itself is read through pollApi.
   pollId: z.number().nullable(),
-  // Null for SYSTEM lines and for authors who deleted their account.
+  // Null for authors who deleted their account and for SYSTEM lines, except MEMBER_LEFT.
   authorId: z.string().nullable(),
   authorName: z.string().nullable(),
   authorUsername: z.string().nullable(),

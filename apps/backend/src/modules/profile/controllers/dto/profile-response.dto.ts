@@ -1,6 +1,13 @@
 import { MeetingFrequency } from '@/modules/profile/domain/profile.entity';
-import { TagDto } from '@/modules/reference/controllers/dto/reference-response.dto';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
+export class ProfileTagDto {
+  @ApiProperty({ example: '1' })
+  id!: string;
+
+  @ApiProperty({ example: 'excel' })
+  slug!: string;
+}
 
 export class ProfileResponseDto {
   @ApiProperty({ example: 'user_123' })
@@ -66,12 +73,12 @@ export class ProfileResponseDto {
   })
   tourCompletedAt!: Date | null;
 
-  @ApiProperty({ type: [TagDto] })
-  teaches!: TagDto[];
+  @ApiProperty({ type: [ProfileTagDto] })
+  teaches!: ProfileTagDto[];
 
-  @ApiProperty({ type: [TagDto] })
-  learns!: TagDto[];
+  @ApiProperty({ type: [ProfileTagDto] })
+  learns!: ProfileTagDto[];
 
-  @ApiProperty({ type: [TagDto] })
-  interests!: TagDto[];
+  @ApiProperty({ type: [ProfileTagDto] })
+  interests!: ProfileTagDto[];
 }

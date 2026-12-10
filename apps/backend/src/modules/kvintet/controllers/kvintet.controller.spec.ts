@@ -1,7 +1,7 @@
-import { PrismaService } from '@/core/prisma/prisma.service';
 import { FormingPreviewController } from '@/modules/kvintet/controllers/forming-preview.controller';
 import { KvintetController } from '@/modules/kvintet/controllers/kvintet.controller';
 import { KvintetDetails } from '@/modules/kvintet/domain/kvintet';
+import { MemberGuard } from '@/modules/kvintet/guards/member.guard';
 import { KvintetRepository } from '@/modules/kvintet/repositories/kvintet.repository';
 import { KvintetService } from '@/modules/kvintet/services/kvintet.service';
 import {
@@ -9,9 +9,9 @@ import {
   type MatchProfile,
   type MatchTag,
 } from '@/modules/matching/matching';
+import { OnboardedGuard } from '@/modules/profile/guards/onboarded.guard';
+import { ProfileRepository } from '@/modules/profile/repositories/profile.repository';
 import { AuthenticatedUserGuard } from '@/shared/auth/guards/authenticated-user.guard';
-import { MemberGuard } from '@/shared/auth/guards/member.guard';
-import { OnboardedGuard } from '@/shared/auth/guards/onboarded.guard';
 import type { BetterAuth } from '@/shared/auth/providers/better-auth.provider';
 import { ExecutionContext, ForbiddenException } from '@nestjs/common';
 import type { Response } from 'express';
@@ -49,14 +49,9 @@ describe('KvintetController', () => {
   });
 
   it('rejects a non-onboarded user with 403 Forbidden', async () => {
-    const prisma = {
-      profile: {
-        findUnique: jest
-          .fn()
-          .mockResolvedValue({ onboardingCompletedAt: null }),
-      },
-    } as unknown as PrismaService;
-    const guard = new OnboardedGuard({} as BetterAuth, prisma);
+    const profiles = mock<ProfileRepository>();
+    profiles.isOnboarded.mockResolvedValue(false);
+    const guard = new OnboardedGuard({} as BetterAuth, profiles);
     const context = {
       switchToHttp: () => ({
         getRequest: (): unknown => ({

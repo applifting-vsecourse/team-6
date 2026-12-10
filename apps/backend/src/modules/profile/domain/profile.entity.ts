@@ -19,7 +19,7 @@ export class ProfileTagEntity {
 }
 
 export interface SaveProfileData {
-  position?: string;
+  position?: string | null;
   roles?: string[];
   teachTagIds?: string[];
   learnTagIds?: string[];

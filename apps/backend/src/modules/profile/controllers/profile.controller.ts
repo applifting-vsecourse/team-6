@@ -74,19 +74,9 @@ export class ProfileController {
     @User() user: Identity,
     @Body() dto: SaveProfileDto,
   ): Promise<ProfileResponseDto> {
-    const rolesProvided = dto.roles !== undefined || dto.position !== undefined;
-    const roles = rolesProvided
-      ? dto.roles && dto.roles.length > 0
-        ? dto.roles
-        : dto.position
-          ? [dto.position]
-          : []
-      : undefined;
-    const position = rolesProvided ? (roles?.[0] ?? dto.position) : undefined;
-
     const profile = await this.profileService.saveProfile(user.id, {
-      position,
-      roles,
+      position: dto.position,
+      roles: dto.roles,
       latitude: dto.latitude,
       longitude: dto.longitude,
       teachTagIds: dto.teachTagIds,
@@ -141,7 +131,7 @@ export class ProfileController {
     return {
       userId: profile.userId,
       position: profile.position,
-      roles: profile.roles ?? (profile.position ? [profile.position] : []),
+      roles: profile.roles,
       latitude: profile.latitude,
       longitude: profile.longitude,
       expectations: profile.expectations ?? [],
