@@ -1,11 +1,12 @@
 import { HTTPError } from "ky"
 import { beforeEach, describe, expect, it, vi } from "vitest"
+import { ZodError } from "zod"
 
 import { api } from "@/lib/api-client"
 
-import { myKvintetQueryOptions } from "./kvintetApi"
+import { leaveKvintet, myKvintetQueryOptions } from "./kvintetApi"
 
-vi.mock("@/lib/api-client", () => ({ api: { get: vi.fn() } }))
+vi.mock("@/lib/api-client", () => ({ api: { get: vi.fn(), delete: vi.fn() } }))
 
 const apiError = (status: number, code: string) =>
   Object.assign(
@@ -34,5 +35,19 @@ describe("myKvintetQueryOptions", () => {
     vi.mocked(api.get).mockRejectedValue(apiError(status, code))
 
     await expect(fetchMine()).rejects.toBeInstanceOf(HTTPError)
+  })
+})
+
+describe("leaveKvintet", () => {
+  const answer = (json: unknown) =>
+    vi.mocked(api.delete).mockReturnValue({ json: () => Promise.resolve(json) } as never)
+
+  it("leaves and checks the shape of the answer", async () => {
+    answer({ success: true })
+    await expect(leaveKvintet()).resolves.toEqual({ success: true })
+    expect(api.delete).toHaveBeenCalledWith("kvintets/mine/membership")
+
+    answer({})
+    await expect(leaveKvintet()).rejects.toBeInstanceOf(ZodError)
   })
 })

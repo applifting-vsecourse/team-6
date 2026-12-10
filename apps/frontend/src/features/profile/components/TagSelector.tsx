@@ -1,8 +1,8 @@
 import { useTranslation } from "react-i18next"
 
+import type { ReferenceTag } from "@/lib/reference"
 import { useSlugLabel } from "@/lib/useSlugLabel"
 
-import type { ReferenceTag } from "@/features/profile/api/profileApi"
 import { ChipPicker } from "@/features/profile/components/onboarding/ChipPicker"
 
 type TagSelectorProps = {

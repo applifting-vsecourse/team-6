@@ -9,6 +9,16 @@ import { z } from "zod"
 
 import { GazeBlobatar } from "@/components/GazeBlobatar"
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -31,10 +41,10 @@ import { Textarea } from "@/components/ui/textarea"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { formatNumber } from "@/lib/date"
 import { applyFieldErrors } from "@/lib/errorMessage"
+import { referenceQueryOptions } from "@/lib/reference"
 import { useMediaQuery } from "@/lib/useMediaQuery"
 import { cn } from "@/lib/utils"
 
-import { referenceQueryOptions } from "@/features/kvintet/api/referenceQueryOptions"
 import { useStartKvintet } from "@/features/kvintet/hooks/useStartKvintet"
 import { useSlugLabel } from "@/features/kvintet/lib/useSlugLabel"
 
@@ -85,14 +95,24 @@ export function StartKvintetDialog({ isOpen, onOpenChange, avatarSeed }: StartKv
   const start = useStartKvintet()
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
+  const [isDiscardOpen, setIsDiscardOpen] = useState(false)
+  // Read while rendering: react-hook-form only tracks what is subscribed to.
+  const { isDirty } = form.formState
+
+  const discard = () => {
+    form.reset()
+    // Also drops a request still on its way, so its error cannot land in the next draft.
+    start.reset()
+    setErrorMessage(null)
+    onOpenChange(false)
+  }
+
+  // Esc, a click outside or a swipe is easily an accident, so a draft is not thrown away without
+  // asking. The Cancel button says what it does and closes at once.
   const handleOpenChange = (isNextOpen: boolean) => {
-    if (!isNextOpen) {
-      form.reset()
-      // Also drops a request still on its way, so its error cannot land in the next draft.
-      start.reset()
-      setErrorMessage(null)
-    }
-    onOpenChange(isNextOpen)
+    if (isNextOpen) onOpenChange(true)
+    else if (isDirty) setIsDiscardOpen(true)
+    else discard()
   }
 
   const handleSubmit = (values: FormValues) => {
@@ -254,7 +274,7 @@ export function StartKvintetDialog({ isOpen, onOpenChange, avatarSeed }: StartKv
               <Button
                 type="button"
                 variant="ghost"
-                onClick={() => handleOpenChange(false)}
+                onClick={discard}
               >
                 {t("kvintet.dialog.cancel")}
               </Button>
@@ -268,6 +288,30 @@ export function StartKvintetDialog({ isOpen, onOpenChange, avatarSeed }: StartKv
             </div>
           </form>
         </Form>
+
+        {/* Inside the dialog, so that using it does not count as a click outside. */}
+        <AlertDialog
+          open={isDiscardOpen}
+          onOpenChange={setIsDiscardOpen}
+        >
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>{t("kvintet.dialog.discardTitle")}</AlertDialogTitle>
+              <AlertDialogDescription>
+                {t("kvintet.dialog.discardDescription")}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>{t("kvintet.dialog.discardCancel")}</AlertDialogCancel>
+              <AlertDialogAction
+                variant="destructive"
+                onClick={discard}
+              >
+                {t("kvintet.dialog.discardConfirm")}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </DialogContent>
     </Dialog>
   )

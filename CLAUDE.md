@@ -33,6 +33,10 @@ The CLI puts `shadow-xs`/`shadow-sm` on inputs, textareas and cards. [`DESIGN.md
 
 Never hardcode user-facing text (labels, placeholders, `aria-label`s, page titles, validation and error messages). Use `t("group.key")` from `react-i18next` and add the key to **every** file in `apps/frontend/src/i18n/locales/` — a test fails if the files differ. Zod messages go through a schema factory that takes `t`. Format dates and numbers with `formatDate`/`formatNumber` from `src/lib/date.ts`, never `date-fns` or hand-built strings. Server errors are shown with `getErrorMessage` (`src/lib/errorMessage.ts`), never `error.message`, and in a form with `applyFieldErrors` (same file), so each error lands under its field; the backend returns stable codes, not display text. The brand name "Kvintet" stays literal.
 
+### Release PRs say what is in them
+
+A PR from `develop` into `main` is the history people read later. Title it `Release YYYY-MM-DD: <highlights>` and fill in [`.github/PULL_REQUEST_TEMPLATE/release.md`](.github/PULL_REQUEST_TEMPLATE/release.md): add `?template=release.md` to the compare URL, or start from it with `gh pr create --base main --body-file .github/PULL_REQUEST_TEMPLATE/release.md`.
+
 ### The app is already running
 
 Assume the dev servers are up. If something is listening on the app's ports, that is this application: use it. Don't start a second instance, don't restart it, don't run `pnpm dev`.
