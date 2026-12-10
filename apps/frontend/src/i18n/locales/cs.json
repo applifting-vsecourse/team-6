@@ -117,6 +117,29 @@
       "usernameRequired": "Zadej uživatelské jméno"
     }
   },
+  "billing": {
+    "loadError": "Předplatné se nepodařilo načíst.",
+    "manage": "Spravovat předplatné",
+    "paywall": {
+      "company": "Platíte za firmu? Na platební stránce zvolte nákup na firmu a vyplňte firemní údaje; objeví se na faktuře.",
+      "description": "Přidat se do kvintetu nebo ho založit jde s měsíčním předplatným. Platíte kartou na zabezpečené stránce Stripe a můžete ho kdykoli zrušit; přístup vám zůstane do konce zaplaceného měsíce.",
+      "price": "{{price}} měsíčně",
+      "student": "Jsem student: zdarma",
+      "title": "Předplaťte si Kvintet a přidejte se"
+    },
+    "redirecting": "Otevírám platební stránku…",
+    "retry": "Zkusit znovu",
+    "status": {
+      "active": "Vaše měsíční předplatné se obnoví {{date}}.",
+      "cancelled": "Předplatné je zrušené. Do kvintetů se můžete přidávat a zakládat je do {{date}}.",
+      "ended": "Předplatné skončilo. Předplaťte si ho znovu, abyste se mohli přidat do kvintetu nebo ho založit.",
+      "none": "Přidat se do kvintetu nebo ho založit jde s měsíčním předplatným. Studenti českých vysokých škol mají Kvintet zdarma: potvrďte svůj univerzitní e-mail výše.",
+      "paymentFailed": "Poslední platba neprošla. Aktualizujte kartu, abyste se mohli znovu přidat do kvintetu nebo ho založit.",
+      "student": "Kvintet máte zdarma jako ověřený student."
+    },
+    "subscribe": "Předplatit",
+    "title": "Předplatné"
+  },
   "categories": {
     "business": "Podnikání",
     "cloud-security": "Cloud a bezpečnost",
@@ -249,6 +272,7 @@
       "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL": "Účet s tímto e-mailem už máš. Zkus se přihlásit."
     },
     "bad_request": "Požadavek nebyl platný.",
+    "billing_disabled": "Platby zatím nejsou zapnuté.",
     "conflict": "Tohle je v rozporu s existujícími daty.",
     "forbidden": "Nemáš k tomu přístup.",
     "internal_error": "Na naší straně se něco pokazilo. Zkus to prosím znovu.",
@@ -269,6 +293,7 @@
     "student_code_invalid": "Kód je špatně nebo už vypršel. Zkontroluj ho, nebo si pošli nový.",
     "student_email_domain_not_allowed": "Tohle není e-mail české vysoké školy, kterou známe. Použij svůj univerzitní e-mail, nebo nám napiš, pokud tvoje škola chybí.",
     "student_email_taken": "Tenhle univerzitní e-mail už potvrzuje jiný účet v Kvintetu.",
+    "subscription_required": "Přidat se do kvintetu nebo ho založit jde s předplatným nebo s potvrzeným studentským e-mailem.",
     "too_many_requests": "Příliš mnoho požadavků. Zpomal prosím a zkus to za chvíli znovu.",
     "unauthorized": "Nejdřív se musíš přihlásit.",
     "unexpected": "Došlo k neočekávané chybě.",
@@ -906,6 +931,11 @@
         "what": "Jméno, uživatelské jméno, e-mail a otisk hesla (nikdy samotné heslo), kdy účet vznikl a kdy se změnil a kdy a v jaké verzi proběhl Váš souhlas s pravidly komunity.",
         "why": "Pro Vaše přihlášení a vedení Vašeho účtu. Právní základ: smlouva s Vámi o používání Kvintetu (čl. 6 odst. 1 písm. b GDPR)."
       },
+      "billing": {
+        "title": "Předplatné",
+        "what": "Jen pokud si Kvintet předplatíte: Vaše zákaznické číslo u Stripe, stav předplatného (například aktivní, platba neprošla nebo zrušené), zaplacené období a zda jste předplatné zrušili. Kartu, fakturační adresu a firemní údaje zadáváte na stránce Stripe a uchovává je Stripe, ne Kvintet.",
+        "why": "Aby se předplatitelé mohli přidávat do kvintetů a zakládat je, a abychom mohli účtovat měsíční poplatek. Právní základ: naše smlouva s Vámi (čl. 6 odst. 1 písm. b). Předplatné je dobrovolné; studenti českých vysokých škol mají Kvintet zdarma."
+      },
       "kvintet": {
         "title": "Kvintety a chat",
         "what": "Ve kterém kvintetu jste a od kdy, Váš hlas, kam až máte přečtený chat, zda se Vám už ukázalo, že Váš kvintet začal, téma a popis, které napíšete při založení kvintetu, a Vaše zprávy v chatu.",
@@ -946,7 +976,8 @@
     },
     "retention": {
       "account": "Účet a profil: dokud účet nesmažete. Nepoužívané účty se automaticky nemažou.",
-      "deletion": "Smazáním účtu se odstraní účet, profil, záznamy o přihlášení, studentský status, Vaše místo v kvintetu a hlas. Zprávy v chatu a popisy kvintetů zůstanou, dokud kvintet existuje, a to včetně všeho, co do nich napíšete; u zpráv se už neukazuje Vaše jméno. Záznamy o párování zůstanou bez identifikátoru účtu, jména a e-mailu, zatím bez časového omezení. Ve spojení s tím, co si pamatují ostatní, na Vás mohou ve výjimečných případech stále ukazovat.",
+      "billing": "Předplatné: záznam uchováváme, dokud účet nesmažete. Smazání účtu běžící předplatné okamžitě zruší, bez vrácení peněz za zbytek měsíce. Stripe uchovává záznamy o platbách a faktury tak dlouho, jak vyžaduje zákon.",
+      "deletion": "Smazáním účtu se odstraní účet, profil, záznamy o přihlášení, studentský status, záznam o předplatném, Vaše místo v kvintetu a hlas. Zprávy v chatu a popisy kvintetů zůstanou, dokud kvintet existuje, a to včetně všeho, co do nich napíšete; u zpráv se už neukazuje Vaše jméno. Záznamy o párování zůstanou bez identifikátoru účtu, jména a e-mailu, zatím bez časového omezení. Ve spojení s tím, co si pamatují ostatní, na Vás mohou ve výjimečných případech stále ukazovat.",
       "kvintet": "Vaše místo v kvintetu: dokud neodejdete. Váš hlas: dokud neodejdete; dokud se kvintet skládá, také jen do změny členů. Kvintet, jeho popis a chat: dokud neodejde poslední člen.",
       "matching": "Záznamy o párování: uchováváme jen 50 posledních podob Vaší nabídky. Záznam o tom, kdy proběhlo Vaše přidání do kvintetu a odchod z něj, zatím nemá časové omezení.",
       "other": "Pro záznamy serveru, e-maily podpoře a případné zálohy zatím není stanovená doba uchování a smazání účtu je neodstraní.",
@@ -971,6 +1002,7 @@
       "hosting": "Aplikace a její databáze běží na hostingu v EU.",
       "logs": "Záznamy serveru jsou sdílené v rámci kurzu, který pilot hostuje, takže je mohou vidět i další lidé z kurzu.",
       "map": "Mapu, na které vybíráte místo, poskytuje OpenStreetMap. Váš prohlížeč se k jeho serverům připojuje přímo, takže získají Vaši IP adresu, údaje o prohlížeči a zařízení, adresu tohoto webu, čas a část mapy, kterou si prohlížíte. OpenStreetMap Foundation sídlí ve Spojeném království a mapu doručují servery po celém světě, které mohou být i mimo EU. Přečtěte si jejich <osm>zásady ochrany soukromí</osm>.",
+      "payments": "Platby zpracovává Stripe (Stripe Payments Europe, Ltd., Irsko). Když si Kvintet předplatíte, Stripe získá Vaše jméno a e-mail a údaje o kartě, adrese a firmě, které zadáte na jeho stránce, a nakládá s nimi podle <stripe>zásad ochrany soukromí Stripe</stripe>. Číslo Vaší karty Kvintet nikdy nevidí.",
       "title": "Kam se Vaše údaje dostávají",
       "tracking": "Kvintet nepoužívá reklamu, analytické ani sledovací nástroje a písma načítá z vlastního serveru."
     },

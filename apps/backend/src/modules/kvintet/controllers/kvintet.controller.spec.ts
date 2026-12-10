@@ -17,6 +17,9 @@ import { ExecutionContext, ForbiddenException } from '@nestjs/common';
 import type { Response } from 'express';
 import { mock } from 'jest-mock-extended';
 
+// BillingService → StudentService loads a .tsx e-mail template, which unit specs do not.
+jest.mock('@/modules/student/services/student-code-email', () => ({}));
+
 const matchProfile = (overrides: Partial<MatchProfile> = {}): MatchProfile => ({
   ...emptyMatchProfile(),
   ...overrides,

@@ -113,6 +113,29 @@
       "usernameRequired": "Username is required"
     }
   },
+  "billing": {
+    "loadError": "We couldn't load your subscription.",
+    "manage": "Manage subscription",
+    "paywall": {
+      "company": "Paying for a company? Choose to buy as a business on the payment page and fill in the company details; they will appear on the invoice.",
+      "description": "Joining or starting a kvintet needs a monthly subscription. You pay by card on a secure Stripe page and can cancel any time; you keep access until the end of the paid month.",
+      "price": "{{price}} a month",
+      "student": "I'm a student: free",
+      "title": "Subscribe to join a kvintet"
+    },
+    "redirecting": "Opening the payment page…",
+    "retry": "Try again",
+    "status": {
+      "active": "Your monthly subscription renews on {{date}}.",
+      "cancelled": "Your subscription is cancelled. You can join and start kvintets until {{date}}.",
+      "ended": "Your subscription has ended. Subscribe again to join or start a kvintet.",
+      "none": "Joining or starting a kvintet needs a monthly subscription. Students of Czech universities use Kvintet for free: confirm your university e-mail above.",
+      "paymentFailed": "Your last payment did not go through. Update your card to join or start a kvintet again.",
+      "student": "You use Kvintet for free as a confirmed student."
+    },
+    "subscribe": "Subscribe",
+    "title": "Subscription"
+  },
   "categories": {
     "business": "Business",
     "cloud-security": "Cloud & security",
@@ -237,6 +260,7 @@
       "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL": "You already have an account with this email. Try signing in."
     },
     "bad_request": "The request was not valid.",
+    "billing_disabled": "Payments are not switched on yet.",
     "conflict": "This conflicts with existing data.",
     "forbidden": "You don't have access to this.",
     "internal_error": "Something went wrong on our side. Please try again.",
@@ -257,6 +281,7 @@
     "student_code_invalid": "The code is wrong or has expired. Check it, or send a new one.",
     "student_email_domain_not_allowed": "This isn't an e-mail address of a Czech university we know. Use your university address, or write to us if your university is missing.",
     "student_email_taken": "This university e-mail already confirms another Kvintet account.",
+    "subscription_required": "Joining or starting a kvintet needs a subscription or a confirmed student e-mail.",
     "too_many_requests": "Too many requests. Please slow down and try again later.",
     "unauthorized": "You need to sign in first.",
     "unexpected": "An unexpected error occurred.",
@@ -868,6 +893,11 @@
         "what": "Your name, username, e-mail and a hash of your password (never the password itself), when the account was created and changed, and when you accepted the community rules and in which version.",
         "why": "To let you sign in and to run your account. Legal basis: our contract with you for using Kvintet (Art. 6(1)(b) GDPR)."
       },
+      "billing": {
+        "title": "Subscription",
+        "what": "Only if you subscribe: your customer number at Stripe, the state of your subscription (for example active, payment failed or cancelled), the paid period and whether you cancelled it. Your card, billing address and company details are typed on Stripe's page and kept by Stripe, not by Kvintet.",
+        "why": "To let subscribers join and start kvintets and to charge the monthly fee. Legal basis: our contract with you (Art. 6(1)(b)). Subscribing is voluntary; students of Czech universities use Kvintet for free."
+      },
       "kvintet": {
         "title": "Kvintets and chat",
         "what": "Which kvintet you are in and since when, your vote, how far you have read the chat, whether you have seen that your kvintet began, the topic and description you write when you start a kvintet, and your chat messages.",
@@ -908,7 +938,8 @@
     },
     "retention": {
       "account": "Account and profile: until you delete your account. Unused accounts are not deleted automatically.",
-      "deletion": "Deleting your account removes your account, profile, sign-in records, student status, place in a kvintet and vote. Your chat messages and kvintet descriptions stay while the kvintet exists, including anything you typed in them; messages no longer show your name. Matching records stay without your account ID, name or e-mail, with no time limit yet. Combined with what others remember, they could in rare cases still point to you.",
+      "billing": "Subscription: the record is kept until you delete your account. Deleting your account cancels a running subscription at once, without a refund for the rest of the month. Stripe keeps payment and invoice records for as long as the law requires.",
+      "deletion": "Deleting your account removes your account, profile, sign-in records, student status, subscription record, place in a kvintet and vote. Your chat messages and kvintet descriptions stay while the kvintet exists, including anything you typed in them; messages no longer show your name. Matching records stay without your account ID, name or e-mail, with no time limit yet. Combined with what others remember, they could in rare cases still point to you.",
       "kvintet": "Your place in a kvintet: until you leave. Your vote: until you leave; while the kvintet is forming, also until its members change. A kvintet, its description and its chat: until its last member leaves.",
       "matching": "Matching records: only your 50 latest feed lists are kept. The record of when you joined and left kvintets has no time limit yet.",
       "other": "Server logs, e-mails to support and any backups have no set retention period yet, and deleting your account does not remove them.",
@@ -933,6 +964,7 @@
       "hosting": "The app and its database run on hosting in the EU.",
       "logs": "Server logs are shared within the course that hosts the pilot, so other people in the course may be able to read them.",
       "map": "The map where you pick your place comes from OpenStreetMap. Your browser contacts its servers directly, so they receive your IP address, details of your browser and device, the address of this site, the time and the part of the map you look at. The OpenStreetMap Foundation is based in the United Kingdom, and the map is delivered by servers around the world, which may be outside the EU. Read its <osm>privacy policy</osm>.",
+      "payments": "Payments go through Stripe (Stripe Payments Europe, Ltd., Ireland). When you subscribe, Stripe receives your name and e-mail address and the card, address and company details you enter on its page, and handles them under <stripe>Stripe's privacy policy</stripe>. Kvintet never sees your card number.",
       "title": "Where your data goes",
       "tracking": "Kvintet has no advertising, analytics or tracking tools, and loads its fonts from its own server."
     },

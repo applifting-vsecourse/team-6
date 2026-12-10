@@ -71,7 +71,16 @@ const createAuth = (
         betterAuthCoreConfig.rateLimit?.enabled,
       ),
     },
-    plugins: resolveBetterAuthPlugins(config.nodeEnv),
+    plugins: resolveBetterAuthPlugins(
+      config.nodeEnv,
+      config.billingEnabled
+        ? {
+            secretKey: config.stripeSecretKey!,
+            webhookSecret: config.stripeWebhookSecret!,
+            priceId: config.stripePriceId!,
+          }
+        : undefined,
+    ),
   });
 
 export type BetterAuth = ReturnType<typeof createAuth>;

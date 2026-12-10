@@ -4,6 +4,9 @@ import { Identity } from '@/shared/auth/domain/identity';
 import { AuthenticatedUserGuard } from '@/shared/auth/guards/authenticated-user.guard';
 import { mock } from 'jest-mock-extended';
 
+// BillingService → StudentService loads a .tsx e-mail template, which unit specs do not.
+jest.mock('@/modules/student/services/student-code-email', () => ({}));
+
 // The real guard pulls in the better-auth provider (.tsx email templates, ESM-only
 // packages) which this Jest setup does not load; its behaviour has its own spec.
 jest.mock('@/shared/auth/providers/better-auth.provider', () => ({

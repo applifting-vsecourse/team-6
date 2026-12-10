@@ -14,17 +14,19 @@ const DATA_KINDS = [
   "kvintet",
   "matching",
   "student",
+  "billing",
   "security",
   "support",
 ] as const
 const VISIBILITY = ["feed", "forming", "started", "hidden", "admin", "operators"] as const
-const SERVICES = ["hosting", "logs", "map", "email", "tracking"] as const
+const SERVICES = ["hosting", "logs", "map", "payments", "email", "tracking"] as const
 const RETENTION = [
   "account",
   "kvintet",
   "sessions",
   "matching",
   "student",
+  "billing",
   "deletion",
   "other",
 ] as const
@@ -54,6 +56,7 @@ const LINKS = {
     </a>
   ),
   osm: externalLink("https://osmfoundation.org/wiki/Privacy_Policy"),
+  stripe: externalLink("https://stripe.com/privacy"),
   uoou: externalLink("https://uoou.gov.cz"),
 }
 
