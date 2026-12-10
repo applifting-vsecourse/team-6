@@ -5,7 +5,7 @@ export type SubscriptionState = {
   stripeSubscriptionId: string | null;
 };
 
-export type AccessVia = 'student' | 'subscription';
+export type AccessVia = 'student' | 'subscription' | 'free';
 
 export type BillingStatus = {
   /** False while Stripe is not configured: then nobody is asked to pay. */

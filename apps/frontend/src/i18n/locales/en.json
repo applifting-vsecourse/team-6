@@ -129,6 +129,7 @@
       "active": "Your monthly subscription renews on {{date}}.",
       "cancelled": "Your subscription is cancelled. You can join and start kvintets until {{date}}.",
       "ended": "Your subscription has ended. Subscribe again to join or start a kvintet.",
+      "free": "You use Kvintet for free as part of the Kvintet team.",
       "none": "Joining or starting a kvintet needs a monthly subscription. Students of Czech universities use Kvintet for free: confirm your university e-mail above.",
       "paymentFailed": "Your last payment did not go through. Update your card to join or start a kvintet again.",
       "student": "You use Kvintet for free as a confirmed student."
