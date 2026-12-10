@@ -1,5 +1,6 @@
 import type { KvintetDetails, KvintetMember } from "@/features/kvintet/api/kvintetApi"
 import type { FeedKvintet } from "@/features/kvintet/api/kvintetFeedQueryOptions"
+import type { ProfileResponse } from "@/features/profile/api/profileApi"
 
 export const makeMember = (overrides: Partial<KvintetMember> = {}): KvintetMember => ({
   userId: "u1",
@@ -61,5 +62,42 @@ export const makeFeedKvintet = (overrides: Partial<FeedKvintet> = {}): FeedKvint
   ],
   reasons: [{ code: "availability" }],
   matches: true,
+  ...overrides,
+})
+
+type Profile = NonNullable<ProfileResponse>
+
+/** A finished profile with every answer but the expectations and the note. */
+export const makeProfile = (overrides: Partial<Profile> = {}): Profile => ({
+  userId: "u-1",
+  position: "Marketing specialist",
+  roles: ["marketing-specialist"],
+  latitude: 50.0755,
+  longitude: 14.4378,
+  expectations: [],
+  meetingFrequency: "BIWEEKLY",
+  weekdays: true,
+  weekends: false,
+  mornings: false,
+  afternoons: false,
+  evenings: true,
+  cityId: "c-1",
+  cityName: "Prague",
+  radiusKm: 10,
+  note: null,
+  onboardingCompletedAt: "2026-10-21T10:00:00Z",
+  teaches: [
+    { id: "t-1", slug: "excel" },
+    { id: "t-2", slug: "spanish" },
+    { id: "t-3", slug: "social-media" },
+  ],
+  learns: [
+    { id: "t-4", slug: "python" },
+    { id: "t-5", slug: "sql" },
+  ],
+  interests: [
+    { id: "t-6", slug: "running" },
+    { id: "t-7", slug: "reading" },
+  ],
   ...overrides,
 })
