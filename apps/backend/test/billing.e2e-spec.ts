@@ -188,6 +188,8 @@ describe('billing (#253) against a real Postgres', () => {
       data: { freeAccess: true },
     });
 
+    // 404, not 402: AccessGuard let the join through to a kvintet that does not exist.
+    expect((await join(user)).status).toBe(404);
     expect((await start(user)).status).toBe(201);
     expect(await billing(user)).toEqual({
       enabled: true,
