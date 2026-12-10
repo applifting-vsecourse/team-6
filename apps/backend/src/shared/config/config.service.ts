@@ -102,4 +102,23 @@ export class Config {
   @Env('SMTP_PASSWORD')
   @IsOptional()
   readonly smtpPassword?: string;
+
+  // Billing (#253). Without all three the Stripe plugin is not loaded and the paywall is off.
+  @Env('STRIPE_SECRET_KEY')
+  @IsOptional()
+  readonly stripeSecretKey?: string;
+
+  @Env('STRIPE_WEBHOOK_SECRET')
+  @IsOptional()
+  readonly stripeWebhookSecret?: string;
+
+  @Env('STRIPE_PRICE_ID', { expose: true })
+  @IsOptional()
+  readonly stripePriceId?: string;
+
+  get billingEnabled(): boolean {
+    return Boolean(
+      this.stripeSecretKey && this.stripeWebhookSecret && this.stripePriceId,
+    );
+  }
 }

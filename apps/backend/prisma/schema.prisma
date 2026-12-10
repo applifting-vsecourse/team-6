@@ -98,6 +98,10 @@ model User {
   studentVerification StudentVerification?
   studentEmailCode    StudentEmailCode?
 
+  // Billing (#253), written by the BetterAuth Stripe plugin.
+  stripeCustomerId String?
+  subscriptions    Subscription[]
+
   @@unique([email])
   @@unique([username])
   @@map("user")
@@ -434,4 +438,31 @@ model StudentEmailCode {
   attempts  Int      @default(0)
 
   @@map("student_email_code")
+}
+
+// BetterAuth Stripe plugin (#253). The plugin owns the writes (checkout and webhooks); the app only
+// reads it to decide access. `referenceId` is the paying user's id; billing details stay in Stripe.
+model Subscription {
+  id                   String    @id
+  plan                 String
+  referenceId          String
+  user                 User      @relation(fields: [referenceId], references: [id], onDelete: Cascade)
+  stripeCustomerId     String?
+  stripeSubscriptionId String?   @unique
+  status               String    @default("incomplete")
+  periodStart          DateTime?
+  periodEnd            DateTime?
+  trialStart           DateTime?
+  trialEnd             DateTime?
+  cancelAtPeriodEnd    Boolean?  @default(false)
+  cancelAt             DateTime?
+  canceledAt           DateTime?
+  endedAt              DateTime?
+  seats                Int?
+  billingInterval      String?
+  stripeScheduleId     String?
+  createdAt            DateTime  @default(now())
+
+  @@index([referenceId])
+  @@map("subscription")
 }

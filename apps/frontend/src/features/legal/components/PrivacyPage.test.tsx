@@ -36,6 +36,7 @@ describe("PrivacyPage", () => {
       "Kvintets and chat",
       "Matching records",
       "Student status",
+      "Subscription",
       "Sign-in and security",
       "When you write to us",
     ])
@@ -67,7 +68,7 @@ describe("PrivacyPage", () => {
     expect(container).not.toHaveTextContent(/download (my|your) data/i)
   })
 
-  it("names the supervisory authority and the map provider", () => {
+  it("names the supervisory authority, the map provider and the payment provider", () => {
     render(<PrivacyPage />)
 
     expect(screen.getByText(/Office for Personal Data Protection/)).toBeInTheDocument()
@@ -78,6 +79,10 @@ describe("PrivacyPage", () => {
     expect(screen.getByRole("link", { name: "privacy policy" })).toHaveAttribute(
       "href",
       "https://osmfoundation.org/wiki/Privacy_Policy",
+    )
+    expect(screen.getByRole("link", { name: "Stripe's privacy policy" })).toHaveAttribute(
+      "href",
+      "https://stripe.com/privacy",
     )
   })
 
@@ -90,7 +95,7 @@ describe("PrivacyPage", () => {
 
     expect(headings(1)).toEqual([title])
     // No missing key, unfilled placeholder or unrendered link tag.
-    expect(container).not.toHaveTextContent(/privacy\.|\{\{|<\/?(email|osm|uoou)>/)
+    expect(container).not.toHaveTextContent(/privacy\.|\{\{|<\/?(email|osm|uoou|stripe)>/)
     expect(screen.getByRole("link", { name: "uoou.gov.cz" })).toBeInTheDocument()
   })
 })

@@ -68,6 +68,10 @@ vi.mock("@/features/auth/components/PhoneSettings", () => ({
 vi.mock("@/features/student/components/StudentStatusSection", () => ({
   StudentStatusSection: () => null,
 }))
+// Fetches its own status; covered by BillingSection.test.tsx.
+vi.mock("@/features/billing/components/BillingSection", () => ({
+  BillingSection: () => null,
+}))
 
 vi.mock("@/features/auth/hooks/useSession", () => ({
   useSession: () => ({ user: defaultUser }),

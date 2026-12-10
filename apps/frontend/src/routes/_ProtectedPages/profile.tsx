@@ -18,6 +18,7 @@ import { useDeleteAccount } from "@/features/account/hooks/useDeleteAccount"
 import { authSessionQueryOptions } from "@/features/auth/api/authSessionQueryOptions"
 import { PhoneSettings } from "@/features/auth/components/PhoneSettings"
 import { useSession } from "@/features/auth/hooks/useSession"
+import { BillingSection } from "@/features/billing/components/BillingSection"
 import { profileQueryOptions, type ProfileResponse } from "@/features/profile/api/profileApi"
 import { TagBadge } from "@/features/profile/components/TagBadge"
 import { useProfile } from "@/features/profile/hooks/useProfile"
@@ -371,6 +372,7 @@ export function ProfilePage({ user: propUser }: ProfilePageProps = {}) {
       <PhoneSettings />
 
       <StudentStatusSection />
+      <BillingSection />
 
       <DataRequestSection />
 

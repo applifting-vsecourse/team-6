@@ -11,6 +11,9 @@ import {
   ThrottlerStorageService,
 } from '@nestjs/throttler';
 
+// BillingService → StudentService loads a .tsx e-mail template, which unit specs do not.
+jest.mock('@/modules/student/services/student-code-email', () => ({}));
+
 jest.mock('@/shared/auth/providers/better-auth.provider', () => ({
   InjectBetterAuth: (): undefined => undefined,
 }));

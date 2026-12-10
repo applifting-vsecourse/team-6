@@ -1,4 +1,5 @@
 import { PrismaModule } from '@/core/prisma/prisma.module';
+import { BillingModule } from '@/modules/billing/billing.module';
 import { FormingPreviewController } from '@/modules/kvintet/controllers/forming-preview.controller';
 import { KvintetPreviewController } from '@/modules/kvintet/controllers/kvintet-preview.controller';
 import { KvintetController } from '@/modules/kvintet/controllers/kvintet.controller';
@@ -8,7 +9,7 @@ import { AuthModule } from '@/shared/auth/auth.module';
 import { Module } from '@nestjs/common';
 
 @Module({
-  imports: [PrismaModule, AuthModule],
+  imports: [PrismaModule, AuthModule, BillingModule],
   controllers: [
     KvintetController,
     KvintetPreviewController,
