@@ -1,8 +1,8 @@
 import { AnonymousBlobatar, Face, FreeSeat } from "@/components/AnonymousBlobatar"
-import { SeatTooltip } from "@/components/KvintetSeats"
 import { TooltipProvider } from "@/components/ui/tooltip"
 
 import type { KvintetDetails } from "@/features/kvintet/api/kvintetApi"
+import { SeatTooltip } from "@/features/kvintet/components/KvintetSeats"
 import { seatSeed, youFirst } from "@/features/kvintet/lib/memberSeats"
 
 /**

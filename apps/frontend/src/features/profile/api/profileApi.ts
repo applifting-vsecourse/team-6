@@ -8,28 +8,6 @@ export const tagSchema = z.object({
   slug: z.string(),
 })
 
-// The reference list also says which categories a tag belongs to; a profile's tags do not.
-export const referenceTagSchema = tagSchema.extend({ categories: z.array(z.string()) })
-
-export type ReferenceTag = z.infer<typeof referenceTagSchema>
-
-export const citySchema = z.object({
-  id: z.string(),
-  name: z.string(),
-  lat: z.number(),
-  lng: z.number(),
-})
-
-export type City = z.infer<typeof citySchema>
-
-export const referenceResponseSchema = z.object({
-  categories: z.array(z.object({ slug: z.string() })),
-  cities: z.array(citySchema),
-  tags: z.array(referenceTagSchema),
-})
-
-export type ReferenceResponse = z.infer<typeof referenceResponseSchema>
-
 export const meetingFrequencyEnum = z.enum(["WEEKLY", "BIWEEKLY", "MONTHLY"])
 export type MeetingFrequency = z.infer<typeof meetingFrequencyEnum>
 
@@ -89,18 +67,7 @@ export const profileKeys = {
   all: ["profile"] as const,
   me: (userId?: string) =>
     userId ? ([...profileKeys.all, "me", userId] as const) : ([...profileKeys.all, "me"] as const),
-  reference: () => ["reference"] as const,
 }
-
-export const referenceQueryOptions = () =>
-  queryOptions({
-    queryKey: profileKeys.reference(),
-    queryFn: async (): Promise<ReferenceResponse> => {
-      const res = await api.get("reference").json()
-      return referenceResponseSchema.parse(res)
-    },
-    staleTime: 5 * 60 * 1000,
-  })
 
 export const profileQueryOptions = (userId?: string) =>
   queryOptions({

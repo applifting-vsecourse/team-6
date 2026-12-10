@@ -13,6 +13,8 @@ vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.f
 vi.mock("@/lib/api-client", () => ({ api: { get: vi.fn(), post: vi.fn() } }))
 
 const reference = {
+  cities: [],
+  tags: [],
   categories: [
     { slug: "software-development" },
     { slug: "business" },
@@ -26,6 +28,8 @@ const typeTopicAndDescription = async () => {
   await userEvent.type(screen.getByLabelText("Description"), "We talk together.")
 }
 
+const onOpenChange = vi.fn()
+
 const renderDialog = (avatarSeed: string | undefined = "jana") =>
   render(
     <QueryClientProvider
@@ -34,7 +38,7 @@ const renderDialog = (avatarSeed: string | undefined = "jana") =>
       <StartKvintetDialog
         isOpen
         avatarSeed={avatarSeed}
-        onOpenChange={vi.fn()}
+        onOpenChange={onOpenChange}
       />
     </QueryClientProvider>,
   )
@@ -167,6 +171,61 @@ describe("StartKvintetDialog", () => {
     renderDialog("")
 
     expect(screen.getByRole("dialog").querySelector("[data-slot='avatar']")).toBeNull()
+  })
+
+  describe("closing", () => {
+    const topic = () => screen.getByLabelText("What do you want to talk about")
+
+    it("closes an untouched form at once", async () => {
+      renderDialog()
+
+      await userEvent.keyboard("{Escape}")
+
+      expect(onOpenChange).toHaveBeenCalledWith(false)
+      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument()
+    })
+
+    it.each([
+      ["Esc", () => userEvent.keyboard("{Escape}")],
+      [
+        "a click outside",
+        () => userEvent.click(document.querySelector("[data-slot=dialog-overlay]")!),
+      ],
+    ])("asks before %s throws a draft away, and keeps it", async (_, close) => {
+      renderDialog()
+      await userEvent.type(topic(), "Topic")
+
+      await close()
+
+      const question = await screen.findByRole("alertdialog", { name: "Discard this kvintet?" })
+      expect(onOpenChange).not.toHaveBeenCalled()
+      await userEvent.click(within(question).getByRole("button", { name: "Keep writing" }))
+
+      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument()
+      expect(onOpenChange).not.toHaveBeenCalled()
+      expect(topic()).toHaveValue("Topic")
+    })
+
+    it("throws the draft away once confirmed", async () => {
+      renderDialog()
+      await userEvent.type(topic(), "Topic")
+      await userEvent.keyboard("{Escape}")
+
+      await userEvent.click(await screen.findByRole("button", { name: "Discard" }))
+
+      expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false)
+      expect(topic()).toHaveValue("")
+    })
+
+    it("does not ask when Cancel is pressed", async () => {
+      renderDialog()
+      await userEvent.type(topic(), "Topic")
+
+      await userEvent.click(screen.getByRole("button", { name: "Cancel" }))
+
+      expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false)
+      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument()
+    })
   })
 
   describe("focus on open", () => {

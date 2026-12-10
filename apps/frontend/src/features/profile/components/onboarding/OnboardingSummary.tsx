@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next"
 
-import type { ReferenceTag } from "@/features/profile/api/profileApi"
+import type { ReferenceTag } from "@/lib/reference"
+
 import type { OnboardingDraft } from "@/features/profile/lib/onboardingDraft"
 import type { OnboardingPageId } from "@/features/profile/lib/onboardingPages"
 

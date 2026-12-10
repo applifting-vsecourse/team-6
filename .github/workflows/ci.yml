@@ -1,9 +1,9 @@
 name: CI
 
+# On `main` it runs as the first job of deploy.yml, which deploys only when it passes.
 on:
   pull_request:
-  push:
-    branches: [main]
+  workflow_call:
 
 jobs:
   verify:
