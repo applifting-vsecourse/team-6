@@ -29,6 +29,25 @@
       "registered": "Registered",
       "title": "From sign-up to an active kvintet"
     },
+    "invites": {
+      "copied": "Link copied.",
+      "copy": "Copy link",
+      "copyFailed": "Couldn't copy the link. Select it and copy it by hand.",
+      "create": "Create link",
+      "creating": "Creating…",
+      "dayRequired": "Pick the last day the link works.",
+      "description": "Anyone who creates an account through a link gets a month free, until the link expires. Existing accounts get nothing.",
+      "empty": "No links yet. A link you create appears here, ready to copy.",
+      "expire": "End now",
+      "expired": "The link no longer works. Free months already given stay.",
+      "expiredOn": "Expired {{date}}",
+      "pickDay": "Pick the last day",
+      "signUps_one": "{{n}} sign-up",
+      "signUps_other": "{{n}} sign-ups",
+      "title": "Free month links",
+      "validTo": "Works until {{date}}",
+      "validUntil": "Link works until"
+    },
     "list": {
       "age_one": "{{count}} day",
       "age_other": "{{count}} days",
@@ -132,10 +151,16 @@
       "free": "You use Kvintet for free as part of the Kvintet team.",
       "none": "Joining or starting a kvintet needs a monthly subscription. Students of Czech universities use Kvintet for free: confirm your university e-mail above.",
       "paymentFailed": "Your last payment did not go through. Update your card to join or start a kvintet again.",
-      "student": "You use Kvintet for free as a confirmed student."
+      "student": "You use Kvintet for free as a confirmed student.",
+      "trial": "You have a free month until {{date}}. If you subscribe now, the first payment is taken only when it ends."
     },
     "subscribe": "Subscribe",
-    "title": "Subscription"
+    "title": "Subscription",
+    "trial": {
+      "banner": "You have a free month: join and start kvintets until {{date}}, no card needed.",
+      "invite": "This invite gives you a month of Kvintet for free. No card needed, and nothing is charged when it ends.",
+      "signUpAnyway": "You can still create an account; joining or starting a kvintet will then need a subscription."
+    }
   },
   "categories": {
     "business": "Business",
@@ -285,6 +310,9 @@
     "student_email_taken": "This university e-mail already confirms another Kvintet account.",
     "subscription_required": "Joining or starting a kvintet needs a subscription or a confirmed student e-mail.",
     "too_many_requests": "Too many requests. Please slow down and try again later.",
+    "trial_invite_expired": "This invite link has expired, so it no longer gives a free month.",
+    "trial_invite_expiry_past": "Pick a day that has not passed yet.",
+    "trial_invite_not_found": "We don't know this invite link, so it gives no free month.",
     "unauthorized": "You need to sign in first.",
     "unexpected": "An unexpected error occurred.",
     "validation_failed": "Some of the entered values are not valid."
@@ -897,7 +925,7 @@
       },
       "billing": {
         "title": "Subscription",
-        "what": "Only if you subscribe: your customer number at Stripe, the state of your subscription (for example active, payment failed or cancelled), the paid period and whether you cancelled it. Your card, billing address and company details are typed on Stripe's page and kept by Stripe, not by Kvintet.",
+        "what": "Only if you subscribe: your customer number at Stripe, the state of your subscription (for example active, payment failed or cancelled), the paid period and whether you cancelled it. Your card, billing address and company details are typed on Stripe's page and kept by Stripe, not by Kvintet. If you created your account through an invite link for a free month: when that month ends and which link you used.",
         "why": "To let subscribers join and start kvintets and to charge the monthly fee. Legal basis: our contract with you (Art. 6(1)(b)). Subscribing is voluntary; students of Czech universities use Kvintet for free."
       },
       "kvintet": {

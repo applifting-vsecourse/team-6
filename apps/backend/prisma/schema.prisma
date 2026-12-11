@@ -105,6 +105,11 @@ model User {
   // #254: access without paying for team accounts; set by hand in the database, never through the API.
   freeAccess Boolean @default(false)
 
+  // #256: a month free from a trial invite, granted at sign-up only; "is it running" is computed when read.
+  trialEndsAt   DateTime?
+  trialInviteId String?
+  trialInvite   TrialInvite? @relation(fields: [trialInviteId], references: [id], onDelete: SetNull)
+
   @@unique([email])
   @@unique([username])
   @@map("user")
@@ -441,6 +446,17 @@ model StudentEmailCode {
   attempts  Int      @default(0)
 
   @@map("student_email_code")
+}
+
+// #256: a reusable sign-up link for a free month, created by an admin. Expiring it early sets expiresAt to now.
+model TrialInvite {
+  id        String   @id @default(cuid())
+  code      String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  users     User[]
+
+  @@map("trial_invite")
 }
 
 // BetterAuth Stripe plugin (#253). The plugin owns the writes (checkout and webhooks); the app only

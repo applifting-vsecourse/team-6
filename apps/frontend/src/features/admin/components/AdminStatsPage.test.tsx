@@ -8,6 +8,8 @@ import { api } from "@/lib/api-client"
 import { AdminStatsPage } from "./AdminStatsPage"
 
 vi.mock("@/lib/api-client", () => ({ api: { get: vi.fn() } }))
+// Its own query and tests (TrialInvites.test.tsx).
+vi.mock("./TrialInvites", () => ({ TrialInvites: () => null }))
 
 const kvintet = (id: string, status: "FORMING" | "ACTIVE", members: number, title: string) => ({
   id,
