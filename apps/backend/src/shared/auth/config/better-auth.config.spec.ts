@@ -1,5 +1,6 @@
 import {
   betterAuthCoreConfig,
+  copyIcoToInvoices,
   resolveBetterAuthPlugins,
   resolveRateLimitEnabled,
 } from './better-auth.config';
@@ -72,5 +73,42 @@ describe('betterAuthCoreConfig', () => {
     it('never turns on a limit the core config switched off', () => {
       expect(resolveRateLimitEnabled('production', false, false)).toBe(false);
     });
+  });
+});
+
+describe('copyIcoToInvoices (#255)', () => {
+  const event = (
+    customFields: unknown[],
+    type = 'checkout.session.completed',
+  ): Parameters<typeof copyIcoToInvoices>[1] =>
+    ({
+      type,
+      data: { object: { customer: 'cus_1', custom_fields: customFields } },
+    }) as unknown as Parameters<typeof copyIcoToInvoices>[1];
+  const ico = (value: string | null): object => ({
+    key: 'ico',
+    type: 'numeric',
+    numeric: { value },
+  });
+
+  let update: jest.Mock;
+  let stripe: Parameters<typeof copyIcoToInvoices>[0];
+  beforeEach(() => {
+    update = jest.fn().mockResolvedValue({});
+    stripe = { customers: { update } } as unknown as typeof stripe;
+  });
+
+  it('puts the IČO from Checkout on the customer so every invoice shows it', async () => {
+    await copyIcoToInvoices(stripe, event([ico('01234567')]));
+    expect(update).toHaveBeenCalledWith('cus_1', {
+      invoice_settings: { custom_fields: [{ name: 'IČO', value: '01234567' }] },
+    });
+  });
+
+  it('does nothing without an IČO or for other events', async () => {
+    await copyIcoToInvoices(stripe, event([]));
+    await copyIcoToInvoices(stripe, event([ico(null)]));
+    await copyIcoToInvoices(stripe, event([ico('01234567')], 'invoice.paid'));
+    expect(update).not.toHaveBeenCalled();
   });
 });
