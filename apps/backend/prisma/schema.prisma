@@ -95,6 +95,13 @@ model User {
   feedSnapshots  FeedSnapshot[]
   membershipLogs MembershipLog[]
 
+  studentVerification StudentVerification?
+  studentEmailCode    StudentEmailCode?
+
+  // Billing (#253), written by the BetterAuth Stripe plugin.
+  stripeCustomerId String?
+  subscriptions    Subscription[]
+
   @@unique([email])
   @@unique([username])
   @@map("user")
@@ -404,4 +411,58 @@ model KvintetPollVote {
   @@id([optionId, userId])
   @@index([kvintetId, userId])
   @@map("kvintet_poll_vote")
+}
+
+// Student status (story #257). The university address is never stored: `emailHash` is
+// HMAC-SHA256(secret, "student-email:" + normalized address), unique so one address verifies one
+// account. Valid for a year from `verifiedAt`, computed when read.
+model StudentVerification {
+  userId     String   @id
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  emailHash  String   @unique
+  domain     String
+  verifiedAt DateTime
+
+  @@map("student_verification")
+}
+
+// The pending 6-digit code sent to a university address; replaced by a new request, deleted on
+// success or after the last wrong attempt.
+model StudentEmailCode {
+  userId    String   @id
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  emailHash String
+  domain    String
+  codeHash  String
+  expiresAt DateTime
+  attempts  Int      @default(0)
+
+  @@map("student_email_code")
+}
+
+// BetterAuth Stripe plugin (#253). The plugin owns the writes (checkout and webhooks); the app only
+// reads it to decide access. `referenceId` is the paying user's id; billing details stay in Stripe.
+model Subscription {
+  id                   String    @id
+  plan                 String
+  referenceId          String
+  user                 User      @relation(fields: [referenceId], references: [id], onDelete: Cascade)
+  stripeCustomerId     String?
+  stripeSubscriptionId String?   @unique
+  status               String    @default("incomplete")
+  periodStart          DateTime?
+  periodEnd            DateTime?
+  trialStart           DateTime?
+  trialEnd             DateTime?
+  cancelAtPeriodEnd    Boolean?  @default(false)
+  cancelAt             DateTime?
+  canceledAt           DateTime?
+  endedAt              DateTime?
+  seats                Int?
+  billingInterval      String?
+  stripeScheduleId     String?
+  createdAt            DateTime  @default(now())
+
+  @@index([referenceId])
+  @@map("subscription")
 }

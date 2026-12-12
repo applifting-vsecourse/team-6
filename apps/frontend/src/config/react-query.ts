@@ -1,4 +1,6 @@
-import { QueryClient, type DefaultOptions } from "@tanstack/react-query"
+import { MutationCache, QueryClient, type DefaultOptions } from "@tanstack/react-query"
+
+import { isPaywallError, openPaywall } from "@/lib/paywall"
 
 const defaultQueryConfig = {
   queries: {
@@ -12,4 +14,10 @@ const defaultQueryConfig = {
 
 export const queryClient = new QueryClient({
   defaultOptions: defaultQueryConfig,
+  // Join or start without a subscription: offer to subscribe, wherever the button was.
+  mutationCache: new MutationCache({
+    onError: (error) => {
+      if (isPaywallError(error)) openPaywall()
+    },
+  }),
 })

@@ -6,12 +6,30 @@ import { SUPPORT_EMAIL } from "@/config/support"
 import { formatCalendarDate } from "@/lib/date"
 
 // Move this forward whenever the text of the notice changes.
-const LAST_UPDATED = new Date(2026, 11, 5)
+const LAST_UPDATED = new Date(2026, 11, 10)
 
-const DATA_KINDS = ["account", "profile", "kvintet", "matching", "security", "support"] as const
+const DATA_KINDS = [
+  "account",
+  "profile",
+  "kvintet",
+  "matching",
+  "student",
+  "billing",
+  "security",
+  "support",
+] as const
 const VISIBILITY = ["feed", "forming", "started", "hidden", "admin", "operators"] as const
-const SERVICES = ["hosting", "logs", "map", "email", "tracking"] as const
-const RETENTION = ["account", "kvintet", "sessions", "matching", "deletion", "other"] as const
+const SERVICES = ["hosting", "logs", "map", "payments", "email", "tracking"] as const
+const RETENTION = [
+  "account",
+  "kvintet",
+  "sessions",
+  "matching",
+  "student",
+  "billing",
+  "deletion",
+  "other",
+] as const
 const RIGHTS = ["access", "correct", "erase", "object"] as const
 
 const LINK_CLASS = "text-foreground underline underline-offset-4"
@@ -38,6 +56,7 @@ const LINKS = {
     </a>
   ),
   osm: externalLink("https://osmfoundation.org/wiki/Privacy_Policy"),
+  stripe: externalLink("https://stripe.com/privacy"),
   uoou: externalLink("https://uoou.gov.cz"),
 }
 

@@ -1,6 +1,7 @@
 import { PrismaService } from '@/core/prisma/prisma.service';
 import { AccountRepository } from '@/modules/account/repositories/account.repository';
 import { AccountService } from '@/modules/account/services/account.service';
+import type { BillingService } from '@/modules/billing/services/billing.service';
 import { KvintetRepository } from '@/modules/kvintet/repositories/kvintet.repository';
 import { Config } from '@/shared/config/config.service';
 import { NotFoundException } from '@nestjs/common';
@@ -15,6 +16,9 @@ if (!['localhost', '127.0.0.1'].includes(databaseHost)) {
   );
 }
 
+// AccountService → BillingService → StudentService loads a .tsx e-mail template, which Jest does not.
+jest.mock('@/modules/student/services/student-code-email', () => ({}));
+
 describe('Account integration against Postgres', () => {
   const prefix = `it-acc-${randomUUID().slice(0, 8)}`;
   const prisma = new PrismaService();
@@ -22,7 +26,10 @@ describe('Account integration against Postgres', () => {
     betterAuthSecret: 'integration-test-secret',
   } as Config);
   const accountRepository = new AccountRepository(prisma, kvintetRepository);
-  const accountService = new AccountService(accountRepository);
+  // Billing is off here; Stripe cancellation is covered by account.service.spec.
+  const accountService = new AccountService(accountRepository, {
+    cancelNow: async () => undefined,
+  } as unknown as BillingService);
   let categoryId: number;
   // Rows the traceless-deletion test leaves behind (they lose their user), removed in afterAll even
   // when an assertion fails halfway.

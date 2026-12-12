@@ -4,10 +4,12 @@ import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AccountModule } from './modules/account/account.module';
 import { AdminModule } from './modules/admin/admin.module';
+import { BillingModule } from './modules/billing/billing.module';
 import { ChatModule } from './modules/chat/chat.module';
 import { KvintetModule } from './modules/kvintet/kvintet.module';
 import { ProfileModule } from './modules/profile/profile.module';
 import { ReferenceModule } from './modules/reference/reference.module';
+import { StudentModule } from './modules/student/student.module';
 import { WelcomeModule } from './modules/welcome/welcome.module';
 import { AuthModule } from './shared/auth/auth.module';
 import { Config } from './shared/config/config.service';
@@ -29,6 +31,8 @@ const imports = [
   ProfileModule,
   KvintetModule,
   ChatModule,
+  StudentModule,
+  BillingModule,
 ];
 
 @Module({

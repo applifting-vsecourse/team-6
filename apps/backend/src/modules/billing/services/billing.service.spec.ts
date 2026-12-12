@@ -1,0 +1,172 @@
+import { SubscriptionState } from '@/modules/billing/domain/billing';
+import { BillingRepository } from '@/modules/billing/repositories/billing.repository';
+import { StudentService } from '@/modules/student/services/student.service';
+import { StripeClient } from '@/shared/auth/config/better-auth.config';
+import { Config } from '@/shared/config/config.service';
+import { mock } from 'jest-mock-extended';
+import { BillingService } from './billing.service';
+
+// BillingService → StudentService loads a .tsx e-mail template, which unit specs do not.
+jest.mock('@/modules/student/services/student-code-email', () => ({}));
+
+const now = new Date('2026-12-10T12:00:00Z');
+const active: SubscriptionState = {
+  status: 'active',
+  periodEnd: new Date('2027-01-10T12:00:00Z'),
+  cancelAtPeriodEnd: false,
+  stripeSubscriptionId: 'sub_1',
+};
+
+describe('BillingService', () => {
+  const repository = mock<BillingRepository>();
+  const studentService = mock<StudentService>();
+  const cancel = jest.fn();
+  const retrievePrice = jest.fn();
+  const stripe = {
+    subscriptions: { cancel },
+    prices: { retrieve: retrievePrice },
+  } as unknown as StripeClient;
+  const config = (billingEnabled: boolean): Config =>
+    ({ billingEnabled, stripePriceId: 'price_1' }) as unknown as Config;
+  const service = (billingEnabled = true): BillingService =>
+    new BillingService(
+      config(billingEnabled),
+      repository,
+      studentService,
+      billingEnabled ? stripe : null,
+    );
+
+  beforeEach(() => {
+    jest.resetAllMocks();
+    repository.findSubscriptions.mockResolvedValue([]);
+    studentService.getStatus.mockResolvedValue({
+      status: 'none',
+      domain: null,
+      verifiedUntil: null,
+    });
+  });
+
+  describe('getStatus', () => {
+    it('grants everyone access while billing is not configured', async () => {
+      expect(await service(false).getStatus('u1', now)).toEqual({
+        enabled: false,
+        hasAccess: true,
+        via: null,
+        subscription: null,
+      });
+      expect(repository.findSubscriptions).not.toHaveBeenCalled();
+    });
+
+    it('grants a paying user access through the subscription', async () => {
+      repository.findSubscriptions.mockResolvedValue([active]);
+      expect(await service().getStatus('u1', now)).toMatchObject({
+        hasAccess: true,
+        via: 'subscription',
+        subscription: { status: 'active' },
+      });
+    });
+
+    it('grants a verified student access', async () => {
+      studentService.getStatus.mockResolvedValue({
+        status: 'verified',
+        domain: 'cuni.cz',
+        verifiedUntil: new Date('2027-06-01'),
+      });
+      expect(await service().getStatus('u1', now)).toMatchObject({
+        hasAccess: true,
+        via: 'student',
+      });
+    });
+
+    it('refuses a past_due subscriber who is no student', async () => {
+      repository.findSubscriptions.mockResolvedValue([
+        { ...active, status: 'past_due' },
+      ]);
+      expect(await service().getStatus('u1', now)).toMatchObject({
+        hasAccess: false,
+        via: null,
+        subscription: { status: 'past_due' },
+      });
+    });
+
+    it('refuses an expired student', async () => {
+      studentService.getStatus.mockResolvedValue({
+        status: 'expired',
+        domain: 'cuni.cz',
+        verifiedUntil: new Date('2026-01-01'),
+      });
+      expect((await service().getStatus('u1', now)).hasAccess).toBe(false);
+    });
+  });
+
+  describe('getPrice', () => {
+    it('gives the monthly price in major units', async () => {
+      retrievePrice.mockResolvedValue({ unit_amount: 14900, currency: 'czk' });
+      expect(await service().getPrice()).toEqual({
+        amount: 149,
+        currency: 'CZK',
+      });
+      expect(retrievePrice).toHaveBeenCalledWith('price_1');
+    });
+
+    it('does not divide a zero-decimal currency', async () => {
+      retrievePrice.mockResolvedValue({ unit_amount: 500, currency: 'jpy' });
+      expect((await service().getPrice()).amount).toBe(500);
+    });
+
+    it('refuses to show a price without a flat amount rather than 0', async () => {
+      retrievePrice.mockResolvedValue({ unit_amount: null, currency: 'czk' });
+      await expect(service().getPrice()).rejects.toMatchObject({
+        response: { code: 'billing_misconfigured' },
+      });
+    });
+
+    it('is 404 billing_disabled while billing is not configured', async () => {
+      await expect(service(false).getPrice()).rejects.toMatchObject({
+        status: 404,
+        response: { code: 'billing_disabled' },
+      });
+    });
+  });
+
+  describe('cancelNow', () => {
+    it('cancels every subscription that would still charge', async () => {
+      repository.findSubscriptions.mockResolvedValue([
+        active,
+        { ...active, status: 'past_due', stripeSubscriptionId: 'sub_2' },
+        { ...active, status: 'canceled', stripeSubscriptionId: 'sub_3' },
+        { ...active, status: 'incomplete', stripeSubscriptionId: null },
+      ]);
+      await service().cancelNow('u1');
+      expect(cancel.mock.calls).toEqual([['sub_1'], ['sub_2']]);
+    });
+
+    it('ignores a subscription Stripe no longer has', async () => {
+      repository.findSubscriptions.mockResolvedValue([active]);
+      cancel.mockRejectedValue({ code: 'resource_missing' });
+      await expect(service().cancelNow('u1')).resolves.toBeUndefined();
+    });
+
+    it('fails on any other Stripe error', async () => {
+      repository.findSubscriptions.mockResolvedValue([active]);
+      cancel.mockRejectedValue(new Error('network'));
+      await expect(service().cancelNow('u1')).rejects.toThrow('network');
+    });
+
+    it('does nothing while billing is not configured and nothing would charge', async () => {
+      repository.findSubscriptions.mockResolvedValue([
+        { ...active, status: 'canceled' },
+      ]);
+      await expect(service(false).cancelNow('u1')).resolves.toBeUndefined();
+      expect(cancel).not.toHaveBeenCalled();
+    });
+
+    it('refuses when a subscription would still charge but Stripe is not configured', async () => {
+      repository.findSubscriptions.mockResolvedValue([active]);
+      await expect(service(false).cancelNow('u1')).rejects.toMatchObject({
+        status: 503,
+        response: { code: 'billing_unavailable' },
+      });
+    });
+  });
+});

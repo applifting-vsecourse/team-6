@@ -1,0 +1,295 @@
+// First, before anything that builds Config: it reads the environment when loaded.
+import './billing-env';
+import { randomUUID } from 'node:crypto';
+import { PrismaService } from '@/core/prisma/prisma.service';
+import { createStripeClient } from '@/shared/auth/config/better-auth.config';
+import { INestApplication } from '@nestjs/common';
+import { STRIPE_ENV } from './billing-env';
+import { createTestApp } from './create-test-app';
+import { signedInUser, type SignedInUser } from './sign-in';
+
+jest.mock('@/modules/student/services/student-code-email', () => ({}));
+
+const DAY = 86_400_000;
+
+describe('billing (#253) against a real Postgres', () => {
+  let app: INestApplication;
+  let baseUrl: string;
+  let prisma: PrismaService;
+  let counter = 0;
+  const stripe = createStripeClient(STRIPE_ENV.STRIPE_SECRET_KEY);
+
+  beforeAll(async () => {
+    ({ app, baseUrl } = await createTestApp());
+    prisma = app.get(PrismaService);
+  });
+
+  beforeEach(async () => {
+    await prisma.$executeRaw`TRUNCATE "user", "kvintet" CASCADE`;
+  });
+
+  afterAll(async () => {
+    await app.close();
+    for (const key of Object.keys(STRIPE_ENV)) delete process.env[key];
+  });
+
+  const signUp = (): Promise<SignedInUser> =>
+    signedInUser(prisma, `billing-user-${++counter}`);
+
+  const start = (user: SignedInUser): Promise<Response> =>
+    fetch(`${baseUrl}/api/kvintets`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', cookie: user.cookie },
+      body: JSON.stringify({
+        title: 'Spanish over coffee',
+        categorySlugs: ['languages'],
+        description: 'Practising conversation every week.',
+      }),
+    });
+
+  const join = (user: SignedInUser, id = randomUUID()): Promise<Response> =>
+    fetch(`${baseUrl}/api/kvintets/${id}/members`, {
+      method: 'POST',
+      headers: { cookie: user.cookie },
+    });
+
+  const billing = async (
+    user: SignedInUser,
+  ): Promise<Record<string, unknown>> =>
+    (await (
+      await fetch(`${baseUrl}/api/me/billing`, {
+        headers: { cookie: user.cookie },
+      })
+    ).json()) as Record<string, unknown>;
+
+  const seedSubscription = (
+    user: SignedInUser,
+    status: string,
+    periodEnd = new Date(Date.now() + 30 * DAY),
+  ): Promise<unknown> =>
+    prisma.subscription.create({
+      data: {
+        id: `sub-row-${user.id}`,
+        plan: 'monthly',
+        referenceId: user.id,
+        stripeCustomerId: `cus_${user.id}`,
+        stripeSubscriptionId: `sub_${user.id}`,
+        status,
+        periodStart: new Date(),
+        periodEnd,
+      },
+    });
+
+  const webhook = (
+    user: SignedInUser,
+    type: string,
+    object: Record<string, unknown>,
+    secret = STRIPE_ENV.STRIPE_WEBHOOK_SECRET,
+  ): Promise<Response> => {
+    const payload = JSON.stringify({
+      id: `evt_${randomUUID()}`,
+      object: 'event',
+      type,
+      data: {
+        object: {
+          id: `sub_${user.id}`,
+          object: 'subscription',
+          customer: `cus_${user.id}`,
+          cancel_at_period_end: false,
+          cancel_at: null,
+          canceled_at: null,
+          ended_at: null,
+          metadata: {},
+          items: {
+            data: [
+              {
+                price: {
+                  id: STRIPE_ENV.STRIPE_PRICE_ID,
+                  recurring: { interval: 'month' },
+                },
+                quantity: 1,
+                current_period_start: Math.floor(Date.now() / 1000),
+                current_period_end: Math.floor((Date.now() + 30 * DAY) / 1000),
+              },
+            ],
+          },
+          ...object,
+        },
+      },
+    });
+    return fetch(`${baseUrl}/api/auth/stripe/webhook`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'stripe-signature': stripe.webhooks.generateTestHeaderString({
+          payload,
+          secret,
+        }),
+      },
+      body: payload,
+    });
+  };
+
+  const subscriptionRow = (user: SignedInUser) =>
+    prisma.subscription.findMany({ where: { referenceId: user.id } });
+
+  it('requires a session', async () => {
+    expect((await fetch(`${baseUrl}/api/me/billing`)).status).toBe(401);
+    expect((await fetch(`${baseUrl}/api/billing/price`)).status).toBe(401);
+  });
+
+  it('refuses start and join with 402 subscription_required without access', async () => {
+    const user = await signUp();
+
+    const started = await start(user);
+    expect(started.status).toBe(402);
+    expect(((await started.json()) as { code: string }).code).toBe(
+      'subscription_required',
+    );
+    expect((await join(user)).status).toBe(402);
+    expect(await billing(user)).toEqual({
+      enabled: true,
+      hasAccess: false,
+      via: null,
+      subscription: null,
+    });
+  });
+
+  it('lets an active subscriber start a kvintet', async () => {
+    const user = await signUp();
+    await seedSubscription(user, 'active');
+
+    expect((await start(user)).status).toBe(201);
+    expect(await billing(user)).toMatchObject({
+      hasAccess: true,
+      via: 'subscription',
+    });
+  });
+
+  it('lets a verified student start a kvintet for free', async () => {
+    const user = await signUp();
+    await prisma.studentVerification.create({
+      data: {
+        userId: user.id,
+        emailHash: `hash-${user.id}`,
+        domain: 'cuni.cz',
+        verifiedAt: new Date(),
+      },
+    });
+
+    expect((await start(user)).status).toBe(201);
+    expect(await billing(user)).toMatchObject({ via: 'student' });
+  });
+
+  it('refuses a past_due subscriber (failed payment cuts access at once)', async () => {
+    const user = await signUp();
+    await seedSubscription(user, 'past_due');
+
+    expect((await start(user)).status).toBe(402);
+  });
+
+  it('refuses a subscription whose period ended long ago, whatever its status says', async () => {
+    const user = await signUp();
+    await seedSubscription(user, 'active', new Date(Date.now() - 3 * DAY));
+
+    expect((await start(user)).status).toBe(402);
+  });
+
+  it('rejects a webhook with a bad signature and changes nothing', async () => {
+    const user = await signUp();
+    await seedSubscription(user, 'active');
+
+    const res = await webhook(
+      user,
+      'customer.subscription.updated',
+      { status: 'canceled' },
+      'whsec_wrong',
+    );
+
+    expect(res.status).toBe(400);
+    expect((await subscriptionRow(user))[0].status).toBe('active');
+  });
+
+  it('reflects a renewal, and is safe to receive twice', async () => {
+    const user = await signUp();
+    await seedSubscription(user, 'active', new Date(Date.now() + DAY));
+    const renewedUntil = Math.floor((Date.now() + 31 * DAY) / 1000);
+    const renewal = {
+      status: 'active',
+      items: {
+        data: [
+          {
+            price: {
+              id: STRIPE_ENV.STRIPE_PRICE_ID,
+              recurring: { interval: 'month' },
+            },
+            quantity: 1,
+            current_period_start: Math.floor(Date.now() / 1000),
+            current_period_end: renewedUntil,
+          },
+        ],
+      },
+    };
+
+    expect(
+      (await webhook(user, 'customer.subscription.updated', renewal)).status,
+    ).toBe(200);
+    expect(
+      (await webhook(user, 'customer.subscription.updated', renewal)).status,
+    ).toBe(200);
+
+    const rows = await subscriptionRow(user);
+    expect(rows).toHaveLength(1);
+    expect(rows[0].status).toBe('active');
+    expect(rows[0].periodEnd!.getTime()).toBe(renewedUntil * 1000);
+  });
+
+  it('reflects a failed renewal payment', async () => {
+    const user = await signUp();
+    await seedSubscription(user, 'active');
+
+    await webhook(user, 'customer.subscription.updated', {
+      status: 'past_due',
+    });
+
+    expect(await billing(user)).toMatchObject({
+      hasAccess: false,
+      subscription: { status: 'past_due' },
+    });
+  });
+
+  it('reflects a cancellation: access until the period ends, then none', async () => {
+    const user = await signUp();
+    await seedSubscription(user, 'active');
+
+    await webhook(user, 'customer.subscription.updated', {
+      status: 'active',
+      cancel_at_period_end: true,
+    });
+    expect(await billing(user)).toMatchObject({
+      hasAccess: true,
+      subscription: { cancelAtPeriodEnd: true },
+    });
+
+    await webhook(user, 'customer.subscription.deleted', {
+      status: 'canceled',
+    });
+    expect(await billing(user)).toMatchObject({
+      hasAccess: false,
+      subscription: { status: 'canceled' },
+    });
+  });
+
+  it('removes the subscription rows with the account', async () => {
+    const user = await signUp();
+    await seedSubscription(user, 'canceled');
+
+    const res = await fetch(`${baseUrl}/api/me`, {
+      method: 'DELETE',
+      headers: { cookie: user.cookie },
+    });
+
+    expect(res.status).toBeLessThan(300);
+    expect(await subscriptionRow(user)).toHaveLength(0);
+  });
+});
