@@ -1,8 +1,69 @@
+import { stripe } from '@better-auth/stripe';
 import { openAPI, username } from 'better-auth/plugins';
 import { BetterAuthOptions, BetterAuthPlugin } from 'better-auth/types';
 
-export function resolveBetterAuthPlugins(nodeEnv?: string): BetterAuthPlugin[] {
-  return [...(nodeEnv === 'production' ? [] : [openAPI()]), username()];
+// `export =` module and no esModuleInterop: a default import would be undefined at runtime.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+import StripeConstructor = require('stripe');
+
+/** The one plan Kvintet sells (#253). Its price lives in Stripe; the code only knows the id. */
+export const BILLING_PLAN = 'monthly';
+
+export type StripeSettings = {
+  secretKey: string;
+  webhookSecret: string;
+  priceId: string;
+};
+
+export type StripeClient = InstanceType<typeof StripeConstructor>;
+
+export const createStripeClient = (secretKey: string): StripeClient =>
+  new StripeConstructor(secretKey);
+
+/**
+ * The BetterAuth Stripe plugin: Checkout, Customer Portal and the signed webhook at
+ * `/api/auth/stripe/webhook`. Billing details (company name, address, VAT ID, IČO) are collected
+ * on Stripe Checkout and stay in Stripe; we store none of them.
+ */
+export const stripePlugin = (settings: StripeSettings): BetterAuthPlugin =>
+  stripe({
+    // The plugin's types come from Stripe's ESM build, ours from its CJS build: same class, two declarations.
+    stripeClient: createStripeClient(
+      settings.secretKey,
+    ) as unknown as Parameters<typeof stripe>[0]['stripeClient'],
+    stripeWebhookSecret: settings.webhookSecret,
+    // Nobody's data goes to Stripe until they start a checkout.
+    createCustomerOnSignUp: false,
+    subscription: {
+      enabled: true,
+      plans: [{ name: BILLING_PLAN, priceId: settings.priceId }],
+      getCheckoutSessionParams: () => ({
+        params: {
+          billing_address_collection: 'required',
+          tax_id_collection: { enabled: true },
+          custom_fields: [
+            {
+              key: 'ico',
+              // The Czech company ID's own name, the same on an English and a Czech Checkout page.
+              label: { type: 'custom', custom: 'IČO' },
+              type: 'text',
+              optional: true,
+            },
+          ],
+        },
+      }),
+    },
+  }) as unknown as BetterAuthPlugin;
+
+export function resolveBetterAuthPlugins(
+  nodeEnv?: string,
+  stripeSettings?: StripeSettings,
+): BetterAuthPlugin[] {
+  return [
+    ...(nodeEnv === 'production' ? [] : [openAPI()]),
+    username(),
+    ...(stripeSettings ? [stripePlugin(stripeSettings)] : []),
+  ];
 }
 
 // Environments where the rate limit may be switched off. An allowlist, so a staging or preview

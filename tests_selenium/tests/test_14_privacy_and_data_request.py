@@ -212,7 +212,8 @@ class TestNoSelfServiceExport:
         paths = requests.get(f"{BACKEND_URL}/api/docs-json", timeout=10).json()["paths"]
 
         own_reads = sorted(p for p, ops in paths.items() if p.startswith("/api/me") and "get" in ops)
-        assert own_reads == ["/api/me/profile"]
+        # Status reads only (#257 student, #253 billing); none of them returns the stored data.
+        assert own_reads == ["/api/me/billing", "/api/me/profile", "/api/me/student"]
         exports = sorted(p for p in paths if "export" in p.lower() or "download" in p.lower())
         assert exports == ["/api/admin/export/{dataset}"]
 
