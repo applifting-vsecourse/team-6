@@ -1,3 +1,4 @@
+import { AccessGuard } from '@/modules/billing/guards/access.guard';
 import { KvintetService } from '@/modules/kvintet/services/kvintet.service';
 import { User } from '@/shared/auth/decorators/user.decorator';
 import { Identity } from '@/shared/auth/domain/identity';
@@ -64,6 +65,7 @@ export class KvintetController {
   }
 
   @Post()
+  @UseGuards(AccessGuard)
   @ApiOperation({
     summary: 'Start a kvintet',
     description: 'Creates a kvintet with the caller as its first member.',
@@ -80,6 +82,7 @@ export class KvintetController {
   }
 
   @Post(':id/members')
+  @UseGuards(AccessGuard)
   @HttpCode(204)
   @ApiOperation({ summary: 'Join a kvintet' })
   join(

@@ -18,6 +18,7 @@ import {
   adminStatsQueryOptions,
   type AdminKvintet,
 } from "@/features/admin/api/adminStatsQueryOptions"
+import { TrialInvites } from "@/features/admin/components/TrialInvites"
 
 const SEATS = 5
 // A forming kvintet can vote to start once it has this many members.
@@ -399,6 +400,8 @@ export function AdminStatsPage() {
           )}
         </>
       )}
+
+      <TrialInvites />
 
       <ExportGroup />
     </div>

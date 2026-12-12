@@ -115,8 +115,9 @@ class TestAdminDashboard:
     def test_tiles_and_funnel_match_the_stats_api(self, user_admin):
         users = _stats(_admin_api())["users"]
         _wait_for_numbers(user_admin)
+        # The four tiles are the first cards; later cards (the list, the free-month links #256) are not tiles.
         tiles = user_admin.execute_script(
-            "return [...document.querySelectorAll('main [data-slot=card] > p:nth-child(2)')].map((e) => e.textContent.trim())"
+            "return [...document.querySelectorAll('main [data-slot=card]')].slice(0, 4).map((c) => c.querySelector(':scope > p:nth-child(2)')).map((e) => e.textContent.trim())"
         )
         assert tiles == [
             str(users["registered"]),
@@ -237,7 +238,7 @@ class TestAdminOnPhone:
         _fake_stats(admin_phone, count=98765, kvintets=[_fake_kvintet(i, "Velmi dlouhý název kvintetu " * 8) for i in range(21)])
         _wait_for_numbers(admin_phone)
         assert admin_phone.execute_script(
-            "return [...document.querySelectorAll('main [data-slot=card] > p:nth-child(2)')]"
+            "return [...document.querySelectorAll('main [data-slot=card]')].slice(0, 4).map((c) => c.querySelector(':scope > p:nth-child(2)'))"
             ".every((p) => p.textContent.replace(/\\D/g, '') === '98765' && p.scrollWidth <= p.clientWidth)"
         ), "a tile number does not fit its card"
         assert admin_phone.execute_script(
