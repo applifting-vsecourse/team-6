@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"
 
-import { KVINTET_STARTED, type ChatMessage } from "@/features/chat/api/chatApi"
+import { KVINTET_STARTED, MEMBER_LEFT, type ChatMessage } from "@/features/chat/api/chatApi"
 
 import { MessageItem } from "./MessageItem"
 
@@ -29,6 +29,21 @@ describe("MessageItem system line", () => {
 
     expect(screen.getByText("The kvintet has started. Say hello!")).toBeInTheDocument()
     expect(screen.queryByText(KVINTET_STARTED)).not.toBeInTheDocument()
+  })
+
+  it.each([
+    ["Jana", "Jana left the kvintet."],
+    // They deleted their account, so nobody is named.
+    [null, "A member left the kvintet."],
+  ])("says who left (author %s)", (authorName, text) => {
+    render(
+      <MessageItem
+        message={{ ...system(MEMBER_LEFT), authorName }}
+        isOwn={false}
+      />,
+    )
+
+    expect(screen.getByText(text)).toBeInTheDocument()
   })
 
   it("shows a code it does not know as it is", () => {

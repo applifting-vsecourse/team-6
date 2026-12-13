@@ -34,6 +34,12 @@ const alreadyInKvintet = (): ConflictException =>
     message: 'The user is already in a kvintet',
   });
 
+const notMember = (): ForbiddenException =>
+  new ForbiddenException({
+    code: 'forbidden',
+    message: 'Caller is not a member of any kvintet',
+  });
+
 type RankedKvintet = { kvintet: OpenKvintet; matches: boolean } & MatchResult;
 
 /**
@@ -205,15 +211,24 @@ export class KvintetService {
 
   async vote(userId: string): Promise<KvintetDetails> {
     const membership = await this.repository.findMembership(userId);
-    if (!membership) {
-      throw new ForbiddenException({
-        statusCode: 403,
-        code: 'forbidden',
-        message: 'Caller is not a member of any kvintet',
+    if (!membership) throw notMember();
+
+    const outcome = await this.repository.vote(membership.kvintetId, userId);
+    if (outcome === 'not_found') throw new NotFoundException();
+    if (outcome === 'not_member') throw notMember();
+    if (outcome === 'not_voting') {
+      throw new ConflictException({
+        code: 'voting_not_open',
+        message: 'The kvintet has started or has too few members to vote',
+      });
+    }
+    if (outcome === 'already_voted') {
+      throw new ConflictException({
+        code: 'already_voted',
+        message: 'The user has already voted',
       });
     }
 
-    await this.repository.vote(membership.kvintetId, userId);
     const updated = await this.repository.findKvintetDetailsByUserId(userId);
 
     if (!updated) {
@@ -233,15 +248,11 @@ export class KvintetService {
 
   async leave(userId: string): Promise<{ success: boolean }> {
     const membership = await this.repository.findMembership(userId);
-    if (!membership) {
-      throw new ForbiddenException({
-        statusCode: 403,
-        code: 'forbidden',
-        message: 'Caller is not a member of any kvintet',
-      });
-    }
+    if (!membership) throw notMember();
 
-    await this.repository.leave(membership.kvintetId, userId);
+    const outcome = await this.repository.leave(membership.kvintetId, userId);
+    if (outcome === 'not_found') throw new NotFoundException();
+    if (outcome === 'not_member') throw notMember();
     return { success: true };
   }
 }

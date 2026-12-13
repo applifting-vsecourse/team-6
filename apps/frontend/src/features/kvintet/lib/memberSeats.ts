@@ -1,6 +1,5 @@
-import type { SeatMember } from "@/components/KvintetSeats"
-
 import type { KvintetDetails, KvintetMember } from "@/features/kvintet/api/kvintetApi"
+import type { SeatMember } from "@/features/kvintet/components/KvintetSeats"
 
 /** You first, so the seat at the top of the ring and the first row of the list are yours. */
 export function youFirst(members: KvintetMember[]): KvintetMember[] {

@@ -191,6 +191,8 @@
     "subtitle": "Zprávy čtou jen členové kvintetu.",
     "system": {
       "kvintetStarted": "Kvintet začal. Pozdravte se!",
+      "memberLeft": "{{name}} už není v kvintetu.",
+      "memberLeftUnnamed": "Z kvintetu odešel jeden člen.",
       "pollClosed": "Skupina vybrala termín {{date}}."
     },
     "you": "Ty"
@@ -231,9 +233,11 @@
     "PROFILE_AVAILABILITY_REQUIRED": "Vyber alespoň jeden den a denní dobu.",
     "PROFILE_FREQUENCY_REQUIRED": "Vyber, jak často se chceš potkávat.",
     "PROFILE_LOCATION_REQUIRED": "Zvol místo na mapě.",
+    "PROFILE_NOT_FOUND": "Tvůj profil jsme nenašli.",
     "PROFILE_ROLE_REQUIRED": "Vyber alespoň jednu roli.",
     "TAGS_NOT_FOUND": "Některé vybrané štítky už neexistují. Vyber je prosím znovu.",
     "already_in_kvintet": "Už jsi v kvintetu.",
+    "already_voted": "Už máš odhlasováno.",
     "auth": {
       "CODE_OF_CONDUCT_REQUIRED": "Nejdřív souhlas s pravidly komunity.",
       "EMAIL_NOT_VERIFIED": "Nejdřív ověř svůj e-mail.",
@@ -272,7 +276,8 @@
     "too_many_requests": "Příliš mnoho požadavků. Zpomal prosím a zkus to za chvíli znovu.",
     "unauthorized": "Nejdřív se musíš přihlásit.",
     "unexpected": "Došlo k neočekávané chybě.",
-    "validation_failed": "Některé zadané hodnoty nejsou platné."
+    "validation_failed": "Některé zadané hodnoty nejsou platné.",
+    "voting_not_open": "Hlasovat teď nejde. Buď se změnili členové, nebo kvintet už začal."
   },
   "howItWorks": {
     "seoTitle": "Jak Kvintet funguje",
@@ -329,6 +334,10 @@
       "details": "Popis",
       "detailsCount": "{{length}} / {{max}}",
       "detailsPlaceholder": "např. Vedu agenturu s 10 lidmi a chci sdílet, co nám funguje.",
+      "discardCancel": "Pokračovat v psaní",
+      "discardConfirm": "Zahodit",
+      "discardDescription": "To, co máš vyplněné, se ztratí.",
+      "discardTitle": "Zahodit rozepsaný kvintet?",
       "leaveActiveDescription": "Ostatní uvidí, že jsi odešel. Pak se můžeš přidat do jiného kvintetu.",
       "leaveLastMemberDescription": "Jsi tu sám, takže se kvintet smaže.",
       "leaveProposalConfirm": "Opustíš tento kvintet. Když někdo přijde nebo odejde, hlasy všech se vynulují.",
@@ -983,7 +992,7 @@
       "forming": "Dokud se Váš kvintet skládá, jeho členové vidí Vaši roli, Vaše témata a to, zda od Vás přišel hlas pro start, ale ne Vaše jméno ani uživatelské jméno.",
       "hidden": "Ostatním se neukazuje Váš e-mail, bod na mapě ani poznámka.",
       "operators": "Lidé, kteří provozují Kvintet a jeho server, mají technický přístup k databázi a záznamům. Kdo vyřizuje adresu podpory, čte, co na ni pošlete.",
-      "started": "Jakmile začne, vidí také Vaše jméno, uživatelské jméno a zprávy v chatu. Pokud kvintet opustíte, Vaše zprávy v něm zůstanou i se jménem.",
+      "started": "Jakmile začne, vidí také Vaše jméno, uživatelské jméno a zprávy v chatu. Pokud kvintet opustíte, Vaše zprávy v něm zůstanou i se jménem a v chatu se objeví, že v něm už nejste.",
       "title": "Kdo Vaše údaje vidí"
     }
   },
@@ -1228,6 +1237,7 @@
     "invalid": "Neplatná hodnota",
     "isDateString": "Neplatné datum",
     "isEmail": "Neplatný e-mail",
+    "isIn": "Tato možnost není dostupná",
     "isNotEmpty": "Hodnota je povinná",
     "isOptionOfPoll": "Tato možnost nepatří k hlasování",
     "isString": "Hodnota musí být text",

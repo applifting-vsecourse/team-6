@@ -45,25 +45,28 @@ vi.mock("@tanstack/react-router", async (importOriginal) => {
   return { ...actual, useNavigate: () => navigate }
 })
 
+vi.mock("@/lib/reference", () => ({
+  referenceQueryOptions: () => ({
+    queryKey: ["reference"],
+    queryFn: () =>
+      Promise.resolve({
+        cities: [],
+        categories: [{ slug: "business" }, { slug: "software-development" }],
+        tags: [
+          { id: "1", slug: "excel", categories: ["business"] },
+          { id: "2", slug: "python", categories: ["software-development"] },
+          { id: "3", slug: "hiking", categories: [] },
+        ],
+      }),
+  }),
+}))
+
 const profileQueryFn = vi.hoisted(() => vi.fn())
 const saveProfile = vi.hoisted(() => vi.fn())
 vi.mock("@/features/profile/api/profileApi", async (importOriginal) => {
   const actual = await importOriginal<typeof ProfileApi>()
   return {
     ...actual,
-    referenceQueryOptions: () => ({
-      queryKey: ["reference"],
-      queryFn: () =>
-        Promise.resolve({
-          cities: [],
-          categories: [{ slug: "business" }, { slug: "software-development" }],
-          tags: [
-            { id: "1", slug: "excel", categories: ["business"] },
-            { id: "2", slug: "python", categories: ["software-development"] },
-            { id: "3", slug: "hiking", categories: [] },
-          ],
-        }),
-    }),
     profileQueryOptions: () => ({ queryKey: ["profile", "me"], queryFn: profileQueryFn }),
     useSaveProfile: () => ({ mutateAsync: saveProfile, isPending: false }),
   }

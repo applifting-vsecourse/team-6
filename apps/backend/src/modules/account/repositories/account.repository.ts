@@ -30,12 +30,12 @@ export class AccountRepository {
         where: { userId },
       });
 
+      // A membership that disappeared in the meantime is fine: there is nothing left to leave.
       if (membership) {
         await this.kvintetRepository.leaveInTransaction(
           tx,
           membership.kvintetId,
           userId,
-          { silentIfNotMember: true },
         );
       }
 

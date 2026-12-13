@@ -179,6 +179,8 @@
     "subtitle": "Only kvintet members can read the messages.",
     "system": {
       "kvintetStarted": "The kvintet has started. Say hello!",
+      "memberLeft": "{{name}} left the kvintet.",
+      "memberLeftUnnamed": "A member left the kvintet.",
       "pollClosed": "The group picked {{date}}."
     },
     "you": "You"
@@ -219,9 +221,11 @@
     "PROFILE_AVAILABILITY_REQUIRED": "Pick at least one day and time of day.",
     "PROFILE_FREQUENCY_REQUIRED": "Choose how often you want to meet.",
     "PROFILE_LOCATION_REQUIRED": "Choose a place on the map.",
+    "PROFILE_NOT_FOUND": "We couldn't find your profile.",
     "PROFILE_ROLE_REQUIRED": "Pick at least one role.",
     "TAGS_NOT_FOUND": "Some of the selected tags no longer exist. Please pick them again.",
     "already_in_kvintet": "You are already in a kvintet.",
+    "already_voted": "You have already voted.",
     "auth": {
       "CODE_OF_CONDUCT_REQUIRED": "Please agree to the community rules.",
       "EMAIL_NOT_VERIFIED": "Verify your email first.",
@@ -260,7 +264,8 @@
     "too_many_requests": "Too many requests. Please slow down and try again later.",
     "unauthorized": "You need to sign in first.",
     "unexpected": "An unexpected error occurred.",
-    "validation_failed": "Some of the entered values are not valid."
+    "validation_failed": "Some of the entered values are not valid.",
+    "voting_not_open": "Voting isn't open right now. Either the members have changed or the kvintet has already started."
   },
   "howItWorks": {
     "seoTitle": "How Kvintet works",
@@ -315,6 +320,10 @@
       "details": "Description",
       "detailsCount": "{{length}} / {{max}}",
       "detailsPlaceholder": "e.g. I run a 10-person agency and want to share what works for us.",
+      "discardCancel": "Keep writing",
+      "discardConfirm": "Discard",
+      "discardDescription": "What you have filled in will be lost.",
+      "discardTitle": "Discard this kvintet?",
       "leaveActiveDescription": "Others will see that you left. Then you can join another kvintet.",
       "leaveLastMemberDescription": "You're the only member, so the kvintet will be removed.",
       "leaveProposalConfirm": "You'll leave this kvintet. When someone joins or leaves, everyone's votes are reset.",
@@ -945,7 +954,7 @@
       "forming": "While your kvintet is forming, its members see your role, your topics and whether you voted to start, but not your name or username.",
       "hidden": "Other people are not shown your e-mail, your point on the map or your note.",
       "operators": "The people who run Kvintet and its server have technical access to the database and the logs. Whoever answers the support address reads what you send there.",
-      "started": "Once it starts, they also see your name, your username and your chat messages. Your messages stay there with your name if you leave the kvintet.",
+      "started": "Once it starts, they also see your name, your username and your chat messages. If you leave the kvintet, your messages stay there with your name and the chat says that you left.",
       "title": "Who can see your data"
     }
   },
@@ -1188,6 +1197,7 @@
     "invalid": "Invalid value",
     "isDateString": "Invalid date",
     "isEmail": "Invalid email",
+    "isIn": "This option is not available",
     "isNotEmpty": "Value is required",
     "isOptionOfPoll": "This option does not belong to the poll",
     "isString": "Value must be a string",

@@ -2,12 +2,19 @@ import {
   ProfileEntity,
   SaveProfileData,
 } from '@/modules/profile/domain/profile.entity';
+import { rolesToSave } from '@/modules/profile/domain/roles';
 import { ProfileRepository } from '@/modules/profile/repositories/profile.repository';
 import {
   BadRequestException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+
+const profileNotFound = (): NotFoundException =>
+  new NotFoundException({
+    code: 'PROFILE_NOT_FOUND',
+    message: 'Profile does not exist',
+  });
 
 @Injectable()
 export class ProfileService {
@@ -19,26 +26,24 @@ export class ProfileService {
 
   async markTourCompleted(userId: string): Promise<ProfileEntity> {
     const profile = await this.profileRepository.markTourCompleted(userId);
-    if (!profile) {
-      throw new NotFoundException({
-        code: 'PROFILE_NOT_FOUND',
-        message: 'Profile does not exist',
-      });
-    }
+    if (!profile) throw profileNotFound();
     return profile;
   }
 
   async saveProfile(
     userId: string,
-    data: SaveProfileData,
+    input: SaveProfileData,
   ): Promise<ProfileEntity> {
+    const data = { ...input, ...rolesToSave(input) };
     const existing = await this.profileRepository.findByUserId(userId);
     const isOnboarded = Boolean(existing?.onboardingCompletedAt);
 
     if (data.completeOnboarding || isOnboarded) {
       this.validateCompleteProfile(data, existing);
     }
-    return this.profileRepository.saveProfile(userId, data);
+    const profile = await this.profileRepository.saveProfile(userId, data);
+    if (!profile) throw profileNotFound();
+    return profile;
   }
 
   private validateCompleteProfile(
