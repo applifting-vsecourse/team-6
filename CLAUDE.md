@@ -31,7 +31,7 @@ The CLI puts `shadow-xs`/`shadow-sm` on inputs, textareas and cards. [`DESIGN.md
 
 ### UI text uses translation keys
 
-Never hardcode user-facing text (labels, placeholders, `aria-label`s, page titles, validation and error messages). Use `t("group.key")` from `react-i18next` and add the key to **every** file in `apps/frontend/src/i18n/locales/` — a test fails if the files differ. Zod messages go through a schema factory that takes `t`. Format dates and numbers with `formatDate`/`formatNumber` from `src/lib/date.ts`, never `date-fns` or hand-built strings. Server errors are shown with `getErrorMessage` (`src/lib/errorMessage.ts`), never `error.message`; the backend returns stable codes, not display text. The brand name "Kvintet" stays literal.
+Never hardcode user-facing text (labels, placeholders, `aria-label`s, page titles, validation and error messages). Use `t("group.key")` from `react-i18next` and add the key to **every** file in `apps/frontend/src/i18n/locales/` — a test fails if the files differ. Zod messages go through a schema factory that takes `t`. Format dates and numbers with `formatDate`/`formatNumber` from `src/lib/date.ts`, never `date-fns` or hand-built strings. Server errors are shown with `getErrorMessage` (`src/lib/errorMessage.ts`), never `error.message`, and in a form with `applyFieldErrors` (same file), so each error lands under its field; the backend returns stable codes, not display text. The brand name "Kvintet" stays literal.
 
 ### The app is already running
 

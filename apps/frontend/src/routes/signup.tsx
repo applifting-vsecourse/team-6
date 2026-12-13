@@ -8,7 +8,6 @@ import { AuthLayout } from "@/components/AuthLayout"
 import { MascotBubbleSlot } from "@/components/Mascot/MascotBubbleSlot"
 import { useMascotStage } from "@/components/Mascot/MascotContext"
 import { Seo } from "@/components/Seo"
-import { getErrorMessage } from "@/lib/errorMessage"
 
 import { authSessionQueryOptions } from "@/features/auth/api/authSessionQueryOptions"
 import { AppHeader } from "@/features/auth/components/AppHeader"
@@ -35,8 +34,6 @@ export const Route = createFileRoute("/signup")({
 // The mascot swaps faces as the username settles, not on every key press.
 const AVATAR_DEBOUNCE_MS = 250
 
-const EMAIL_TAKEN_CODES = ["USER_ALREADY_EXISTS", "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL"]
-
 function SignUpPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -44,8 +41,6 @@ function SignUpPage() {
   const signUp = useSignUp()
   const [username, setUsername] = useState("")
   const [isPasswordFocused, setIsPasswordFocused] = useState(false)
-  const [errorMessage, setErrorMessage] = useState<string | null>(null)
-  const [emailError, setEmailError] = useState<string | null>(null)
   // BetterAuth stores usernames lowercase, and the avatar is seeded from the stored value.
   const [seed, setSeed] = useState<string | undefined>(undefined)
 
@@ -76,26 +71,15 @@ function SignUpPage() {
     password: string
     acceptCodeOfConduct: boolean
   }) => {
-    setErrorMessage(null)
-    setEmailError(null)
-    try {
-      await signUp.mutateAsync({
-        email: values.email,
-        password: values.password,
-        name: values.name,
-        username: values.username,
-        acceptCodeOfConduct: values.acceptCodeOfConduct,
-        inviteCode: invite,
-      })
-      await navigate({ to: ROUTES.onboarding })
-    } catch (error) {
-      const message = getErrorMessage(error, "errors.signUpFailed")
-      // Same read as getErrorMessage: a thrown null or primitive has no code.
-      const code = (error as { code?: unknown } | null)?.code
-      // A taken e-mail belongs under the e-mail field (Figma A2b), anything else in the alert.
-      if (typeof code === "string" && EMAIL_TAKEN_CODES.includes(code)) setEmailError(message)
-      else setErrorMessage(message)
-    }
+    await signUp.mutateAsync({
+      email: values.email,
+      password: values.password,
+      name: values.name,
+      username: values.username,
+      acceptCodeOfConduct: values.acceptCodeOfConduct,
+      inviteCode: invite,
+    })
+    await navigate({ to: ROUTES.onboarding })
   }
 
   return (
@@ -142,8 +126,6 @@ function SignUpPage() {
         ) : null}
         <SignUpForm
           isLoading={signUp.isPending}
-          errorMessage={errorMessage}
-          emailError={emailError}
           onUsernameChange={setUsername}
           onPasswordFocusChange={setIsPasswordFocused}
           onSubmit={handleSubmit}

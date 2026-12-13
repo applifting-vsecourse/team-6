@@ -1,5 +1,6 @@
 import { PrismaService } from '@/core/prisma/prisma.service';
 import { AdminStats } from '@/modules/admin/domain/admin-stats';
+import { isVotingOpen } from '@/modules/kvintet/domain/kvintet';
 import { Injectable } from '@nestjs/common';
 
 // The list is not paginated: only the newest kvintets are sent, so the response stays bounded.
@@ -70,6 +71,7 @@ export class AdminStatsRepository {
         category: kvintet.categories[0]?.category.slug ?? null,
         status: kvintet.status,
         members: kvintet._count.members,
+        votingOpen: isVotingOpen(kvintet.status, kvintet._count.members),
         createdAt: kvintet.createdAt,
       })),
     };
