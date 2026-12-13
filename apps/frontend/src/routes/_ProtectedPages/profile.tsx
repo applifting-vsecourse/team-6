@@ -17,6 +17,7 @@ import { RoleSection } from "@/features/profile/components/profile/RoleSection"
 import { TagSection } from "@/features/profile/components/profile/TagSection"
 import { WhenAndWhereSection } from "@/features/profile/components/profile/WhenAndWhereSection"
 import { useProfile } from "@/features/profile/hooks/useProfile"
+import { StudentStatusSection } from "@/features/student/components/StudentStatusSection"
 
 export const Route = createFileRoute("/_ProtectedPages/profile")({
   loader: async ({ context }) => {
@@ -77,6 +78,7 @@ function ProfilePage() {
         <WhenAndWhereSection profile={profile} />
         <ExpectationsSection profile={profile} />
         <PhoneSettings />
+        <StudentStatusSection />
         <DataRequestSection />
         <DeleteAccountSection avatarSeed={seed} />
       </div>

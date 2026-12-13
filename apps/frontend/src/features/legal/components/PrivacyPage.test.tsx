@@ -35,6 +35,7 @@ describe("PrivacyPage", () => {
       "Profile",
       "Kvintets and chat",
       "Matching records",
+      "Student status",
       "Sign-in and security",
       "When you write to us",
     ])

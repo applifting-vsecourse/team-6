@@ -71,6 +71,27 @@ const ROUTES: RouteCase[] = [
   },
   { route: 'DELETE /me', access: 'signed in', as: 'newcomer', status: 200 },
   {
+    route: 'GET /me/student',
+    access: 'signed in',
+    as: 'newcomer',
+    status: 200,
+  },
+  {
+    route: 'POST /me/student/email',
+    access: 'signed in',
+    as: 'newcomer',
+    status: 204,
+    body: () => ({ email: 'route@cuni.cz' }),
+  },
+  {
+    route: 'POST /me/student/email/confirm',
+    access: 'signed in',
+    as: 'newcomer',
+    // No code was mailed: the route is there and its rule holds. Confirming is in student.e2e-spec.ts.
+    status: 400,
+    body: () => ({ code: '000000' }),
+  },
+  {
     route: 'POST /kvintets/preview',
     access: 'signed in',
     as: 'newcomer',

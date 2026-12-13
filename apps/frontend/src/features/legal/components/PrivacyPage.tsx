@@ -8,10 +8,26 @@ import { formatCalendarDate } from "@/lib/date"
 // Move this forward whenever the text of the notice changes.
 const LAST_UPDATED = new Date(2026, 11, 10)
 
-const DATA_KINDS = ["account", "profile", "kvintet", "matching", "security", "support"] as const
+const DATA_KINDS = [
+  "account",
+  "profile",
+  "kvintet",
+  "matching",
+  "student",
+  "security",
+  "support",
+] as const
 const VISIBILITY = ["feed", "forming", "started", "hidden", "admin", "operators"] as const
 const SERVICES = ["hosting", "logs", "map", "email", "tracking"] as const
-const RETENTION = ["account", "kvintet", "sessions", "matching", "deletion", "other"] as const
+const RETENTION = [
+  "account",
+  "kvintet",
+  "sessions",
+  "matching",
+  "student",
+  "deletion",
+  "other",
+] as const
 const RIGHTS = ["access", "correct", "erase", "object"] as const
 
 const LINK_CLASS = "text-foreground underline underline-offset-4"

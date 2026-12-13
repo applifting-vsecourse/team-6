@@ -48,6 +48,11 @@ vi.mock("@/features/auth/components/PhoneSettings", () => ({
   PhoneSettings: () => <div data-testid="phone-settings" />,
 }))
 
+// Fetches its own status; covered by StudentStatusSection.test.tsx.
+vi.mock("@/features/student/components/StudentStatusSection", () => ({
+  StudentStatusSection: () => null,
+}))
+
 const jana = { id: "u-1", name: "Jana Nováková", username: "jana.novakova" }
 let user = jana
 vi.mock("@/features/auth/hooks/useSession", () => ({ useSession: () => ({ user }) }))
