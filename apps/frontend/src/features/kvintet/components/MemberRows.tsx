@@ -1,11 +1,11 @@
 import { useTranslation } from "react-i18next"
 
 import { AnonymousBlobatar, Face } from "@/components/AnonymousBlobatar"
-import { SeatTooltip } from "@/components/KvintetSeats"
 import { TooltipProvider } from "@/components/ui/tooltip"
 
 import type { KvintetDetails } from "@/features/kvintet/api/kvintetApi"
 import { ClampedText } from "@/features/kvintet/components/ClampedText"
+import { SeatTooltip } from "@/features/kvintet/components/KvintetSeats"
 import { MemberTags } from "@/features/kvintet/components/MemberTags"
 import { seatSeed, youFirst } from "@/features/kvintet/lib/memberSeats"
 import { roleLabel, useSlugLabel } from "@/features/kvintet/lib/useSlugLabel"

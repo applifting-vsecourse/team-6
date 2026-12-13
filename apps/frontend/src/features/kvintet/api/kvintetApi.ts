@@ -83,6 +83,8 @@ export async function markBeginsSeen(): Promise<void> {
   await api.post("kvintets/mine/begins-seen")
 }
 
-export async function leaveKvintet(): Promise<{ success: boolean }> {
-  return api.delete("kvintets/mine/membership").json<{ success: boolean }>()
+const leftSchema = z.object({ success: z.boolean() })
+
+export async function leaveKvintet() {
+  return leftSchema.parse(await api.delete("kvintets/mine/membership").json<unknown>())
 }
