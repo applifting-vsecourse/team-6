@@ -6,13 +6,13 @@ import {
   FreeSeat,
   type BlobatarMotion,
 } from "@/components/AnonymousBlobatar"
-import { SeatTooltip, type SeatMember } from "@/components/KvintetSeats"
 import { ThemedImage } from "@/components/ThemedImage"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { useTheme } from "@/lib/theme"
 import { cn } from "@/lib/utils"
 
 import type { FeedKvintet } from "@/features/kvintet/api/kvintetFeedQueryOptions"
+import { SeatTooltip, type SeatMember } from "@/features/kvintet/components/KvintetSeats"
 import { blobBottom } from "@/features/kvintet/lib/blobBottom"
 import { coverLayout, memberOfSeat, SEAT_BOX, SEAT_ORDER } from "@/features/kvintet/lib/coverLayout"
 
