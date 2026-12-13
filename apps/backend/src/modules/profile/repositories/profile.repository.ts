@@ -6,11 +6,20 @@ import {
   SaveProfileData,
   TagKind,
 } from '@/modules/profile/domain/profile.entity';
+import { rolesOf } from '@/modules/profile/domain/roles';
 import { BadRequestException, Injectable } from '@nestjs/common';
 
 @Injectable()
 export class ProfileRepository {
   constructor(private readonly prisma: PrismaService) {}
+
+  async isOnboarded(userId: string): Promise<boolean> {
+    const profile = await this.prisma.profile.findUnique({
+      where: { userId },
+      select: { onboardingCompletedAt: true },
+    });
+    return Boolean(profile?.onboardingCompletedAt);
+  }
 
   async findByUserId(userId: string): Promise<ProfileEntity | null> {
     const profile = await this.prisma.profile.findUnique({
@@ -49,13 +58,6 @@ export class ProfileRepository {
         new ProfileTagEntity(String(pt.tagId), pt.tag.slug, pt.kind as TagKind),
     );
 
-    const roles =
-      profile.roles && profile.roles.length > 0
-        ? profile.roles
-        : profile.position
-          ? [profile.position]
-          : [];
-
     return new ProfileEntity(
       profile.userId,
       profile.position,
@@ -72,7 +74,7 @@ export class ProfileRepository {
       profile.note,
       profile.onboardingCompletedAt,
       tags,
-      roles,
+      rolesOf(profile),
       profile.latitude,
       profile.longitude,
       profile.tourCompletedAt,
@@ -88,22 +90,12 @@ export class ProfileRepository {
     return this.findByUserId(userId);
   }
 
+  /** `null` when the profile is gone again: the account was deleted in the meantime. */
   async saveProfile(
     userId: string,
     data: SaveProfileData,
-  ): Promise<ProfileEntity> {
-    const rolesProvided =
-      data.roles !== undefined || data.position !== undefined;
-    const roles = rolesProvided
-      ? data.roles && data.roles.length > 0
-        ? data.roles
-        : data.position
-          ? [data.position]
-          : []
-      : undefined;
-    const position = rolesProvided
-      ? (roles?.[0] ?? data.position ?? null)
-      : undefined;
+  ): Promise<ProfileEntity | null> {
+    const { position, roles } = data;
 
     await this.prisma.$transaction(async (tx) => {
       if (data.cityId) {
@@ -262,10 +254,6 @@ export class ProfileRepository {
       }
     });
 
-    const result = await this.findByUserId(userId);
-    if (!result) {
-      throw new Error('Failed to retrieve profile after save');
-    }
-    return result;
+    return this.findByUserId(userId);
   }
 }

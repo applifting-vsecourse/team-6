@@ -174,6 +174,7 @@ model ProfileTag {
   kind    ProfileTagKind
 
   @@id([userId, tagId, kind])
+  @@index([tagId])
   @@map("profile_tag")
 }
 
@@ -201,6 +202,7 @@ model Profile {
   updatedAt             DateTime          @updatedAt
   tags                  ProfileTag[]
 
+  @@index([cityId])
   @@map("profile")
 }
 
@@ -271,7 +273,8 @@ enum MessageKind {
   @@map("message_kind")
 }
 
-// authorId is NULL for SYSTEM lines and for messages whose author deleted their account.
+// authorId is NULL for messages whose author deleted their account and for SYSTEM lines, except
+// "member_left", whose author is who left.
 model Message {
   id        Int          @id @default(autoincrement())
   kvintetId String       @db.Uuid
@@ -286,6 +289,7 @@ model Message {
   createdAt DateTime     @default(now())
 
   @@index([kvintetId, id])
+  @@index([authorId])
   @@map("message")
 }
 
@@ -341,6 +345,7 @@ model MembershipLog {
   @@index([userId])
   @@index([subject])
   @@index([kvintetId])
+  @@index([snapshotId])
   @@map("membership_log")
 }
 
@@ -378,6 +383,7 @@ model KvintetPoll {
   message        Message?
 
   @@index([kvintetId, status])
+  @@index([createdBy])
   @@map("kvintet_poll")
 }
 
