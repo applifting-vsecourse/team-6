@@ -4,7 +4,7 @@ import { HoverGazeBlobatar } from "@/components/HoverGazeBlobatar"
 import { formatPollOption, formatTime } from "@/lib/date"
 import { cn } from "@/lib/utils"
 
-import { KVINTET_STARTED, type ChatMessage } from "@/features/chat/api/chatApi"
+import { KVINTET_STARTED, MEMBER_LEFT, type ChatMessage } from "@/features/chat/api/chatApi"
 import { POLL_CLOSED_PREFIX } from "@/features/chat/api/pollApi"
 
 import { PollMessage, type PollMember } from "./PollMessage"
@@ -27,11 +27,15 @@ export function MessageItem({ message, isOwn, poll }: MessageItemProps) {
       <li className="text-center text-small text-muted-foreground">
         {message.body === KVINTET_STARTED
           ? t("chat.system.kvintetStarted")
-          : message.body.startsWith(POLL_CLOSED_PREFIX)
-            ? t("chat.system.pollClosed", {
-                date: formatPollOption(message.body.slice(POLL_CLOSED_PREFIX.length)),
-              })
-            : message.body}
+          : message.body === MEMBER_LEFT
+            ? message.authorName
+              ? t("chat.system.memberLeft", { name: message.authorName })
+              : t("chat.system.memberLeftUnnamed")
+            : message.body.startsWith(POLL_CLOSED_PREFIX)
+              ? t("chat.system.pollClosed", {
+                  date: formatPollOption(message.body.slice(POLL_CLOSED_PREFIX.length)),
+                })
+              : message.body}
       </li>
     )
   }

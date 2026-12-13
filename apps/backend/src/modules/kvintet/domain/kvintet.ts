@@ -1,5 +1,8 @@
-import type { MeetingFrequency } from '@/generated/prisma/client';
-import type { MatchProfile, MatchReason } from '@/modules/matching/matching';
+import type {
+  MatchProfile,
+  MatchReason,
+  MeetingFrequency,
+} from '@/modules/matching/matching';
 
 export const KVINTET_CAPACITY = 5;
 

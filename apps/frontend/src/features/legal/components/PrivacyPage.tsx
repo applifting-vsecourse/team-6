@@ -6,7 +6,7 @@ import { SUPPORT_EMAIL } from "@/config/support"
 import { formatCalendarDate } from "@/lib/date"
 
 // Move this forward whenever the text of the notice changes.
-const LAST_UPDATED = new Date(2026, 11, 5)
+const LAST_UPDATED = new Date(2026, 11, 10)
 
 const DATA_KINDS = ["account", "profile", "kvintet", "matching", "security", "support"] as const
 const VISIBILITY = ["feed", "forming", "started", "hidden", "admin", "operators"] as const

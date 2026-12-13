@@ -24,8 +24,4 @@ export class ReferenceService {
 
     return { cities, tags, categories };
   }
-
-  async get(): Promise<ReferenceData> {
-    return this.getReferenceData();
-  }
 }

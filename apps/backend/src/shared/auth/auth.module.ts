@@ -5,8 +5,6 @@ import { ConfigModule } from '@applifting-io/nestjs-decorated-config';
 import { Module } from '@nestjs/common';
 import { AdminGuard } from './guards/admin.guard';
 import { AuthenticatedUserGuard } from './guards/authenticated-user.guard';
-import { MemberGuard } from './guards/member.guard';
-import { OnboardedGuard } from './guards/onboarded.guard';
 import { betterAuthProvider } from './providers/better-auth.provider';
 
 @Module({
@@ -15,19 +13,11 @@ import { betterAuthProvider } from './providers/better-auth.provider';
     ConfigModule.forRootAsync(Config, { validate: true }),
     MailModule,
   ],
-  providers: [
-    betterAuthProvider,
-    AuthenticatedUserGuard,
-    AdminGuard,
-    OnboardedGuard,
-    MemberGuard,
-  ],
+  providers: [betterAuthProvider, AuthenticatedUserGuard, AdminGuard],
   exports: [
     betterAuthProvider,
     AuthenticatedUserGuard,
     AdminGuard,
-    OnboardedGuard,
-    MemberGuard,
     PrismaModule,
   ],
 })
