@@ -32,7 +32,14 @@ export const makeKvintetDetails = (overrides: Partial<KvintetDetails> = {}): Kvi
     makeMember({ userId: "u3", name: "Karel", username: "karel", hasVoted: true }),
     makeMember({ userId: "u4", name: "Eva", username: "eva", hasVoted: true }),
   ],
-  voteStatus: { canVote: true, userHasVoted: false, votedCount: 3, totalCount: 4 },
+  voteStatus: {
+    isOpen: true,
+    minMembers: 3,
+    canVote: true,
+    userHasVoted: false,
+    votedCount: 3,
+    totalCount: 4,
+  },
   beginsSeen: true,
   ...overrides,
 })

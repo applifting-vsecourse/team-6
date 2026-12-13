@@ -234,6 +234,7 @@
     "PROFILE_ROLE_REQUIRED": "Vyber alespoň jednu roli.",
     "TAGS_NOT_FOUND": "Některé vybrané štítky už neexistují. Vyber je prosím znovu.",
     "already_in_kvintet": "Už jsi v kvintetu.",
+    "already_voted": "Už máš odhlasováno.",
     "auth": {
       "CODE_OF_CONDUCT_REQUIRED": "Nejdřív souhlas s pravidly komunity.",
       "EMAIL_NOT_VERIFIED": "Nejdřív ověř svůj e-mail.",
@@ -269,7 +270,8 @@
     "too_many_requests": "Příliš mnoho požadavků. Zpomal prosím a zkus to za chvíli znovu.",
     "unauthorized": "Nejdřív se musíš přihlásit.",
     "unexpected": "Došlo k neočekávané chybě.",
-    "validation_failed": "Některé zadané hodnoty nejsou platné."
+    "validation_failed": "Některé zadané hodnoty nejsou platné.",
+    "voting_not_open": "Hlasovat teď nejde. Buď se změnili členové, nebo kvintet už začal."
   },
   "howItWorks": {
     "seoTitle": "Jak Kvintet funguje",

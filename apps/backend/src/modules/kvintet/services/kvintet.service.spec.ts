@@ -456,6 +456,8 @@ describe('KvintetService.getMyKvintet', () => {
       },
     ],
     voteStatus: {
+      isOpen: true,
+      minMembers: 3,
       canVote: true,
       userHasVoted: false,
       votedCount: 3,
@@ -504,6 +506,8 @@ describe('KvintetService.vote', () => {
     openSeatsCount: 1,
     members: [],
     voteStatus: {
+      isOpen: true,
+      minMembers: 3,
       canVote: true,
       userHasVoted: false,
       votedCount: 3,
@@ -520,7 +524,7 @@ describe('KvintetService.vote', () => {
       joinedAt: new Date(),
       kvintet: {} as never,
     });
-    repository.vote.mockResolvedValue(undefined);
+    repository.vote.mockResolvedValue('voted');
     repository.findKvintetDetailsByUserId.mockResolvedValue({
       ...mockDetails,
       voteStatus: {
@@ -551,8 +555,42 @@ describe('KvintetService.vote', () => {
       joinedAt: new Date(),
       kvintet: {} as never,
     });
-    repository.vote.mockResolvedValue(undefined);
+    repository.vote.mockResolvedValue('voted');
     repository.findKvintetDetailsByUserId.mockResolvedValue(null);
+
+    await expect(service.vote('u1')).rejects.toThrow(NotFoundException);
+  });
+
+  it.each([
+    ['not_voting', 409, 'voting_not_open'],
+    ['already_voted', 409, 'already_voted'],
+    ['not_member', 403, 'forbidden'],
+  ] as const)('answers %s with %i %s', async (outcome, status, code) => {
+    const { repository, service } = setup();
+    repository.findMembership.mockResolvedValue({
+      kvintetId: 'k1',
+      userId: 'u1',
+      joinedAt: new Date(),
+      kvintet: {} as never,
+    });
+    repository.vote.mockResolvedValue(outcome);
+
+    await expect(service.vote('u1')).rejects.toMatchObject({
+      status,
+      response: { code },
+    });
+    expect(repository.findKvintetDetailsByUserId).not.toHaveBeenCalled();
+  });
+
+  it('throws 404 if the kvintet is gone', async (): Promise<void> => {
+    const { repository, service } = setup();
+    repository.findMembership.mockResolvedValue({
+      kvintetId: 'k1',
+      userId: 'u1',
+      joinedAt: new Date(),
+      kvintet: {} as never,
+    });
+    repository.vote.mockResolvedValue('not_found');
 
     await expect(service.vote('u1')).rejects.toThrow(NotFoundException);
   });
@@ -567,7 +605,7 @@ describe('KvintetService.leave', () => {
       joinedAt: new Date(),
       kvintet: {} as never,
     });
-    repository.leave.mockResolvedValue(undefined);
+    repository.leave.mockResolvedValue('left');
 
     const result = await service.leave('u1');
 
@@ -581,6 +619,25 @@ describe('KvintetService.leave', () => {
 
     await expect(service.leave('u1')).rejects.toThrow(ForbiddenException);
   });
+
+  it.each([
+    ['not_found', NotFoundException],
+    ['not_member', ForbiddenException],
+  ] as const)(
+    'turns the outcome %s into an HTTP error',
+    async (outcome, exception) => {
+      const { repository, service } = setup();
+      repository.findMembership.mockResolvedValue({
+        kvintetId: 'k1',
+        userId: 'u1',
+        joinedAt: new Date(),
+        kvintet: {} as never,
+      });
+      repository.leave.mockResolvedValue(outcome);
+
+      await expect(service.leave('u1')).rejects.toThrow(exception);
+    },
+  );
 });
 
 describe('KvintetService.markBeginsSeen', () => {
