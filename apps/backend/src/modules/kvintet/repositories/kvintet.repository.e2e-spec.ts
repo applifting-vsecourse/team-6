@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { PrismaService } from '@/core/prisma/prisma.service';
 import { KVINTET_STARTED, MEMBER_LEFT } from '@/modules/chat/domain/message';
 import { FEED_SNAPSHOTS_KEPT } from '@/modules/kvintet/domain/kvintet';
@@ -6,12 +7,10 @@ import { KvintetRepository } from '@/modules/kvintet/repositories/kvintet.reposi
 import { emptyMatchProfile } from '@/modules/matching/matching';
 import { matchingSubject } from '@/modules/matching/subject';
 import { Config } from '@/shared/config/config.service';
-import 'dotenv/config';
-import { randomUUID } from 'node:crypto';
 
-// Integration test against a real Postgres (the one DATABASE_URL points at: the
-// local docker database or the CI service). It creates its own users and
-// kvintets under a random prefix and removes them afterwards.
+// Integration test against a real Postgres (the `*_test` database, see
+// test/setup-env.ts). It creates its own users and kvintets under a random prefix
+// and removes them afterwards.
 
 const databaseHost = new URL(process.env.DATABASE_URL ?? 'postgres://unset')
   .hostname;

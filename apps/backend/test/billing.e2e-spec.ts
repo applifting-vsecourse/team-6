@@ -2,6 +2,7 @@
 import './billing-env';
 import { randomUUID } from 'node:crypto';
 import { PrismaService } from '@/core/prisma/prisma.service';
+import { TrialInviteRepository } from '@/modules/billing/repositories/trial-invite.repository';
 import { createStripeClient } from '@/shared/auth/config/better-auth.config';
 import { INestApplication } from '@nestjs/common';
 import { STRIPE_ENV } from './billing-env';
@@ -394,6 +395,25 @@ describe('billing (#253) against a real Postgres', () => {
       expect(list).toEqual([
         expect.objectContaining({ id: invite.id, signUps: 1 }),
       ]);
+    });
+
+    it('never gives one account a second free month', async () => {
+      const invites = new TrialInviteRepository(prisma);
+      const { id: inviteId } = await invites.create(
+        randomUUID(),
+        new Date(Date.now() + DAY),
+      );
+      const user = await signUp();
+      const first = new Date(Date.now() + 30 * DAY);
+
+      await invites.grantTrial(user.id, inviteId, first);
+      await invites.grantTrial(
+        user.id,
+        inviteId,
+        new Date(Date.now() + 60 * DAY),
+      );
+
+      expect((await billing(user)).trialEndsAt).toBe(first.toISOString());
     });
 
     it('signs up without a trial through an expired or unknown link', async () => {

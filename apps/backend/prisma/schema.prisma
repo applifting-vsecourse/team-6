@@ -112,6 +112,7 @@ model User {
 
   @@unique([email])
   @@unique([username])
+  @@index([trialInviteId])
   @@map("user")
 }
 

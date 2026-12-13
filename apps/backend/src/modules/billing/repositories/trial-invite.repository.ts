@@ -25,10 +25,22 @@ export class TrialInviteRepository {
     }));
   }
 
-  findByCode(code: string): Promise<{ expiresAt: Date } | null> {
+  findByCode(code: string): Promise<{ id: string; expiresAt: Date } | null> {
     return this.prisma.trialInvite.findUnique({
       where: { code },
-      select: { expiresAt: true },
+      select: { id: true, expiresAt: true },
+    });
+  }
+
+  /** Gives the account its free month, unless it has had one. */
+  async grantTrial(
+    userId: string,
+    inviteId: string,
+    trialEndsAt: Date,
+  ): Promise<void> {
+    await this.prisma.user.updateMany({
+      where: { id: userId, trialEndsAt: null },
+      data: { trialEndsAt, trialInviteId: inviteId },
     });
   }
 

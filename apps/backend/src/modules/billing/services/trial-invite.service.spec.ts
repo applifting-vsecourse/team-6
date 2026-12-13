@@ -40,7 +40,7 @@ describe('TrialInviteService', () => {
       status: 404,
       response: { code: 'trial_invite_not_found' },
     });
-    repository.findByCode.mockResolvedValue({ expiresAt: now });
+    repository.findByCode.mockResolvedValue({ id: 'i1', expiresAt: now });
     await expect(service.check('x', now)).rejects.toMatchObject({
       status: 410,
       response: { code: 'trial_invite_expired' },
@@ -48,7 +48,7 @@ describe('TrialInviteService', () => {
   });
 
   it('confirms a valid link', async () => {
-    repository.findByCode.mockResolvedValue({ expiresAt: later });
+    repository.findByCode.mockResolvedValue({ id: 'i1', expiresAt: later });
     expect(await service.check('x', now)).toEqual({ expiresAt: later });
   });
 

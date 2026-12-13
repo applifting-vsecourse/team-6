@@ -9,7 +9,7 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     # Real Postgres for the backend integration tests (concurrent joins etc.).
-    # Matches DATABASE_URL in apps/backend/.env.example, which `env:check` copies.
+    # Credentials and port match the default in apps/backend/test/test-database-url.ts.
     services:
       postgres:
         image: postgres:17-alpine
@@ -54,9 +54,6 @@ jobs:
 
       - name: Type-check frontend
         run: pnpm frontend type-check
-
-      - name: Migrate database
-        run: pnpm backend migrate
 
       - name: Test backend
         run: pnpm backend test

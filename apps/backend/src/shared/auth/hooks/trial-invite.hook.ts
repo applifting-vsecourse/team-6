@@ -1,5 +1,5 @@
-import { PrismaService } from '@/core/prisma/prisma.service';
 import { isInviteValid, trialEnd } from '@/modules/billing/domain/billing';
+import type { TrialInviteRepository } from '@/modules/billing/repositories/trial-invite.repository';
 import { Logger } from '@nestjs/common';
 
 const logger = new Logger('TrialInvite');
@@ -10,7 +10,7 @@ const logger = new Logger('TrialInvite');
  * account can redeem a link, and at most once (`trialEndsAt` still null).
  */
 export async function grantInviteTrial(
-  prisma: Pick<PrismaService, 'trialInvite' | 'user'>,
+  repository: Pick<TrialInviteRepository, 'findByCode' | 'grantTrial'>,
   userId: string,
   body: unknown,
   now: Date = new Date(),
@@ -19,12 +19,9 @@ export async function grantInviteTrial(
     ?.inviteCode;
   if (typeof code !== 'string' || code === '') return;
   try {
-    const invite = await prisma.trialInvite.findUnique({ where: { code } });
+    const invite = await repository.findByCode(code);
     if (!invite || !isInviteValid(invite, now)) return;
-    await prisma.user.updateMany({
-      where: { id: userId, trialEndsAt: null },
-      data: { trialEndsAt: trialEnd(now), trialInviteId: invite.id },
-    });
+    await repository.grantTrial(userId, invite.id, trialEnd(now));
   } catch (error) {
     logger.error(`Could not grant the invite trial to user ${userId}`, error);
   }
