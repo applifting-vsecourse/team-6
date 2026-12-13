@@ -9,7 +9,14 @@ const many = (prefix: string, count: number) =>
   Array.from({ length: count }, (_, index) => `${prefix}-${index + 1}`)
 
 const renderTags = (tags: { teach?: string[]; learn?: string[]; interests?: string[] } = {}) =>
-  render(<MemberTags member={{ position: null, teach: [], learn: [], interests: [], ...tags }} />)
+  render(
+    <MemberTags
+      teach={[]}
+      learn={[]}
+      interests={[]}
+      {...tags}
+    />,
+  )
 
 const row = (name: string) => screen.getByRole("list", { name })
 

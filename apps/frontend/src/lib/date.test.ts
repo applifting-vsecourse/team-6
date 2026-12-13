@@ -1,6 +1,13 @@
 import i18n from "@/i18n"
 
-import { formatDate, formatDayAndMonth, formatLongDate, formatNumber, formatTime } from "./date"
+import {
+  formatDate,
+  formatDayAndMonth,
+  formatLongDate,
+  formatNumber,
+  formatRelative,
+  formatTime,
+} from "./date"
 
 afterEach(() => i18n.changeLanguage("en"))
 
@@ -35,5 +42,25 @@ describe("locale formatting", () => {
 
     await i18n.changeLanguage("cs")
     expect(formatDayAndMonth(fixed)).toBe("7. listopadu")
+  })
+})
+
+describe("formatRelative", () => {
+  const now = Date.parse("2026-10-30T12:00:00Z")
+  const ago = (minutes: number) => formatRelative(now - minutes * 60_000, now)
+
+  it("counts minutes, hours and days back, and calls a clock ahead of ours 'now'", () => {
+    expect(ago(0)).toBe("now")
+    expect(ago(-5)).toBe("now")
+    expect(ago(10)).toBe("10 min. ago")
+    expect(ago(3 * 60)).toBe("3 hr. ago")
+    expect(ago(24 * 60)).toBe("yesterday")
+    expect(ago(3 * 24 * 60)).toBe("3 days ago")
+  })
+
+  it("reads as the date from a week back, in the active language", async () => {
+    expect(ago(7 * 24 * 60)).toBe("October 23")
+    await i18n.changeLanguage("cs")
+    expect(ago(10)).toBe("před 10 min")
   })
 })

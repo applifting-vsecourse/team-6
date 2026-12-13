@@ -154,6 +154,39 @@ describe("DialogContent isBottomSheet", () => {
     expect(sheet.style.transform).toBe("")
   })
 
+  it("does not dismiss while a scrolling body inside it is scrolled", () => {
+    stubMobile(true)
+    const { onOpenChange } = renderSheet()
+    const body = screen.getByText("Description")
+    body.scrollTop = 40
+
+    drag(body, 100, 250)
+
+    expect(onOpenChange).not.toHaveBeenCalled()
+  })
+
+  it("can always be pulled down by its handle, however far it is scrolled", () => {
+    stubMobile(true)
+    const { onOpenChange, sheet } = renderSheet()
+    sheet.scrollTop = 40
+
+    drag(sheet.querySelector("[data-sheet-handle]")!, 100, 250)
+
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+  })
+
+  it("can be dragged down with a mouse in a narrow window", () => {
+    stubMobile(true)
+    const { onOpenChange, sheet } = renderSheet()
+    const mouse = { pointerType: "mouse", button: 0, pointerId: 1 }
+
+    fireEvent.pointerDown(sheet, { ...mouse, clientY: 100 })
+    fireEvent.pointerMove(sheet, { ...mouse, clientY: 250 })
+    fireEvent.pointerUp(sheet, { ...mouse, clientY: 250 })
+
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+  })
+
   it("does nothing on desktop", () => {
     stubMobile(false)
     const { onOpenChange, sheet } = renderSheet()

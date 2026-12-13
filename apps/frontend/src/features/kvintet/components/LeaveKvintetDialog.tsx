@@ -1,6 +1,5 @@
 import { useTranslation } from "react-i18next"
 
-import { GazeBlobatar } from "@/components/GazeBlobatar"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -19,9 +18,9 @@ type LeaveKvintetDialogProps = {
   isActiveKvintet: boolean
   // The backend deletes the kvintet when its last member leaves.
   isLastMember: boolean
-  avatarSeed?: string
 }
 
+// Title, text and two buttons only: Figma KP5/MKP5 deliberately shows no blobatar or notice box.
 export function LeaveKvintetDialog({
   isOpen,
   onOpenChange,
@@ -29,13 +28,8 @@ export function LeaveKvintetDialog({
   isLeaving,
   isActiveKvintet,
   isLastMember,
-  avatarSeed,
 }: LeaveKvintetDialogProps) {
   const { t } = useTranslation()
-
-  const title = isActiveKvintet
-    ? t("kvintet.dialog.leaveActiveTitle")
-    : t("kvintet.dialog.leaveTitle")
 
   const description = isLastMember
     ? t("kvintet.dialog.leaveLastMemberDescription")
@@ -49,34 +43,23 @@ export function LeaveKvintetDialog({
       onOpenChange={onOpenChange}
     >
       <DialogContent isBottomSheet>
-        {avatarSeed ? (
-          <GazeBlobatar
-            name={avatarSeed}
-            animate="always"
-            className="mx-auto size-14 sm:mx-0 sm:size-16"
-          />
-        ) : null}
         <DialogHeader className="gap-2 text-center sm:text-left">
-          <DialogTitle className="text-h2 font-semibold text-foreground">{title}</DialogTitle>
+          <DialogTitle className="text-h2 font-semibold text-foreground">
+            {t("kvintet.dialog.leaveTitle")}
+          </DialogTitle>
           <DialogDescription className="text-compact text-muted-foreground sm:text-body">
             {description}
           </DialogDescription>
         </DialogHeader>
 
-        {isActiveKvintet && !isLastMember ? (
-          <div className="rounded-lg bg-destructive-soft px-3 py-2.5 text-small font-medium text-destructive">
-            {t("kvintet.dialog.leaveActiveNotice")}
-          </div>
-        ) : null}
-
-        <DialogFooter className="mt-2 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
+        <DialogFooter className="mt-2 flex flex-col gap-2.5 sm:flex-row sm:justify-end">
           <Button
-            variant="outline"
+            variant="ghost"
             onClick={() => onOpenChange(false)}
             disabled={isLeaving}
             className="w-full sm:w-auto"
           >
-            {isActiveKvintet ? t("kvintet.dialog.stay") : t("kvintet.dialog.cancel")}
+            {t("kvintet.dialog.cancel")}
           </Button>
           <Button
             variant="destructive"
@@ -84,11 +67,7 @@ export function LeaveKvintetDialog({
             disabled={isLeaving}
             className="w-full sm:w-auto"
           >
-            {isLeaving
-              ? t("kvintet.dialog.leaving")
-              : isActiveKvintet
-                ? t("kvintet.dialog.confirmLeaveActive")
-                : t("kvintet.dialog.confirmLeave")}
+            {isLeaving ? t("kvintet.dialog.leaving") : t("kvintet.dialog.confirmLeave")}
           </Button>
         </DialogFooter>
       </DialogContent>

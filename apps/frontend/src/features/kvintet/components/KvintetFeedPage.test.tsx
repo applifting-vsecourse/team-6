@@ -19,6 +19,8 @@ vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.f
 vi.mock("@/lib/api-client", () => ({ api: { get: vi.fn(), post: vi.fn() } }))
 
 const reference = {
+  cities: [],
+  tags: [],
   categories: [
     { slug: "software-development" },
     { slug: "business" },
@@ -47,6 +49,7 @@ const kvintet = (id: string, title: string, overrides: Partial<FeedKvintet> = {}
   commonAvailability,
   members: [{ position: "Accountant", teach: ["excel"], learn: [], interests: [] }],
   reasons: [],
+  matches: true,
   ...overrides,
 })
 
@@ -103,6 +106,20 @@ describe("KvintetFeedPage", () => {
 
     expect(await screen.findByRole("heading", { name: "From Excel to Python" })).toBeInTheDocument()
     expect(screen.getByRole("heading", { name: "Spanish" })).toBeInTheDocument()
+    expect(screen.getByText("2 kvintets · best match first")).toBeInTheDocument()
+    expect(screen.queryByText(/Nothing fits your profile closely/)).not.toBeInTheDocument()
+  })
+
+  it("lists a kvintet that fits poorly like any other, with no notice", async () => {
+    serve(() =>
+      Promise.resolve([
+        kvintet("k1", "From Excel to Python"),
+        kvintet("k2", "Spanish", { matches: false }),
+      ]),
+    )
+    renderPage()
+
+    expect(await screen.findByRole("heading", { name: "Spanish" })).toBeInTheDocument()
     expect(screen.getByText("2 kvintets · best match first")).toBeInTheDocument()
     expect(screen.queryByText(/Nothing fits your profile closely/)).not.toBeInTheDocument()
   })

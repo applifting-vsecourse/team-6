@@ -1,7 +1,26 @@
-import type { MeetingFrequency } from '@/generated/prisma/client';
-import type { MatchProfile, MatchReason } from '@/modules/matching/matching';
+import type {
+  MatchProfile,
+  MatchReason,
+  MeetingFrequency,
+} from '@/modules/matching/matching';
 
 export const KVINTET_CAPACITY = 5;
+
+/** Fewer people than this cannot vote to start. */
+export const VOTE_MIN_MEMBERS = 3;
+
+/**
+ * Whether the members may vote to start now. The only place that knows the rule: the vote itself,
+ * `GET /kvintets/mine` and the admin list all ask here, and the clients are told the answer.
+ * A full kvintet starts by itself, so there is nothing to vote about.
+ */
+export const isVotingOpen = (
+  status: KvintetStatusType,
+  memberCount: number,
+): boolean =>
+  status === 'FORMING' &&
+  memberCount >= VOTE_MIN_MEMBERS &&
+  memberCount < KVINTET_CAPACITY;
 
 /** The scene used when a kvintet has no category (should not happen; one bad row must not break the feed). */
 export const DEFAULT_COVER = 'software-development';
@@ -57,16 +76,95 @@ export type FeedItem = {
   members: Pick<MemberProfile, 'position' | 'teach' | 'learn' | 'interests'>[];
   /** Up to three reasons it suits the caller, strongest first. The score itself is never sent. */
   reasons: MatchReason[];
+  /** It reaches the match threshold, so Home and the landing page may suggest it. */
+  matches: boolean;
 };
+
+/** What a signed-out visitor may see of a forming kvintet: a role per member, never tags or names. */
+export type FormingPreviewItem = Omit<
+  FeedItem,
+  'reasons' | 'matches' | 'members'
+> & {
+  members: Pick<MemberProfile, 'position'>[];
+};
+
+/** How many forming kvintets the landing page shows. */
+export const FORMING_PREVIEW_COUNT = 3;
 
 export type Feed = {
   items: FeedItem[];
-  /** No kvintet reached the match threshold, so every open one is listed, best first. */
+  /** No open kvintet reaches the match threshold, so the suggestions pick from all of them. */
   fallback: boolean;
+};
+
+/** One open kvintet as the feed lists it, without the fields that depend on who is asking. */
+export const toFeedItem = (
+  kvintet: OpenKvintet,
+): Omit<FeedItem, 'reasons' | 'matches'> => {
+  const frequencies = new Set(
+    kvintet.members.map((member) => member.meetingFrequency),
+  );
+  return {
+    id: kvintet.id,
+    title: kvintet.title,
+    description: kvintet.description,
+    categories: kvintet.categories,
+    cover: coverOf(kvintet.categories),
+    capacity: KVINTET_CAPACITY,
+    memberCount: kvintet.members.length,
+    // Only when every member agrees; null otherwise.
+    meetingFrequency: frequencies.size === 1 ? [...frequencies][0] : null,
+    commonAvailability: {
+      weekdays: kvintet.members.every(({ match }) => match.weekdays),
+      weekends: kvintet.members.every(({ match }) => match.weekends),
+      mornings: kvintet.members.every(({ match }) => match.mornings),
+      afternoons: kvintet.members.every(({ match }) => match.afternoons),
+      evenings: kvintet.members.every(({ match }) => match.evenings),
+    },
+    members: kvintet.members.map((member) => ({
+      position: member.position,
+      teach: member.teach,
+      learn: member.learn,
+      interests: member.interests,
+    })),
+  };
 };
 
 /** How many reasons a feed item shows. */
 export const FEED_REASONS = 3;
+
+/** How many kvintets the onboarding preview lists; its count covers all of them. */
+export const PREVIEW_ITEMS = 5;
+
+/** The onboarding answers so far, saved or not: what the preview matches on. */
+export type PreviewAnswers = Partial<
+  Omit<MatchProfile, 'tags' | 'meetingFrequency'> & {
+    teachTagIds: string[];
+    learnTagIds: string[];
+    interestTagIds: string[];
+    meetingFrequency: MeetingFrequency | null;
+  }
+>;
+
+/** A kvintet in the onboarding preview: of its members only their number and shared times. */
+export type PreviewItem = Pick<
+  FeedItem,
+  | 'id'
+  | 'title'
+  | 'cover'
+  | 'capacity'
+  | 'memberCount'
+  | 'meetingFrequency'
+  | 'commonAvailability'
+>;
+
+export type Preview = {
+  /** How many open kvintets fit these answers; all of them when `fallback`. */
+  count: number;
+  fallback: boolean;
+  /** The best `PREVIEW_ITEMS` of them. */
+  items: PreviewItem[];
+};
 
 /** One kvintet as a feed load ranked it. The score is internal data, never sent to a client. */
 export type FeedSnapshotItem = { kvintetId: string; score: number };
@@ -88,6 +186,11 @@ export type StartOutcome =
 export type JoinOutcome =
   'joined' | 'not_found' | 'not_open' | 'already_member';
 
+export type VoteOutcome =
+  'voted' | 'not_found' | 'not_member' | 'not_voting' | 'already_voted';
+
+export type LeaveOutcome = 'left' | 'not_found' | 'not_member';
+
 export type KvintetStatusType = 'FORMING' | 'ACTIVE';
 
 export interface KvintetMemberDetails {
@@ -104,6 +207,11 @@ export interface KvintetMemberDetails {
 }
 
 export interface KvintetVoteStatus {
+  /** Voting is open to the members (see `isVotingOpen`). */
+  isOpen: boolean;
+  /** How many members it takes for voting to open. */
+  minMembers: number;
+  /** Voting is open and the caller has not voted yet. */
   canVote: boolean;
   userHasVoted: boolean;
   votedCount: number;

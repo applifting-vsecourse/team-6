@@ -3,10 +3,12 @@
 import pytest
 from selenium.webdriver.common.by import By
 
+from ..helpers.api_client import ApiClient
 from ..helpers.i18n import t, xp
-from ..helpers.test_data import generate_random_proposal
+from ..helpers.test_data import SEEDED_USERS, generate_random_proposal
 from ..pages.base_page import DIALOG, button
 from ..pages.feed_page import FeedPage
+from ..pages.kvintet_page import KvintetPage
 from ..pages.overview_page import OverviewPage
 
 
@@ -34,26 +36,30 @@ class TestFeed:
         assert "Frontend craft circle" not in feed.card_titles()
 
     def test_category_filter_narrows_the_feed(self, user_no_kvintet, scenario):
-        """#51: filtering by category keeps the matching kvintets and is kept in the URL."""
-        # The feed lists only kvintets that match the user well enough (MATCH_THRESHOLD), so the
-        # other-category kvintet must be one the freshly seeded Lenka matches: this one scores
-        # well above the cut-off, while e.g. "Spanish conversation over lunch" falls below it.
-        business = "Negotiating your first client deal"
+        """#51: filtering by category keeps the matching kvintets and is kept in the URL.
+
+        #246: the feed also lists kvintets that fit the user poorly, so a category with only
+        such kvintets is not empty. The freshly seeded Lenka fits the Spanish one poorly.
+        """
+        spanish = "Spanish conversation over lunch"
         _, data_ai, _ = scenario.forming_kvintet(1, prefix="py-filter-data")
+        lenka = ApiClient()
+        lenka.sign_in(SEEDED_USERS["LENKA_MALA"]["email"], SEEDED_USERS["LENKA_MALA"]["password"])
+        assert [k["matches"] for k in lenka.get_feed()["items"] if k["title"] == spanish] == [False]
         feed = FeedPage(user_no_kvintet).open().wait_loaded()
         feed.find_visible(*_title(data_ai["title"]))
-        feed.find_visible(*_title(business))
+        feed.find_visible(*_title(spanish))
 
-        feed.toggle_category_filter("business")
-        feed.wait_for_url(r"category=.*business")
+        feed.toggle_category_filter("languages")
+        feed.wait_for_url(r"category=.*languages")
         feed.wait_until_gone(*_title(data_ai["title"]))
-        feed.find_visible(*_title(business))
+        feed.find_visible(*_title(spanish))
 
-        feed.toggle_category_filter("business")  # off again
+        feed.toggle_category_filter("languages")  # off again
         feed.toggle_category_filter("data-ai")
         feed.wait_for_url(r"category=.*data-ai")
         feed.find_visible(*_title(data_ai["title"]))
-        feed.wait_until_gone(*_title(business))
+        feed.wait_until_gone(*_title(spanish))
 
     def test_long_content_cannot_break_the_card(self, user_no_kvintet, scenario):
         """#173: the card is a teaser (KE1 rules); the details view carries the whole text."""
@@ -132,8 +138,7 @@ class TestFeed:
 
         overview = OverviewPage(driver)
         overview.wait_for_url(r"/overview")
-        overview.wait_for_heading(t("overview.forming.heading"))
-        assert proposal["title"] in overview.main_text()
+        overview.wait_for_hero(proposal["title"], "overview.hero.eyebrowForming")
         assert len(api.get_my_kvintet().json()["members"]) == 2
 
 
@@ -165,9 +170,12 @@ class TestStartKvintet:
 
         overview = OverviewPage(driver)
         overview.wait_for_url(r"/overview")
-        overview.wait_for_heading(t("overview.forming.heading"))
-        assert proposal["title"] in overview.main_text()
-        assert proposal["description"] in overview.main_text()
+        overview.wait_for_hero(proposal["title"], "overview.hero.eyebrowForming")
+
+        # Home is a teaser; the whole description is on the kvintet page.
+        kvintet_page = KvintetPage(driver).open()
+        kvintet_page.wait_for_title(proposal["title"])
+        assert proposal["description"] in kvintet_page.main_text()
 
         kvintet = fresh_user[1].get_my_kvintet().json()
         assert kvintet["status"] == "FORMING"

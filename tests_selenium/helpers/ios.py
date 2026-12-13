@@ -92,13 +92,165 @@ def page_offset_on_screen(driver):
             if abs(n["width"] - w) <= 1 and abs(n["height"] - h) <= 1:
                 offsets[(round(n["x"] - x), round(n["y"] - y))] += 1
     if not offsets:
-        raise AssertionError("could not locate the page on screen (no matching text fields)")
+        return _offset_from_probe(driver)
     return offsets.most_common(1)[0][0]
+
+
+# A throwaway text field of an unusual size, for pages (or open dialogs) with no field to match.
+_PROBE_W, _PROBE_H = 61, 29
+_ADD_PROBE_JS = f"""
+const p = document.createElement("input");
+p.id = "kv-screen-probe";
+p.setAttribute("aria-label", "kv-screen-probe");
+Object.assign(p.style, {{
+  position: "fixed", left: "40px", top: "120px", width: "{_PROBE_W}px", height: "{_PROBE_H}px",
+  zIndex: "2147483647", opacity: "0.01", border: "0", padding: "0", margin: "0",
+}});
+document.body.appendChild(p);
+const r = p.getBoundingClientRect();
+return [r.left, r.top];
+"""
+
+
+def _offset_from_probe(driver):
+    from appium.webdriver.common.appiumby import AppiumBy
+
+    left, top = driver.execute_script(_ADD_PROBE_JS)
+    try:
+        time.sleep(0.3)
+        native = _in_native(
+            driver,
+            lambda: [
+                e.rect
+                for cls in _NATIVE_FIELD_CLASSES
+                for e in driver.find_elements(AppiumBy.CLASS_NAME, cls)
+            ],
+        )
+    finally:
+        driver.execute_script("document.getElementById('kv-screen-probe')?.remove()")
+    for n in native:
+        if abs(n["width"] - _PROBE_W) <= 1 and abs(n["height"] - _PROBE_H) <= 1:
+            return round(n["x"] - left), round(n["y"] - top)
+    raise AssertionError("could not locate the page on screen (the probe field was not found)")
+
+
+def screen_point(driver, element, fx=0.5, fy=0.5, dy_px=None):
+    """Where a finger touches `element` on the simulator screen: (fx, fy) of its box, or `dy_px` under its top.
+
+    The element is measured where it is now, so scroll it into view first if needed.
+    """
+    dx, dy = page_offset_on_screen(driver)
+    left, top, width, height = driver.execute_script(
+        "const r = arguments[0].getBoundingClientRect(); return [r.left, r.top, r.width, r.height]", element
+    )
+    y = top + (dy_px if dy_px is not None else height * fy)
+    return dx + left + width * fx, dy + y
+
+
+def _assert_on_page(driver, x, y):
+    """A finger anywhere else would press Safari's own bars (and e.g. start editing the address)."""
+    dx, dy = page_offset_on_screen(driver)
+    width, height = driver.execute_script("return [window.innerWidth, window.visualViewport.height]")
+    assert dx <= x <= dx + width and dy <= y <= dy + height, (
+        f"the tap at ({x:.0f}, {y:.0f}) would miss the page, shown at x={dx}..{dx + width:.0f} y={dy}..{dy + height:.0f}"
+    )
+
+
+def native_tap(driver, element, fx=0.5, fy=0.5):
+    """A real finger tap on `element` (iOS hit-tests it, not WebDriver), after scrolling it into view."""
+    dismiss_system_prompts(driver)
+    driver.execute_script(
+        "const r = arguments[0].getBoundingClientRect();"
+        "if (r.top < 0 || r.bottom > window.visualViewport.height) arguments[0].scrollIntoView({block: 'center'})",
+        element,
+    )
+    time.sleep(0.4)
+    x, y = screen_point(driver, element, fx, fy)
+    _assert_on_page(driver, x, y)
+    _in_native(driver, lambda: driver.execute_script("mobile: tap", {"x": x, "y": y}))
+    time.sleep(0.6)
+
+
+def native_drag(driver, start, end, steps=10, step_ms=25, hold_ms=60):
+    """A real one-finger drag from `start` to `end` (screen points), at a steady finger speed."""
+    from selenium.webdriver.common.actions import interaction
+    from selenium.webdriver.common.actions.action_builder import ActionBuilder
+    from selenium.webdriver.common.actions.pointer_input import PointerInput
+
+    def _drag():
+        finger = PointerInput(interaction.POINTER_TOUCH, "finger")
+        actions = ActionBuilder(driver, mouse=finger, duration=step_ms)
+        (x0, y0), (x1, y1) = start, end
+        actions.pointer_action.move_to_location(int(x0), int(y0)).pointer_down().pause(hold_ms / 1000)
+        for i in range(1, steps + 1):
+            actions.pointer_action.move_to_location(int(x0 + (x1 - x0) * i / steps), int(y0 + (y1 - y0) * i / steps))
+        actions.pointer_action.pause(0.1).release()
+        actions.perform()
+
+    _in_native(driver, _drag)
+    time.sleep(0.6)
+
+
+def swipe_down(driver, element, distance, from_top=10):
+    """A real downward swipe starting `from_top` px under the top of `element`."""
+    x, y = screen_point(driver, element, fx=0.5, dy_px=from_top)
+    _assert_on_page(driver, x, y)
+    native_drag(driver, (x, y), (x, y + distance))
+
+
+def swipe_up(driver, element, distance, fy=0.7):
+    x, y = screen_point(driver, element, fx=0.5, fy=fy)
+    _assert_on_page(driver, x, y)
+    native_drag(driver, (x, y), (x, y - distance))
+
+
+def swipe_left(driver, element, distance):
+    """A real swipe to the left across the visible part of `element`, from near its right edge."""
+    x, y = screen_point(driver, element, fx=0.85, fy=0.5)
+    top, bottom = driver.execute_script(
+        "const r = arguments[0].getBoundingClientRect();"
+        "return [Math.max(r.top, 0) + 10, Math.min(r.bottom, window.visualViewport.height) - 10]",
+        element,
+    )
+    _, dy = page_offset_on_screen(driver)
+    y = dy + (top + bottom) / 2
+    _assert_on_page(driver, x, y)
+    native_drag(driver, (x, y), (x - distance, y))
+
+
+def sign_in(driver, api):
+    """Signs Safari in with the session of an already signed-in ApiClient."""
+    from .api_client import SESSION_COOKIE
+
+    driver.get(FRONTEND_URL)
+    driver.add_cookie({"name": SESSION_COOKIE, "value": api.session_token, "path": "/"})
+
+
+def open_page(driver, path, heading="main h1"):
+    """Opens `path` in Safari, waits for it to settle and installs the viewport probe. Returns a BasePage."""
+    from selenium.webdriver.common.by import By
+
+    from ..pages.base_page import BasePage
+
+    page = BasePage(driver, timeout=20)
+    for _ in range(2):
+        page.open(path)
+        page.find_visible(By.CSS_SELECTOR, heading)
+        if driver.current_url.replace(FRONTEND_URL, "", 1).split("?")[0] == path.split("?")[0]:
+            break
+        dismiss_system_prompts(driver)  # a system sheet can swallow the navigation
+    else:
+        raise AssertionError(f"Safari did not open {path}; it is on {driver.current_url}")
+    time.sleep(1.5)  # the simulator is slow; let data load and the layout settle
+    dismiss_system_prompts(driver)
+    install_viewport_probe(driver)
+    return page
 
 
 # iOS system prompts that sit on top of Safari and swallow taps (iOS offers to save the
 # password after every sign-in / registration). The first choice also stops it for localhost.
-_SYSTEM_PROMPT_BUTTONS = ("Pro tuto stránku nikdy", "Never for This Website", "Teď ne", "Not Now")
+# Safari also shows a one-off "what's new in search" page ("Pokračovat").
+_SYSTEM_PROMPT_BUTTONS = ("Pro tuto stránku nikdy", "Never for This Website", "Teď ne", "Not Now", "Pokračovat", "Continue")
 
 
 def dismiss_system_prompts(driver):

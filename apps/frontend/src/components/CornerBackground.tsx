@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
  * Decorative corner background, Figma "Decor/Corners", variant B "Warm, quiet": two big blobs
  * bleeding off the top-right and bottom-left corners, plus small ones in the side margins.
  * Plain shapes, no faces: nobody mistakes them for people (DESIGN.md, "People are blobatars").
- * Colours are the `corner-*` tokens; opacities are the Figma ones.
+ * Colours are the `corner-*` tokens; opacities are the Figma ones, scaled by `--corner-strength`.
  *
  * Mount it as the first child of a `relative isolate overflow-clip` box.
  * It is aria-hidden, takes no clicks, has no motion, and never makes the page scroll sideways.
@@ -60,7 +60,7 @@ export function CornerBackground() {
     <div
       aria-hidden="true"
       data-testid="corner-background"
-      className="pointer-events-none absolute inset-0 -z-10 overflow-clip [--s:0.383] md:[--s:1]"
+      className="pointer-events-none absolute inset-0 -z-10 overflow-clip opacity-(--corner-strength) [--s:0.383] md:[--s:1]"
     >
       <Shape
         d={[LUCIE]}

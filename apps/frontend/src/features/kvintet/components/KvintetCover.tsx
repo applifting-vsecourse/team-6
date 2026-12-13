@@ -6,13 +6,13 @@ import {
   FreeSeat,
   type BlobatarMotion,
 } from "@/components/AnonymousBlobatar"
-import { SeatTooltip, type SeatMember } from "@/components/KvintetSeats"
 import { ThemedImage } from "@/components/ThemedImage"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { useTheme } from "@/lib/theme"
 import { cn } from "@/lib/utils"
 
 import type { FeedKvintet } from "@/features/kvintet/api/kvintetFeedQueryOptions"
+import { SeatTooltip, type SeatMember } from "@/features/kvintet/components/KvintetSeats"
 import { blobBottom } from "@/features/kvintet/lib/blobBottom"
 import { coverLayout, memberOfSeat, SEAT_BOX, SEAT_ORDER } from "@/features/kvintet/lib/coverLayout"
 
@@ -31,7 +31,7 @@ export const sceneUrl = (cover: string, theme: "light" | "dark"): string =>
     scenes[`/src/assets/covers/${FALLBACK_COVER}.${theme}.svg`])!
 
 // Sky colour of every scene, so a very wide cover continues the picture sideways.
-const SKY = { light: "#e8eefc", dark: "#141d36" }
+export const SKY = { light: "#e8eefc", dark: "#141d36" }
 
 type KvintetCoverProps = {
   /** Category slug that names the scene: the `cover` field of the API. */
@@ -46,17 +46,24 @@ type KvintetCoverProps = {
   className?: string
 }
 
-type FeedCoverProps = Omit<KvintetCoverProps, "cover" | "members"> & { kvintet: FeedKvintet }
+// Anything with an id, a cover and one entry per member: the feed and the landing preview both fit.
+type FeedCoverProps = Omit<KvintetCoverProps, "cover" | "members"> & {
+  kvintet: Pick<FeedKvintet, "id" | "cover"> & { members: readonly unknown[] }
+}
+
+/** Grey seats for the members of a kvintet one may not name yet; the same ones wherever it shows. */
+export const anonymousSeats = (kvintetId: string, count: number): SeatMember[] =>
+  Array.from({ length: count }, (_, index) => ({
+    seed: `${kvintetId}-seat-${index}`,
+    anonymous: true,
+  }))
 
 /** The cover of a kvintet as the feed lists it: no names, so every face is a grey seat. */
 export function FeedKvintetCover({ kvintet, ...props }: FeedCoverProps) {
   return (
     <KvintetCover
       cover={kvintet.cover}
-      members={kvintet.members.map((_, index) => ({
-        seed: `${kvintet.id}-seat-${index}`,
-        anonymous: true,
-      }))}
+      members={anonymousSeats(kvintet.id, kvintet.members.length)}
       {...props}
     />
   )
@@ -129,7 +136,7 @@ export function KvintetCover({ cover, members, motion, label, className }: Kvint
                   shadow. A free seat is just the dashed circle. */}
                   <span
                     aria-hidden="true"
-                    className="absolute bg-black/12"
+                    className="absolute bg-seat-shadow"
                     style={{
                       left: seat.x - box * 0.36,
                       // Under the body of this very avatar, so the shadow is never above or below its feet.

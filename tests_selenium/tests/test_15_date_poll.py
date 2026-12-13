@@ -3,8 +3,10 @@
 import pytest
 from selenium.webdriver.common.by import By
 
+from ..helpers import mobile
 from ..helpers.i18n import t, xp
 from ..helpers.test_data import in_days
+from ..pages.base_page import DIALOG, BasePage
 from ..pages.chat_page import ChatPage
 
 
@@ -100,3 +102,15 @@ class TestDatePoll:
 
         prefix = t("chat.poll.confirm", date="").strip()
         assert chat.find_all_visible(By.XPATH, f"//main//button[starts-with(normalize-space(), {xp(prefix)})]") == []
+
+
+class TestPollSheetLayout:
+    def test_day_and_time_fields_line_up_inside_the_sheet(self, layout, layout_login, scenario):
+        """The fix for Safari's oversized time field resets its native look everywhere; on the desktop
+        and on phones the row must still fit the sheet and line up (iOS: test_16)."""
+        _, _, people = scenario.active_kvintet("py-poll-layout")
+        layout_login(people[0][1])
+        chat = ChatPage(layout).open().wait_loaded()
+        chat.open_poll_sheet()
+        sheet = BasePage(layout).find_visible(By.XPATH, DIALOG)
+        mobile.assert_day_and_time_rows_line_up(layout, sheet)

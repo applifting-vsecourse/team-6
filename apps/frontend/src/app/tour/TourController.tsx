@@ -11,10 +11,14 @@ import {
   useMascotStage,
   type MascotAction,
 } from "@/components/Mascot/MascotContext"
+import { useMediaQuery } from "@/lib/useMediaQuery"
 
 import { useSession } from "@/features/auth/hooks/useSession"
 import { myKvintetQueryOptions } from "@/features/kvintet/api/kvintetApi"
-import { kvintetFeedQueryOptions } from "@/features/kvintet/api/kvintetFeedQueryOptions"
+import {
+  kvintetFeedQueryOptions,
+  suggestedKvintets,
+} from "@/features/kvintet/api/kvintetFeedQueryOptions"
 import { profileQueryOptions } from "@/features/profile/api/profileApi"
 import { useMarkTourCompleted } from "@/features/profile/hooks/useMarkTourCompleted"
 
@@ -53,13 +57,15 @@ export function TourController() {
     enabled: isOnboarded && myKvintetQuery.isSuccess && !isMember,
   })
   // Home lists at most three; the text says how many there really are.
-  const suggestedCount = Math.min(3, feedQuery.data?.items.length ?? 0)
+  const suggestedCount = feedQuery.data ? Math.min(3, suggestedKvintets(feedQuery.data).length) : 0
   // Which Home the person has is not known yet: the first words must fit it.
   const isMembershipPending = isOnboarded && myKvintetQuery.isPending
   // `mutate` is stable; the mutation object is not, and the stage below must not change every render.
   const { mutate: markTourDone } = useMarkTourCompleted(user?.id)
   const [isReplay, setIsReplay] = useState(false)
   const [isAtHeader, setIsAtHeader] = useState(false)
+  // A phone has no menu behind the header avatar; the replay is on the profile page.
+  const isPhone = useMediaQuery("(max-width: 767px)")
   const handledReplay = useRef(0)
 
   // The menu asks for the tour again: start from Home, nothing is written to the server.
@@ -120,7 +126,9 @@ export function TourController() {
       seed: user.username || user.id,
       bubble: {
         text:
-          stepKey === "overview" ? overviewText(t, isMember, suggestedCount) : t(`tour.${stepKey}`),
+          stepKey === "overview"
+            ? overviewText(t, isMember, suggestedCount)
+            : t(stepKey === "header" && isPhone ? "tour.headerPhone" : `tour.${stepKey}`),
         actions: actions[stepKey],
         // The cross ends the tour: nobody has to click through it to be rid of it.
         onClose: stepKey === "header" ? finish : goHome,
@@ -132,6 +140,7 @@ export function TourController() {
     isReplay,
     isMember,
     isMembershipPending,
+    isPhone,
     suggestedCount,
     markTourDone,
     setStage,

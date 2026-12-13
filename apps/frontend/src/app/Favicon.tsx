@@ -1,5 +1,5 @@
 import { useEffect, useSyncExternalStore } from "react"
-import { useQueryClient } from "@tanstack/react-query"
+import { notifyManager, useQueryClient } from "@tanstack/react-query"
 
 import { MASCOT_SEED } from "@/components/Mascot/MascotContext"
 import { authKeys } from "@/lib/auth-keys"
@@ -23,7 +23,9 @@ export function Favicon() {
   // what we follow.
   useSession()
   const seed = useSyncExternalStore(
-    (onChange) => queryClient.getQueryCache().subscribe(onChange),
+    // Batched, as TanStack's own hooks do it: the cache reports synchronously, also while
+    // `useSession` above is creating its query in the middle of this render.
+    (onChange) => queryClient.getQueryCache().subscribe(notifyManager.batchCalls(onChange)),
     // An empty username counts as none, hence `||` and not `??` on the string.
     () =>
       (queryClient.getQueryData<Session>(authKeys.session())?.user.username ?? "") || MASCOT_SEED,

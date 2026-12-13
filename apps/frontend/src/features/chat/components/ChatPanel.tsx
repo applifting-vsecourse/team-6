@@ -41,13 +41,13 @@ export function ChatPanel({ kvintetId, currentUserId, members }: ChatPanelProps)
   }
 
   return (
-    <div className="flex flex-col overflow-hidden md:rounded-lg md:border md:border-border md:bg-card">
-      <div className="relative">
+    <div className="flex flex-col overflow-hidden max-md:min-h-0 max-md:flex-1 md:rounded-lg md:border md:border-border md:bg-card">
+      <div className="relative max-md:flex max-md:min-h-0 max-md:flex-1 max-md:flex-col">
         {/* flex column: a short list sits at the bottom, next to the composer (mt-auto on the list). */}
         <div
           ref={scrollerRef}
           onScroll={scroll.onScroll}
-          className="flex h-[65dvh] min-h-80 flex-col overflow-y-auto px-4 py-4 md:h-[60dvh] md:px-7 md:py-6"
+          className="flex flex-col overflow-y-auto px-4 py-4 max-md:min-h-0 max-md:flex-1 md:h-[60dvh] md:min-h-80 md:px-7 md:py-6"
         >
           {chat.isLoading ? (
             <div

@@ -67,7 +67,7 @@ export function MessageComposer({ onSend, isSending, error, onFindDate }: Messag
   return (
     <form
       onSubmit={onSubmit}
-      className="flex flex-col gap-2 border-t border-border bg-secondary px-4 pt-3 pb-6 md:px-5 md:py-3.5"
+      className="flex flex-col gap-2 border-t border-border bg-secondary px-4 py-3 md:px-5 md:py-3.5"
     >
       {isPhone ? findDate : null}
       <div className="flex items-end gap-3">

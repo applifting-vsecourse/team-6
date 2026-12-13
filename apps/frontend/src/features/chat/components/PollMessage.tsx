@@ -167,6 +167,12 @@ export function PollMessage({ pollId, kvintetId, currentUserId, members }: PollM
         </div>
       ) : null}
 
+      {!isClosed && !poll.canClose ? (
+        <p className="text-small text-muted-foreground">
+          {t("chat.poll.anyoneFrom", { date: formatPollOption(poll.anyoneCanCloseAt) })}
+        </p>
+      ) : null}
+
       <div className="flex items-center justify-between gap-3">
         <p className="text-small text-muted-foreground">
           {isClosed && poll.chosenStartsAt

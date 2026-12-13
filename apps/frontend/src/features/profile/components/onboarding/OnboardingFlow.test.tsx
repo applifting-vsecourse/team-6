@@ -1,14 +1,16 @@
 import { useState, type ReactNode } from "react"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import type * as Router from "@tanstack/react-router"
-import { render, screen } from "@testing-library/react"
+import { cleanup, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
+
+import { stubMatchMedia } from "@/test/matchMedia"
 
 import type * as ProfileApi from "@/features/profile/api/profileApi"
 import type { OnboardingPageId } from "@/features/profile/lib/onboardingPages"
 
-import { OnboardingFlow } from "./OnboardingFlow"
+import { OnboardingFlow, type LivePreviewProps } from "./OnboardingFlow"
 
 vi.mock("@/features/profile/components/LocationMapPicker", () => ({
   LocationMapPicker: ({
@@ -43,29 +45,44 @@ vi.mock("@tanstack/react-router", async (importOriginal) => {
   return { ...actual, useNavigate: () => navigate }
 })
 
+vi.mock("@/lib/reference", () => ({
+  referenceQueryOptions: () => ({
+    queryKey: ["reference"],
+    queryFn: () =>
+      Promise.resolve({
+        cities: [],
+        categories: [{ slug: "business" }, { slug: "software-development" }],
+        tags: [
+          { id: "1", slug: "excel", categories: ["business"] },
+          { id: "2", slug: "python", categories: ["software-development"] },
+          { id: "3", slug: "hiking", categories: [] },
+        ],
+      }),
+  }),
+}))
+
 const profileQueryFn = vi.hoisted(() => vi.fn())
 const saveProfile = vi.hoisted(() => vi.fn())
 vi.mock("@/features/profile/api/profileApi", async (importOriginal) => {
   const actual = await importOriginal<typeof ProfileApi>()
   return {
     ...actual,
-    referenceQueryOptions: () => ({
-      queryKey: ["reference"],
-      queryFn: () =>
-        Promise.resolve({
-          cities: [],
-          categories: [{ slug: "business" }, { slug: "software-development" }],
-          tags: [
-            { id: "1", slug: "excel", categories: ["business"] },
-            { id: "2", slug: "python", categories: ["software-development"] },
-            { id: "3", slug: "hiking", categories: [] },
-          ],
-        }),
-    }),
     profileQueryOptions: () => ({ queryKey: ["profile", "me"], queryFn: profileQueryFn }),
     useSaveProfile: () => ({ mutateAsync: saveProfile, isPending: false }),
   }
 })
+
+// The real preview is the kvintet feature's; the flow only decides where it goes and what it gets.
+const previewProps = vi.hoisted(() => vi.fn<(props: LivePreviewProps) => void>())
+function StubPreview(props: LivePreviewProps) {
+  previewProps(props)
+  return (
+    <p data-testid="preview">
+      {props.variant} {props.isAboutInterests ? "interests" : "answers"}{" "}
+      {props.answers.roles.join()}
+    </p>
+  )
+}
 
 const wrapper = ({ children }: { children: ReactNode }) => (
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
@@ -83,6 +100,7 @@ function Flow({ start = "role", from }: { start?: OnboardingPageId; from?: "prof
       page={page}
       from={from}
       onPageChange={setPage}
+      LivePreview={StubPreview}
     />
   )
 }
@@ -107,6 +125,52 @@ describe("OnboardingFlow", () => {
     profileQueryFn.mockResolvedValue(null)
     saveProfile.mockResolvedValue({})
     window.scrollTo = vi.fn()
+  })
+
+  describe("the live preview", () => {
+    const preview = () => screen.getByTestId("preview")
+
+    it("gets the answers so far, saved or not, without the note", async () => {
+      await open()
+
+      await press("Design")
+      await userEvent.click(screen.getByRole("button", { name: "Select role UX Designer" }))
+
+      await waitFor(() => expect(preview()).toHaveTextContent("ux-designer"), { timeout: 2000 })
+      expect(previewProps.mock.lastCall?.[0].answers).not.toHaveProperty("note")
+      expect(saveProfile).not.toHaveBeenCalled()
+    })
+
+    it("is a pill on a narrow screen and a panel on a wide one", async () => {
+      await open()
+      expect(preview()).toHaveTextContent("pill")
+      cleanup()
+
+      stubMatchMedia(true)
+      await open()
+      expect(preview()).toHaveTextContent("panel")
+      vi.unstubAllGlobals()
+    })
+
+    it.each([
+      ["teach", "answers"],
+      ["interests", "interests"],
+      ["summary", "interests"],
+    ] as const)("on %s it speaks of %s", async (page, about) => {
+      await open(page)
+
+      expect(preview()).toHaveTextContent(about)
+    })
+
+    it("is not shown to someone who has finished onboarding, or who edits from the profile", async () => {
+      profileQueryFn.mockResolvedValue({ onboardingCompletedAt: "2026-11-01T10:00:00Z" })
+      await open("teach")
+      cleanup()
+      profileQueryFn.mockResolvedValue(null)
+      await open("teach", "profile")
+
+      expect(screen.queryByTestId("preview")).not.toBeInTheDocument()
+    })
   })
 
   it("asks one question per page, with the person's own avatar", async () => {

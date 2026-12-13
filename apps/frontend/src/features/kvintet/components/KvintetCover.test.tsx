@@ -55,7 +55,7 @@ describe("KvintetCover", () => {
     expect(Math.min(...free)).toBeLessThan(Math.min(...members3))
     expect(Math.max(...free)).toBeGreaterThan(Math.max(...members3))
     // One shadow ellipse per joined blobatar, none under a free seat.
-    expect(container.querySelectorAll(".bg-black\\/12")).toHaveLength(3)
+    expect(container.querySelectorAll(".bg-seat-shadow")).toHaveLength(3)
   })
 
   it("shows a fallback scene for a slug without art", () => {

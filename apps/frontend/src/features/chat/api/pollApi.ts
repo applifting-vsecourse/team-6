@@ -16,8 +16,9 @@ export const pollSchema = z.object({
   id: z.number(),
   status: z.enum(["OPEN", "CLOSED"]),
   createdBy: z.string().nullable(),
-  // The caller may close it: the creator, or any member once the creator has left.
+  // The caller may close it: the creator; anyone once the creator has left or from the date below.
   canClose: z.boolean(),
+  anyoneCanCloseAt: z.string(),
   chosenStartsAt: z.string().nullable(),
   options: z.array(
     z.object({

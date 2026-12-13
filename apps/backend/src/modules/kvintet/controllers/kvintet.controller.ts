@@ -1,9 +1,9 @@
+import { MemberGuard } from '@/modules/kvintet/guards/member.guard';
 import { KvintetService } from '@/modules/kvintet/services/kvintet.service';
+import { OnboardedGuard } from '@/modules/profile/guards/onboarded.guard';
 import { User } from '@/shared/auth/decorators/user.decorator';
 import { Identity } from '@/shared/auth/domain/identity';
 import { AuthenticatedUserGuard } from '@/shared/auth/guards/authenticated-user.guard';
-import { MemberGuard } from '@/shared/auth/guards/member.guard';
-import { OnboardedGuard } from '@/shared/auth/guards/onboarded.guard';
 import {
   Body,
   Controller,
@@ -15,17 +15,21 @@ import {
   ParseUUIDPipe,
   Post,
   Query,
+  Res,
   UseGuards,
 } from '@nestjs/common';
 import {
+  ApiConflictResponse,
   ApiCookieAuth,
   ApiForbiddenResponse,
+  ApiNoContentResponse,
   ApiOkResponse,
   ApiOperation,
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { SkipThrottle } from '@nestjs/throttler';
+import type { Response } from 'express';
 import { FeedDto } from './dto/feed-item.dto';
 import { FeedQueryDto } from './dto/feed-query.dto';
 import { KvintetDetailsDto } from './dto/kvintet-details.dto';
@@ -54,7 +58,7 @@ export class KvintetController {
   @ApiOperation({
     summary: 'Open kvintets',
     description:
-      'Kvintets that still have a free seat, ranked by how well they suit the caller and cut at the match threshold (all of them, flagged `fallback`, when none reach it), optionally only those in one category. Each lists up to three reasons; the score is never sent. Members appear by role and interests only. 400 for an unknown category, 409 if the caller is already in a kvintet.',
+      'Every kvintet that still has a free seat, ranked by how well it suits the caller, optionally only those in one category. `matches` says whether an item reaches the match threshold; `fallback` is true when none does. Each lists up to three reasons; the score is never sent. Members appear by role and interests only. 400 for an unknown category, 409 if the caller is already in a kvintet.',
   })
   feed(@User() user: Identity, @Query() query: FeedQueryDto): Promise<FeedDto> {
     return this.service.feed(user.id, query.category);
@@ -88,17 +92,24 @@ export class KvintetController {
 
   @SkipThrottle()
   @Get('mine')
-  @UseGuards(MemberGuard)
   @ApiOperation({
     summary: 'Get my kvintet',
     description:
       'Returns details of the kvintet or proposal the caller belongs to.',
   })
   @ApiOkResponse({ type: KvintetDetailsDto })
+  @ApiNoContentResponse({ description: 'The caller is in no kvintet' })
   @ApiUnauthorizedResponse({ description: 'Not signed in' })
-  @ApiForbiddenResponse({ description: 'Not a member of any kvintet' })
-  async getMyKvintet(@User() user: Identity): Promise<KvintetDetailsDto> {
+  @ApiForbiddenResponse({ description: 'Onboarding is not finished' })
+  async getMyKvintet(
+    @User() user: Identity,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<KvintetDetailsDto | undefined> {
     const details = await this.service.getMyKvintet(user.id);
+    if (!details) {
+      response.status(HttpStatus.NO_CONTENT);
+      return;
+    }
     return {
       ...details,
       createdAt: details.createdAt.toISOString(),
@@ -119,6 +130,10 @@ export class KvintetController {
   @ApiOkResponse({ type: KvintetDetailsDto })
   @ApiUnauthorizedResponse({ description: 'Not signed in' })
   @ApiForbiddenResponse({ description: 'Not a member of any kvintet' })
+  @ApiConflictResponse({
+    description:
+      '`voting_not_open` (started, or too few members) or `already_voted`',
+  })
   async vote(@User() user: Identity): Promise<KvintetDetailsDto> {
     const details = await this.service.vote(user.id);
     return {

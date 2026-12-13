@@ -15,6 +15,7 @@ const kvintet = (id: string, status: "FORMING" | "ACTIVE", members: number, titl
   category: "technology",
   status,
   members,
+  votingOpen: status === "FORMING" && members >= 3,
   createdAt: new Date(Date.now() - 3 * 86_400_000).toISOString(),
 })
 
@@ -70,9 +71,16 @@ describe("AdminStatsPage", () => {
     respondWith(() => Promise.resolve(stats))
     renderPage()
 
-    expect(
-      await screen.findByRole("heading", { level: 1, name: "Pilot overview" }),
-    ).toBeInTheDocument()
+    expect(await screen.findByRole("heading", { level: 1, name: "Admin" })).toBeInTheDocument()
+  })
+
+  it("shrinks a 4–5 digit tile number on a phone so it fits a half-width tile", async () => {
+    const users = { ...stats.users, registered: 1234, onboarded: 999 }
+    respondWith(() => Promise.resolve({ ...stats, users }))
+    renderPage()
+
+    expect(await screen.findByText("1,234", { selector: "p" })).toHaveClass("text-h1-mobile")
+    expect(screen.getByText("999", { selector: "p" })).toHaveClass("text-display-mobile")
   })
 
   it("lists every kvintet with its seats and age and filters it by the chips", async () => {

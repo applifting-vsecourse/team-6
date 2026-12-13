@@ -29,7 +29,7 @@ const seedOf = (user: { id: string; username: string }) => user.username || user
 // Decorative faces for the signed-out menu: the three shapes and colours the Figma shows.
 const GUEST_SEEDS = ["jana", "petr", "eva"] as const
 
-export function HeaderMenu() {
+export function HeaderMenu({ hasTabBar = false }: { hasTabBar?: boolean }) {
   const { t } = useTranslation()
   const { user } = useSession()
   const signOut = useSignOut()
@@ -59,19 +59,34 @@ export function HeaderMenu() {
     )
   }
 
+  const phoneAvatar = (
+    <span
+      ref={anchorRef}
+      className={cn("block size-8", avatarClass)}
+    >
+      <GazeBlobatar
+        name={seedOf(user)}
+        animate="always"
+        className="size-full"
+      />
+    </span>
+  )
+
   return (
     <>
-      {/* On a phone the avatar only says who is signed in; the menu holds everything else. */}
-      <span
-        ref={anchorRef}
-        className={cn("block size-8 md:hidden", avatarClass)}
-      >
-        <GazeBlobatar
-          name={seedOf(user)}
-          animate="always"
-          className="size-full"
-        />
-      </span>
+      {/* On a phone: with the tab bar the avatar is a way to the profile, else it only says who
+          is signed in and the menu holds everything else. */}
+      {hasTabBar ? (
+        <Link
+          to={ROUTES.profile}
+          aria-label={t("layout.viewProfile")}
+          className="-mr-1.5 grid size-11 place-items-center rounded-lg md:hidden"
+        >
+          {phoneAvatar}
+        </Link>
+      ) : (
+        <span className="md:hidden">{phoneAvatar}</span>
+      )}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button

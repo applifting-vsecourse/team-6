@@ -116,7 +116,7 @@ def preflight():
         except Exception:
             pytest.exit(f"Seeded user {key} cannot sign in. Run `pnpm backend seed`.", 2)
         resp = api.get_my_kvintet()
-        actual = resp.json()["status"] if resp.ok else None
+        actual = resp.json()["status"] if resp.status_code == 200 else None
         if actual != status:
             pytest.exit(
                 f"Seeded user {key} should have kvintet status {status}, has {actual}. "

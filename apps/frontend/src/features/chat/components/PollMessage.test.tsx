@@ -3,6 +3,8 @@ import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
+import { formatPollOption } from "@/lib/date"
+
 import type { Poll } from "@/features/chat/api/pollApi"
 
 import { PollMessage } from "./PollMessage"
@@ -25,6 +27,7 @@ const poll = (overrides: Partial<Poll> = {}): Poll => ({
   status: "OPEN",
   createdBy: "u2",
   canClose: false,
+  anyoneCanCloseAt: "2026-10-27T10:00:00.000Z",
   chosenStartsAt: null,
   memberCount: 5,
   votedCount: 2,
@@ -75,6 +78,31 @@ describe("PollMessage", () => {
     expect(screen.getByText("2 votes")).toBeInTheDocument()
     expect(screen.getByText("1 vote")).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: /Confirm/ })).not.toBeInTheDocument()
+  })
+
+  // Issue #243: waiting members are told when the poll opens to them.
+  it("tells a member who cannot close yet from when anyone can", async () => {
+    apiGet.mockResolvedValue(poll())
+
+    renderPoll()
+
+    expect(
+      await screen.findByText(
+        `From ${formatPollOption("2026-10-27T10:00:00.000Z")} anyone can confirm.`,
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it.each([
+    ["someone who may close", { canClose: true }],
+    ["a closed poll", { status: "CLOSED" as const }],
+  ])("says nothing about waiting to %s", async (_who, overrides) => {
+    apiGet.mockResolvedValue(poll(overrides))
+
+    renderPoll()
+
+    await screen.findByText("When shall we meet?")
+    expect(screen.queryByText(/anyone can confirm/)).not.toBeInTheDocument()
   })
 
   it("voted: ticking sends all the caller's ticks and shows it at once", async () => {

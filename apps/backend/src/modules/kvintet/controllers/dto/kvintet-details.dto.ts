@@ -57,7 +57,22 @@ export class KvintetMemberDto {
 }
 
 export class KvintetVoteStatusDto {
-  @ApiProperty({ example: true })
+  @ApiProperty({
+    example: true,
+    description: 'Voting is open to the members, whether or not they voted',
+  })
+  isOpen!: boolean;
+
+  @ApiProperty({
+    example: 3,
+    description: 'How many members it takes for voting to open',
+  })
+  minMembers!: number;
+
+  @ApiProperty({
+    example: true,
+    description: 'Voting is open and the caller has not voted yet',
+  })
   canVote!: boolean;
 
   @ApiProperty({ example: false })

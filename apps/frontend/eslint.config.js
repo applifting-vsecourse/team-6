@@ -179,4 +179,13 @@ export default [
       ...importRules,
     },
   },
+  {
+    // A component does one thing. Warnings, not errors: some older files are still over.
+    files: ["src/**/*.tsx"],
+    ignores: ["src/**/*.test.tsx"],
+    rules: {
+      "max-lines-per-function": ["warn", { max: 150, skipBlankLines: true, skipComments: true }],
+      "react/no-multi-comp": "warn",
+    },
+  },
 ]

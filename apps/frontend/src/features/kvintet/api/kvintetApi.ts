@@ -3,8 +3,6 @@ import { z } from "zod"
 
 import { api } from "@/lib/api-client"
 
-import { isApiError } from "@/features/kvintet/lib/apiError"
-
 import { kvintetKeys } from "./kvintetKeys"
 
 export const kvintetMemberSchema = z.object({
@@ -22,6 +20,8 @@ export const kvintetMemberSchema = z.object({
 export type KvintetMember = z.infer<typeof kvintetMemberSchema>
 
 export const kvintetVoteStatusSchema = z.object({
+  isOpen: z.boolean(),
+  minMembers: z.number(),
   canVote: z.boolean(),
   userHasVoted: z.boolean(),
   votedCount: z.number(),
@@ -66,15 +66,10 @@ export const myKvintetQueryOptions = () =>
   queryOptions({
     queryKey: kvintetKeys.mine(),
     queryFn: async (): Promise<KvintetDetails | null> => {
-      try {
-        const json = await api.get("kvintets/mine").json<unknown>()
-        return kvintetDetailsSchema.parse(json)
-      } catch (error) {
-        // The backend's MemberGuard answers `forbidden` for a signed-in user who is in no
-        // kvintet (empty state). Any other failure, including other 403/404s, must surface.
-        if (isApiError(error, "forbidden")) return null
-        throw error
-      }
+      const response = await api.get("kvintets/mine")
+      // 204: the caller is in no kvintet (the empty state). Every failure surfaces.
+      if (response.status === 204) return null
+      return kvintetDetailsSchema.parse(await response.json<unknown>())
     },
     // Architecture principle: Polling vote status every 10s without background refetching
     refetchInterval: 10_000,
@@ -90,6 +85,8 @@ export async function markBeginsSeen(): Promise<void> {
   await api.post("kvintets/mine/begins-seen")
 }
 
-export async function leaveKvintet(): Promise<{ success: boolean }> {
-  return api.delete("kvintets/mine/membership").json<{ success: boolean }>()
+const leftSchema = z.object({ success: z.boolean() })
+
+export async function leaveKvintet() {
+  return leftSchema.parse(await api.delete("kvintets/mine/membership").json<unknown>())
 }

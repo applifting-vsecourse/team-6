@@ -90,6 +90,7 @@ Needs several users (local seed).
 - [ ] **PRO-5** Two users join the 5th spot at the same time (two browsers) → Only one succeeds; the other sees an error, never 6 members
 - [ ] **PRO-6** Start a new proposal → Created with me as the first member; visible in another user's feed
 - [ ] **PRO-7** Empty feed → Empty state with "start a proposal"
+- [ ] **PRO-8** A proposal that fits the user poorly (local seed: Lenka and "Spanish conversation over lunch") → Listed in the feed and under its category; not suggested on Home while something else fits
 
 ## 7. My kvintet page (#16) – `/kvintet`
 

@@ -1,4 +1,3 @@
-import { createHmac } from 'crypto';
 import {
   PrismaService,
   type TransactionClient,
@@ -9,36 +8,52 @@ import {
   type MeetingFrequency,
   type ProfileTagKind,
 } from '@/generated/prisma/client';
-import { KVINTET_STARTED } from '@/modules/chat/domain/message';
+import { KVINTET_STARTED, MEMBER_LEFT } from '@/modules/chat/domain/message';
 import {
   CommonPreferences,
   coverOf,
   FEED_SNAPSHOTS_KEPT,
   FeedSnapshotItem,
+  isVotingOpen,
   JoinOutcome,
   KVINTET_CAPACITY,
   KvintetDetails,
   KvintetMemberDetails,
+  LeaveOutcome,
   NewKvintet,
   OpenKvintet,
+  PreviewAnswers,
   StartOutcome,
+  VOTE_MIN_MEMBERS,
+  VoteOutcome,
 } from '@/modules/kvintet/domain/kvintet';
+import { maskedMemberId } from '@/modules/kvintet/domain/masked-member';
 import {
   emptyMatchProfile,
   type MatchProfile,
+  type MatchTag,
 } from '@/modules/matching/matching';
 import { matchingSubject } from '@/modules/matching/subject';
 import { Config } from '@/shared/config/config.service';
-import {
-  BadRequestException,
-  ConflictException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 
 const isUniqueViolation = (error: unknown): boolean =>
   error instanceof Prisma.PrismaClientKnownRequestError &&
   error.code === 'P2002';
+
+const matchTagSelect = {
+  slug: true,
+  categories: { select: { category: { select: { slug: true } } } },
+} satisfies Prisma.TagSelect;
+
+const toMatchTag = (
+  kind: ProfileTagKind,
+  tag: Prisma.TagGetPayload<{ select: typeof matchTagSelect }>,
+): MatchTag => ({
+  slug: tag.slug,
+  kind,
+  categories: tag.categories.map(({ category }) => category.slug),
+});
 
 // The profile fields matching scores, for the caller and for every feed member.
 const matchProfileSelect = {
@@ -53,17 +68,7 @@ const matchProfileSelect = {
   radiusKm: true,
   meetingFrequency: true,
   expectations: true,
-  tags: {
-    select: {
-      kind: true,
-      tag: {
-        select: {
-          slug: true,
-          categories: { select: { category: { select: { slug: true } } } },
-        },
-      },
-    },
-  },
+  tags: { select: { kind: true, tag: { select: matchTagSelect } } },
 } satisfies Prisma.ProfileSelect;
 
 type MatchProfileRow = Prisma.ProfileGetPayload<{
@@ -87,18 +92,10 @@ const toMatchProfile = (profile: MatchProfileRow | null): MatchProfile =>
   profile
     ? {
         ...profile,
-        tags: profile.tags.map(({ kind, tag }) => ({
-          slug: tag.slug,
-          kind,
-          categories: tag.categories.map(({ category }) => category.slug),
-        })),
+        tags: profile.tags.map(({ kind, tag }) => toMatchTag(kind, tag)),
         expectations: parseExpectations(profile.expectations),
       }
     : emptyMatchProfile();
-
-export interface LeaveOptions {
-  silentIfNotMember?: boolean;
-}
 
 @Injectable()
 export class KvintetRepository {
@@ -131,7 +128,10 @@ export class KvintetRepository {
     return category !== null;
   }
 
-  async findOpenKvintets(categorySlug?: string): Promise<OpenKvintet[]> {
+  async findOpenKvintets(
+    categorySlug?: string,
+    limit?: number,
+  ): Promise<OpenKvintet[]> {
     const kvintets = await this.prisma.kvintet.findMany({
       where: {
         status: 'FORMING',
@@ -141,6 +141,7 @@ export class KvintetRepository {
           : {}),
       },
       orderBy: { createdAt: 'desc' },
+      take: limit,
       // Select only what the feed shows: never the user's name, e-mail or id.
       select: {
         id: true,
@@ -227,6 +228,44 @@ export class KvintetRepository {
       select: matchProfileSelect,
     });
     return toMatchProfile(profile);
+  }
+
+  /**
+   * The match profile of answers that may not be saved yet (onboarding preview). Unknown tag ids
+   * are ignored here; saving the profile is what rejects them.
+   */
+  async buildMatchProfile(answers: PreviewAnswers): Promise<MatchProfile> {
+    const picked: [ProfileTagKind, Set<number>][] = [
+      ['TEACH', new Set(answers.teachTagIds?.map(Number))],
+      ['LEARN', new Set(answers.learnTagIds?.map(Number))],
+      ['INTEREST', new Set(answers.interestTagIds?.map(Number))],
+    ];
+    const ids = picked.flatMap(([, set]) => [...set]);
+    const tags = ids.length
+      ? await this.prisma.tag.findMany({
+          where: { id: { in: ids } },
+          select: { id: true, ...matchTagSelect },
+        })
+      : [];
+    const empty = emptyMatchProfile();
+    return {
+      roles: answers.roles ?? empty.roles,
+      weekdays: answers.weekdays ?? empty.weekdays,
+      weekends: answers.weekends ?? empty.weekends,
+      mornings: answers.mornings ?? empty.mornings,
+      afternoons: answers.afternoons ?? empty.afternoons,
+      evenings: answers.evenings ?? empty.evenings,
+      latitude: answers.latitude ?? empty.latitude,
+      longitude: answers.longitude ?? empty.longitude,
+      radiusKm: answers.radiusKm ?? empty.radiusKm,
+      meetingFrequency: answers.meetingFrequency ?? empty.meetingFrequency,
+      expectations: answers.expectations ?? empty.expectations,
+      tags: picked.flatMap(([kind, set]) =>
+        tags
+          .filter((tag) => set.has(tag.id))
+          .map((tag) => toMatchTag(kind, tag)),
+      ),
+    };
   }
 
   /** Starts a new kvintet (status FORMING) with the caller as its first member. */
@@ -443,7 +482,7 @@ export class KvintetRepository {
       const memberUserId =
         isKvintetActive || isCurrentUser
           ? m.userId
-          : `anon-${createHmac('sha256', kvintet.id).update(m.userId).digest('hex').slice(0, 12)}`;
+          : maskedMemberId(this.config.betterAuthSecret, kvintet.id, m.userId);
 
       return {
         userId: memberUserId,
@@ -461,11 +500,7 @@ export class KvintetRepository {
     const userHasVoted = kvintet.votes.some((v) => v.userId === userId);
     const totalCount = members.length;
     const votedCount = kvintet.votes.length;
-    const canVote =
-      kvintet.status === 'FORMING' &&
-      totalCount >= 3 &&
-      totalCount <= 4 &&
-      !userHasVoted;
+    const isOpen = isVotingOpen(kvintet.status, totalCount);
 
     const memberProfiles = kvintet.members.map((km) => km.user.profile);
     const hasAnyProfile = memberProfiles.some(Boolean);
@@ -530,7 +565,9 @@ export class KvintetRepository {
       openSeatsCount: Math.max(0, KVINTET_CAPACITY - totalCount),
       members,
       voteStatus: {
-        canVote,
+        isOpen,
+        minMembers: VOTE_MIN_MEMBERS,
+        canVote: isOpen && !userHasVoted,
         userHasVoted,
         votedCount,
         totalCount,
@@ -551,130 +588,44 @@ export class KvintetRepository {
     });
   }
 
-  async vote(kvintetId: string, userId: string): Promise<void> {
-    await this.prisma.$transaction(async (tx) => {
-      const locked = await tx.$queryRaw<Array<{ id: string }>>`
-        SELECT id FROM "kvintet" WHERE id = ${kvintetId}::uuid FOR UPDATE
-      `;
-
-      if (!locked || locked.length === 0) {
-        throw new NotFoundException({
-          statusCode: 404,
-          code: 'not_found',
-          message: 'Kvintet not found',
-        });
-      }
-
+  /** Locks the kvintet row, so the roster and the votes cannot change under the decision. */
+  async vote(kvintetId: string, userId: string): Promise<VoteOutcome> {
+    return this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`
+        SELECT "id" FROM "kvintet" WHERE "id" = ${kvintetId}::uuid FOR UPDATE`;
       const kvintet = await tx.kvintet.findUnique({
         where: { id: kvintetId },
-        include: {
-          members: true,
-          votes: true,
-        },
+        include: { members: true, votes: true },
       });
+      if (!kvintet) return 'not_found';
 
-      if (!kvintet) {
-        throw new NotFoundException({
-          statusCode: 404,
-          code: 'not_found',
-          message: 'Kvintet not found',
-        });
-      }
+      const { status, members, votes } = kvintet;
+      if (!members.some((m) => m.userId === userId)) return 'not_member';
+      if (!isVotingOpen(status, members.length)) return 'not_voting';
+      if (votes.some((v) => v.userId === userId)) return 'already_voted';
 
-      if (kvintet.status !== 'FORMING') {
-        throw new BadRequestException({
-          statusCode: 400,
-          code: 'bad_request',
-          message: 'Voting is only available for proposals',
-        });
-      }
-
-      const memberCount = kvintet.members.length;
-      if (memberCount < 3 || memberCount > 4) {
-        throw new BadRequestException({
-          statusCode: 400,
-          code: 'bad_request',
-          message: 'Voting requires 3 or 4 members',
-        });
-      }
-
-      const isMember = kvintet.members.some((m) => m.userId === userId);
-      if (!isMember) {
-        throw new BadRequestException({
-          statusCode: 400,
-          code: 'bad_request',
-          message: 'Caller is not a member of this kvintet',
-        });
-      }
-
-      const existingVote = kvintet.votes.some((v) => v.userId === userId);
-      if (existingVote) {
-        throw new ConflictException({
-          statusCode: 409,
-          code: 'conflict',
-          message: 'User has already voted',
-        });
-      }
-
-      await tx.kvintetVote.create({
-        data: {
-          kvintetId,
-          userId,
-        },
-      });
-
-      const updatedVotesCount = kvintet.votes.length + 1;
-      if (updatedVotesCount >= memberCount) {
+      await tx.kvintetVote.create({ data: { kvintetId, userId } });
+      if (votes.length + 1 >= members.length) {
         await this.activateInTransaction(tx, kvintetId);
       }
+      return 'voted';
     });
   }
 
+  /** The Leave flow inside the caller's transaction; account deletion runs it too. */
   async leaveInTransaction(
     tx: TransactionClient,
     kvintetId: string,
     userId: string,
-    options: LeaveOptions = {},
-  ): Promise<void> {
-    const locked = await tx.$queryRaw<Array<{ id: string }>>`
-      SELECT id FROM "kvintet" WHERE id = ${kvintetId}::uuid FOR UPDATE
-    `;
-
-    if (!locked || locked.length === 0) {
-      if (options.silentIfNotMember) return;
-      throw new NotFoundException({
-        statusCode: 404,
-        code: 'not_found',
-        message: 'Kvintet not found',
-      });
-    }
-
+  ): Promise<LeaveOutcome> {
+    await tx.$queryRaw`
+      SELECT "id" FROM "kvintet" WHERE "id" = ${kvintetId}::uuid FOR UPDATE`;
     const kvintet = await tx.kvintet.findUnique({
       where: { id: kvintetId },
-      include: {
-        members: true,
-        votes: true,
-      },
+      include: { members: true },
     });
-
-    if (!kvintet) {
-      if (options.silentIfNotMember) return;
-      throw new NotFoundException({
-        statusCode: 404,
-        code: 'not_found',
-        message: 'Kvintet not found',
-      });
-    }
-
-    const isMember = kvintet.members.some((m) => m.userId === userId);
-    if (!isMember) {
-      if (options.silentIfNotMember) return;
-      throw new BadRequestException({
-        statusCode: 400,
-        code: 'bad_request',
-        message: 'Caller is not a member of this kvintet',
-      });
-    }
+    if (!kvintet) return 'not_found';
+    if (!kvintet.members.some((m) => m.userId === userId)) return 'not_member';
 
     await tx.kvintetMember.delete({
       where: {
@@ -707,21 +658,23 @@ export class KvintetRepository {
     } else if (kvintet.status === 'FORMING') {
       // Votes agreed to the old roster; the rest must vote again.
       await tx.kvintetVote.deleteMany({ where: { kvintetId } });
+    } else {
+      // The kvintet row is locked, as every message insert needs (ids commit in order).
+      await tx.message.create({
+        data: {
+          kvintetId,
+          authorId: userId,
+          kind: 'SYSTEM',
+          body: MEMBER_LEFT,
+        },
+      });
     }
+    return 'left';
   }
 
-  async leave(
-    kvintetId: string,
-    userId: string,
-    tx?: TransactionClient,
-    options?: LeaveOptions,
-  ): Promise<void> {
-    if (tx) {
-      await this.leaveInTransaction(tx, kvintetId, userId, options);
-    } else {
-      await this.prisma.$transaction((innerTx) =>
-        this.leaveInTransaction(innerTx, kvintetId, userId, options),
-      );
-    }
+  async leave(kvintetId: string, userId: string): Promise<LeaveOutcome> {
+    return this.prisma.$transaction((tx) =>
+      this.leaveInTransaction(tx, kvintetId, userId),
+    );
   }
 }

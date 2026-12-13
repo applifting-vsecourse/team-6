@@ -5,6 +5,8 @@ from .base_page import DIALOG, BasePage, button
 
 
 class OverviewPage(BasePage):
+    """Home (/overview): a greeting, one hero and a few small blocks. The kvintet itself is on /kvintet."""
+
     path = "/overview"
     HEADING = (By.CSS_SELECTOR, "main h1")
 
@@ -17,34 +19,27 @@ class OverviewPage(BasePage):
     def main_text(self):
         return self.find_visible(By.TAG_NAME, "main").text
 
-    # --- forming kvintet --------------------------------------------------
+    # --- the hero ---------------------------------------------------------
 
-    def vote(self):
-        self.click(*button(t("overview.forming.voteButton"), scope="//main"))
+    def wait_for_hero(self, title=None, eyebrow_key=None):
+        """The hero is a section named by its title; `eyebrow_key` is e.g. "overview.hero.eyebrowForming"."""
+        scope = f"//main//section[.//h2[normalize-space()={xp(title)}]]" if title else "//main//section"
+        if eyebrow_key:
+            scope += f"[.//p[normalize-space()={xp(t(eyebrow_key))}]]"
+        return self.find_visible(By.XPATH, scope)
 
-    def can_vote(self, timeout=3):
-        return self.is_visible(*button(t("overview.forming.voteButton"), scope="//main"), timeout=timeout)
+    def open_kvintet(self):
+        """The hero's way into your own kvintet."""
+        self.click(By.XPATH, f"//main//a[normalize-space()={xp(t('overview.hero.openKvintet'))}]")
 
-    # --- leaving ----------------------------------------------------------
+    # --- no kvintet: details and joining ----------------------------------
 
-    def open_leave_dialog(self):
-        self.click(*button(t("overview.forming.leaveKvintet"), scope="//main"))
+    def open_details(self, title):
+        """Opens the details view of a kvintet on Home (hero, 'Also for you' card or the phone deck)."""
+        self.click(By.XPATH, f"//main//button[@aria-label={xp(t('kvintet.viewNamed', title=title))}]")
         return self.find_visible(By.XPATH, DIALOG)
 
-    def confirm_leave(self, active=False):
-        label = t("kvintet.dialog.confirmLeaveActive" if active else "kvintet.dialog.confirmLeave")
-        self.click(*button(label, scope=DIALOG))
-        self.wait_until_gone(By.XPATH, DIALOG)
-
-    def cancel_leave(self):
-        self.click(*button(t("kvintet.dialog.cancel"), scope=DIALOG))
-        self.wait_until_gone(By.XPATH, DIALOG)
-
-    # --- no kvintet -------------------------------------------------------
-
     def join(self, title):
-        """Joining happens in the details view, not on the card."""
-        card = self.find_visible(By.XPATH, f"//main//*[.//h3[normalize-space()={xp(title)}]][.//button][1]")
-        self.click_element(card.find_element(By.CSS_SELECTOR, "[data-details-trigger]"))
-        dialog = self.find_visible(By.XPATH, DIALOG)
+        """Joining is only possible in the details view."""
+        dialog = self.open_details(title)
         self.click_element(dialog.find_element(*button(t("kvintet.details.join"), scope=".")))
