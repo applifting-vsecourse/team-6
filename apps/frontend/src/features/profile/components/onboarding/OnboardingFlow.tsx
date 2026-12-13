@@ -8,16 +8,15 @@ import { ROUTES } from "@/app/routes"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Skeleton } from "@/components/ui/skeleton"
 import { getErrorMessage } from "@/lib/errorMessage"
+import { referenceQueryOptions, type ReferenceTag } from "@/lib/reference"
 import { useDebouncedValue } from "@/lib/useDebouncedValue"
 import { useMediaQuery } from "@/lib/useMediaQuery"
 import { cn } from "@/lib/utils"
 
 import {
   profileQueryOptions,
-  referenceQueryOptions,
   useSaveProfile,
   type ProfileResponse,
-  type ReferenceTag,
 } from "@/features/profile/api/profileApi"
 import { OnboardingAnswers } from "@/features/profile/components/onboarding/OnboardingAnswers"
 import { OnboardingFrame } from "@/features/profile/components/onboarding/OnboardingFrame"

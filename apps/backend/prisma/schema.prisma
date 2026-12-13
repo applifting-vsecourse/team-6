@@ -95,6 +95,9 @@ model User {
   feedSnapshots  FeedSnapshot[]
   membershipLogs MembershipLog[]
 
+  studentVerification StudentVerification?
+  studentEmailCode    StudentEmailCode?
+
   @@unique([email])
   @@unique([username])
   @@map("user")
@@ -174,6 +177,7 @@ model ProfileTag {
   kind    ProfileTagKind
 
   @@id([userId, tagId, kind])
+  @@index([tagId])
   @@map("profile_tag")
 }
 
@@ -201,6 +205,7 @@ model Profile {
   updatedAt             DateTime          @updatedAt
   tags                  ProfileTag[]
 
+  @@index([cityId])
   @@map("profile")
 }
 
@@ -271,7 +276,8 @@ enum MessageKind {
   @@map("message_kind")
 }
 
-// authorId is NULL for SYSTEM lines and for messages whose author deleted their account.
+// authorId is NULL for messages whose author deleted their account and for SYSTEM lines, except
+// "member_left", whose author is who left.
 model Message {
   id        Int          @id @default(autoincrement())
   kvintetId String       @db.Uuid
@@ -286,6 +292,7 @@ model Message {
   createdAt DateTime     @default(now())
 
   @@index([kvintetId, id])
+  @@index([authorId])
   @@map("message")
 }
 
@@ -341,6 +348,7 @@ model MembershipLog {
   @@index([userId])
   @@index([subject])
   @@index([kvintetId])
+  @@index([snapshotId])
   @@map("membership_log")
 }
 
@@ -378,6 +386,7 @@ model KvintetPoll {
   message        Message?
 
   @@index([kvintetId, status])
+  @@index([createdBy])
   @@map("kvintet_poll")
 }
 
@@ -404,4 +413,31 @@ model KvintetPollVote {
   @@id([optionId, userId])
   @@index([kvintetId, userId])
   @@map("kvintet_poll_vote")
+}
+
+// Student status (story #257). The university address is never stored: `emailHash` is
+// HMAC-SHA256(secret, "student-email:" + normalized address), unique so one address verifies one
+// account. Valid for a year from `verifiedAt`, computed when read.
+model StudentVerification {
+  userId     String   @id
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  emailHash  String   @unique
+  domain     String
+  verifiedAt DateTime
+
+  @@map("student_verification")
+}
+
+// The pending 6-digit code sent to a university address; replaced by a new request, deleted on
+// success or after the last wrong attempt.
+model StudentEmailCode {
+  userId    String   @id
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  emailHash String
+  domain    String
+  codeHash  String
+  expiresAt DateTime
+  attempts  Int      @default(0)
+
+  @@map("student_email_code")
 }

@@ -57,7 +57,14 @@ const kvintet = (status: "ACTIVE" | "FORMING"): KvintetDetails => ({
   capacity: 5,
   openSeatsCount: 0,
   members: [member("u1", "Jana Nováková", true, "jana"), member("u2", "Petr Svoboda")],
-  voteStatus: { canVote: false, userHasVoted: true, votedCount: 2, totalCount: 2 },
+  voteStatus: {
+    isOpen: false,
+    minMembers: 3,
+    canVote: false,
+    userHasVoted: true,
+    votedCount: 2,
+    totalCount: 2,
+  },
   beginsSeen: true,
 })
 

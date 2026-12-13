@@ -186,6 +186,8 @@ describe("KvintetPage - forming and active kvintet, voting, leaving, chat", () =
         return createResponseMock({
           ...myKvintetData,
           voteStatus: {
+            isOpen: true,
+            minMembers: 3,
             canVote: false,
             userHasVoted: true,
             votedCount: (myKvintetData?.voteStatus.votedCount ?? 0) + 1,
@@ -267,6 +269,8 @@ describe("KvintetPage - forming and active kvintet, voting, leaving, chat", () =
         },
       ],
       voteStatus: {
+        isOpen: true,
+        minMembers: 3,
         canVote: true,
         userHasVoted: false,
         votedCount: 3,
@@ -362,6 +366,8 @@ describe("KvintetPage - forming and active kvintet, voting, leaving, chat", () =
           evenings: true,
         },
         voteStatus: {
+          isOpen: false,
+          minMembers: 3,
           canVote: false,
           userHasVoted: false,
           votedCount: 0,
@@ -442,7 +448,14 @@ describe("KvintetPage - forming and active kvintet, voting, leaving, chat", () =
       myKvintetData = {
         ...formingKvintet,
         members: formingKvintet.members.slice(0, 1),
-        voteStatus: { canVote: false, userHasVoted: false, votedCount: 0, totalCount: 1 },
+        voteStatus: {
+          isOpen: false,
+          minMembers: 3,
+          canVote: false,
+          userHasVoted: false,
+          votedCount: 0,
+          totalCount: 1,
+        },
       }
 
       renderWithClient(<KvintetPage />)
@@ -505,6 +518,8 @@ describe("KvintetPage - forming and active kvintet, voting, leaving, chat", () =
         },
       ],
       voteStatus: {
+        isOpen: false,
+        minMembers: 3,
         canVote: false,
         userHasVoted: true,
         votedCount: 5,
