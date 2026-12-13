@@ -1,12 +1,17 @@
 import type { ComponentType, ReactNode } from "react"
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import type * as ReactRouter from "@tanstack/react-router"
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import { HTTPError } from "ky"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { Route } from "@/routes/signup"
 
 const signUp = vi.hoisted(() => ({ mutateAsync: vi.fn() }))
+const search = vi.hoisted(() => ({ current: {} }))
+const { apiGet } = vi.hoisted(() => ({ apiGet: vi.fn() }))
+vi.mock("@/lib/api-client", () => ({ api: { get: apiGet } }))
 
 vi.mock("@/features/auth/hooks/useSignUp", () => ({
   useSignUp: () => ({ mutateAsync: signUp.mutateAsync, isPending: false }),
@@ -19,6 +24,7 @@ vi.mock("@tanstack/react-router", async (importOriginal) => ({
   ...(await importOriginal<typeof ReactRouter>()),
   Link: ({ children, to }: { children?: ReactNode; to: string }) => <a href={to}>{children}</a>,
   useNavigate: () => vi.fn(),
+  useSearch: () => search.current,
 }))
 
 const SignUpPage = Route.options.component as ComponentType
@@ -28,7 +34,13 @@ const authError = (code: string) => Object.assign(new Error("Auth request failed
 
 async function submitForm() {
   const user = userEvent.setup()
-  render(<SignUpPage />)
+  render(
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+    >
+      <SignUpPage />
+    </QueryClientProvider>,
+  )
   await user.type(screen.getByLabelText("Name"), "Jan Novák")
   await user.type(screen.getByLabelText("Username"), "jan")
   await user.type(screen.getByLabelText("Email"), "jan@novak.cz")
@@ -41,6 +53,7 @@ async function submitForm() {
 describe("SignUpPage server errors", () => {
   beforeEach(() => {
     signUp.mutateAsync.mockReset()
+    search.current = {}
   })
 
   it.each(["USER_ALREADY_EXISTS", "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL"])(
@@ -73,5 +86,43 @@ describe("SignUpPage server errors", () => {
     await submitForm()
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Sign up failed")
+  })
+})
+
+describe("SignUpPage with a trial invite (#256)", () => {
+  beforeEach(() => {
+    signUp.mutateAsync.mockReset()
+    apiGet.mockReset()
+    search.current = { invite: "abc" }
+  })
+
+  it("promises a free month and sends the code with the sign-up", async () => {
+    apiGet.mockReturnValue({ json: () => Promise.resolve({ expiresAt: "2027-01-31T00:00:00Z" }) })
+    signUp.mutateAsync.mockResolvedValue(undefined)
+
+    await submitForm()
+
+    expect(await screen.findByText(/a month of Kvintet for free/)).toBeVisible()
+    expect(apiGet).toHaveBeenCalledWith("trial-invites/abc")
+    expect(signUp.mutateAsync).toHaveBeenCalledWith(expect.objectContaining({ inviteCode: "abc" }))
+  })
+
+  it("says why an expired link gives no free month, and still lets the person sign up", async () => {
+    const expired = Object.assign(
+      new HTTPError(
+        new Response(null, { status: 410 }),
+        new Request("http://api.test"),
+        {} as never,
+      ),
+      { data: { code: "trial_invite_expired" } },
+    )
+    apiGet.mockReturnValue({ json: () => Promise.reject(expired) })
+
+    await submitForm()
+
+    expect(await screen.findByText(/This invite link has expired/)).toHaveTextContent(
+      "You can still create an account",
+    )
+    expect(signUp.mutateAsync).toHaveBeenCalled()
   })
 })

@@ -3,12 +3,14 @@ import { renderEmail } from '@/core/email/render';
 import { ResetPassword } from '@/core/email/templates/reset-password';
 import { VerifyEmail } from '@/core/email/templates/verify-email';
 import { PrismaService } from '@/core/prisma/prisma.service';
+import { TrialInviteRepository } from '@/modules/billing/repositories/trial-invite.repository';
 import {
   betterAuthCoreConfig,
   resolveBetterAuthPlugins,
   resolveRateLimitEnabled,
 } from '@/shared/auth/config/better-auth.config';
 import { codeOfConductDatabaseHooks } from '@/shared/auth/hooks/code-of-conduct.hook';
+import { grantInviteTrial } from '@/shared/auth/hooks/trial-invite.hook';
 import { Config } from '@/shared/config/config.service';
 import { Inject, Provider } from '@nestjs/common';
 import { betterAuth } from 'better-auth';
@@ -48,7 +50,19 @@ const createAuth = (
         },
       },
     },
-    databaseHooks: codeOfConductDatabaseHooks,
+    databaseHooks: {
+      user: {
+        create: {
+          before: codeOfConductDatabaseHooks.user.create.before,
+          after: (user, ctx) =>
+            grantInviteTrial(
+              new TrialInviteRepository(prismaService),
+              user.id,
+              ctx?.body,
+            ),
+        },
+      },
+    },
     trustedOrigins: [config.frontendUrl],
     emailVerification: {
       sendVerificationEmail: async ({ user, url }) => {
@@ -71,7 +85,23 @@ const createAuth = (
         betterAuthCoreConfig.rateLimit?.enabled,
       ),
     },
-    plugins: resolveBetterAuthPlugins(config.nodeEnv),
+    plugins: resolveBetterAuthPlugins(
+      config.nodeEnv,
+      config.billingEnabled
+        ? {
+            secretKey: config.stripeSecretKey!,
+            webhookSecret: config.stripeWebhookSecret!,
+            priceId: config.stripePriceId!,
+            findTrialEnd: async (userId): Promise<Date | null> =>
+              (
+                await prismaService.user.findUnique({
+                  where: { id: userId },
+                  select: { trialEndsAt: true },
+                })
+              )?.trialEndsAt ?? null,
+          }
+        : undefined,
+    ),
   });
 
 export type BetterAuth = ReturnType<typeof createAuth>;

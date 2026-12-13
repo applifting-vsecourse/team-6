@@ -11,6 +11,8 @@ export type SignUpInput = {
   email: string
   password: string
   acceptCodeOfConduct: boolean
+  /** A trial link's code (#256); the server decides whether it gives a month free. */
+  inviteCode?: string
 }
 
 export function useSignUp() {
@@ -27,6 +29,7 @@ export function useSignUp() {
         email: input.email,
         password: input.password,
         acceptCodeOfConduct: input.acceptCodeOfConduct,
+        inviteCode: input.inviteCode,
       }
       const { error } = await authClient.signUp.email(body)
       if (error) throw toAuthError(error)

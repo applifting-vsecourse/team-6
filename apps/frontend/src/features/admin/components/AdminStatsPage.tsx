@@ -18,6 +18,7 @@ import {
   adminStatsQueryOptions,
   type AdminKvintet,
 } from "@/features/admin/api/adminStatsQueryOptions"
+import { TrialInvites } from "@/features/admin/components/TrialInvites"
 
 const SEATS = 5
 const DAY = 86_400_000
@@ -397,6 +398,8 @@ export function AdminStatsPage() {
           )}
         </>
       )}
+
+      <TrialInvites />
 
       <ExportGroup />
     </div>

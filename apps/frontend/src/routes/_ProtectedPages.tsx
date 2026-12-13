@@ -8,6 +8,7 @@ import { Seo } from "@/components/Seo"
 
 import { authSessionQueryOptions } from "@/features/auth/api/authSessionQueryOptions"
 import { encodeRedirectUri } from "@/features/auth/lib/redirect"
+import { TrialBanner } from "@/features/billing/components/TrialBanner"
 import { ONBOARDING_TOTAL_STEPS, pageOf } from "@/features/profile/lib/onboardingPages"
 
 export const Route = createFileRoute("/_ProtectedPages")({
@@ -28,6 +29,8 @@ export const Route = createFileRoute("/_ProtectedPages")({
 function Layout() {
   // The onboarding page owns its step (in the URL); the header shows it.
   const onboarding = useMatch({ from: "/_ProtectedPages/onboarding", shouldThrow: false })
+  // The phone chat fills the screen exactly; a banner above it would push the composer off.
+  const chat = useMatch({ from: "/_ProtectedPages/kvintet/messages", shouldThrow: false })
 
   return (
     <>
@@ -43,6 +46,7 @@ function Layout() {
           />
         }
       >
+        {chat ? null : <TrialBanner />}
         <Outlet />
       </PageLayout>
     </>

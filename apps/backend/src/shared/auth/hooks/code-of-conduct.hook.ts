@@ -4,8 +4,9 @@ import { BetterAuthOptions } from 'better-auth/types';
 
 // Server-side enforcement of the sign-up consent. `ctx.body` is the raw sign-up
 // request, so the flag is readable here even though it is not a stored field.
-// Runs on every user creation; email sign-up is the only path today. A future
-// social login or invite flow must send the flag too, or be exempted here.
+// Runs on every user creation; email sign-up is the only path today, and a sign-up
+// through a trial invite (#256) is the same request, flag included. A future social
+// login must send the flag too, or be exempted here.
 export const codeOfConductDatabaseHooks = {
   user: {
     create: {

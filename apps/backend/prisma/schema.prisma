@@ -98,8 +98,21 @@ model User {
   studentVerification StudentVerification?
   studentEmailCode    StudentEmailCode?
 
+  // Billing (#253), written by the BetterAuth Stripe plugin.
+  stripeCustomerId String?
+  subscriptions    Subscription[]
+
+  // #254: access without paying for team accounts; set by hand in the database, never through the API.
+  freeAccess Boolean @default(false)
+
+  // #256: a month free from a trial invite, granted at sign-up only; "is it running" is computed when read.
+  trialEndsAt   DateTime?
+  trialInviteId String?
+  trialInvite   TrialInvite? @relation(fields: [trialInviteId], references: [id], onDelete: SetNull)
+
   @@unique([email])
   @@unique([username])
+  @@index([trialInviteId])
   @@map("user")
 }
 
@@ -440,4 +453,42 @@ model StudentEmailCode {
   attempts  Int      @default(0)
 
   @@map("student_email_code")
+}
+
+// #256: a reusable sign-up link for a free month, created by an admin. Expiring it early sets expiresAt to now.
+model TrialInvite {
+  id        String   @id @default(cuid())
+  code      String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  users     User[]
+
+  @@map("trial_invite")
+}
+
+// BetterAuth Stripe plugin (#253). The plugin owns the writes (checkout and webhooks); the app only
+// reads it to decide access. `referenceId` is the paying user's id; billing details stay in Stripe.
+model Subscription {
+  id                   String    @id
+  plan                 String
+  referenceId          String
+  user                 User      @relation(fields: [referenceId], references: [id], onDelete: Cascade)
+  stripeCustomerId     String?
+  stripeSubscriptionId String?   @unique
+  status               String    @default("incomplete")
+  periodStart          DateTime?
+  periodEnd            DateTime?
+  trialStart           DateTime?
+  trialEnd             DateTime?
+  cancelAtPeriodEnd    Boolean?  @default(false)
+  cancelAt             DateTime?
+  canceledAt           DateTime?
+  endedAt              DateTime?
+  seats                Int?
+  billingInterval      String?
+  stripeScheduleId     String?
+  createdAt            DateTime  @default(now())
+
+  @@index([referenceId])
+  @@map("subscription")
 }
