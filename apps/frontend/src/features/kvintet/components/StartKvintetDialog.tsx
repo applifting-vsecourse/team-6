@@ -31,6 +31,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { formatNumber } from "@/lib/date"
 import { getErrorMessage } from "@/lib/errorMessage"
+import { usePaywallInsteadOf } from "@/lib/paywall"
 import { useMediaQuery } from "@/lib/useMediaQuery"
 import { cn } from "@/lib/utils"
 
@@ -83,6 +84,7 @@ export function StartKvintetDialog({ isOpen, onOpenChange, avatarSeed }: StartKv
   const form = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues })
   const { data: reference } = useQuery(referenceQueryOptions())
   const start = useStartKvintet()
+  const isBlocked = usePaywallInsteadOf(isOpen, onOpenChange)
 
   const handleOpenChange = (isNextOpen: boolean) => {
     if (!isNextOpen) {
@@ -101,7 +103,7 @@ export function StartKvintetDialog({ isOpen, onOpenChange, avatarSeed }: StartKv
 
   return (
     <Dialog
-      open={isOpen}
+      open={isOpen && !isBlocked}
       onOpenChange={handleOpenChange}
     >
       {/* Below `sm` the dialog sits at the bottom like the mobile design's sheet. */}

@@ -1,9 +1,10 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { render, screen, waitFor, within } from "@testing-library/react"
+import { render, renderHook, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { api } from "@/lib/api-client"
+import { closePaywall, usePaywallOpen } from "@/lib/paywall"
 
 import { StartKvintetDialog } from "@/features/kvintet/components/StartKvintetDialog"
 
@@ -26,7 +27,7 @@ const typeTopicAndDescription = async () => {
   await userEvent.type(screen.getByLabelText("Description"), "We talk together.")
 }
 
-const renderDialog = (avatarSeed: string | undefined = "jana") =>
+const renderDialog = (avatarSeed: string | undefined = "jana", onOpenChange = vi.fn()) =>
   render(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
@@ -34,7 +35,7 @@ const renderDialog = (avatarSeed: string | undefined = "jana") =>
       <StartKvintetDialog
         isOpen
         avatarSeed={avatarSeed}
-        onOpenChange={vi.fn()}
+        onOpenChange={onOpenChange}
       />
     </QueryClientProvider>,
   )
@@ -46,6 +47,24 @@ beforeEach(() => {
 })
 
 describe("StartKvintetDialog", () => {
+  it("asks someone without access to subscribe before showing the form", async () => {
+    vi.mocked(api.get).mockImplementation(
+      (path) =>
+        ({
+          json: () => Promise.resolve(path === "me/billing" ? { hasAccess: false } : reference),
+        }) as never,
+    )
+    const onOpenChange = vi.fn()
+    const paywall = renderHook(() => usePaywallOpen())
+
+    renderDialog("jana", onOpenChange)
+
+    await waitFor(() => expect(paywall.result.current).toBe(true))
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+    closePaywall()
+  })
+
   it("offers the categories as chips and sends the chosen ones as a list", async () => {
     renderDialog()
     await typeTopicAndDescription()
