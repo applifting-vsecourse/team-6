@@ -20,7 +20,6 @@ import {
 import { FeedKvintetCover } from "@/features/kvintet/components/KvintetCover"
 import { KvintetDetailsDialog } from "@/features/kvintet/components/KvintetDetailsDialog"
 import { useJoinKvintet } from "@/features/kvintet/hooks/useJoinKvintet"
-import { formatSharedPreferences } from "@/features/kvintet/lib/formatPreferences"
 import { roleLabel, useSlugLabel } from "@/features/kvintet/lib/useSlugLabel"
 
 // Figma A1 shows three cards.
@@ -80,10 +79,6 @@ function FormingCard({ kvintet, action }: { kvintet: FormingPreviewItem; action:
       >
         {kvintet.title}
       </h3>
-      {/* A phone has no room for it (Figma M1). */}
-      <p className="line-clamp-3 text-small wrap-anywhere text-body max-sm:hidden">
-        {kvintet.description}
-      </p>
       <div className="mt-1 flex min-w-0 flex-col gap-1.5 border-t border-border pt-3">
         <p className="font-mono text-meta tracking-meta text-muted-foreground uppercase">
           {t("kvintet.details.whoIsIn")}
@@ -97,9 +92,6 @@ function FormingCard({ kvintet, action }: { kvintet: FormingPreviewItem; action:
           ) : null}
         </p>
       </div>
-      <p className="truncate text-small text-muted-foreground">
-        {formatSharedPreferences(kvintet, t)}
-      </p>
       {action}
     </Card>
   )
