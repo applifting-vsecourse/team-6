@@ -64,7 +64,8 @@ class TestFormingStrip:
         card = _card_of(driver, proposal["title"])
 
         assert "2 / 5" in card.text
-        assert proposal["description"][:20] in card.text
+        # Visitors get no free text; it stays behind the sign-in (#280).
+        assert proposal["description"][:20] not in driver.page_source
         for user, _ in people:
             assert user["name"] not in driver.page_source
             assert user["email"] not in driver.page_source
