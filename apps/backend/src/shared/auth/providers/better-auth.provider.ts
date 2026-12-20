@@ -3,6 +3,7 @@ import { renderEmail } from '@/core/email/render';
 import { ResetPassword } from '@/core/email/templates/reset-password';
 import { VerifyEmail } from '@/core/email/templates/verify-email';
 import { PrismaService } from '@/core/prisma/prisma.service';
+import { TrialInviteRepository } from '@/modules/billing/repositories/trial-invite.repository';
 import {
   betterAuthCoreConfig,
   resolveBetterAuthPlugins,
@@ -54,7 +55,11 @@ const createAuth = (
         create: {
           before: codeOfConductDatabaseHooks.user.create.before,
           after: (user, ctx) =>
-            grantInviteTrial(prismaService, user.id, ctx?.body),
+            grantInviteTrial(
+              new TrialInviteRepository(prismaService),
+              user.id,
+              ctx?.body,
+            ),
         },
       },
     },
