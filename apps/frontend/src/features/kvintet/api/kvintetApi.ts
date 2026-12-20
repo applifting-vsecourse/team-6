@@ -20,6 +20,8 @@ export const kvintetMemberSchema = z.object({
 export type KvintetMember = z.infer<typeof kvintetMemberSchema>
 
 export const kvintetVoteStatusSchema = z.object({
+  isOpen: z.boolean(),
+  minMembers: z.number(),
   canVote: z.boolean(),
   userHasVoted: z.boolean(),
   votedCount: z.number(),
@@ -83,6 +85,8 @@ export async function markBeginsSeen(): Promise<void> {
   await api.post("kvintets/mine/begins-seen")
 }
 
-export async function leaveKvintet(): Promise<{ success: boolean }> {
-  return api.delete("kvintets/mine/membership").json<{ success: boolean }>()
+const leftSchema = z.object({ success: z.boolean() })
+
+export async function leaveKvintet() {
+  return leftSchema.parse(await api.delete("kvintets/mine/membership").json<unknown>())
 }

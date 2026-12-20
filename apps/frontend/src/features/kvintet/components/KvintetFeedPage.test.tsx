@@ -19,6 +19,8 @@ vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.f
 vi.mock("@/lib/api-client", () => ({ api: { get: vi.fn(), post: vi.fn() } }))
 
 const reference = {
+  cities: [],
+  tags: [],
   categories: [
     { slug: "software-development" },
     { slug: "business" },

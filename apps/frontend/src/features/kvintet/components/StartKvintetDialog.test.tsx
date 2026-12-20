@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { render, renderHook, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import { HTTPError } from "ky"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { api } from "@/lib/api-client"
@@ -14,6 +15,8 @@ vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.f
 vi.mock("@/lib/api-client", () => ({ api: { get: vi.fn(), post: vi.fn() } }))
 
 const reference = {
+  cities: [],
+  tags: [],
   categories: [
     { slug: "software-development" },
     { slug: "business" },
@@ -27,7 +30,9 @@ const typeTopicAndDescription = async () => {
   await userEvent.type(screen.getByLabelText("Description"), "We talk together.")
 }
 
-const renderDialog = (avatarSeed: string | undefined = "jana", onOpenChange = vi.fn()) =>
+const onOpenChange = vi.fn()
+
+const renderDialog = (avatarSeed: string | undefined = "jana") =>
   render(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
@@ -54,10 +59,9 @@ describe("StartKvintetDialog", () => {
           json: () => Promise.resolve(path === "me/billing" ? { hasAccess: false } : reference),
         }) as never,
     )
-    const onOpenChange = vi.fn()
     const paywall = renderHook(() => usePaywallOpen())
 
-    renderDialog("jana", onOpenChange)
+    renderDialog()
 
     await waitFor(() => expect(paywall.result.current).toBe(true))
     expect(onOpenChange).toHaveBeenCalledWith(false)
@@ -168,6 +172,37 @@ describe("StartKvintetDialog", () => {
     expect(description).toHaveClass("border-destructive")
   })
 
+  describe("when the server refuses", () => {
+    const submitRejected = async (data: unknown) => {
+      vi.mocked(api.post).mockRejectedValue(
+        Object.assign(Object.create(HTTPError.prototype) as HTTPError, { data }),
+      )
+      renderDialog()
+      await typeTopicAndDescription()
+      await userEvent.click(await screen.findByRole("button", { name: "Languages" }))
+      await userEvent.click(screen.getByRole("button", { name: "Start a kvintet" }))
+    }
+
+    it("shows a rejected category under the picker, not in the alert", async () => {
+      await submitRejected({
+        code: "validation_failed",
+        errors: [{ field: "categorySlugs", code: "isIn" }],
+      })
+
+      const message = await screen.findByText("This option is not available")
+      const picker = screen.getByRole("group", { name: "Categories (1–3)" })
+      expect(picker).toHaveAttribute("aria-invalid", "true")
+      expect(picker.getAttribute("aria-describedby")).toContain(message.id)
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument()
+    })
+
+    it("keeps an error about no field in the alert", async () => {
+      await submitRejected({ code: "already_in_kvintet" })
+
+      expect(await screen.findByRole("alert")).toHaveTextContent("You are already in a kvintet.")
+    })
+  })
+
   it("explains what the others will see, and shows the person starting it", () => {
     renderDialog()
 
@@ -186,6 +221,61 @@ describe("StartKvintetDialog", () => {
     renderDialog("")
 
     expect(screen.getByRole("dialog").querySelector("[data-slot='avatar']")).toBeNull()
+  })
+
+  describe("closing", () => {
+    const topic = () => screen.getByLabelText("What do you want to talk about")
+
+    it("closes an untouched form at once", async () => {
+      renderDialog()
+
+      await userEvent.keyboard("{Escape}")
+
+      expect(onOpenChange).toHaveBeenCalledWith(false)
+      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument()
+    })
+
+    it.each([
+      ["Esc", () => userEvent.keyboard("{Escape}")],
+      [
+        "a click outside",
+        () => userEvent.click(document.querySelector("[data-slot=dialog-overlay]")!),
+      ],
+    ])("asks before %s throws a draft away, and keeps it", async (_, close) => {
+      renderDialog()
+      await userEvent.type(topic(), "Topic")
+
+      await close()
+
+      const question = await screen.findByRole("alertdialog", { name: "Discard this kvintet?" })
+      expect(onOpenChange).not.toHaveBeenCalled()
+      await userEvent.click(within(question).getByRole("button", { name: "Keep writing" }))
+
+      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument()
+      expect(onOpenChange).not.toHaveBeenCalled()
+      expect(topic()).toHaveValue("Topic")
+    })
+
+    it("throws the draft away once confirmed", async () => {
+      renderDialog()
+      await userEvent.type(topic(), "Topic")
+      await userEvent.keyboard("{Escape}")
+
+      await userEvent.click(await screen.findByRole("button", { name: "Discard" }))
+
+      expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false)
+      expect(topic()).toHaveValue("")
+    })
+
+    it("does not ask when Cancel is pressed", async () => {
+      renderDialog()
+      await userEvent.type(topic(), "Topic")
+
+      await userEvent.click(screen.getByRole("button", { name: "Cancel" }))
+
+      expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false)
+      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument()
+    })
   })
 
   describe("focus on open", () => {

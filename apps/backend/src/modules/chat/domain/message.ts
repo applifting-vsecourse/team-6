@@ -1,5 +1,3 @@
-import type { MessageKind } from '@/generated/prisma/client';
-
 export const MESSAGE_MAX_LENGTH = 1000;
 /** Last messages returned without a cursor, and the page size of `before`. */
 export const MESSAGE_PAGE_SIZE = 50;
@@ -8,13 +6,20 @@ export const MESSAGE_POLL_LIMIT = 100;
 
 /** Body of the SYSTEM line posted when a kvintet starts. A code, not text: the client translates it. */
 export const KVINTET_STARTED = 'kvintet_started';
+/**
+ * Body of the SYSTEM line posted when a member leaves. Its author is who left, so the name goes
+ * the same way as in their messages once they delete their account.
+ */
+export const MEMBER_LEFT = 'member_left';
+
+export type MessageKind = 'USER' | 'SYSTEM' | 'POLL';
 
 export type ChatMessage = {
   id: number;
   kind: MessageKind;
   /** Set on POLL messages (their body is empty); read the poll through the poll routes. */
   pollId: number | null;
-  /** NULL for SYSTEM lines and for authors who deleted their account. */
+  /** NULL for authors who deleted their account and for SYSTEM lines, except `MEMBER_LEFT`. */
   authorId: string | null;
   authorName: string | null;
   authorUsername: string | null;

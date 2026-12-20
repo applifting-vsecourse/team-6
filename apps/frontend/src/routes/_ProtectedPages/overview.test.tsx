@@ -181,6 +181,8 @@ describe("OverviewPage - which Home state is shown", () => {
         return createResponseMock({
           ...myKvintetData,
           voteStatus: {
+            isOpen: true,
+            minMembers: 3,
             canVote: false,
             userHasVoted: true,
             votedCount: (myKvintetData?.voteStatus.votedCount ?? 0) + 1,
@@ -265,7 +267,14 @@ describe("OverviewPage - which Home state is shown", () => {
       makeKvintetDetails({
         status: "ACTIVE",
         activatedAt: "2026-10-22T12:00:00Z",
-        voteStatus: { canVote: false, userHasVoted: true, votedCount: 4, totalCount: 4 },
+        voteStatus: {
+          isOpen: false,
+          minMembers: 3,
+          canVote: false,
+          userHasVoted: true,
+          votedCount: 4,
+          totalCount: 4,
+        },
       })
 
     it("shows the active hero with the latest member message and the unread count", async () => {

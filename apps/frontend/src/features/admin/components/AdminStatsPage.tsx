@@ -20,15 +20,13 @@ import {
 } from "@/features/admin/api/adminStatsQueryOptions"
 
 const SEATS = 5
-// A forming kvintet can vote to start once it has this many members.
-const READY_TO_VOTE = 3
 const DAY = 86_400_000
 const PAGE_SIZE = 20
 
 type Group = "active" | "canVote" | "waiting"
 
 const groupOf = (kvintet: AdminKvintet): Group =>
-  kvintet.status === "ACTIVE" ? "active" : kvintet.members >= READY_TO_VOTE ? "canVote" : "waiting"
+  kvintet.status === "ACTIVE" ? "active" : kvintet.votingOpen ? "canVote" : "waiting"
 
 const GROUPS: Group[] = ["active", "canVote", "waiting"]
 

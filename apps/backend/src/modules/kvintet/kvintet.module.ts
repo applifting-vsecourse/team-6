@@ -5,11 +5,13 @@ import { KvintetPreviewController } from '@/modules/kvintet/controllers/kvintet-
 import { KvintetController } from '@/modules/kvintet/controllers/kvintet.controller';
 import { KvintetRepository } from '@/modules/kvintet/repositories/kvintet.repository';
 import { KvintetService } from '@/modules/kvintet/services/kvintet.service';
+import { ProfileModule } from '@/modules/profile/profile.module';
 import { AuthModule } from '@/shared/auth/auth.module';
 import { Module } from '@nestjs/common';
 
 @Module({
-  imports: [PrismaModule, AuthModule, BillingModule],
+  // OnboardedGuard reads the profile, AccessGuard asks billing.
+  imports: [PrismaModule, AuthModule, ProfileModule, BillingModule],
   controllers: [
     KvintetController,
     KvintetPreviewController,
