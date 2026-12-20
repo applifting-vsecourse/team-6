@@ -2,7 +2,7 @@ import { HTTPError } from "ky"
 
 import i18n from "@/i18n"
 
-import { getErrorMessage, toAuthError } from "./errorMessage"
+import { applyFieldErrors, getErrorMessage, toAuthError } from "./errorMessage"
 
 const httpError = (data: unknown) =>
   Object.assign(Object.create(HTTPError.prototype) as HTTPError, { data })
@@ -86,5 +86,75 @@ describe("getErrorMessage", () => {
   it("follows the active language", async () => {
     await i18n.changeLanguage("cs")
     expect(getErrorMessage(httpError({ code: "unauthorized" }))).toBe("Nejdřív se musíš přihlásit.")
+  })
+})
+
+describe("applyFieldErrors", () => {
+  const formWith = (...fields: string[]) => ({
+    getValues: vi.fn(() => Object.fromEntries(fields.map((field) => [field, ""]))),
+    setError: vi.fn(),
+  })
+  const apply = (error: unknown, form: ReturnType<typeof formWith>) =>
+    applyFieldErrors(error, form as never, "errors.signUpFailed")
+
+  it("puts each validation error under its field and focuses the first in the form's order", () => {
+    const form = formWith("title", "description")
+    const error = httpError({
+      code: "validation_failed",
+      errors: [
+        { field: "description", code: "minLength" },
+        { field: "title", code: "isNotEmpty" },
+        { field: "title", code: "maxLength" },
+      ],
+    })
+
+    expect(apply(error, form)).toBeNull()
+    expect(form.setError.mock.calls).toEqual([
+      [
+        "title",
+        { type: "server", message: "Value is required, Value is too long" },
+        { shouldFocus: true },
+      ],
+      ["description", { type: "server", message: "Value is too short" }, { shouldFocus: false }],
+    ])
+  })
+
+  it("returns only what belongs to no field of the form", () => {
+    const form = formWith("title")
+    const error = httpError({
+      code: "validation_failed",
+      errors: [
+        { field: "title", code: "isNotEmpty" },
+        { field: "extra", code: "whitelistValidation" },
+      ],
+    })
+
+    expect(apply(error, form)).toBe("Unexpected field")
+    expect(form.setError).toHaveBeenCalledOnce()
+  })
+
+  it("knows which field a BetterAuth code is about, if the form has it", () => {
+    const error = toAuthError({ code: "USERNAME_IS_ALREADY_TAKEN" })
+    const form = formWith("username")
+
+    expect(apply(error, form)).toBeNull()
+    expect(form.setError).toHaveBeenCalledWith(
+      "username",
+      { type: "server", message: "This username is already taken." },
+      { shouldFocus: true },
+    )
+    expect(apply(error, formWith("email"))).toBe("This username is already taken.")
+  })
+
+  it.each([
+    [httpError({ code: "already_in_kvintet" }), "You are already in a kvintet."],
+    [httpError(undefined), "Sign up failed"],
+    [toAuthError({ code: "SOMETHING_NEW" }), "Sign up failed"],
+    [undefined, "Sign up failed"],
+  ])("returns the message of any other error", (error, message) => {
+    const form = formWith("title")
+
+    expect(apply(error, form)).toBe(message)
+    expect(form.setError).not.toHaveBeenCalled()
   })
 })

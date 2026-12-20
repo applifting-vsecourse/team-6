@@ -104,6 +104,7 @@ describe('ProfileService', () => {
     expect(result).toBe(savedEntity);
     expect(repository.saveProfile).toHaveBeenCalledWith('u1', {
       position: 'Designer',
+      roles: ['Designer'],
       teachTagIds: [],
       learnTagIds: [],
       interestTagIds: [],
@@ -114,9 +115,7 @@ describe('ProfileService', () => {
       evenings: false,
       cityId: 'c2',
       radiusKm: 10,
-      expectations: undefined,
       meetingFrequency: MeetingFrequency.BIWEEKLY,
-      note: undefined,
       completeOnboarding: true,
     });
   });
@@ -533,6 +532,31 @@ describe('ProfileService', () => {
       'u1',
       expect.objectContaining({ note: 'Just updating the note' }),
     );
+  });
+
+  it('does not let an onboarded user empty their roles, also without sending a position', async (): Promise<void> => {
+    repository.findByUserId.mockResolvedValue({
+      position: 'Engineer',
+      roles: ['Engineer'],
+      onboardingCompletedAt: new Date('2026-10-21T12:00:00Z'),
+    } as ProfileEntity);
+
+    await expect(
+      service.saveProfile('u1', { roles: [] }),
+    ).rejects.toMatchObject({ response: { code: 'PROFILE_ROLE_REQUIRED' } });
+    expect(repository.saveProfile).not.toHaveBeenCalled();
+  });
+
+  it('answers 404 when the profile is gone after the save', async (): Promise<void> => {
+    repository.findByUserId.mockResolvedValue(null);
+    repository.saveProfile.mockResolvedValue(null);
+
+    await expect(
+      service.saveProfile('u1', { note: 'Hello' }),
+    ).rejects.toMatchObject({
+      status: 404,
+      response: { code: 'PROFILE_NOT_FOUND' },
+    });
   });
 
   describe('markTourCompleted', () => {

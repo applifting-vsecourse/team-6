@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest"
+import { ZodError } from "zod"
 
 import { api } from "@/lib/api-client"
 
@@ -20,5 +21,11 @@ describe("deleteAccount", () => {
 
     expect(api.delete).toHaveBeenCalledWith("me")
     expect(result).toEqual({ success: true })
+  })
+
+  it("refuses an answer of another shape", async () => {
+    vi.mocked(api.delete).mockReturnValue({ json: () => Promise.resolve({}) } as never)
+
+    await expect(deleteAccount()).rejects.toBeInstanceOf(ZodError)
   })
 })

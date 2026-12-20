@@ -1,4 +1,7 @@
-import type { MeetingFrequency } from '@/generated/prisma/client';
+import {
+  MEETING_FREQUENCIES,
+  type MeetingFrequency,
+} from '@/modules/matching/matching';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import {
   ArrayMaxSize,
@@ -15,8 +18,6 @@ import {
   Min,
 } from 'class-validator';
 import { CommonAvailabilityDto } from './feed-item.dto';
-
-const FREQUENCIES: MeetingFrequency[] = ['WEEKLY', 'BIWEEKLY', 'MONTHLY'];
 
 /** A list of tag ids, within the same limits as when the profile is saved. */
 function IsTagIds(): PropertyDecorator {
@@ -108,9 +109,9 @@ export class PreviewRequestDto {
   @MaxLength(200, { each: true })
   expectations?: string[];
 
-  @ApiPropertyOptional({ enum: FREQUENCIES, nullable: true })
+  @ApiPropertyOptional({ enum: MEETING_FREQUENCIES, nullable: true })
   @IsOptional()
-  @IsIn(FREQUENCIES)
+  @IsIn(MEETING_FREQUENCIES)
   meetingFrequency?: MeetingFrequency | null;
 }
 

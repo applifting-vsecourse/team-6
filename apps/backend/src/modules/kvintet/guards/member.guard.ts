@@ -1,4 +1,4 @@
-import { PrismaService } from '@/core/prisma/prisma.service';
+import { KvintetRepository } from '@/modules/kvintet/repositories/kvintet.repository';
 import {
   BetterAuth,
   InjectBetterAuth,
@@ -12,11 +12,12 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 
+/** Lets in only a member of a kvintet, whatever its status. */
 @Injectable()
 export class MemberGuard implements CanActivate {
   constructor(
     @InjectBetterAuth private readonly betterAuth: BetterAuth,
-    private readonly prisma: PrismaService,
+    private readonly kvintets: KvintetRepository,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -32,12 +33,7 @@ export class MemberGuard implements CanActivate {
 
     request.session = session;
 
-    const membership = await this.prisma.kvintetMember.findUnique({
-      where: { userId: session.user.id },
-      include: { kvintet: true },
-    });
-
-    if (!membership) {
+    if (!(await this.kvintets.isMember(session.user.id))) {
       throw new ForbiddenException({
         statusCode: 403,
         code: 'forbidden',
@@ -45,7 +41,6 @@ export class MemberGuard implements CanActivate {
       });
     }
 
-    request.kvintetMember = membership;
     return true;
   }
 }

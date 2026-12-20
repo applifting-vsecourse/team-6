@@ -125,6 +125,7 @@
       ".mock.ts",
       ".type.ts",
       ".dto.ts",
+      ".e2e-spec.ts",
       "<rootDir>/scripts"
     ],
     "coverageReporters": [

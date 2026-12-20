@@ -80,7 +80,14 @@ describe("FormingHome", () => {
             makeMember({ userId: "u1", isCurrentUser: true }),
             makeMember({ userId: "u2", name: "Petr" }),
           ],
-          voteStatus: { canVote: false, userHasVoted: false, votedCount: 0, totalCount: 2 },
+          voteStatus: {
+            isOpen: false,
+            minMembers: 3,
+            canVote: false,
+            userHasVoted: false,
+            votedCount: 0,
+            totalCount: 2,
+          },
         })}
         ownSeed="jana"
       />,
@@ -97,7 +104,14 @@ describe("FormingHome", () => {
     render(
       <FormingHome
         kvintet={makeKvintetDetails({
-          voteStatus: { canVote: false, userHasVoted: true, votedCount: 4, totalCount: 4 },
+          voteStatus: {
+            isOpen: true,
+            minMembers: 3,
+            canVote: false,
+            userHasVoted: true,
+            votedCount: 4,
+            totalCount: 4,
+          },
         })}
         ownSeed="jana"
       />,

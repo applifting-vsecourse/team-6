@@ -1,4 +1,4 @@
-import { PrismaService } from '@/core/prisma/prisma.service';
+import { ProfileRepository } from '@/modules/profile/repositories/profile.repository';
 import {
   BetterAuth,
   InjectBetterAuth,
@@ -16,7 +16,7 @@ import {
 export class OnboardedGuard implements CanActivate {
   constructor(
     @InjectBetterAuth private readonly betterAuth: BetterAuth,
-    private readonly prisma: PrismaService,
+    private readonly profiles: ProfileRepository,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -33,12 +33,7 @@ export class OnboardedGuard implements CanActivate {
 
     request.session = session;
 
-    const profile = await this.prisma.profile.findUnique({
-      where: { userId: session.user.id },
-      select: { onboardingCompletedAt: true },
-    });
-
-    if (!profile?.onboardingCompletedAt) {
+    if (!(await this.profiles.isOnboarded(session.user.id))) {
       // 403: signed in, but profile / onboarding is not complete
       throw new ForbiddenException({
         code: 'ONBOARDING_REQUIRED',

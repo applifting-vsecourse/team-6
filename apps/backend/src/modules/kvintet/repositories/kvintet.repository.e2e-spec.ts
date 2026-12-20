@@ -1,17 +1,16 @@
+import { randomUUID } from 'node:crypto';
 import { PrismaService } from '@/core/prisma/prisma.service';
-import { KVINTET_STARTED } from '@/modules/chat/domain/message';
+import { KVINTET_STARTED, MEMBER_LEFT } from '@/modules/chat/domain/message';
 import { FEED_SNAPSHOTS_KEPT } from '@/modules/kvintet/domain/kvintet';
+import { maskedMemberId } from '@/modules/kvintet/domain/masked-member';
 import { KvintetRepository } from '@/modules/kvintet/repositories/kvintet.repository';
 import { emptyMatchProfile } from '@/modules/matching/matching';
 import { matchingSubject } from '@/modules/matching/subject';
 import { Config } from '@/shared/config/config.service';
-import { BadRequestException, ConflictException } from '@nestjs/common';
-import 'dotenv/config';
-import { randomUUID } from 'node:crypto';
 
-// Integration test against a real Postgres (the one DATABASE_URL points at: the
-// local docker database or the CI service). It creates its own users and
-// kvintets under a random prefix and removes them afterwards.
+// Integration test against a real Postgres (the `*_test` database, see
+// test/setup-env.ts). It creates its own users and kvintets under a random prefix
+// and removes them afterwards.
 
 const databaseHost = new URL(process.env.DATABASE_URL ?? 'postgres://unset')
   .hostname;
@@ -456,8 +455,8 @@ describe('KvintetRepository (Postgres)', () => {
     await repository.vote(kvintetId, users[1]);
     await repository.vote(kvintetId, users[2]);
 
-    await expect(repository.vote(kvintetId, users[0])).rejects.toThrow(
-      BadRequestException,
+    await expect(repository.vote(kvintetId, users[0])).resolves.toBe(
+      'not_voting',
     );
   });
 
@@ -465,8 +464,8 @@ describe('KvintetRepository (Postgres)', () => {
     const users = await createUsers(2, 'vote-few');
     const kvintetId = await createKvintet(users);
 
-    await expect(repository.vote(kvintetId, users[0])).rejects.toThrow(
-      BadRequestException,
+    await expect(repository.vote(kvintetId, users[0])).resolves.toBe(
+      'not_voting',
     );
   });
 
@@ -476,8 +475,50 @@ describe('KvintetRepository (Postgres)', () => {
 
     await repository.vote(kvintetId, users[0]);
 
-    await expect(repository.vote(kvintetId, users[0])).rejects.toThrow(
-      ConflictException,
+    await expect(repository.vote(kvintetId, users[0])).resolves.toBe(
+      'already_voted',
+    );
+  });
+
+  it('refuses the vote of someone who is not a member, and for a kvintet that is gone', async () => {
+    const users = await createUsers(4, 'vote-outsider');
+    const kvintetId = await createKvintet(users.slice(0, 3));
+
+    await expect(repository.vote(kvintetId, users[3])).resolves.toBe(
+      'not_member',
+    );
+    await expect(repository.vote(randomUUID(), users[0])).resolves.toBe(
+      'not_found',
+    );
+    expect(await prisma.kvintetVote.count({ where: { kvintetId } })).toBe(0);
+  });
+
+  it('closes voting again when a member leaves and too few are left', async () => {
+    const users = await createUsers(3, 'vote-left');
+    const kvintetId = await createKvintet(users);
+
+    await expect(repository.leave(kvintetId, users[2])).resolves.toBe('left');
+
+    await expect(repository.vote(kvintetId, users[0])).resolves.toBe(
+      'not_voting',
+    );
+    const details = await repository.findKvintetDetailsByUserId(users[0]);
+    expect(details?.voteStatus).toMatchObject({
+      isOpen: false,
+      minMembers: 3,
+      canVote: false,
+    });
+  });
+
+  it('reports a leave with nothing to leave', async () => {
+    const users = await createUsers(2, 'leave-nothing');
+    const kvintetId = await createKvintet(users.slice(0, 1));
+
+    await expect(repository.leave(kvintetId, users[1])).resolves.toBe(
+      'not_member',
+    );
+    await expect(repository.leave(randomUUID(), users[0])).resolves.toBe(
+      'not_found',
     );
   });
 
@@ -492,6 +533,12 @@ describe('KvintetRepository (Postgres)', () => {
     const remaining = await repository.findKvintetDetailsByUserId(users[1]);
     expect(remaining?.status).toBe('ACTIVE');
     expect(remaining?.members).toHaveLength(3);
+    await expect(
+      prisma.message.findMany({
+        where: { kvintetId, body: MEMBER_LEFT },
+        select: { kind: true, authorId: true },
+      }),
+    ).resolves.toEqual([{ kind: 'SYSTEM', authorId: users[0] }]);
   });
 
   it('deletes kvintet when the last member leaves', async () => {
@@ -522,6 +569,10 @@ describe('KvintetRepository (Postgres)', () => {
     expect(afterLeave?.members).toHaveLength(3);
     expect(afterLeave?.voteStatus.votedCount).toBe(0);
     expect(afterLeave?.voteStatus.userHasVoted).toBe(false);
+    // There is no chat yet to say it in.
+    await expect(prisma.message.count({ where: { kvintetId } })).resolves.toBe(
+      0,
+    );
   });
 
   it('does not let votes for the old roster start a kvintet after a leave and a re-join', async () => {
@@ -545,6 +596,9 @@ describe('KvintetRepository (Postgres)', () => {
     const users = await createUsers(3, 'names');
     const kvintetId = await createKvintet(users);
 
+    const maskedId = (userId: string): string =>
+      maskedMemberId(secret, kvintetId, userId);
+
     const forming = await repository.findKvintetDetailsByUserId(users[0]);
     expect(forming?.status).toBe('FORMING');
     for (const member of forming?.members ?? []) {
@@ -554,6 +608,7 @@ describe('KvintetRepository (Postgres)', () => {
         expect(member.userId).toMatch(/^anon-/);
         expect(member.userId).not.toBe(users[1]);
         expect(member.userId).not.toBe(users[2]);
+        expect([users[1], users[2]].map(maskedId)).toContain(member.userId);
       } else {
         expect(member.userId).toBe(users[0]);
       }

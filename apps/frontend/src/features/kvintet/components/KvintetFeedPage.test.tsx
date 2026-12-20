@@ -19,6 +19,8 @@ vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.f
 vi.mock("@/lib/api-client", () => ({ api: { get: vi.fn(), post: vi.fn() } }))
 
 const reference = {
+  cities: [],
+  tags: [],
   categories: [
     { slug: "software-development" },
     { slug: "business" },
@@ -64,10 +66,12 @@ const serve = (feed: () => Promise<unknown>, isFallback = false) =>
   vi.mocked(api.get).mockImplementation(
     (path: unknown) =>
       ({
-        json: () =>
-          path === "reference"
-            ? Promise.resolve(reference)
-            : feed().then((items) => ({ items, fallback: isFallback })),
+        json: () => {
+          if (path === "reference") return Promise.resolve(reference)
+          // Asked by the start dialog.
+          if (path === "me/billing") return Promise.resolve({ hasAccess: true })
+          return feed().then((items) => ({ items, fallback: isFallback }))
+        },
       }) as never,
   )
 

@@ -50,7 +50,7 @@ export class BillingStatusDto {
 }
 
 export class PriceDto {
-  @ApiProperty({ example: 149, description: 'Monthly price in major units' })
+  @ApiProperty({ example: 990, description: 'Yearly price in major units' })
   amount!: number;
 
   @ApiProperty({ example: 'CZK' })
