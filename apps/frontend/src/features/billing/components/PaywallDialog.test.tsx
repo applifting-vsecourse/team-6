@@ -87,7 +87,7 @@ describe("PaywallDialog", () => {
 
     expect(apiPost).toHaveBeenCalledWith("auth/subscription/upgrade", {
       json: expect.objectContaining({
-        plan: "monthly",
+        plan: "yearly",
         successUrl: "http://app/kvintet/feed",
         cancelUrl: "http://app/kvintet/feed",
       }) as unknown,

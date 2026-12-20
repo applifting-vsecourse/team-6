@@ -70,7 +70,7 @@ describe('billing (#253) against a real Postgres', () => {
     prisma.subscription.create({
       data: {
         id: `sub-row-${user.id}`,
-        plan: 'monthly',
+        plan: 'yearly',
         referenceId: user.id,
         stripeCustomerId: `cus_${user.id}`,
         stripeSubscriptionId: `sub_${user.id}`,
@@ -105,7 +105,7 @@ describe('billing (#253) against a real Postgres', () => {
               {
                 price: {
                   id: STRIPE_ENV.STRIPE_PRICE_ID,
-                  recurring: { interval: 'month' },
+                  recurring: { interval: 'year' },
                 },
                 quantity: 1,
                 current_period_start: Math.floor(Date.now() / 1000),
@@ -239,7 +239,7 @@ describe('billing (#253) against a real Postgres', () => {
           {
             price: {
               id: STRIPE_ENV.STRIPE_PRICE_ID,
-              recurring: { interval: 'month' },
+              recurring: { interval: 'year' },
             },
             quantity: 1,
             current_period_start: Math.floor(Date.now() / 1000),

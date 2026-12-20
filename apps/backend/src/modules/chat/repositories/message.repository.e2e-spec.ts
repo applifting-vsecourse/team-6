@@ -1,14 +1,14 @@
+import { randomUUID } from 'node:crypto';
 import { PrismaService } from '@/core/prisma/prisma.service';
 import {
   MESSAGE_PAGE_SIZE,
   MESSAGE_POLL_LIMIT,
 } from '@/modules/chat/domain/message';
 import { MessageRepository } from '@/modules/chat/repositories/message.repository';
-import 'dotenv/config';
-import { randomUUID } from 'node:crypto';
 
-// Integration test against a real Postgres, like kvintet.repository.spec.ts: it
-// creates its own users and kvintets under a random prefix and removes them afterwards.
+// Integration test against a real Postgres, like kvintet.repository.e2e-spec.ts:
+// it creates its own users and kvintets under a random prefix and removes them
+// afterwards.
 
 const databaseHost = new URL(process.env.DATABASE_URL ?? 'postgres://unset')
   .hostname;

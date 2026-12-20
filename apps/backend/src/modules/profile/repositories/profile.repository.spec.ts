@@ -54,6 +54,18 @@ describe('ProfileRepository', () => {
     repository = new ProfileRepository(prisma as unknown as PrismaService);
   });
 
+  describe('isOnboarded', () => {
+    it.each([
+      [null, false],
+      [{ onboardingCompletedAt: null }, false],
+      [{ onboardingCompletedAt: new Date() }, true],
+    ])('with the profile %j is %s', async (profile, expected) => {
+      prisma.profile.findUnique.mockResolvedValue(profile);
+
+      await expect(repository.isOnboarded('u1')).resolves.toBe(expected);
+    });
+  });
+
   describe('findByUserId', () => {
     it('returns null when profile does not exist', async (): Promise<void> => {
       prisma.profile.findUnique.mockResolvedValue(null);
@@ -238,6 +250,7 @@ describe('ProfileRepository', () => {
 
   describe('saveProfile', () => {
     const validData = {
+      position: 'frontend-dev',
       roles: ['frontend-dev', 'designer'],
       teachTagIds: ['1'],
       learnTagIds: ['2'],
@@ -405,7 +418,7 @@ describe('ProfileRepository', () => {
         ],
         skipDuplicates: true,
       });
-      expect(result.userId).toBe('u1');
+      expect(result?.userId).toBe('u1');
     });
 
     it('preserves existing onboardingCompletedAt timestamp if already completed', async (): Promise<void> => {
@@ -450,33 +463,6 @@ describe('ProfileRepository', () => {
         expect.objectContaining({
           create: expect.objectContaining({
             onboardingCompletedAt: null,
-          }),
-        }),
-      );
-    });
-
-    it('falls back to position when roles array is empty or undefined', async (): Promise<void> => {
-      txMock.profile.findUnique.mockResolvedValue(null);
-      jest
-        .spyOn(repository, 'findByUserId')
-        .mockResolvedValue({} as ProfileEntity);
-
-      await repository.saveProfile('u1', {
-        ...validData,
-        roles: [],
-        position: 'Architect',
-        cityId: null,
-        teachTagIds: [],
-        learnTagIds: [],
-        interestTagIds: [],
-        completeOnboarding: false,
-      });
-
-      expect(txMock.profile.upsert).toHaveBeenCalledWith(
-        expect.objectContaining({
-          create: expect.objectContaining({
-            position: 'Architect',
-            roles: ['Architect'],
           }),
         }),
       );
@@ -600,7 +586,7 @@ describe('ProfileRepository', () => {
       });
     });
 
-    it('stores null position when neither roles nor position is provided', async (): Promise<void> => {
+    it('stores a null position and no roles when they are cleared', async (): Promise<void> => {
       txMock.profile.findUnique.mockResolvedValue(null);
       jest
         .spyOn(repository, 'findByUserId')
@@ -609,7 +595,7 @@ describe('ProfileRepository', () => {
       await repository.saveProfile('u1', {
         ...validData,
         roles: [],
-        position: undefined,
+        position: null,
         cityId: null,
         teachTagIds: [],
         learnTagIds: [],

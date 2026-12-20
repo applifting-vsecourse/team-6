@@ -54,7 +54,14 @@ const kvintet = (
     capacity: 5,
     openSeatsCount: 5 - members.length,
     members,
-    voteStatus: { canVote: false, userHasVoted: true, votedCount: 0, totalCount: 0 },
+    voteStatus: {
+      isOpen: false,
+      minMembers: 3,
+      canVote: false,
+      userHasVoted: true,
+      votedCount: 0,
+      totalCount: 0,
+    },
     beginsSeen: hasSeen,
   }) satisfies KvintetDetails
 

@@ -1,4 +1,4 @@
-import { useMemo } from "react"
+import { useMemo, useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useQuery } from "@tanstack/react-query"
 import type { TFunction } from "i18next"
@@ -9,6 +9,16 @@ import { z } from "zod"
 
 import { GazeBlobatar } from "@/components/GazeBlobatar"
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -30,11 +40,12 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { formatNumber } from "@/lib/date"
-import { getErrorMessage } from "@/lib/errorMessage"
+import { applyFieldErrors } from "@/lib/errorMessage"
+import { usePaywallInsteadOf } from "@/lib/paywall"
+import { referenceQueryOptions } from "@/lib/reference"
 import { useMediaQuery } from "@/lib/useMediaQuery"
 import { cn } from "@/lib/utils"
 
-import { referenceQueryOptions } from "@/features/kvintet/api/referenceQueryOptions"
 import { useStartKvintet } from "@/features/kvintet/hooks/useStartKvintet"
 import { useSlugLabel } from "@/features/kvintet/lib/useSlugLabel"
 
@@ -83,25 +94,44 @@ export function StartKvintetDialog({ isOpen, onOpenChange, avatarSeed }: StartKv
   const form = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues })
   const { data: reference } = useQuery(referenceQueryOptions())
   const start = useStartKvintet()
+  const isBlocked = usePaywallInsteadOf(isOpen, onOpenChange)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
-  const handleOpenChange = (isNextOpen: boolean) => {
-    if (!isNextOpen) {
-      form.reset()
-      start.reset()
-    }
-    onOpenChange(isNextOpen)
+  const [isDiscardOpen, setIsDiscardOpen] = useState(false)
+  // Read while rendering: react-hook-form only tracks what is subscribed to.
+  const { isDirty } = form.formState
+
+  const discard = () => {
+    form.reset()
+    // Also drops a request still on its way, so its error cannot land in the next draft.
+    start.reset()
+    setErrorMessage(null)
+    onOpenChange(false)
   }
 
-  const handleSubmit = (values: FormValues) =>
-    start.mutate({
-      title: values.title,
-      categorySlugs: values.categorySlugs,
-      description: values.description,
-    })
+  // Esc, a click outside or a swipe is easily an accident, so a draft is not thrown away without
+  // asking. The Cancel button says what it does and closes at once.
+  const handleOpenChange = (isNextOpen: boolean) => {
+    if (isNextOpen) onOpenChange(true)
+    else if (isDirty) setIsDiscardOpen(true)
+    else discard()
+  }
+
+  const handleSubmit = (values: FormValues) => {
+    setErrorMessage(null)
+    start.mutate(
+      {
+        title: values.title,
+        categorySlugs: values.categorySlugs,
+        description: values.description,
+      },
+      { onError: (error) => setErrorMessage(applyFieldErrors(error, form)) },
+    )
+  }
 
   return (
     <Dialog
-      open={isOpen}
+      open={isOpen && !isBlocked}
       onOpenChange={handleOpenChange}
     >
       {/* Below `sm` the dialog sits at the bottom like the mobile design's sheet. */}
@@ -236,9 +266,9 @@ export function StartKvintetDialog({ isOpen, onOpenChange, avatarSeed }: StartKv
 
             <p className="text-small text-muted-foreground">{t("kvintet.dialog.note")}</p>
 
-            {start.isError ? (
+            {errorMessage ? (
               <Alert variant="destructive">
-                <AlertDescription>{getErrorMessage(start.error)}</AlertDescription>
+                <AlertDescription>{errorMessage}</AlertDescription>
               </Alert>
             ) : null}
 
@@ -246,7 +276,7 @@ export function StartKvintetDialog({ isOpen, onOpenChange, avatarSeed }: StartKv
               <Button
                 type="button"
                 variant="ghost"
-                onClick={() => handleOpenChange(false)}
+                onClick={discard}
               >
                 {t("kvintet.dialog.cancel")}
               </Button>
@@ -260,6 +290,30 @@ export function StartKvintetDialog({ isOpen, onOpenChange, avatarSeed }: StartKv
             </div>
           </form>
         </Form>
+
+        {/* Inside the dialog, so that using it does not count as a click outside. */}
+        <AlertDialog
+          open={isDiscardOpen}
+          onOpenChange={setIsDiscardOpen}
+        >
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>{t("kvintet.dialog.discardTitle")}</AlertDialogTitle>
+              <AlertDialogDescription>
+                {t("kvintet.dialog.discardDescription")}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>{t("kvintet.dialog.discardCancel")}</AlertDialogCancel>
+              <AlertDialogAction
+                variant="destructive"
+                onClick={discard}
+              >
+                {t("kvintet.dialog.discardConfirm")}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </DialogContent>
     </Dialog>
   )

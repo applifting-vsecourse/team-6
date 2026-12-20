@@ -1,9 +1,8 @@
+import { randomUUID } from 'node:crypto';
 import { PrismaService } from '@/core/prisma/prisma.service';
 import { AdminExportRepository } from '@/modules/admin/repositories/admin-export.repository';
 import { matchingSubject } from '@/modules/matching/subject';
 import { Config } from '@/shared/config/config.service';
-import 'dotenv/config';
-import { randomUUID } from 'node:crypto';
 
 // Integration test against the local Postgres, like the other repository specs.
 const databaseHost = new URL(process.env.DATABASE_URL ?? 'postgres://unset')

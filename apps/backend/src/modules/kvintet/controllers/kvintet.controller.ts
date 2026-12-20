@@ -1,10 +1,10 @@
 import { AccessGuard } from '@/modules/billing/guards/access.guard';
+import { MemberGuard } from '@/modules/kvintet/guards/member.guard';
 import { KvintetService } from '@/modules/kvintet/services/kvintet.service';
+import { OnboardedGuard } from '@/modules/profile/guards/onboarded.guard';
 import { User } from '@/shared/auth/decorators/user.decorator';
 import { Identity } from '@/shared/auth/domain/identity';
 import { AuthenticatedUserGuard } from '@/shared/auth/guards/authenticated-user.guard';
-import { MemberGuard } from '@/shared/auth/guards/member.guard';
-import { OnboardedGuard } from '@/shared/auth/guards/onboarded.guard';
 import {
   Body,
   Controller,
@@ -20,6 +20,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import {
+  ApiConflictResponse,
   ApiCookieAuth,
   ApiForbiddenResponse,
   ApiNoContentResponse,
@@ -132,6 +133,10 @@ export class KvintetController {
   @ApiOkResponse({ type: KvintetDetailsDto })
   @ApiUnauthorizedResponse({ description: 'Not signed in' })
   @ApiForbiddenResponse({ description: 'Not a member of any kvintet' })
+  @ApiConflictResponse({
+    description:
+      '`voting_not_open` (started, or too few members) or `already_voted`',
+  })
   async vote(@User() user: Identity): Promise<KvintetDetailsDto> {
     const details = await this.service.vote(user.id);
     return {
