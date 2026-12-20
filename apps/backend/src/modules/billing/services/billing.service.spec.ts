@@ -100,22 +100,47 @@ describe('BillingService', () => {
   });
 
   describe('getPrice', () => {
-    it('gives the monthly price in major units', async () => {
-      retrievePrice.mockResolvedValue({ unit_amount: 14900, currency: 'czk' });
+    const recurring = { interval: 'year' };
+
+    it('gives the yearly price in major units', async () => {
+      retrievePrice.mockResolvedValue({
+        unit_amount: 99000,
+        currency: 'czk',
+        recurring,
+      });
       expect(await service().getPrice()).toEqual({
-        amount: 149,
+        amount: 990,
         currency: 'CZK',
       });
       expect(retrievePrice).toHaveBeenCalledWith('price_1');
     });
 
     it('does not divide a zero-decimal currency', async () => {
-      retrievePrice.mockResolvedValue({ unit_amount: 500, currency: 'jpy' });
+      retrievePrice.mockResolvedValue({
+        unit_amount: 500,
+        currency: 'jpy',
+        recurring,
+      });
       expect((await service().getPrice()).amount).toBe(500);
     });
 
     it('refuses to show a price without a flat amount rather than 0', async () => {
-      retrievePrice.mockResolvedValue({ unit_amount: null, currency: 'czk' });
+      retrievePrice.mockResolvedValue({
+        unit_amount: null,
+        currency: 'czk',
+        recurring,
+      });
+      await expect(service().getPrice()).rejects.toMatchObject({
+        response: { code: 'billing_misconfigured' },
+      });
+    });
+
+    it('refuses a price that is not yearly rather than call it yearly', async () => {
+      retrievePrice.mockResolvedValue({
+        unit_amount: 9900,
+        currency: 'czk',
+        recurring: { interval: 'month' },
+      });
       await expect(service().getPrice()).rejects.toMatchObject({
         response: { code: 'billing_misconfigured' },
       });

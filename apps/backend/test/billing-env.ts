@@ -3,7 +3,7 @@
 export const STRIPE_ENV = {
   STRIPE_SECRET_KEY: 'sk_test_kvintet_integration',
   STRIPE_WEBHOOK_SECRET: 'whsec_kvintet_integration',
-  STRIPE_PRICE_ID: 'price_kvintet_monthly',
+  STRIPE_PRICE_ID: 'price_kvintet_yearly',
 };
 
 Object.assign(process.env, STRIPE_ENV);

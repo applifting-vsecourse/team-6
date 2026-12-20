@@ -49,7 +49,7 @@ export async function startCheckout(returnTo: string, locale: string): Promise<s
   const body = await api
     .post("auth/subscription/upgrade", {
       json: {
-        plan: "monthly",
+        plan: "yearly",
         successUrl: returnTo,
         cancelUrl: returnTo,
         locale,

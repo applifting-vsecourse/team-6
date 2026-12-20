@@ -94,11 +94,11 @@ export class BillingService {
       });
     }
     const price = await this.stripe.prices.retrieve(this.config.stripePriceId);
-    // A tiered, metered or customer-chosen price has no flat amount: never show it as free.
-    if (price.unit_amount === null) {
+    // A price without a flat amount must not show as free, nor a monthly one as yearly.
+    if (price.unit_amount === null || price.recurring?.interval !== 'year') {
       throw new InternalServerErrorException({
         code: 'billing_misconfigured',
-        message: 'The Stripe price has no flat unit amount',
+        message: 'The Stripe price is not a flat yearly price',
       });
     }
     const currency = price.currency.toUpperCase();
