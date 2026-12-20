@@ -143,19 +143,19 @@
     "manage": "Spravovat předplatné",
     "paywall": {
       "company": "Platíte za firmu? Na platební stránce zvolte nákup na firmu a vyplňte firemní údaje; objeví se na faktuře.",
-      "description": "Přidat se do kvintetu nebo ho založit jde s měsíčním předplatným. Platíte kartou na zabezpečené stránce Stripe a můžete ho kdykoli zrušit; přístup vám zůstane do konce zaplaceného měsíce.",
-      "price": "{{price}} měsíčně",
+      "description": "Přidat se do kvintetu nebo ho založit jde s ročním předplatným. Platíte kartou na zabezpečené stránce Stripe a můžete ho kdykoli zrušit; přístup vám zůstane do konce zaplaceného roku.",
+      "price": "{{price}} ročně",
       "student": "Jsem student: zdarma",
       "title": "Předplaťte si Kvintet a přidejte se"
     },
     "redirecting": "Otevírám platební stránku…",
     "retry": "Zkusit znovu",
     "status": {
-      "active": "Vaše měsíční předplatné se obnoví {{date}}.",
+      "active": "Vaše roční předplatné se obnoví {{date}}.",
       "cancelled": "Předplatné je zrušené. Do kvintetů se můžete přidávat a zakládat je do {{date}}.",
       "ended": "Předplatné skončilo. Předplaťte si ho znovu, abyste se mohli přidat do kvintetu nebo ho založit.",
       "free": "Kvintet máte zdarma jako člen týmu Kvintetu.",
-      "none": "Přidat se do kvintetu nebo ho založit jde s měsíčním předplatným. Studenti českých vysokých škol mají Kvintet zdarma: potvrďte svůj univerzitní e-mail výše.",
+      "none": "Přidat se do kvintetu nebo ho založit jde s ročním předplatným. Studenti českých vysokých škol mají Kvintet zdarma: potvrďte svůj univerzitní e-mail výše.",
       "paymentFailed": "Poslední platba neprošla. Aktualizujte kartu, abyste se mohli znovu přidat do kvintetu nebo ho založit.",
       "student": "Kvintet máte zdarma jako ověřený student.",
       "trial": "Máte měsíc zdarma do {{date}}. Když si předplatné objednáte už teď, první platba se strhne až po jeho skončení."
@@ -975,7 +975,7 @@
       "billing": {
         "title": "Předplatné",
         "what": "Jen pokud si Kvintet předplatíte: Vaše zákaznické číslo u Stripe, stav předplatného (například aktivní, platba neprošla nebo zrušené), zaplacené období a zda jste předplatné zrušili. Kartu, fakturační adresu a firemní údaje zadáváte na stránce Stripe a uchovává je Stripe, ne Kvintet. Pokud jste si účet založili přes pozvánku na měsíc zdarma: kdy tento měsíc končí a kterou pozvánku jste použili.",
-        "why": "Aby se předplatitelé mohli přidávat do kvintetů a zakládat je, a abychom mohli účtovat měsíční poplatek. Právní základ: naše smlouva s Vámi (čl. 6 odst. 1 písm. b). Předplatné je dobrovolné; studenti českých vysokých škol mají Kvintet zdarma."
+        "why": "Aby se předplatitelé mohli přidávat do kvintetů a zakládat je, a abychom mohli účtovat roční poplatek. Právní základ: naše smlouva s Vámi (čl. 6 odst. 1 písm. b). Předplatné je dobrovolné; studenti českých vysokých škol mají Kvintet zdarma."
       },
       "kvintet": {
         "title": "Kvintety a chat",
@@ -1017,7 +1017,7 @@
     },
     "retention": {
       "account": "Účet a profil: dokud účet nesmažete. Nepoužívané účty se automaticky nemažou.",
-      "billing": "Předplatné: záznam uchováváme, dokud účet nesmažete. Smazání účtu běžící předplatné okamžitě zruší, bez vrácení peněz za zbytek měsíce. Stripe uchovává záznamy o platbách a faktury tak dlouho, jak vyžaduje zákon.",
+      "billing": "Předplatné: záznam uchováváme, dokud účet nesmažete. Smazání účtu běžící předplatné okamžitě zruší, bez vrácení peněz za zbytek roku. Stripe uchovává záznamy o platbách a faktury tak dlouho, jak vyžaduje zákon.",
       "deletion": "Smazáním účtu se odstraní účet, profil, záznamy o přihlášení, studentský status, záznam o předplatném, Vaše místo v kvintetu a hlas. Zprávy v chatu a popisy kvintetů zůstanou, dokud kvintet existuje, a to včetně všeho, co do nich napíšete; u zpráv se už neukazuje Vaše jméno. Záznamy o párování zůstanou bez identifikátoru účtu, jména a e-mailu, zatím bez časového omezení. Ve spojení s tím, co si pamatují ostatní, na Vás mohou ve výjimečných případech stále ukazovat.",
       "kvintet": "Vaše místo v kvintetu: dokud neodejdete. Váš hlas: dokud neodejdete; dokud se kvintet skládá, také jen do změny členů. Kvintet, jeho popis a chat: dokud neodejde poslední člen.",
       "matching": "Záznamy o párování: uchováváme jen 50 posledních podob Vaší nabídky. Záznam o tom, kdy proběhlo Vaše přidání do kvintetu a odchod z něj, zatím nemá časové omezení.",

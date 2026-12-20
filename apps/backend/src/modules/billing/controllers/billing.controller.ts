@@ -33,7 +33,7 @@ export class BillingController {
   }
 
   @Get('billing/price')
-  @ApiOperation({ summary: 'The monthly price, as set in Stripe' })
+  @ApiOperation({ summary: 'The yearly price, as set in Stripe' })
   @ApiOkResponse({ type: PriceDto })
   @ApiNotFoundResponse({ description: 'billing_disabled' })
   getPrice(): Promise<PriceDto> {

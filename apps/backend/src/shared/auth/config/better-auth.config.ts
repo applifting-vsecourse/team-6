@@ -8,7 +8,7 @@ import { BetterAuthOptions, BetterAuthPlugin } from 'better-auth/types';
 import StripeConstructor = require('stripe');
 
 /** The one plan Kvintet sells (#253). Its price lives in Stripe; the code only knows the id. */
-export const BILLING_PLAN = 'monthly';
+export const BILLING_PLAN = 'yearly';
 
 export type StripeSettings = {
   secretKey: string;
