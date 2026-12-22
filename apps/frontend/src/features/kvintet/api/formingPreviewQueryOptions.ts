@@ -5,23 +5,15 @@ import { api } from "@/lib/api-client"
 
 import { kvintetKeys } from "@/features/kvintet/api/kvintetKeys"
 
-// What a signed-out visitor may see of a forming kvintet: a role per member, never a name or tag.
+// What a signed-out visitor may see of a forming kvintet: title, categories, seats and a role per
+// member. No description or times (#280), never a name or tag.
 const formingPreviewItemSchema = z.object({
   id: z.string(),
   title: z.string(),
-  description: z.string(),
   categories: z.array(z.string()),
   cover: z.string(),
   capacity: z.number(),
   memberCount: z.number(),
-  meetingFrequency: z.enum(["WEEKLY", "BIWEEKLY", "MONTHLY"]).nullable(),
-  commonAvailability: z.object({
-    weekdays: z.boolean(),
-    weekends: z.boolean(),
-    mornings: z.boolean(),
-    afternoons: z.boolean(),
-    evenings: z.boolean(),
-  }),
   members: z.array(z.object({ position: z.string().nullable() })),
 })
 
