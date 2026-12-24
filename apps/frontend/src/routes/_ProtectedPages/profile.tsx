@@ -78,7 +78,7 @@ function ProfilePage() {
         <WhenAndWhereSection profile={profile} />
         <ExpectationsSection profile={profile} />
         <PhoneSettings />
-        <StudentStatusSection />
+        <StudentStatusSection avatarSeed={seed} />
         <DataRequestSection />
         <DeleteAccountSection avatarSeed={seed} />
       </div>
