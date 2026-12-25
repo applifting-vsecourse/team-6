@@ -8,6 +8,7 @@ import { DeleteAccountSection } from "@/features/account/components/DeleteAccoun
 import { authSessionQueryOptions } from "@/features/auth/api/authSessionQueryOptions"
 import { PhoneSettings } from "@/features/auth/components/PhoneSettings"
 import { useSession } from "@/features/auth/hooks/useSession"
+import { BillingSection } from "@/features/billing/components/BillingSection"
 import { profileQueryOptions } from "@/features/profile/api/profileApi"
 import { ExpectationsSection } from "@/features/profile/components/profile/ExpectationsSection"
 import { ProfileError } from "@/features/profile/components/profile/ProfileError"
@@ -79,6 +80,7 @@ function ProfilePage() {
         <ExpectationsSection profile={profile} />
         <PhoneSettings />
         <StudentStatusSection avatarSeed={seed} />
+        <BillingSection />
         <DataRequestSection />
         <DeleteAccountSection avatarSeed={seed} />
       </div>

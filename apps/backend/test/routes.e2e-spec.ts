@@ -98,6 +98,19 @@ const ROUTES: RouteCase[] = [
     status: 200,
     body: () => ({ weekdays: true }),
   },
+  {
+    route: 'GET /me/billing',
+    access: 'signed in',
+    as: 'newcomer',
+    status: 200,
+  },
+  {
+    route: 'GET /billing/price',
+    access: 'signed in',
+    as: 'newcomer',
+    // `billing_disabled`: there are no Stripe keys here, and no test may reach Stripe.
+    status: 404,
+  },
 
   {
     route: 'GET /kvintets/membership',
