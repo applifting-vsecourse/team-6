@@ -117,16 +117,15 @@ describe('KvintetController', () => {
     expect(Object.keys(item).sort()).toEqual([
       'capacity',
       'categories',
-      'commonAvailability',
       'cover',
-      'description',
       'id',
-      'meetingFrequency',
       'memberCount',
       'members',
       'title',
     ]);
     expect(item.members).toEqual([{ position: 'Backend developer' }]);
+    // Free text stays behind the sign-in (#280).
+    expect(JSON.stringify(preview)).not.toContain('Prompts that actually help');
   });
 
   it('answers the feed with an allow-list of fields and nothing else', async () => {

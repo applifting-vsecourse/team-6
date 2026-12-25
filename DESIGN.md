@@ -83,6 +83,7 @@ Kvintet shows no photos, so every person is represented by a generated avatar fr
   | Member row on the kvintet page, "Kvintet begins"  | 40 px  | `size-10` |
   | Header of the "Start a kvintet" dialog            | 44 px  | `size-11` |
   | Member row in the feed, nav bar, mobile menu      | 48 px  | `size-12` |
+  | Student code dialog (44 px on a phone)            | 52 px  | `size-13` |
   | Page title accent (onboarding), empty-state group | 56 px  | `size-14` |
   | Profile header                                    | 96 px  | `size-24` |
   | Home "finish your profile"                        | 112 px | `size-28` |

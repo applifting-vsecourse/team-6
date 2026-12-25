@@ -17,6 +17,9 @@ Object.assign(Element.prototype, {
   scrollIntoView: () => undefined,
 })
 
+// jsdom does no layout; input-otp asks what lies over the field to spot a password manager's badge.
+Object.assign(document, { elementFromPoint: () => null })
+
 // jsdom does not play media; the player calls these and a test can spy on them.
 Object.assign(HTMLMediaElement.prototype, {
   play: () => Promise.resolve(),

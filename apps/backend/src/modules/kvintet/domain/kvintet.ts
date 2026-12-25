@@ -80,10 +80,13 @@ export type FeedItem = {
   matches: boolean;
 };
 
-/** What a signed-out visitor may see of a forming kvintet: a role per member, never tags or names. */
-export type FormingPreviewItem = Omit<
+/**
+ * What a signed-out visitor may see of a forming kvintet: title, categories, seats and a role per
+ * member. Never the description, times or frequency (a lone member's would be theirs), tags or names.
+ */
+export type FormingPreviewItem = Pick<
   FeedItem,
-  'reasons' | 'matches' | 'members'
+  'id' | 'title' | 'categories' | 'cover' | 'capacity' | 'memberCount'
 > & {
   members: Pick<MemberProfile, 'position'>[];
 };
