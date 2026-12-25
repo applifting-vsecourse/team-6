@@ -26,6 +26,8 @@ type Scene = {
   formingId: string;
   pollId: number;
   optionId: number;
+  /** A trial link that is still valid. */
+  invite: { id: string; code: string };
 };
 
 type RouteCase = {
@@ -49,6 +51,12 @@ const ROUTES: RouteCase[] = [
   { route: 'GET /health', access: 'public', status: 200 },
   { route: 'GET /reference', access: 'public', status: 200 },
   { route: 'GET /kvintets/forming-preview', access: 'public', status: 200 },
+  {
+    route: 'GET /trial-invites/:code',
+    access: 'public',
+    status: 200,
+    params: ({ invite }) => ({ code: invite.code }),
+  },
 
   {
     route: 'GET /me/profile',
@@ -233,6 +241,26 @@ const ROUTES: RouteCase[] = [
     status: 200,
     params: () => ({ dataset: 'feed' }),
   },
+  {
+    route: 'GET /admin/trial-invites',
+    access: 'admin',
+    as: 'admin',
+    status: 200,
+  },
+  {
+    route: 'POST /admin/trial-invites',
+    access: 'admin',
+    as: 'admin',
+    status: 201,
+    body: () => ({ expiresAt: inDays(7) }),
+  },
+  {
+    route: 'POST /admin/trial-invites/:id/expire',
+    access: 'admin',
+    as: 'admin',
+    status: 204,
+    params: ({ invite }) => ({ id: invite.id }),
+  },
 ];
 
 const guarded = ROUTES.filter(({ access }) => access !== 'public');
@@ -253,7 +281,7 @@ describe('every route over HTTP', () => {
   });
 
   beforeEach(async () => {
-    await prisma.$executeRaw`TRUNCATE "user", "kvintet" CASCADE`;
+    await prisma.$executeRaw`TRUNCATE "user", "kvintet", "trial_invite" CASCADE`;
     const user = (name: string, onboarded = true): Promise<SignedInUser> =>
       signedInUser(prisma, `route-${name}`, onboarded);
     const newcomer = await user('newcomer', false);
@@ -299,6 +327,10 @@ describe('every route over HTTP', () => {
       data: { optionId, kvintetId: active.id, userId: member.id },
     });
 
+    const invite = await prisma.trialInvite.create({
+      data: { code: 'route-invite', expiresAt: inDays(7) },
+    });
+
     scene = {
       newcomer,
       outsider,
@@ -308,6 +340,7 @@ describe('every route over HTTP', () => {
       formingId: forming.id,
       pollId,
       optionId,
+      invite,
     };
   });
 

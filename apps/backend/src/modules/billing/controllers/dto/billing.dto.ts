@@ -30,14 +30,23 @@ export class BillingStatusDto {
   hasAccess!: boolean;
 
   @ApiProperty({
-    enum: ['student', 'subscription', 'free'],
+    enum: ['student', 'subscription', 'free', 'trial'],
     nullable: true,
     type: String,
   })
-  via!: 'student' | 'subscription' | 'free' | null;
+  via!: 'student' | 'subscription' | 'free' | 'trial' | null;
 
   @ApiProperty({ type: SubscriptionDto, nullable: true })
   subscription!: SubscriptionDto | null;
+
+  @ApiProperty({
+    description: 'End of the invite trial (#256) while it runs',
+    example: '2027-01-10T10:00:00.000Z',
+    nullable: true,
+    type: String,
+    format: 'date-time',
+  })
+  trialEndsAt!: Date | null;
 }
 
 export class PriceDto {

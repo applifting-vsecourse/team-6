@@ -12,6 +12,7 @@ import { ExportGroup } from "@/features/admin/components/stats/ExportGroup"
 import { Funnel } from "@/features/admin/components/stats/Funnel"
 import { KvintetList } from "@/features/admin/components/stats/KvintetList"
 import { Tile } from "@/features/admin/components/stats/Tile"
+import { TrialInvites } from "@/features/admin/components/TrialInvites"
 
 export function AdminStatsPage() {
   const { t } = useTranslation()
@@ -105,6 +106,8 @@ export function AdminStatsPage() {
           )}
         </>
       )}
+
+      <TrialInvites />
 
       <ExportGroup />
     </div>

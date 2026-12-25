@@ -6,7 +6,7 @@ import { api } from "@/lib/api-client"
 export const billingStatusSchema = z.object({
   enabled: z.boolean(),
   hasAccess: z.boolean(),
-  via: z.enum(["student", "subscription", "free"]).nullable(),
+  via: z.enum(["student", "subscription", "free", "trial"]).nullable(),
   subscription: z
     .object({
       status: z.string(),
@@ -14,6 +14,7 @@ export const billingStatusSchema = z.object({
       cancelAtPeriodEnd: z.boolean(),
     })
     .nullable(),
+  trialEndsAt: z.string().nullable(),
 })
 
 export type BillingStatus = z.infer<typeof billingStatusSchema>
@@ -25,6 +26,7 @@ export type Price = z.infer<typeof priceSchema>
 export const billingKeys = {
   status: () => ["billing", "status"] as const,
   price: () => ["billing", "price"] as const,
+  invite: (code: string) => ["billing", "invite", code] as const,
 }
 
 export const billingStatusQueryOptions = () =>
@@ -39,6 +41,17 @@ export const priceQueryOptions = () =>
     queryKey: billingKeys.price(),
     queryFn: async (): Promise<Price> => priceSchema.parse(await api.get("billing/price").json()),
     staleTime: 60 * 60 * 1000,
+  })
+
+const inviteSchema = z.object({ expiresAt: z.string() })
+
+/** Whether a sign-up link still gives a month free (#256); fails with the reason when not. */
+export const trialInviteQueryOptions = (code: string) =>
+  queryOptions({
+    queryKey: billingKeys.invite(code),
+    queryFn: async () =>
+      inviteSchema.parse(await api.get(`trial-invites/${encodeURIComponent(code)}`).json()),
+    staleTime: Infinity,
   })
 
 const redirectSchema = z.object({ url: z.string().url() })

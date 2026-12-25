@@ -1,6 +1,7 @@
 import {
   BillingStatus,
   isChargeable,
+  isTrialRunning,
   relevantSubscription,
   subscriptionGrantsAccess,
 } from '@/modules/billing/domain/billing';
@@ -54,8 +55,18 @@ export class BillingService {
   /** What the paywall asks: decided here on every request, never by the client (#253). */
   async getStatus(userId: string, now = new Date()): Promise<BillingStatus> {
     if (!this.config.billingEnabled) {
-      return { enabled: false, hasAccess: true, via: null, subscription: null };
+      return {
+        enabled: false,
+        hasAccess: true,
+        via: null,
+        subscription: null,
+        trialEndsAt: null,
+      };
     }
+    const grants = await this.billingRepository.findGrants(userId);
+    const trialEndsAt = isTrialRunning(grants.trialEndsAt, now)
+      ? grants.trialEndsAt
+      : null;
     const subscription = relevantSubscription(
       await this.billingRepository.findSubscriptions(userId),
       now,
@@ -71,14 +82,25 @@ export class BillingService {
         hasAccess: true,
         via: 'subscription',
         subscription: shown,
+        trialEndsAt,
       };
     }
-    if (await this.billingRepository.hasFreeAccess(userId)) {
+    if (grants.freeAccess) {
       return {
         enabled: true,
         hasAccess: true,
         via: 'free',
         subscription: shown,
+        trialEndsAt,
+      };
+    }
+    if (trialEndsAt) {
+      return {
+        enabled: true,
+        hasAccess: true,
+        via: 'trial',
+        subscription: shown,
+        trialEndsAt,
       };
     }
     const student = await this.studentService.getStatus(userId, now);
@@ -87,6 +109,7 @@ export class BillingService {
       hasAccess: student.status === 'verified',
       via: student.status === 'verified' ? 'student' : null,
       subscription: shown,
+      trialEndsAt: null,
     };
   }
 

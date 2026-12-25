@@ -20,6 +20,9 @@ function describe(status: BillingStatus, t: TFunction) {
   // Access without paying wins over a leftover failing subscription: no "update your card".
   if (status.via === "student") return t("billing.status.student")
   if (status.via === "free") return t("billing.status.free")
+  if (status.via === "trial" && status.trialEndsAt) {
+    return t("billing.status.trial", { date: formatLongDate(status.trialEndsAt) })
+  }
   if (!subscription || ENDED.includes(subscription.status)) {
     return subscription ? t("billing.status.ended") : t("billing.status.none")
   }

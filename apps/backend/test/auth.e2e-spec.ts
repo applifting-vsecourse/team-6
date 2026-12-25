@@ -50,19 +50,21 @@ describe('auth against a real Postgres', () => {
     expect(await prisma.user.count()).toBe(0);
   });
 
-  it('ignores role: "admin" and freeAccess and stamps consent with the server time and version', async () => {
+  it('ignores role: "admin", freeAccess and a trial end, and stamps consent with the server time and version', async () => {
     const before = Date.now();
 
     const res = await signUp({
       acceptCodeOfConduct: true,
       role: 'admin',
       freeAccess: true,
+      trialEndsAt: '2099-01-01',
     });
 
     expect(res.status).toBe(200);
     const user = await prisma.user.findFirstOrThrow();
     expect(user.role).toBe('user');
     expect(user.freeAccess).toBe(false);
+    expect(user.trialEndsAt).toBeNull();
     expect(user.codeOfConductVersion).toBe(CODE_OF_CONDUCT_VERSION);
     const acceptedAt = user.codeOfConductAcceptedAt;
     expect(acceptedAt).not.toBeNull();
