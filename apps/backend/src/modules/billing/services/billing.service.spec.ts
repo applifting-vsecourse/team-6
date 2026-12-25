@@ -39,6 +39,7 @@ describe('BillingService', () => {
   beforeEach(() => {
     jest.resetAllMocks();
     repository.findSubscriptions.mockResolvedValue([]);
+    repository.hasFreeAccess.mockResolvedValue(false);
     studentService.getStatus.mockResolvedValue({
       status: 'none',
       domain: null,
@@ -63,6 +64,41 @@ describe('BillingService', () => {
         hasAccess: true,
         via: 'subscription',
         subscription: { status: 'active' },
+      });
+    });
+
+    it('grants a flagged team account access without paying (#254)', async () => {
+      repository.hasFreeAccess.mockResolvedValue(true);
+      expect(await service().getStatus('u1', now)).toEqual({
+        enabled: true,
+        hasAccess: true,
+        via: 'free',
+        subscription: null,
+      });
+    });
+
+    it('shows a flagged user who also pays their subscription, to manage it', async () => {
+      repository.hasFreeAccess.mockResolvedValue(true);
+      repository.findSubscriptions.mockResolvedValue([active]);
+      expect(await service().getStatus('u1', now)).toMatchObject({
+        via: 'subscription',
+      });
+    });
+
+    it('grants a flagged user with a failing subscription access, still showing the row', async () => {
+      repository.hasFreeAccess.mockResolvedValue(true);
+      repository.findSubscriptions.mockResolvedValue([
+        { ...active, status: 'past_due' },
+      ]);
+      expect(await service().getStatus('u1', now)).toEqual({
+        enabled: true,
+        hasAccess: true,
+        via: 'free',
+        subscription: {
+          status: 'past_due',
+          periodEnd: active.periodEnd,
+          cancelAtPeriodEnd: false,
+        },
       });
     });
 

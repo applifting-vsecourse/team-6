@@ -6,7 +6,7 @@ import { api } from "@/lib/api-client"
 export const billingStatusSchema = z.object({
   enabled: z.boolean(),
   hasAccess: z.boolean(),
-  via: z.enum(["student", "subscription"]).nullable(),
+  via: z.enum(["student", "subscription", "free"]).nullable(),
   subscription: z
     .object({
       status: z.string(),

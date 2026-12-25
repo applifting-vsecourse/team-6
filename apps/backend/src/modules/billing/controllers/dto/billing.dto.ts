@@ -30,11 +30,11 @@ export class BillingStatusDto {
   hasAccess!: boolean;
 
   @ApiProperty({
-    enum: ['student', 'subscription'],
+    enum: ['student', 'subscription', 'free'],
     nullable: true,
     type: String,
   })
-  via!: 'student' | 'subscription' | null;
+  via!: 'student' | 'subscription' | 'free' | null;
 
   @ApiProperty({ type: SubscriptionDto, nullable: true })
   subscription!: SubscriptionDto | null;
