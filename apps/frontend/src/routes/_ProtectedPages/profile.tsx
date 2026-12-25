@@ -79,7 +79,7 @@ function ProfilePage() {
         <WhenAndWhereSection profile={profile} />
         <ExpectationsSection profile={profile} />
         <PhoneSettings />
-        <StudentStatusSection />
+        <StudentStatusSection avatarSeed={seed} />
         <BillingSection />
         <DataRequestSection />
         <DeleteAccountSection avatarSeed={seed} />
