@@ -238,10 +238,6 @@ All routes are under `/api`, need a session unless marked public, and are docume
 | `GET /admin/export/:dataset`                 | Matching data as CSV (pseudonymised)                             | admin              |
 | `GET/POST /admin/trial-invites`              | List / create free-month links                                   | admin              |
 | `POST /admin/trial-invites/:id/expire`       | End a link now                                                   | admin              |
-| `GET/POST /admin/trial-invites`              | List / create free-month links                                   | admin              |
-| `POST /admin/trial-invites/:id/expire`       | End a link now                                                   | admin              |
-
-"Access" is `AccessGuard` (`billing`): 402 `subscription_required` without a subscription, student status, the free-access flag or a running free month. Checkout, portal and webhook are BetterAuth plugin routes under `/api/auth` (see Subscription).
 
 "Access" is `AccessGuard` (`billing`): 402 `subscription_required` without a subscription, student status, the free-access flag or a running free month. Checkout, portal and webhook are BetterAuth plugin routes under `/api/auth` (see Subscription).
 
