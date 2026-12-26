@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 
 import { HoverGazeBlobatar } from "@/components/HoverGazeBlobatar"
@@ -14,12 +15,13 @@ type MessageItemProps = {
   isOwn: boolean
   /** What a POLL message needs to draw its voters and act as the caller. */
   poll?: { kvintetId: string; currentUserId: string | undefined; members: PollMember[] }
+  renderPlace?: (placeId: number) => ReactNode
 }
 
 // The author is gone (account deleted), so every such message shares one neutral face.
 const DELETED_AUTHOR_SEED = "deleted-member"
 
-export function MessageItem({ message, isOwn, poll }: MessageItemProps) {
+export function MessageItem({ message, isOwn, poll, renderPlace }: MessageItemProps) {
   const { t } = useTranslation()
   if (message.kind === "SYSTEM") {
     // The body is a code; one we do not know yet is shown as it is rather than hidden.
@@ -55,7 +57,7 @@ export function MessageItem({ message, isOwn, poll }: MessageItemProps) {
         className={cn(
           "flex max-w-xl min-w-0 flex-col gap-1",
           isOwn && "items-end",
-          message.kind === "POLL" && "w-full",
+          (message.kind === "POLL" || message.kind === "PLACE") && "w-full",
         )}
       >
         {/* Phone: one muted "Name · time" line. From md: bold name and a mono time. */}
@@ -79,6 +81,8 @@ export function MessageItem({ message, isOwn, poll }: MessageItemProps) {
             pollId={message.pollId}
             {...poll}
           />
+        ) : message.kind === "PLACE" && message.placeId !== null && renderPlace ? (
+          renderPlace(message.placeId)
         ) : (
           /* Plain text only: React escapes it, whitespace-pre-wrap keeps the author's line breaks. */
           <p

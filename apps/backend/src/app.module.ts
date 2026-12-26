@@ -10,6 +10,7 @@ import { KvintetModule } from './modules/kvintet/kvintet.module';
 import { ProfileModule } from './modules/profile/profile.module';
 import { ReferenceModule } from './modules/reference/reference.module';
 import { StudentModule } from './modules/student/student.module';
+import { VenueModule } from './modules/venue/venue.module';
 import { WelcomeModule } from './modules/welcome/welcome.module';
 import { AuthModule } from './shared/auth/auth.module';
 import { Config } from './shared/config/config.service';
@@ -33,6 +34,7 @@ const imports = [
   ChatModule,
   StudentModule,
   BillingModule,
+  VenueModule,
 ];
 
 @Module({
