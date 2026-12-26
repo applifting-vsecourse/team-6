@@ -88,12 +88,14 @@ model User {
   username        String? @db.VarChar(50)
   displayUsername String? @db.VarChar(50)
 
-  profile        Profile?
-  kvintetMember  KvintetMember?
-  messages       Message[]
-  createdPolls   KvintetPoll[]
-  feedSnapshots  FeedSnapshot[]
-  membershipLogs MembershipLog[]
+  profile         Profile?
+  kvintetMember   KvintetMember?
+  messages        Message[]
+  createdPolls    KvintetPoll[]
+  suggestedPlaces KvintetPlace[]
+  hiddenVenueTips VenueTipHidden[]
+  feedSnapshots   FeedSnapshot[]
+  membershipLogs  MembershipLog[]
 
   studentVerification StudentVerification?
   studentEmailCode    StudentEmailCode?
@@ -235,6 +237,7 @@ model Kvintet {
   votes       KvintetVote[]
   messages    Message[]
   polls       KvintetPoll[]
+  places      KvintetPlace[]
 
   @@index([status, createdAt])
   @@map("kvintet")
@@ -253,18 +256,19 @@ model KvintetCategory {
 }
 
 model KvintetMember {
-  kvintetId         String            @db.Uuid
-  kvintet           Kvintet           @relation(fields: [kvintetId], references: [id], onDelete: Cascade)
-  userId            String            @unique
-  user              User              @relation(fields: [userId], references: [id], onDelete: Cascade)
-  joinedAt          DateTime          @default(now())
+  kvintetId         String             @db.Uuid
+  kvintet           Kvintet            @relation(fields: [kvintetId], references: [id], onDelete: Cascade)
+  userId            String             @unique
+  user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  joinedAt          DateTime           @default(now())
   // Newest chat message this member has seen; everything after it from others counts as unread.
-  lastReadMessageId Int               @default(0)
+  lastReadMessageId Int                @default(0)
   // When this member first opened the "Kvintet begins" page; null until then. The UI sends
   // them there once, when the kvintet is ACTIVE and this is still null.
   beginsSeenAt      DateTime?
   vote              KvintetVote?
   pollVotes         KvintetPollVote[]
+  placeVotes        KvintetPlaceVote[]
 
   @@id([kvintetId, userId])
   @@map("kvintet_member")
@@ -285,6 +289,7 @@ enum MessageKind {
   USER
   SYSTEM
   POLL
+  PLACE
 
   @@map("message_kind")
 }
@@ -292,17 +297,20 @@ enum MessageKind {
 // authorId is NULL for messages whose author deleted their account and for SYSTEM lines, except
 // "member_left", whose author is who left.
 model Message {
-  id        Int          @id @default(autoincrement())
-  kvintetId String       @db.Uuid
-  kvintet   Kvintet      @relation(fields: [kvintetId], references: [id], onDelete: Cascade)
+  id        Int           @id @default(autoincrement())
+  kvintetId String        @db.Uuid
+  kvintet   Kvintet       @relation(fields: [kvintetId], references: [id], onDelete: Cascade)
   authorId  String?
-  author    User?        @relation(fields: [authorId], references: [id], onDelete: SetNull)
-  kind      MessageKind  @default(USER)
-  body      String       @db.Text
+  author    User?         @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  kind      MessageKind   @default(USER)
+  body      String        @db.Text
   // The poll a POLL message shows; its body is empty.
-  pollId    Int?         @unique
-  poll      KvintetPoll? @relation(fields: [pollId], references: [id], onDelete: Cascade)
-  createdAt DateTime     @default(now())
+  pollId    Int?          @unique
+  poll      KvintetPoll?  @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  // The place card a PLACE message shows; its body is empty.
+  placeId   Int?          @unique
+  place     KvintetPlace? @relation(fields: [placeId], references: [id], onDelete: Cascade)
+  createdAt DateTime      @default(now())
 
   @@index([kvintetId, id])
   @@index([authorId])
@@ -397,6 +405,8 @@ model KvintetPoll {
   chosenStartsAt DateTime?
   options        KvintetPollOption[]
   message        Message?
+  places         KvintetPlace[]
+  venueTipHidden VenueTipHidden?
 
   @@index([kvintetId, status])
   @@index([createdBy])
@@ -491,4 +501,144 @@ model Subscription {
 
   @@index([referenceId])
   @@map("subscription")
+}
+
+enum VenueType {
+  CAFE
+  COWORKING
+  RESTAURANT
+  OTHER
+
+  @@map("venue_type")
+}
+
+// #293: a venue that pays to be suggested as a meeting place. Whether it is active, paused, not
+// started yet or ended is computed when read (venue/domain/venue.ts); a venue is never deleted, so
+// its numbers stay. The partnership columns (fee, dates, contact, note) only ever reach an admin.
+model PartnerVenue {
+  id           String             @id @default(cuid())
+  name         String
+  type         VenueType
+  // Up to three short points separated by "·".
+  features     String?
+  openingHours String?
+  website      String?
+  address      String
+  latitude     Float
+  longitude    Float
+  nearestStop  String?
+  offer        String
+  conditions   String?
+  // CZK per month.
+  monthlyFee   Int?
+  // Calendar days in Prague, both included.
+  partnerFrom  DateTime?          @db.Date
+  partnerUntil DateTime?          @db.Date
+  contactName  String?
+  contactEmail String?
+  contactPhone String?
+  note         String?            @db.Text
+  paused       Boolean            @default(false)
+  endedAt      DateTime?
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+  photo        PartnerVenuePhoto?
+  places       KvintetPlace[]
+  events       VenueEvent[]
+
+  @@map("partner_venue")
+}
+
+// The backend has no persistent disk, so the picture lives here; apart from the venue, so that
+// lists never load it. `updatedAt` is the version in its URL.
+model PartnerVenuePhoto {
+  venueId   String       @id
+  venue     PartnerVenue @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  mimeType  String
+  data      Bytes
+  updatedAt DateTime
+
+  @@map("partner_venue_photo")
+}
+
+enum VenueEventKind {
+  SUGGESTED
+  CHOSEN
+  DISCOUNT_SHOWN
+
+  @@map("venue_event_kind")
+}
+
+// What a venue is told every month: numbers only. `key` says what is counted once (a meeting, a
+// place card, a member's discount, the last one as an HMAC), so a repeated insert is ignored.
+// kvintetId has no foreign key: the count outlives the kvintet.
+model VenueEvent {
+  key       String         @id
+  venueId   String
+  venue     PartnerVenue   @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  kind      VenueEventKind
+  kvintetId String         @db.Uuid
+  createdAt DateTime       @default(now())
+
+  @@index([venueId, kind, createdAt])
+  @@map("venue_event")
+}
+
+enum PlaceStatus {
+  VOTING
+  AGREED
+  DECLINED
+  REPLACED
+
+  @@map("place_status")
+}
+
+// A partner venue a member suggested in the chat for the date a poll settled. At most one per poll
+// is not REPLACED, enforced by the kvintet row lock in the place repository.
+model KvintetPlace {
+  id          Int                @id @default(autoincrement())
+  kvintetId   String             @db.Uuid
+  kvintet     Kvintet            @relation(fields: [kvintetId], references: [id], onDelete: Cascade)
+  pollId      Int
+  poll        KvintetPoll        @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  venueId     String
+  venue       PartnerVenue       @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  suggestedBy String?
+  suggester   User?              @relation(fields: [suggestedBy], references: [id], onDelete: SetNull)
+  status      PlaceStatus        @default(VOTING)
+  createdAt   DateTime           @default(now())
+  votes       KvintetPlaceVote[]
+  message     Message?
+
+  @@index([kvintetId])
+  @@index([pollId])
+  @@index([venueId])
+  @@index([suggestedBy])
+  @@map("kvintet_place")
+}
+
+// Like kvintet_poll_vote, a vote disappears with its member.
+model KvintetPlaceVote {
+  placeId   Int
+  place     KvintetPlace  @relation(fields: [placeId], references: [id], onDelete: Cascade)
+  kvintetId String        @db.Uuid
+  userId    String
+  member    KvintetMember @relation(fields: [kvintetId, userId], references: [kvintetId, userId], onDelete: Cascade)
+  // true = "works for me", false = "somewhere else"
+  works     Boolean
+
+  @@id([placeId, userId])
+  @@index([kvintetId, userId])
+  @@map("kvintet_place_vote")
+}
+
+// Any member can hide the tip for the whole kvintet until the next date poll.
+model VenueTipHidden {
+  pollId   Int         @id
+  poll     KvintetPoll @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  hiddenBy String?
+  user     User?       @relation(fields: [hiddenBy], references: [id], onDelete: SetNull)
+
+  @@index([hiddenBy])
+  @@map("venue_tip_hidden")
 }

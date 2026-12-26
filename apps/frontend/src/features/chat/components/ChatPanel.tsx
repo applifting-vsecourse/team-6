@@ -1,4 +1,4 @@
-import { Fragment, useRef, useState } from "react"
+import { Fragment, useRef, useState, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 
 import { Button } from "@/components/ui/button"
@@ -20,11 +20,13 @@ type ChatPanelProps = {
   currentUserId: string | undefined
   /** The kvintet's members, to draw who voted. */
   members: PollMember[]
+  /** Draws the card of a PLACE message; it belongs to another feature. */
+  renderPlace?: (placeId: number) => ReactNode
 }
 
 const dayOf = (iso: string) => new Date(iso).toDateString()
 
-export function ChatPanel({ kvintetId, currentUserId, members }: ChatPanelProps) {
+export function ChatPanel({ kvintetId, currentUserId, members, renderPlace }: ChatPanelProps) {
   const { t } = useTranslation()
   const chat = useMessages(kvintetId)
   const send = useSendMessage(kvintetId)
@@ -105,6 +107,7 @@ export function ChatPanel({ kvintetId, currentUserId, members }: ChatPanelProps)
                         message={message}
                         isOwn={message.authorId !== null && message.authorId === currentUserId}
                         poll={{ kvintetId, currentUserId, members }}
+                        renderPlace={renderPlace}
                       />
                     </Fragment>
                   )

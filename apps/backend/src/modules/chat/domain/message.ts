@@ -12,13 +12,15 @@ export const KVINTET_STARTED = 'kvintet_started';
  */
 export const MEMBER_LEFT = 'member_left';
 
-export type MessageKind = 'USER' | 'SYSTEM' | 'POLL';
+export type MessageKind = 'USER' | 'SYSTEM' | 'POLL' | 'PLACE';
 
 export type ChatMessage = {
   id: number;
   kind: MessageKind;
   /** Set on POLL messages (their body is empty); read the poll through the poll routes. */
   pollId: number | null;
+  /** Set on PLACE messages (their body is empty); read the card through the `venue` routes. */
+  placeId: number | null;
   /** NULL for authors who deleted their account and for SYSTEM lines, except `MEMBER_LEFT`. */
   authorId: string | null;
   authorName: string | null;
