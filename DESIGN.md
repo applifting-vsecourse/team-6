@@ -142,7 +142,7 @@ Data refreshes itself: refetch when the tab regains focus, and invalidate the qu
 - Buttons are `<button>`, links are `<a>`/`<Link>`. Never a `div` with `onClick`.
 - Every icon-only control has an `aria-label`.
 - Focus rings are never removed. If you restyle focus, it must stay clearly visible.
-- Text contrast at least 4.5:1 — the tokens are chosen to satisfy this; hardcoded colours are how you break it.
+- Text contrast at least 4.5:1 — the tokens are chosen to satisfy this; hardcoded colours are how you break it. One known exception, kept to match the Figma: in the light theme the status pills `ok` on `ok-soft` (3.7:1) and `destructive` on `destructive-soft` (4.1:1). The sentence under the pill always says the same in a colour that passes, so never let such a pill be the only place a status is written. The error `Alert` already has the red pair; do not add new uses.
 
 ## Words
 
