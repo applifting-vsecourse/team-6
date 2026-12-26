@@ -141,6 +141,7 @@ export class PartnerVenueService {
   }
 
   async deletePhoto(id: string): Promise<void> {
+    await this.get(id);
     await this.repository.deletePhoto(id);
   }
 

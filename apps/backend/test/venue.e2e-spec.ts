@@ -1,4 +1,5 @@
 import { PrismaService } from '@/core/prisma/prisma.service';
+import { PHOTO_MAX_BYTES } from '@/modules/venue/domain/image';
 import { INestApplication } from '@nestjs/common';
 import { createTestApp } from './create-test-app';
 import { signedInUser, type SignedInUser as Member } from './sign-in';
@@ -578,6 +579,49 @@ describe('partner venues against a real Postgres', () => {
         'same-site',
       );
       expect(new Uint8Array(await photo.arrayBuffer())).toEqual(picture);
+    });
+
+    it('refuses a photo over the limit and a request without one', async () => {
+      const { id } = await addVenue();
+      const upload = (data?: BlobPart): Promise<Response> => {
+        const body = new FormData();
+        body.append('other', 'x');
+        if (data) body.append('photo', new Blob([data]), 'a.png');
+        return fetch(`${baseUrl}/api/admin/venues/${id}/photo`, {
+          method: 'PUT',
+          headers: { cookie: admin.cookie },
+          body,
+        });
+      };
+
+      const missing = await upload();
+      expect(missing.status).toBe(400);
+      expect(await codeOf(missing)).toBe('venue_photo_type');
+      expect((await upload(new Uint8Array(PHOTO_MAX_BYTES + 1))).status).toBe(
+        413,
+      );
+      expect(await prisma.partnerVenuePhoto.count()).toBe(0);
+    });
+
+    it('removes a photo, and does not know an unknown venue', async () => {
+      const { id } = await addVenue();
+      await prisma.partnerVenuePhoto.create({
+        data: {
+          venueId: id,
+          mimeType: 'image/png',
+          data: png(1200, 900),
+          updatedAt: new Date(),
+        },
+      });
+
+      const remove = (venueId: string): Promise<Response> =>
+        call(admin, 'DELETE', `/admin/venues/${venueId}/photo`);
+      expect((await remove(id)).status).toBe(204);
+      expect(await prisma.partnerVenuePhoto.count()).toBe(0);
+
+      const unknown = await remove('no-such-venue');
+      expect(unknown.status).toBe(404);
+      expect(await codeOf(unknown)).toBe('venue_not_found');
     });
   });
 });

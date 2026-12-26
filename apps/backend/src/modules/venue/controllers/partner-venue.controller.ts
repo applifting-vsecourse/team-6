@@ -113,6 +113,7 @@ export class PartnerVenueController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Remove the photo' })
   @ApiNoContentResponse()
+  @ApiNotFoundResponse({ description: 'venue_not_found' })
   deletePhoto(@Param('id') id: string): Promise<void> {
     return this.service.deletePhoto(id);
   }
