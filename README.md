@@ -35,28 +35,36 @@ The ports are deliberately odd — 3050, 4050, and Postgres on 5433 rather than 
 
 The seed ([`seed-database.ts`](apps/backend/src/scripts/seed/seed/seed-database.ts)) only runs into an empty database. Every seeded user has finished onboarding.
 
-| Email                           | Name              | Password        | State                                                    |
-| ------------------------------- | ----------------- | --------------- | -------------------------------------------------------- |
-| `jan.novak@example.com`         | Jan Novák         | `passwordos`    | Proposal "Using AI at work" (4 of 5), has voted to start |
-| `petra.svobodova@example.com`   | Petra Svobodová   | `passwordos`    | Same proposal, has voted to start                        |
-| `tomas.dvorak@example.com`      | Tomáš Dvořák      | `passwordos`    | Same proposal, has not voted yet                         |
-| `ondrej.marek@example.com`      | Ondřej Marek      | `passwordos`    | Same proposal, has not voted yet                         |
-| `eva.cerna@example.com`         | Eva Černá         | `passwordos`    | Proposal "From Excel to Python" (1 of 5)                 |
-| `lucie.prochazkova@example.com` | Lucie Procházková | `passwordos`    | Proposal "Spanish conversation over lunch" (1 of 5)      |
-| `martin.kucera@example.com`     | Martin Kučera     | `passwordos`    | Proposal "Negotiating your first client deal" (1 of 5)   |
-| `katerina.vesela@example.com`   | Kateřina Veselá   | `passwordos`    | Proposal "Cooking together on Sundays" (1 of 5)          |
-| `anna.horakova@example.com`     | Anna Horáková     | `passwordos`    | Member of the active kvintet "Frontend craft circle"     |
-| `jakub.benes@example.com`       | Jakub Beneš       | `passwordos`    | Same active kvintet                                      |
-| `david.kral@example.com`        | David Král        | `passwordos`    | Same active kvintet                                      |
-| `dana.pokorna@example.com`      | Dana Pokorná      | `passwordos`    | Same active kvintet                                      |
-| `filip.nemec@example.com`       | Filip Němec       | `passwordos`    | Same active kvintet                                      |
-| `lenka.mala@example.com`        | Lenka Malá        | `passwordos`    | Onboarded, in no kvintet: sees every proposal            |
-| `nathan.nemec@example.com`      | Nathan Němec      | `passwordos`    | Onboarded, in no kvintet: sees every proposal            |
-| `martin.bambas@example.com`     | Martin Bambas     | `passwordos`    | Onboarded, in no kvintet: sees every proposal            |
-| `dominik.simon@example.com`     | Dominik Šimon     | `passwordos`    | Onboarded, in no kvintet: sees every proposal            |
-| `petr.mracek@example.com`       | Petr Mráček       | `passwordos`    | Onboarded, in no kvintet: sees every proposal            |
-| `david.vokurka@example.com`     | David Vokurka     | `passwordos`    | Onboarded, in no kvintet: sees every proposal            |
-| `admin@example.com`             | Admin             | `adminpassword` | Superadmin (from the config; delete in production)       |
+| Email                           | Name              | Password        | State                                                                     |
+| ------------------------------- | ----------------- | --------------- | ------------------------------------------------------------------------- |
+| `jan.novak@example.com`         | Jan Novák         | `passwordos`    | Proposal "Using AI at work" (4 of 5), has voted to start                  |
+| `petra.svobodova@example.com`   | Petra Svobodová   | `passwordos`    | Same proposal, has voted to start                                         |
+| `tomas.dvorak@example.com`      | Tomáš Dvořák      | `passwordos`    | Same proposal, has not voted yet                                          |
+| `ondrej.marek@example.com`      | Ondřej Marek      | `passwordos`    | Same proposal, has not voted yet                                          |
+| `eva.cerna@example.com`         | Eva Černá         | `passwordos`    | Proposal "From Excel to Python" (1 of 5)                                  |
+| `lucie.prochazkova@example.com` | Lucie Procházková | `passwordos`    | Proposal "Spanish conversation over lunch" (1 of 5)                       |
+| `martin.kucera@example.com`     | Martin Kučera     | `passwordos`    | Proposal "Negotiating your first client deal" (1 of 5)                    |
+| `katerina.vesela@example.com`   | Kateřina Veselá   | `passwordos`    | Proposal "Cooking together on Sundays" (1 of 5)                           |
+| `anna.horakova@example.com`     | Anna Horáková     | `passwordos`    | Member of the active kvintet "Frontend craft circle"                      |
+| `jakub.benes@example.com`       | Jakub Beneš       | `passwordos`    | Same active kvintet                                                       |
+| `david.kral@example.com`        | David Král        | `passwordos`    | Same active kvintet                                                       |
+| `dana.pokorna@example.com`      | Dana Pokorná      | `passwordos`    | Same active kvintet                                                       |
+| `filip.nemec@example.com`       | Filip Němec       | `passwordos`    | Same active kvintet                                                       |
+| `lenka.mala@example.com`        | Lenka Malá        | `passwordos`    | Onboarded, in no kvintet: sees every proposal                             |
+| `nathan.nemec@example.com`      | Nathan Němec      | `passwordos`    | Onboarded, in no kvintet: sees every proposal                             |
+| `martin.bambas@example.com`     | Martin Bambas     | `passwordos`    | Onboarded, in no kvintet: sees every proposal                             |
+| `dominik.simon@example.com`     | Dominik Šimon     | `passwordos`    | Onboarded, in no kvintet: sees every proposal                             |
+| `petr.mracek@example.com`       | Petr Mráček       | `passwordos`    | Onboarded, in no kvintet: sees every proposal                             |
+| `david.vokurka@example.com`     | David Vokurka     | `passwordos`    | Onboarded, in no kvintet: sees every proposal                             |
+| `tip1@venue.example.com`        | Klára Tichá       | `passwordos`    | Date set, a partner venue is suggested (also `tip2`, `tip3`)              |
+| `vote2@venue.example.com`       | Tomáš Moravec     | `passwordos`    | A venue is in the chat, one more vote agrees it (also `vote1`, `vote3`)   |
+| `deal1@venue.example.com`       | Hana Dvorská      | `passwordos`    | Agreed, the discount works on the day of the seed (also `deal2`, `deal3`) |
+| `nomap1@venue.example.com`      | Olga Nová         | `passwordos`    | Asked to set a location; `nomap2` and `nomap3` see that someone has none  |
+| `admin@example.com`             | Admin             | `adminpassword` | Superadmin (from the config; delete in production)                        |
+
+The `@venue.example.com` groups show partner venues (#293). To add them to a database that already has users, or to start them over with today's date, run `pnpm backend seed:venues`; it touches nothing else.
+
+The seed refuses to run when `NODE_ENV` is `production` or the database is not on this machine, so these accounts cannot reach production.
 
 Verification/reset emails are printed to the backend terminal (console mailer) unless you configure Resend or SMTP in `apps/backend/.env`.
 
@@ -69,6 +77,7 @@ pnpm frontend test:ci              # frontend component tests (vitest)
 pnpm backend prisma:migrations:run # create + apply a migration after schema changes
 pnpm backend prisma:studio         # browse/edit the database
 pnpm backend seed                  # re-seed the database
+pnpm backend seed:venues           # add or restart the partner venue demo groups
 pnpm test:selenium                 # browser end-to-end tests against the running app (see tests_selenium/README.md)
 pnpm dev:down                      # stop the database container
 ```

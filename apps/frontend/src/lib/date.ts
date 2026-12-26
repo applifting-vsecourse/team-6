@@ -30,6 +30,18 @@ export function formatTime(date: string | number | Date) {
   )
 }
 
+// "6:04:37 PM" / "18:04:37"
+export function formatTimeWithSeconds(date: string | number | Date) {
+  return new Intl.DateTimeFormat(i18n.resolvedLanguage, { timeStyle: "medium" }).format(
+    new Date(date),
+  )
+}
+
+// "December" / "prosinec"
+export function formatMonth(date: string | number | Date) {
+  return new Intl.DateTimeFormat(i18n.resolvedLanguage, { month: "long" }).format(new Date(date))
+}
+
 // "Python, SQL and Excel" / "Python, SQL a Excel"
 export function formatList(items: string[]) {
   return new Intl.ListFormat(i18n.resolvedLanguage, { style: "long", type: "conjunction" }).format(

@@ -10,6 +10,7 @@ const message = (over: Partial<ChatMessage>): ChatMessage => ({
   id: 1,
   kind: "USER",
   pollId: null,
+  placeId: null,
   authorId: "u2",
   authorName: "Eva",
   authorUsername: "eva",
@@ -42,6 +43,11 @@ describe("lastMessagePreview", () => {
       body: "New date poll",
       isSystem: false,
     })
+  })
+
+  it("announces a suggested meeting place", () => {
+    const place = message({ id: 5, kind: "PLACE", placeId: 3, body: "" })
+    expect(preview([message({}), place])).toMatchObject({ body: "Suggested a place to meet" })
   })
 
   it("announces the date the group picked, as nobody's words", () => {

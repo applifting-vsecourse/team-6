@@ -14,6 +14,7 @@ const withAuthor = {
   id: true,
   kind: true,
   pollId: true,
+  placeId: true,
   authorId: true,
   body: true,
   createdAt: true,
@@ -24,6 +25,7 @@ type MessageRow = {
   id: number;
   kind: ChatMessage['kind'];
   pollId: number | null;
+  placeId: number | null;
   authorId: string | null;
   body: string;
   createdAt: Date;
@@ -34,6 +36,7 @@ const toMessage = (row: MessageRow): ChatMessage => ({
   id: row.id,
   kind: row.kind,
   pollId: row.pollId,
+  placeId: row.placeId,
   authorId: row.authorId,
   authorName: row.author?.name ?? null,
   authorUsername: row.author?.username ?? null,
@@ -87,7 +90,7 @@ export class MessageRepository {
     return this.prisma.message.count({
       where: {
         kvintetId,
-        kind: { in: ['USER', 'POLL'] },
+        kind: { in: ['USER', 'POLL', 'PLACE'] },
         id: { gt: member.lastReadMessageId },
         // `not` alone would drop NULL authors, i.e. members who deleted their account.
         OR: [{ authorId: null }, { authorId: { not: userId } }],
