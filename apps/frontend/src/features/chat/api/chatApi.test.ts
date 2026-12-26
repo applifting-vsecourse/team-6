@@ -22,6 +22,7 @@ const message = (id: number): ChatMessage => ({
   id,
   kind: "USER",
   pollId: null,
+  placeId: null,
   authorId: "u2",
   authorName: "Petr Svoboda",
   authorUsername: "petr",

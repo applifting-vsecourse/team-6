@@ -3,18 +3,19 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { formatNumber } from "@/lib/date"
 import { cn } from "@/lib/utils"
 
-export function Tile({
+export function StatTile({
   label,
   value,
   note,
   isAccent,
 }: {
   label: string
-  value: number | undefined
+  /** Undefined while loading; a string is already formatted, such as an amount of money. */
+  value: number | string | undefined
   note?: string
   isAccent?: boolean
 }) {
-  const number = value === undefined ? undefined : formatNumber(value)
+  const number = typeof value === "number" ? formatNumber(value) : value
 
   return (
     <Card className="gap-1.5 p-4 md:gap-1 md:p-5">

@@ -9,8 +9,8 @@ const isPollClosed = (message: ChatMessage) =>
   message.kind === "SYSTEM" && message.body.startsWith(POLL_CLOSED_PREFIX)
 
 /**
- * What the "last message" boxes outside the chat quote: the newest text, new poll or confirmed
- * date. Other system lines ("kvintet_started") stay in the chat.
+ * What the "last message" boxes outside the chat quote: the newest text, new poll, suggested
+ * place or confirmed date. Other system lines ("kvintet_started") stay in the chat.
  */
 export function lastMessagePreview(messages: ChatMessage[], t: TFunction) {
   const message = messages.findLast((m) => m.kind !== "SYSTEM" || isPollClosed(m))
@@ -25,7 +25,9 @@ export function lastMessagePreview(messages: ChatMessage[], t: TFunction) {
       })
     : message.kind === "POLL"
       ? t("chat.poll.preview")
-      : message.body
+      : message.kind === "PLACE"
+        ? t("chat.place.preview")
+        : message.body
 
   return { authorId, authorName, authorUsername, createdAt, body, isSystem }
 }

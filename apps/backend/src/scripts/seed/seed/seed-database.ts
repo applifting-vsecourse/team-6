@@ -6,6 +6,7 @@ import {
   createDemoProfiles,
   type DemoMember,
 } from './create-demo-kvintets';
+import { createDemoVenueKvintets } from './create-demo-venue-kvintets';
 import { createUser } from './create-user';
 
 export const seedDatabase = async (
@@ -855,4 +856,6 @@ export const seedDatabase = async (
       ]),
     },
   ]);
+
+  await createDemoVenueKvintets(prisma, auth);
 };

@@ -4,6 +4,7 @@ import { requireOnboarded } from "@/app/requireOnboarded"
 
 import { ChatPanel } from "@/features/chat/components/ChatPanel"
 import { KvintetMessagesPage } from "@/features/kvintet/components/KvintetMessagesPage"
+import { PlaceMessage } from "@/features/venue/components/PlaceMessage"
 
 export const Route = createFileRoute("/_ProtectedPages/kvintet/messages")({
   beforeLoad: requireOnboarded,
@@ -19,6 +20,7 @@ function KvintetMessagesRoute() {
           kvintetId={kvintetId}
           currentUserId={currentUserId}
           members={members}
+          renderPlace={(placeId) => <PlaceMessage placeId={placeId} />}
         />
       )}
     />
