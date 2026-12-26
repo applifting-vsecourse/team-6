@@ -14,6 +14,10 @@ from ..pages.admin_page import AdminPage
 from ..pages.base_page import DIALOG, wait_for_js
 
 
+# Rows on one page of the kvintet list (KvintetList.tsx).
+PAGE_SIZE = 20
+
+
 def _admin_api():
     api = ApiClient()
     api.sign_in(SEEDED_USERS["ADMIN"]["email"], SEEDED_USERS["ADMIN"]["password"])
@@ -86,7 +90,7 @@ const row = document.querySelector('main li[data-group]');
 const [age, pill] = [...row.querySelectorAll(':scope > div:last-child > span')];
 return {
   tiles: all('main [data-slot=card]').slice(0, 4).map(box),
-  funnel: [...document.querySelector('main ul').children].map((li) => [box(li.children[0]), box(li.children[1])]),
+  funnel: [...arguments[0].children].map((li) => [box(li.children[0]), box(li.children[1])]),
   row: {
     card: box(row.closest('[data-slot=card]')),
     title: box(row.firstElementChild),
@@ -126,17 +130,13 @@ class TestAdminDashboard:
             str(users["activeToday"]),
             str(users["inKvintet"]),
         ]
-        funnel = user_admin.execute_script(
-            "return [...document.querySelectorAll('main ul')][0].innerText"
-        )
-        assert str(users["inActiveKvintet"]) in funnel
+        assert str(users["inActiveKvintet"]) in AdminPage(user_admin).funnel().text
 
     def test_list_shows_every_kvintet_and_filters_by_chip(self, user_admin):
         kvintets = _stats(_admin_api())["kvintets"]
         _wait_for_numbers(user_admin)
-        rows = lambda: user_admin.find_elements(By.CSS_SELECTOR, "main [data-group]")
-        assert len(rows()) == len(kvintets)
-        active = sum(1 for k in kvintets if k["status"] == "ACTIVE")
+        assert AdminPage(user_admin).kvintet_rows_on_all_pages() == len(kvintets)
+        active = min(PAGE_SIZE, sum(1 for k in kvintets if k["status"] == "ACTIVE"))
         AdminPage(user_admin).click(
             By.XPATH,
             f"//main//button[starts-with(normalize-space(), {xp(t('admin.list.filters.active', n='').strip())})]",
@@ -207,12 +207,13 @@ class TestAdminOnPhone:
         assert time_box["left"] > title["right"] and time_box["top"] < title["bottom"], "'Updated' is not beside the title"
         mobile.assert_no_horizontal_scroll(admin_phone)
         _assert_nothing_sticks_out(admin_phone)
-        mobile.assert_all_controls_tappable(admin_phone)
+        # The seed fills more than one page; "Previous" is disabled on page 1, so it takes no taps.
+        mobile.assert_all_controls_tappable(admin_phone, skip=(t("admin.list.pagination.previous"),))
 
     def test_blocks_follow_the_phone_design(self, admin_phone):
         """#241: 2x2 tiles, funnel labels above their bars, three-line rows, stacked exports."""
         _wait_for_numbers(admin_phone)
-        layout = admin_phone.execute_script(_LAYOUT_JS)
+        layout = admin_phone.execute_script(_LAYOUT_JS, AdminPage(admin_phone).funnel())
 
         a, b, c, d = layout["tiles"]
         assert a["top"] == b["top"] and c["top"] == d["top"] > a["bottom"], f"tiles are not 2x2: {layout['tiles']}"
