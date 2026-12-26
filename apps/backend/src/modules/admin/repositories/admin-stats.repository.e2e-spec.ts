@@ -87,7 +87,7 @@ describe('AdminStatsRepository integration against Postgres', () => {
 
   it('counts users, this week, onboardings and each user once for sessions since the cut-off', async () => {
     const weekAgo = new Date(now.getTime() - 7 * 24 * hour);
-    const before = (await repository.getStats(since, weekAgo)).users;
+    const before = (await repository.getStats(since, weekAgo, now)).users;
 
     const recent = new Date(now.getTime() - hour / 2);
     const old = new Date(now.getTime() - 2 * hour);
@@ -98,12 +98,107 @@ describe('AdminStatsRepository integration against Postgres', () => {
     await createUser('plain-active', { sessions: [recent] });
     await createUser('only-old-session', { sessions: [old] });
 
-    const after = (await repository.getStats(since, weekAgo)).users;
+    const after = (await repository.getStats(since, weekAgo, now)).users;
 
     expect(after.registered - before.registered).toBe(3);
     expect(after.registeredThisWeek - before.registeredThisWeek).toBe(3);
     expect(after.onboarded - before.onboarded).toBe(1);
     expect(after.activeToday - before.activeToday).toBe(2);
+  });
+
+  it('counts each person once per subscription tile, and a subscriber never as on a free month', async () => {
+    const day = 24 * hour;
+    const at = (offset: number): Date => new Date(now.getTime() + offset);
+    const weekAgo = at(-7 * day);
+    const before = (await repository.getStats(since, weekAgo, now))
+      .subscriptions;
+
+    const seed = async (
+      name: string,
+      user: { trialEndsAt?: Date; createdAt?: Date; verifiedAt?: Date } = {},
+      subscriptions: {
+        status: string;
+        periodEnd?: Date;
+        createdAt?: Date;
+      }[] = [],
+    ): Promise<void> => {
+      const id = await createUser(name);
+      const { verifiedAt, ...data } = user;
+      await prisma.user.update({
+        where: { id },
+        data: {
+          ...data,
+          ...(verifiedAt && {
+            studentVerification: {
+              create: { emailHash: id, domain: 'cuni.cz', verifiedAt },
+            },
+          }),
+          subscriptions: {
+            create: subscriptions.map((subscription, i) => ({
+              id: `${id}-sub${i}`,
+              plan: 'yearly',
+              createdAt: now,
+              ...subscription,
+            })),
+          },
+        },
+      });
+    };
+
+    // Paying: 4, of them 3 this week.
+    await seed('sub-active', {}, [
+      { status: 'active', periodEnd: at(day) },
+      { status: 'past_due', periodEnd: at(-day) }, // an older one that failed
+    ]);
+    await seed('sub-old', {}, [
+      { status: 'active', periodEnd: at(day), createdAt: at(-8 * day) },
+    ]);
+    await seed('sub-in-free-month', { trialEndsAt: at(day) }, [
+      { status: 'trialing', periodEnd: at(day) },
+    ]);
+    await seed('sub-in-grace', {}, [
+      { status: 'active', periodEnd: at(-hour) },
+    ]);
+    // Neither paying nor failed.
+    await seed('sub-long-ended', {}, [
+      { status: 'active', periodEnd: at(-2 * day) },
+    ]);
+    await seed('sub-canceled', {}, [
+      { status: 'canceled', periodEnd: at(day) },
+    ]);
+    // On a free month: 2, of them 1 this week.
+    await seed('trial-abandoned-checkout', { trialEndsAt: at(day) }, [
+      { status: 'incomplete' },
+    ]);
+    await seed('trial-older', {
+      trialEndsAt: at(day),
+      createdAt: at(-8 * day),
+    });
+    await seed('trial-ended', { trialEndsAt: at(-1) });
+    // Students: 1.
+    await seed('student', { verifiedAt: at(-300 * day) });
+    await seed('student-expired', { verifiedAt: at(-367 * day) });
+    // Payment failed: 1.
+    await seed('sub-failed', {}, [
+      { status: 'past_due', periodEnd: at(day) },
+    ]);
+
+    const after = (await repository.getStats(since, weekAgo, now))
+      .subscriptions;
+    const added = Object.fromEntries(
+      Object.entries(after).map(([key, value]) => [
+        key,
+        value - before[key as keyof typeof before],
+      ]),
+    );
+    expect(added).toEqual({
+      paying: 4,
+      payingThisWeek: 3,
+      freeMonth: 2,
+      freeMonthThisWeek: 1,
+      students: 1,
+      paymentFailed: 1,
+    });
   });
 
   it('lists each kvintet with its seats', async () => {
@@ -119,6 +214,7 @@ describe('AdminStatsRepository integration against Postgres', () => {
     const { kvintets, kvintetsTotal } = await repository.getStats(
       since,
       weekAgo,
+      now,
     );
 
     const mine = kvintets.filter((k) => k.title.startsWith(prefix));

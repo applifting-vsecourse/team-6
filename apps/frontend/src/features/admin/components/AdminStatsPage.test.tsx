@@ -30,6 +30,14 @@ const stats = {
     inKvintet: 29,
     inActiveKvintet: 22,
   },
+  subscriptions: {
+    paying: 38,
+    payingThisWeek: 5,
+    freeMonth: 21,
+    freeMonthThisWeek: 9,
+    students: 64,
+    paymentFailed: 2,
+  },
   kvintetsTotal: 3,
   kvintets: [
     kvintet("a", "ACTIVE", 5, "AI at work"),
@@ -67,6 +75,22 @@ describe("AdminStatsPage", () => {
         .getAllByRole("listitem")
         .map((r) => r.textContent),
     ).toEqual(["Registered48", "Finished onboarding24", "In a kvintet29", "In an active kvintet22"])
+  })
+
+  it("shows the subscription tiles between the tiles and the funnel", async () => {
+    respondWith(() => Promise.resolve(stats))
+    renderPage()
+
+    expect(await screen.findByText("+5 this week")).toBeInTheDocument()
+    const section = screen.getByRole("region", { name: "Subscriptions" })
+    expect(
+      [...section.querySelectorAll("[data-slot=card]")].map((tile) => tile.textContent),
+    ).toEqual([
+      "Paying38+5 this week",
+      "On a free month219 from links this week",
+      "Students (free)64confirmed e-mail",
+      "Payment failed2waiting for a new card",
+    ])
   })
 
   it("has a top-level heading for assistive technology", async () => {
@@ -122,6 +146,14 @@ describe("AdminStatsPage", () => {
           activeToday: 0,
           inKvintet: 0,
           inActiveKvintet: 0,
+        },
+        subscriptions: {
+          paying: 0,
+          payingThisWeek: 0,
+          freeMonth: 0,
+          freeMonthThisWeek: 0,
+          students: 0,
+          paymentFailed: 0,
         },
         kvintetsTotal: 0,
         kvintets: [],

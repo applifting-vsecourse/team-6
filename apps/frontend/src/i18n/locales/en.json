@@ -75,6 +75,16 @@
       "today": "today",
       "truncated": "Showing the newest {{shown}} of {{total}} kvintets; the counts above cover only these."
     },
+    "subscriptions": {
+      "confirmedEmail": "confirmed e-mail",
+      "freeMonth": "On a free month",
+      "fromLinks": "{{n}} from links this week",
+      "paying": "Paying",
+      "paymentFailed": "Payment failed",
+      "students": "Students (free)",
+      "title": "Subscriptions",
+      "waitingForCard": "waiting for a new card"
+    },
     "tiles": {
       "activeToday": "Active today",
       "inKvintet": "In a kvintet",

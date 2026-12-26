@@ -33,6 +33,14 @@ describe('AdminController', () => {
         inKvintet: 0,
         inActiveKvintet: 0,
       },
+      subscriptions: {
+        paying: 1,
+        payingThisWeek: 1,
+        freeMonth: 0,
+        freeMonthThisWeek: 0,
+        students: 1,
+        paymentFailed: 0,
+      },
       kvintetsTotal: 0,
       kvintets: [],
     };

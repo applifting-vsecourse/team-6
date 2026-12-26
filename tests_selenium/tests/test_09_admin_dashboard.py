@@ -56,7 +56,10 @@ def _fake_stats(drv, count, kvintets):
     users = dict.fromkeys(
         ("registered", "registeredThisWeek", "onboarded", "activeToday", "inKvintet", "inActiveKvintet"), count
     )
-    body = json.dumps({"users": users, "kvintetsTotal": len(kvintets), "kvintets": kvintets})
+    subscriptions = dict.fromkeys(
+        ("paying", "payingThisWeek", "freeMonth", "freeMonthThisWeek", "students", "paymentFailed"), count
+    )
+    body = json.dumps({"users": users, "subscriptions": subscriptions, "kvintetsTotal": len(kvintets), "kvintets": kvintets})
     source = (
         "const real = window.fetch;"
         "window.fetch = (input, init) => String(input.url ?? input).includes('/admin/stats')"

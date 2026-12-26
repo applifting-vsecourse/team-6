@@ -1,6 +1,9 @@
 import { PrismaService } from '@/core/prisma/prisma.service';
+import { Prisma } from '@/generated/prisma/client';
 import { AdminStats } from '@/modules/admin/domain/admin-stats';
+import { RENEWAL_GRACE_MS } from '@/modules/billing/domain/billing';
 import { isVotingOpen } from '@/modules/kvintet/domain/kvintet';
+import { verifiedSince } from '@/modules/student/domain/student';
 import { Injectable } from '@nestjs/common';
 
 // The list is not paginated: only the newest kvintets are sent, so the response stays bounded.
@@ -10,7 +13,18 @@ export const MAX_KVINTETS = 200;
 export class AdminStatsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async getStats(since: Date, weekAgo: Date): Promise<AdminStats> {
+  async getStats(since: Date, weekAgo: Date, now: Date): Promise<AdminStats> {
+    // The same rule as `subscriptionGrantsAccess` in billing/domain/billing.ts.
+    const grantsAccess: Prisma.SubscriptionWhereInput = {
+      status: { in: ['active', 'trialing'] },
+      periodEnd: { gt: new Date(now.getTime() - RENEWAL_GRACE_MS) },
+    };
+    // A subscriber counts as paying even while their free month still runs.
+    const onFreeMonth: Prisma.UserWhereInput = {
+      trialEndsAt: { gt: now },
+      subscriptions: { none: grantsAccess },
+    };
+
     const [
       registered,
       registeredThisWeek,
@@ -18,6 +32,12 @@ export class AdminStatsRepository {
       activeToday,
       inKvintet,
       inActiveKvintet,
+      paying,
+      payingThisWeek,
+      freeMonth,
+      freeMonthThisWeek,
+      students,
+      paymentFailed,
       kvintetsTotal,
       kvintets,
     ] = await Promise.all([
@@ -35,6 +55,29 @@ export class AdminStatsRepository {
       this.prisma.kvintetMember.count(),
       this.prisma.kvintetMember.count({
         where: { kvintet: { status: 'ACTIVE' } },
+      }),
+      this.prisma.user.count({
+        where: { subscriptions: { some: grantsAccess } },
+      }),
+      this.prisma.user.count({
+        where: {
+          subscriptions: {
+            some: { ...grantsAccess, createdAt: { gte: weekAgo } },
+          },
+        },
+      }),
+      this.prisma.user.count({ where: onFreeMonth }),
+      // An invite trial is only ever granted at sign-up.
+      this.prisma.user.count({
+        where: { ...onFreeMonth, createdAt: { gte: weekAgo } },
+      }),
+      this.prisma.studentVerification.count({
+        where: { verifiedAt: { gt: verifiedSince(now) } },
+      }),
+      this.prisma.user.count({
+        where: {
+          subscriptions: { some: { status: 'past_due' }, none: grantsAccess },
+        },
       }),
       this.prisma.kvintet.count(),
       this.prisma.kvintet.findMany({
@@ -63,6 +106,14 @@ export class AdminStatsRepository {
         activeToday,
         inKvintet,
         inActiveKvintet,
+      },
+      subscriptions: {
+        paying,
+        payingThisWeek,
+        freeMonth,
+        freeMonthThisWeek,
+        students,
+        paymentFailed,
       },
       kvintetsTotal,
       kvintets: kvintets.map((kvintet) => ({

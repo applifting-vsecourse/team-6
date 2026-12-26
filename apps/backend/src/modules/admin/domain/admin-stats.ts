@@ -21,6 +21,18 @@ export type AdminStats = {
     inKvintet: number;
     inActiveKvintet: number;
   };
+  /** People, not rows; the rules are in ARCHITECTURE, "Admin stats". */
+  subscriptions: {
+    paying: number;
+    /** Of those paying, subscribed in the last 7 days. */
+    payingThisWeek: number;
+    /** On a running invite trial and not subscribed yet. */
+    freeMonth: number;
+    /** Of those on a free month, signed up in the last 7 days. */
+    freeMonthThisWeek: number;
+    students: number;
+    paymentFailed: number;
+  };
   /** Every kvintet there is; `kvintets` holds only the newest ones. */
   kvintetsTotal: number;
   kvintets: AdminKvintet[];

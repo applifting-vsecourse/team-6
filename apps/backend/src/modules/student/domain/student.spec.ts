@@ -5,6 +5,7 @@ import {
   studentEmailHash,
   studentStatus,
   universityDomainOf,
+  verifiedSince,
 } from './student';
 
 describe('student domain', () => {
@@ -62,6 +63,18 @@ describe('student domain', () => {
         ).status,
       ).toBe('expired');
     });
+
+    it.each([-1, 0, 1])(
+      'has the same cut-off in verifiedSince (%i ms around it)',
+      (offset) => {
+        const now = new Date('2027-03-01T10:00:00Z');
+        const at = new Date(verifiedSince(now).getTime() + offset);
+        expect(at > verifiedSince(now)).toBe(
+          studentStatus({ domain: 'cuni.cz', verifiedAt: at }, now).status ===
+            'verified',
+        );
+      },
+    );
   });
 
   it('hashes one address the same however it is written, and keys it', () => {
