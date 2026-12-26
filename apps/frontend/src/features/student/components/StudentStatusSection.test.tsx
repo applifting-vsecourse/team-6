@@ -35,6 +35,7 @@ describe("StudentStatusSection", () => {
     renderSection()
 
     expect(await screen.findByText(/Confirmed through cuni\.cz, valid until/)).toBeInTheDocument()
+    expect(screen.getByText("Confirmed")).toBeInTheDocument()
     expect(screen.queryByLabelText("University e-mail")).not.toBeInTheDocument()
   })
 
@@ -56,7 +57,18 @@ describe("StudentStatusSection", () => {
     renderSection()
 
     expect(await screen.findByText(/ran out on/)).toBeInTheDocument()
+    expect(screen.getByText("Expired")).toBeInTheDocument()
     expect(screen.getByLabelText("University e-mail")).toBeInTheDocument()
+  })
+
+  it("shows no pill before the first confirmation and says what is stored at the field", async () => {
+    apiGet.mockReturnValue(json({ status: "none", domain: null, verifiedUntil: null }))
+    const { container } = renderSection()
+
+    expect(await screen.findByLabelText("University e-mail")).toHaveAccessibleDescription(
+      /We keep only your university's domain/,
+    )
+    expect(container.querySelector("[data-slot=badge]")).not.toBeInTheDocument()
   })
 })
 

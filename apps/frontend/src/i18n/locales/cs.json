@@ -139,6 +139,7 @@
     }
   },
   "billing": {
+    "details": "Faktury, kartu a firemní údaje najdete v nastavení předplatného na Stripe.",
     "loadError": "Předplatné se nepodařilo načíst.",
     "manage": "Spravovat předplatné",
     "paywall": {
@@ -148,6 +149,16 @@
       "student": "Jsem student: zdarma",
       "title": "Předplaťte si Kvintet a přidejte se"
     },
+    "pill": {
+      "active": "Aktivní",
+      "cancelled": "Zrušené",
+      "ended": "Skončilo",
+      "free": "Zdarma – tým",
+      "paymentFailed": "Platba neprošla",
+      "student": "Zdarma – student",
+      "trial": "Měsíc zdarma"
+    },
+    "priceNote": "ročně · zrušíte kdykoli",
     "redirecting": "Otevírám platební stránku…",
     "retry": "Zkusit znovu",
     "status": {
@@ -1176,6 +1187,10 @@
     "intro": "Studenti českých vysokých škol mají Kvintet zdarma. Potvrď, že ti chodí pošta na tvůj univerzitní e-mail.",
     "loadError": "Studentský status se nepodařilo načíst.",
     "nowFree": "Kvintet máš teď zdarma – přidej se do kvintetu nebo založ vlastní, kdykoli chceš.",
+    "pill": {
+      "expired": "Vypršelo",
+      "verified": "Potvrzeno"
+    },
     "privacy": "Uchováváme jen doménu tvé školy a otisk adresy, nikdy adresu samotnou.",
     "retry": "Zkusit znovu",
     "sendAgain": "Poslat nový kód",

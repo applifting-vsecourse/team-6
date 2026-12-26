@@ -133,6 +133,7 @@
     }
   },
   "billing": {
+    "details": "Invoices, card and company details are in the subscription settings on Stripe.",
     "loadError": "We couldn't load your subscription.",
     "manage": "Manage subscription",
     "paywall": {
@@ -142,6 +143,16 @@
       "student": "I'm a student: free",
       "title": "Subscribe to join a kvintet"
     },
+    "pill": {
+      "active": "Active",
+      "cancelled": "Cancelled",
+      "ended": "Ended",
+      "free": "Free – team",
+      "paymentFailed": "Payment failed",
+      "student": "Free – student",
+      "trial": "Free month"
+    },
+    "priceNote": "a year · cancel any time",
     "redirecting": "Opening the payment page…",
     "retry": "Try again",
     "status": {
@@ -1136,6 +1147,10 @@
     "intro": "Students of Czech universities use Kvintet for free. Confirm that you receive mail at your university e-mail address.",
     "loadError": "We couldn't load your student status.",
     "nowFree": "Kvintet is now free for you – join or start a kvintet whenever you like.",
+    "pill": {
+      "expired": "Expired",
+      "verified": "Confirmed"
+    },
     "privacy": "We keep only your university's domain and a fingerprint of the address, never the address itself.",
     "retry": "Try again",
     "sendAgain": "Send a new code",
