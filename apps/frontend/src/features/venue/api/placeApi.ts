@@ -34,6 +34,8 @@ export const whereToMeetSchema = z.object({
   venue: venueSchema.nullable(),
   hidden: z.object({ name: z.string().nullable() }).nullable(),
   place: placeSchema.nullable(),
+  // Whose missing place on the map stands between the kvintet and a tip.
+  missingLocation: z.enum(["me", "others"]).nullable(),
 })
 
 export type WhereToMeet = z.infer<typeof whereToMeetSchema>

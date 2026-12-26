@@ -31,6 +31,13 @@ const denied = (
 const noMeeting = (): ConflictException =>
   conflict('no_meeting_date', 'The kvintet has no upcoming meeting date');
 
+const NO_CARD = {
+  venue: null,
+  hidden: null,
+  place: null,
+  missingLocation: null,
+} as const;
+
 @Injectable()
 export class PlaceService {
   private readonly logger = new Logger(PlaceService.name);
@@ -49,7 +56,7 @@ export class PlaceService {
     const kvintetId = await this.kvintetOf(userId);
     const meeting = await this.repository.findMeeting(kvintetId, now);
     if (!meeting) {
-      return { meeting: null, venue: null, hidden: null, place: null };
+      return { ...NO_CARD, meeting: null };
     }
 
     const current = await this.repository.findCurrentPlace(meeting.pollId, now);
@@ -57,14 +64,21 @@ export class PlaceService {
     const place =
       current?.status === 'VOTING' && !current.isPartner ? null : current;
     if (place && place.status !== 'DECLINED') {
-      return { meeting, venue: null, hidden: null, place };
+      return { ...NO_CARD, meeting, place };
     }
 
     const venue = await this.repository.findVenue(kvintetId, now);
-    if (!venue || place) return { meeting, venue, hidden: null, place };
+    if (place) return { ...NO_CARD, meeting, venue, place };
 
     const hidden = await this.repository.findHidden(meeting.pollId);
-    if (hidden) return { meeting, venue: null, hidden, place: null };
+    if (!venue) {
+      // A group that hid the tip is not asked for anything to get it back.
+      const missingLocation = hidden
+        ? null
+        : await this.repository.findMissingLocation(kvintetId, userId, now);
+      return { ...NO_CARD, meeting, missingLocation };
+    }
+    if (hidden) return { ...NO_CARD, meeting, hidden };
 
     // Best effort, like the feed snapshot: a lost count must not take the page down.
     await this.repository
@@ -72,7 +86,7 @@ export class PlaceService {
       .catch((error: unknown) =>
         this.logger.error('Counting a suggested venue failed', error),
       );
-    return { meeting, venue, hidden: null, place: null };
+    return { ...NO_CARD, meeting, venue };
   }
 
   async setHidden(

@@ -1503,6 +1503,11 @@
       "bySomeone": "The partner tip is hidden for your kvintet. Nobody in the group sees it now.",
       "showAgain": "Show it again"
     },
+    "missingLocation": {
+      "action": "Set my location",
+      "me": "Set your location in your profile and we can suggest a place within reach of all of you.",
+      "others": "Someone in your kvintet has no location in their profile yet. Once everyone does, we can suggest a place within reach of all of you."
+    },
     "offerForGroup": "{{offer}} for your kvintet",
     "openInMaps": "Open in maps",
     "partner": "Partner",

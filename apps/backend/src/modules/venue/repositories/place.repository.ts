@@ -14,7 +14,14 @@ import {
   SuggestOutcome,
   VotePlaceOutcome,
 } from '@/modules/venue/domain/place';
-import { pickVenue, Venue, venueStatus } from '@/modules/venue/domain/venue';
+import {
+  MemberPlace,
+  MissingLocation,
+  missingLocation,
+  pickVenue,
+  Venue,
+  venueStatus,
+} from '@/modules/venue/domain/venue';
 import { Config } from '@/shared/config/config.service';
 import { Injectable } from '@nestjs/common';
 import { toPartnership, toVenue, venueSelect } from './venue-row';
@@ -103,6 +110,32 @@ export class PlaceRepository {
     now: Date,
     db: Db = this.prisma,
   ): Promise<Venue | null> {
+    const { venues, members } = await this.findCandidates(kvintetId, now, db);
+    return pickVenue(venues, members);
+  }
+
+  /** Asked only when there is no tip: whether a member's missing place is the reason. */
+  async findMissingLocation(
+    kvintetId: string,
+    userId: string,
+    now: Date,
+  ): Promise<MissingLocation | null> {
+    const { venues, members } = await this.findCandidates(
+      kvintetId,
+      now,
+      this.prisma,
+    );
+    return missingLocation(venues, members, userId);
+  }
+
+  private async findCandidates(
+    kvintetId: string,
+    now: Date,
+    db: Db,
+  ): Promise<{
+    venues: Venue[];
+    members: (MemberPlace & { userId: string })[];
+  }> {
     const [venues, members] = await Promise.all([
       db.partnerVenue.findMany({
         where: { paused: false, endedAt: null },
@@ -111,6 +144,7 @@ export class PlaceRepository {
       db.kvintetMember.findMany({
         where: { kvintetId },
         select: {
+          userId: true,
           user: {
             select: {
               profile: {
@@ -124,13 +158,15 @@ export class PlaceRepository {
     const active = venues.filter(
       (row) => venueStatus(toPartnership(row), now) === 'ACTIVE',
     );
-    return pickVenue(
-      active.map(toVenue),
-      members.map(
-        ({ user }) =>
-          user.profile ?? { latitude: null, longitude: null, radiusKm: null },
-      ),
-    );
+    return {
+      venues: active.map(toVenue),
+      members: members.map(({ userId, user }) => ({
+        userId,
+        latitude: user.profile?.latitude ?? null,
+        longitude: user.profile?.longitude ?? null,
+        radiusKm: user.profile?.radiusKm ?? null,
+      })),
+    };
   }
 
   /** The card that counts for a meeting: replaced ones do not. */

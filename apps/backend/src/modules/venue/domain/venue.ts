@@ -103,6 +103,17 @@ export type MemberPlace = {
   radiusKm: number | null;
 };
 
+type Located = MemberPlace & {
+  latitude: number;
+  longitude: number;
+  radiusKm: number;
+};
+
+const isLocated = (member: MemberPlace): member is Located =>
+  member.latitude !== null &&
+  member.longitude !== null &&
+  member.radiusKm !== null;
+
 const mean = (values: number[]): number =>
   values.reduce((sum, value) => sum + value, 0) / values.length;
 
@@ -116,11 +127,7 @@ export const pickVenue = <
   venues: T[],
   members: MemberPlace[],
 ): T | null => {
-  const places = members.flatMap(({ latitude, longitude, radiusKm }) =>
-    latitude === null || longitude === null || radiusKm === null
-      ? []
-      : [{ latitude, longitude, radiusKm }],
-  );
+  const places = members.filter(isLocated);
   if (places.length === 0 || places.length < members.length) return null;
 
   const middle = {
@@ -136,4 +143,26 @@ export const pickVenue = <
       (a, b) => a.distance - b.distance || a.venue.id.localeCompare(b.venue.id),
     );
   return closest?.venue ?? null;
+};
+
+export type MissingLocation = 'me' | 'others';
+
+/**
+ * Whose missing place stands between the kvintet and a tip; the caller comes first, because only
+ * they can act on it. Null when everyone has one, or when no partner would suit the rest anyway.
+ */
+export const missingLocation = (
+  venues: { id: string; latitude: number; longitude: number }[],
+  members: (MemberPlace & { userId: string })[],
+  userId: string,
+): MissingLocation | null => {
+  const missing = members.filter((member) => !isLocated(member));
+  if (missing.length === 0) return null;
+  const located = members.filter(isLocated);
+  const couldHelp =
+    located.length === 0
+      ? venues.length > 0
+      : pickVenue(venues, located) !== null;
+  if (!couldHelp) return null;
+  return missing.some((member) => member.userId === userId) ? 'me' : 'others';
 };

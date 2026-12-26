@@ -110,4 +110,12 @@ export class WhereToMeetDto {
 
   @ApiProperty({ type: PlaceDto, nullable: true })
   place!: PlaceDto | null;
+
+  @ApiProperty({
+    enum: ['me', 'others'],
+    nullable: true,
+    description:
+      'There is no tip because the caller, or someone else, has no place on the map. Never says who.',
+  })
+  missingLocation!: 'me' | 'others' | null;
 }

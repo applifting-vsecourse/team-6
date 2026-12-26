@@ -1,4 +1,4 @@
-import { pragueDay, Venue } from './venue';
+import { MissingLocation, pragueDay, Venue } from './venue';
 
 /** The date the newest closed poll settled. */
 export type Meeting = {
@@ -75,6 +75,8 @@ export type WhereToMeet = {
   /** Someone hid the tip; `name` is null once they deleted their account. */
   hidden: { name: string | null } | null;
   place: Place | null;
+  /** Why there is no tip, when a member's place on the map would bring one. */
+  missingLocation: MissingLocation | null;
 };
 
 type Denied = { result: 'not_member' } | { result: 'not_active' };

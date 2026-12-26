@@ -89,9 +89,8 @@ export class PlaceController {
   @ApiOkResponse({ type: WhereToMeetDto })
   @ApiConflictResponse({ description: 'The kvintet is not active yet' })
   async whereToMeet(@User() user: Identity): Promise<WhereToMeetDto> {
-    const { meeting, venue, hidden, place } = await this.service.whereToMeet(
-      user.id,
-    );
+    const { meeting, venue, hidden, place, missingLocation } =
+      await this.service.whereToMeet(user.id);
     return {
       meeting: meeting && {
         startsAt: meeting.startsAt.toISOString(),
@@ -100,6 +99,7 @@ export class PlaceController {
       venue,
       hidden,
       place: place && toDto(place, user.id),
+      missingLocation,
     };
   }
 

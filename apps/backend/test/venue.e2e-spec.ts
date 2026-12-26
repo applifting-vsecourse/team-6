@@ -24,6 +24,7 @@ type CardBody = {
   venue: { id: string } | null;
   hidden: { name: string | null } | null;
   place: PlaceBody | null;
+  missingLocation: 'me' | 'others' | null;
 };
 
 const PRAGUE = { latitude: 50.0755, longitude: 14.4378 };
@@ -172,6 +173,7 @@ describe('partner venues against a real Postgres', () => {
         venue: null,
         hidden: null,
         place: null,
+        missingLocation: null,
       });
 
       await settleDate();
@@ -195,6 +197,33 @@ describe('partner venues against a real Postgres', () => {
       });
 
       expect((await card()).venue).toBeNull();
+    });
+
+    it('says when a missing location is the reason, without naming anyone', async () => {
+      await addVenue();
+      await settleDate();
+      await prisma.profile.update({
+        where: { userId: members[4].id },
+        data: { latitude: null, longitude: null },
+      });
+
+      expect(await card(members[4])).toMatchObject({
+        venue: null,
+        missingLocation: 'me',
+      });
+      const res = await call(members[0], 'GET', '/kvintets/mine/venue');
+      const text = await res.text();
+      expect((JSON.parse(text) as CardBody).missingLocation).toBe('others');
+      expect(text).not.toContain(members[4].id);
+
+      await prisma.profile.update({
+        where: { userId: members[4].id },
+        data: PRAGUE,
+      });
+      expect(await card()).toMatchObject({
+        venue: { name: FORM.name },
+        missingLocation: null,
+      });
     });
 
     it.each([

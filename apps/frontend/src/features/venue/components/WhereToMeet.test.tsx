@@ -37,6 +37,7 @@ const card = (over: Partial<Card> = {}): Card => ({
   venue: testVenue,
   hidden: null,
   place: null,
+  missingLocation: null,
   ...over,
 })
 
@@ -94,6 +95,25 @@ describe("WhereToMeet (#293)", () => {
     expect(within(dialog).getByText("Open 8:00–22:00")).toBeInTheDocument()
     expect(within(dialog).getByText(/Why you see this: Café Lajka pays/)).toBeInTheDocument()
     expect(within(dialog).getByRole("button", { name: "Suggest in chat" })).toBeInTheDocument()
+  })
+
+  it("asks a member without a location to set it in the profile", async () => {
+    apiGet.mockResolvedValue(card({ venue: null, missingLocation: "me" }))
+    renderCard()
+
+    expect(await screen.findByText(/^Set your location/)).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Set my location" })).toHaveAttribute(
+      "href",
+      "/profile",
+    )
+  })
+
+  it("says someone else's location is missing, with nothing to press", async () => {
+    apiGet.mockResolvedValue(card({ venue: null, missingLocation: "others" }))
+    renderCard()
+
+    expect(await screen.findByText(/^Someone in your kvintet/)).toBeInTheDocument()
+    expect(screen.queryByRole("link")).not.toBeInTheDocument()
   })
 
   it("hides the tip for the group, and says who hid it", async () => {

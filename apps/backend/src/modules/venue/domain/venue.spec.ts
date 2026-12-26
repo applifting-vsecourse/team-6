@@ -1,5 +1,6 @@
 import {
   MemberPlace,
+  missingLocation,
   pickVenue,
   pragueDay,
   pragueMonthStart,
@@ -69,5 +70,35 @@ describe('pickVenue', () => {
       pickVenue([near], [member(), member({ latitude: null })]),
     ).toBeNull();
     expect(pickVenue([near], [])).toBeNull();
+  });
+});
+
+describe('missingLocation', () => {
+  const at = (userId: string): MemberPlace & { userId: string } => ({
+    userId,
+    latitude: 50.08,
+    longitude: 14.42,
+    radiusKm: 5,
+  });
+  const nowhere = (userId: string): MemberPlace & { userId: string } => ({
+    userId,
+    latitude: null,
+    longitude: null,
+    radiusKm: 25,
+  });
+  const near = { id: 'near', latitude: 50.081, longitude: 14.421 };
+  const brno = { id: 'brno', latitude: 49.195, longitude: 16.608 };
+
+  it.each([
+    ['nobody lacks one', [at('a'), at('b')], null],
+    ['the caller lacks one', [nowhere('a'), nowhere('b')], 'me'],
+    ['only someone else does', [at('a'), nowhere('b')], 'others'],
+  ])('when %s', (_when, members, expected) => {
+    expect(missingLocation([near], members, 'a')).toBe(expected);
+  });
+
+  it('asks for nothing when no partner would suit the others anyway', () => {
+    expect(missingLocation([], [nowhere('a')], 'a')).toBeNull();
+    expect(missingLocation([brno], [at('a'), nowhere('b')], 'b')).toBeNull();
   });
 });

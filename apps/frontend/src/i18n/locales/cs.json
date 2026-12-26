@@ -1549,6 +1549,11 @@
       "bySomeone": "Partnerský tip je pro celý kvintet skrytý. Teď ho nevidí nikdo ze skupiny.",
       "showAgain": "Znovu ukázat"
     },
+    "missingLocation": {
+      "action": "Nastavit polohu",
+      "me": "Nastav si v profilu polohu a zkusíme vám navrhnout místo, kam to nikdo nemá daleko.",
+      "others": "Někdo z kvintetu ještě nemá v profilu polohu. Až ji budete mít všichni, zkusíme vám navrhnout místo, kam to nikdo nemá daleko."
+    },
     "offerForGroup": "{{offer}} pro váš kvintet",
     "openInMaps": "Otevřít v mapách",
     "partner": "Partner",

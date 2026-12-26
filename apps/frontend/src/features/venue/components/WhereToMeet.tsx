@@ -1,7 +1,9 @@
 import { useState } from "react"
+import { Link } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 
+import { ROUTES } from "@/app/routes"
 import { Button } from "@/components/ui/button"
 import { formatPollOption } from "@/lib/date"
 import { getErrorMessage } from "@/lib/errorMessage"
@@ -37,7 +39,7 @@ export function WhereToMeet({ kvintetId, onSuggested }: WhereToMeetProps) {
   const [passedPlaceId, setPassedPlaceId] = useState<number | null>(null)
 
   if (!data?.meeting) return null
-  const { meeting, venue, hidden, place } = data
+  const { meeting, venue, hidden, place, missingLocation } = data
   const when = formatPollOption(meeting.startsAt)
   const date = meeting.isFirst ? t("venue.firstMeeting", { date: when }) : when
   const setHidden = (isHidden: boolean) =>
@@ -82,6 +84,29 @@ export function WhereToMeet({ kvintetId, onSuggested }: WhereToMeetProps) {
               >
                 {t("venue.declined.showAgain")}
               </Button>
+            ) : null
+          }
+        />
+      </WhereToMeetCard>
+    )
+  }
+
+  if (missingLocation) {
+    return (
+      <WhereToMeetCard
+        title={t("venue.title")}
+        date={date}
+      >
+        <WhereToMeetNote
+          text={t(`venue.missingLocation.${missingLocation}`)}
+          action={
+            missingLocation === "me" ? (
+              <Link
+                to={ROUTES.profile}
+                className="text-small text-highlight underline"
+              >
+                {t("venue.missingLocation.action")}
+              </Link>
             ) : null
           }
         />
