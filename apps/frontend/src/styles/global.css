@@ -33,6 +33,7 @@
   --color-highlight-foreground: var(--highlight-foreground);
   --color-highlight-soft: var(--highlight-soft);
   --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
   --color-border: var(--border);
   --color-seat-shadow: var(--seat-shadow);
   --color-input: var(--input);
@@ -196,6 +197,7 @@
   --highlight-soft: #e3ebff;
   /* Figma `ok`: a step that is done (the tick on the onboarding summary) */
   --ok: #1e8a5a;
+  --ok-soft: #ddf3e8;
   /* line */
   --border: #dde2ec;
   /* The flat ellipse under a seated blobatar: part of the cover scene, black in both themes. */
@@ -263,6 +265,7 @@
   --highlight-foreground: #0d1220;
   --highlight-soft: #1c2a4a;
   --ok: #6fd3a5;
+  --ok-soft: #15302a;
   /* line */
   --border: #27304a;
   /* line-strong */

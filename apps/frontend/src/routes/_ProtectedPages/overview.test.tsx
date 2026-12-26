@@ -119,6 +119,7 @@ describe("OverviewPage - which Home state is shown", () => {
     id: number
     kind: "USER" | "SYSTEM"
     pollId: null
+    placeId: null
     authorId: string | null
     authorName: string | null
     authorUsername: string | null
@@ -170,6 +171,7 @@ describe("OverviewPage - which Home state is shown", () => {
           id: 100,
           kind: "USER",
           pollId: null,
+          placeId: null,
           authorId: "u1",
           authorName: "Jana",
           authorUsername: "jana",
@@ -285,6 +287,7 @@ describe("OverviewPage - which Home state is shown", () => {
           id: 1,
           kind: "USER",
           pollId: null,
+          placeId: null,
           authorId: "u2",
           authorName: "Eva",
           authorUsername: "eva",
@@ -295,6 +298,7 @@ describe("OverviewPage - which Home state is shown", () => {
           id: 2,
           kind: "SYSTEM",
           pollId: null,
+          placeId: null,
           authorId: null,
           authorName: null,
           authorUsername: null,

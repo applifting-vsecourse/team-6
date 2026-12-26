@@ -9,6 +9,7 @@ const message: ChatMessage = {
   id: 1,
   kind: 'USER',
   pollId: null,
+  placeId: null,
   authorId: 'u1',
   authorName: 'A',
   authorUsername: 'a',

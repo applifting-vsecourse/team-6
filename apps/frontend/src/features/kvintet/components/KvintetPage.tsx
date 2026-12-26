@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import { Navigate } from "@tanstack/react-router"
 
 import { ROUTES } from "@/app/routes"
@@ -20,6 +21,7 @@ type KvintetPageProps = {
   unreadCount: number
   onSendIcebreaker: (question: string) => void
   isSendingIcebreaker: boolean
+  whereToMeet?: ReactNode
 }
 
 /**

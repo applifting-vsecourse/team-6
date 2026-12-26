@@ -1,0 +1,86 @@
+import type { ReactNode } from "react"
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { render, screen, waitFor } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { beforeEach, describe, expect, it, vi } from "vitest"
+
+import { testPlace } from "@/features/venue/lib/testVenue"
+
+import { PlaceMessage } from "./PlaceMessage"
+
+type Json = { json: unknown }
+const apiGet = vi.fn<(path: string) => Promise<unknown>>()
+const apiPut = vi.fn<(path: string, options: Json) => Promise<unknown>>()
+const apiPost = vi.fn<(path: string, options?: Json) => Promise<unknown>>()
+
+// Like ky: the request can be awaited as it is, or read with .json().
+const request = (body: Promise<unknown>) => Object.assign(body, { json: () => body })
+
+vi.mock("@/lib/api-client", () => ({
+  api: {
+    get: (path: string) => request(apiGet(path)),
+    put: (path: string, options: Json) => request(apiPut(path, options)),
+    post: (path: string, options?: Json) => request(apiPost(path, options)),
+  },
+}))
+
+vi.mock("@tanstack/react-router", () => ({
+  useNavigate: () => vi.fn(),
+  Link: ({ children, to }: { children?: ReactNode; to: string }) => <a href={to}>{children}</a>,
+}))
+
+const renderPlace = () =>
+  render(
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+    >
+      <PlaceMessage placeId={3} />
+    </QueryClientProvider>,
+  )
+
+describe("PlaceMessage (#293)", () => {
+  beforeEach(() => vi.clearAllMocks())
+
+  it("sends the vote and shows the new counts", async () => {
+    apiGet.mockResolvedValueOnce(testPlace())
+    const voted = testPlace({ worksCount: 2, elsewhereCount: 1, myVote: false })
+    apiGet.mockResolvedValue(voted)
+    apiPut.mockResolvedValue(voted)
+    renderPlace()
+
+    const elsewhere = await screen.findByRole("radio", { name: "Somewhere else · 0" })
+    expect(screen.getByText(/a paid suggestion\. 2 of 5 voted\./)).toBeInTheDocument()
+    await userEvent.click(elsewhere)
+
+    expect(apiPut).toHaveBeenCalledWith("kvintets/mine/places/3/vote", { json: { works: false } })
+    expect(await screen.findByRole("radio", { name: "Somewhere else · 1" })).toBeChecked()
+  })
+
+  it("says why a vote failed", async () => {
+    apiGet.mockResolvedValue(testPlace())
+    apiPut.mockRejectedValue(new Error("boom"))
+    renderPlace()
+    await userEvent.click(await screen.findByRole("radio", { name: "Works for me · 2" }))
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("An unexpected error occurred.")
+  })
+
+  it.each([
+    ["AGREED", /^We meet at Café Lajka on/, /Agreed when 3 of 5 said it works/],
+    ["DECLINED", /^Where shall we meet on/, /Most of you prefer another place/],
+    ["PARTNER_ENDED", /^Where shall we meet on/, /so there is no discount/],
+    ["REPLACED", /^Where shall we meet on/, /newer place suggestion replaced/],
+  ] as const)("closes the vote when %s", async (status, title, text) => {
+    apiGet.mockResolvedValue(testPlace({ status, canVote: false }))
+    renderPlace()
+
+    expect(await screen.findByText(title)).toBeInTheDocument()
+    expect(screen.getByText(text)).toBeInTheDocument()
+    expect(screen.queryByRole("radio")).not.toBeInTheDocument()
+    await waitFor(() =>
+      expect(screen.queryAllByRole("link", { name: "Show discount" })).toHaveLength(
+        status === "AGREED" ? 1 : 0,
+      ),
+    )
+  })
+})

@@ -28,6 +28,10 @@ type Scene = {
   optionId: number;
   /** A trial link that is still valid. */
   invite: { id: string; code: string };
+  /** A partner venue with a photo. */
+  venueId: string;
+  /** The place card on which the member's kvintet agreed, for a meeting today. */
+  placeId: number;
 };
 
 type RouteCase = {
@@ -44,6 +48,17 @@ const inDays = (days: number): string =>
   new Date(Date.now() + days * 86_400_000).toISOString();
 
 const poll = ({ pollId }: Scene): { id: number } => ({ id: pollId });
+const place = ({ placeId }: Scene): { id: number } => ({ id: placeId });
+const venue = ({ venueId }: Scene): { id: string } => ({ id: venueId });
+
+const VENUE = {
+  name: 'Route café',
+  type: 'CAFE' as const,
+  address: 'Sokolovská 87, Praha',
+  latitude: 50.0921,
+  longitude: 14.4507,
+  offer: '−15 % on drinks',
+};
 
 // Every route of the API. A test below fails when one is missing here.
 const ROUTES: RouteCase[] = [
@@ -233,6 +248,117 @@ const ROUTES: RouteCase[] = [
     body: ({ optionId }) => ({ optionId }),
   },
 
+  {
+    route: 'GET /kvintets/mine/venue',
+    access: 'member',
+    as: 'member',
+    status: 200,
+  },
+  {
+    route: 'PUT /kvintets/mine/venue/hidden',
+    access: 'member',
+    as: 'member',
+    status: 204,
+    body: () => ({ hidden: true }),
+  },
+  {
+    route: 'POST /kvintets/mine/places',
+    access: 'member',
+    as: 'member',
+    // The group has agreed already: the route is there and its rule holds. See venue.e2e-spec.ts.
+    status: 409,
+    body: ({ venueId }) => ({ venueId }),
+  },
+  {
+    route: 'GET /kvintets/mine/places/:id',
+    access: 'member',
+    as: 'member',
+    status: 200,
+    params: place,
+  },
+  {
+    route: 'PUT /kvintets/mine/places/:id/vote',
+    access: 'member',
+    as: 'member',
+    // Decided already, as above.
+    status: 409,
+    params: place,
+    body: () => ({ works: true }),
+  },
+  {
+    route: 'POST /kvintets/mine/places/:id/discount-shown',
+    access: 'member',
+    as: 'member',
+    status: 204,
+    params: place,
+  },
+  {
+    route: 'GET /venues/:id/photo',
+    access: 'signed in',
+    as: 'newcomer',
+    status: 200,
+    params: venue,
+  },
+
+  { route: 'GET /admin/venues', access: 'admin', as: 'admin', status: 200 },
+  {
+    route: 'POST /admin/venues',
+    access: 'admin',
+    as: 'admin',
+    status: 201,
+    body: () => ({ ...VENUE, paused: false }),
+  },
+  {
+    route: 'GET /admin/venues/:id',
+    access: 'admin',
+    as: 'admin',
+    status: 200,
+    params: venue,
+  },
+  {
+    route: 'PUT /admin/venues/:id',
+    access: 'admin',
+    as: 'admin',
+    status: 200,
+    params: venue,
+    body: () => ({ ...VENUE, paused: true }),
+  },
+  {
+    route: 'PUT /admin/venues/:id/photo',
+    access: 'admin',
+    as: 'admin',
+    // No file: the route is there and its rule holds. Uploading is in venue.e2e-spec.ts.
+    status: 400,
+    params: venue,
+  },
+  {
+    route: 'DELETE /admin/venues/:id/photo',
+    access: 'admin',
+    as: 'admin',
+    status: 204,
+    params: venue,
+  },
+  {
+    route: 'POST /admin/venues/:id/pause',
+    access: 'admin',
+    as: 'admin',
+    status: 204,
+    params: venue,
+  },
+  {
+    route: 'POST /admin/venues/:id/resume',
+    access: 'admin',
+    as: 'admin',
+    status: 204,
+    params: venue,
+  },
+  {
+    route: 'POST /admin/venues/:id/end',
+    access: 'admin',
+    as: 'admin',
+    status: 204,
+    params: venue,
+  },
   { route: 'GET /admin/stats', access: 'admin', as: 'admin', status: 200 },
   {
     route: 'GET /admin/export/:dataset',
@@ -281,7 +407,7 @@ describe('every route over HTTP', () => {
   });
 
   beforeEach(async () => {
-    await prisma.$executeRaw`TRUNCATE "user", "kvintet", "trial_invite" CASCADE`;
+    await prisma.$executeRaw`TRUNCATE "user", "kvintet", "trial_invite", "partner_venue" CASCADE`;
     const user = (name: string, onboarded = true): Promise<SignedInUser> =>
       signedInUser(prisma, `route-${name}`, onboarded);
     const newcomer = await user('newcomer', false);
@@ -327,6 +453,35 @@ describe('every route over HTTP', () => {
       data: { optionId, kvintetId: active.id, userId: member.id },
     });
 
+    const { id: venueId } = await prisma.partnerVenue.create({
+      data: {
+        ...VENUE,
+        photo: {
+          create: {
+            mimeType: 'image/png',
+            data: new Uint8Array([1]),
+            updatedAt: new Date(),
+          },
+        },
+      },
+    });
+    const settled = await prisma.kvintetPoll.create({
+      data: {
+        kvintetId: active.id,
+        createdBy: member.id,
+        status: 'CLOSED',
+        chosenStartsAt: new Date(),
+      },
+    });
+    const { id: placeId } = await prisma.kvintetPlace.create({
+      data: {
+        kvintetId: active.id,
+        pollId: settled.id,
+        venueId,
+        status: 'AGREED',
+      },
+    });
+
     const invite = await prisma.trialInvite.create({
       data: { code: 'route-invite', expiresAt: inDays(7) },
     });
@@ -341,6 +496,8 @@ describe('every route over HTTP', () => {
       pollId,
       optionId,
       invite,
+      venueId,
+      placeId,
     };
   });
 

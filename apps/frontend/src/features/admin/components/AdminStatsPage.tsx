@@ -1,7 +1,9 @@
+import type { ReactNode } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { useTranslation } from "react-i18next"
 
 import { StateAlert } from "@/components/StateAlert"
+import { StatTile } from "@/components/StatTile"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { formatNumber, formatTime } from "@/lib/date"
@@ -11,10 +13,10 @@ import { adminStatsQueryOptions } from "@/features/admin/api/adminStatsQueryOpti
 import { ExportGroup } from "@/features/admin/components/stats/ExportGroup"
 import { Funnel } from "@/features/admin/components/stats/Funnel"
 import { KvintetList } from "@/features/admin/components/stats/KvintetList"
-import { Tile } from "@/features/admin/components/stats/Tile"
 import { TrialInvites } from "@/features/admin/components/TrialInvites"
 
-export function AdminStatsPage() {
+/** `venues` is the partner venues section, another feature: it shows even when the numbers fail. */
+export function AdminStatsPage({ venues }: { venues?: ReactNode }) {
   const { t } = useTranslation()
   const stats = useQuery(adminStatsQueryOptions())
   const users = stats.data?.users
@@ -51,7 +53,7 @@ export function AdminStatsPage() {
       ) : (
         <>
           <div className="grid grid-cols-2 gap-2.5 md:gap-4 lg:grid-cols-4">
-            <Tile
+            <StatTile
               label={t("admin.tiles.registered")}
               value={users?.registered}
               note={
@@ -60,20 +62,20 @@ export function AdminStatsPage() {
                   : undefined
               }
             />
-            <Tile
+            <StatTile
               label={t("admin.tiles.onboarded")}
               value={users?.onboarded}
               note={
                 users ? t("admin.tiles.ofRegistered", { percent: percentOfRegistered }) : undefined
               }
             />
-            <Tile
+            <StatTile
               label={t("admin.tiles.activeToday")}
               value={users?.activeToday}
               note={t("admin.tiles.signedInToday")}
               isAccent
             />
-            <Tile
+            <StatTile
               label={t("admin.tiles.inKvintet")}
               value={users?.inKvintet}
               note={
@@ -83,6 +85,13 @@ export function AdminStatsPage() {
               }
             />
           </div>
+        </>
+      )}
+
+      {venues}
+
+      {stats.isError ? null : (
+        <>
           {users ? (
             <Funnel
               total={users.registered}

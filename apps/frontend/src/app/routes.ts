@@ -11,6 +11,9 @@ export const ROUTES = {
   kvintetFeed: "/kvintet/feed",
   kvintetMessages: "/kvintet/messages",
   kvintetBegins: "/kvintet/begins",
+  kvintetDiscount: "/kvintet/discount",
   onboarding: "/onboarding",
   admin: "/admin",
+  adminVenueNew: "/admin/venues/new",
+  adminVenue: "/admin/venues/$id",
 } as const
