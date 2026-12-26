@@ -1382,7 +1382,7 @@
       "errorTitle": "The discount could not be loaded",
       "eyebrow": "Kvintet partner discount",
       "hintClosed": "You agreed to meet at {{name}}. The discount works for every member of your kvintet on the meeting day.",
-      "hintOpen": "Show this screen at the counter. One discount per member on the meeting day. Kvintet does not share your name with the venue.",
+      "hintOpen": "Show this screen at the counter. One discount per member on the meeting day.",
       "kvintet": "Kvintet",
       "live": "Live time – the staff can see it is not a screenshot",
       "member": "Member",
