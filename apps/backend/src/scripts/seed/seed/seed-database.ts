@@ -6,6 +6,7 @@ import {
   createDemoProfiles,
   type DemoMember,
 } from './create-demo-kvintets';
+import { createDemoVenueKvintets } from './create-demo-venue-kvintets';
 import { createUser } from './create-user';
 
 export const seedDatabase = async (
@@ -44,25 +45,6 @@ export const seedDatabase = async (
     name: 'Admin (Delete in Prod)',
     username: 'superadmin',
     role: 'admin',
-  });
-
-  // Survives the truncate above, so it is only filled in once.
-  await prisma.partnerVenue.upsert({
-    where: { id: 'demo-cafe-lajka' },
-    update: {},
-    create: {
-      id: 'demo-cafe-lajka',
-      name: 'Café Lajka',
-      type: 'CAFE',
-      features: 'Big tables for five · Wi-Fi and sockets · Quiet back room',
-      openingHours: 'Mon–Fri 8:00–22:00, Sat–Sun 9:00–20:00',
-      address: 'Sokolovská 87, Praha 8 – Karlín',
-      latitude: 50.0921,
-      longitude: 14.4507,
-      nearestStop: '4 min from Křižíkova',
-      offer: '−15 % on drinks',
-      monthlyFee: 1500,
-    },
   });
 
   console.log('Creating example users');
@@ -874,4 +856,6 @@ export const seedDatabase = async (
       ]),
     },
   ]);
+
+  await createDemoVenueKvintets(prisma, auth);
 };
