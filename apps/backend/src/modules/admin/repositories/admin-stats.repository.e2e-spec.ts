@@ -179,9 +179,7 @@ describe('AdminStatsRepository integration against Postgres', () => {
     await seed('student', { verifiedAt: at(-300 * day) });
     await seed('student-expired', { verifiedAt: at(-367 * day) });
     // Payment failed: 1.
-    await seed('sub-failed', {}, [
-      { status: 'past_due', periodEnd: at(day) },
-    ]);
+    await seed('sub-failed', {}, [{ status: 'past_due', periodEnd: at(day) }]);
 
     const after = (await repository.getStats(since, weekAgo, now))
       .subscriptions;
