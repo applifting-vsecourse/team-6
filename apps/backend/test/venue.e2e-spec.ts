@@ -4,7 +4,7 @@ import { createTestApp } from './create-test-app';
 import { signedInUser, type SignedInUser as Member } from './sign-in';
 
 jest.mock('@/core/email/render', () => ({
-  renderEmail: () => Promise.resolve(''),
+  renderEmail: (): Promise<string> => Promise.resolve(''),
 }));
 
 type PlaceBody = {

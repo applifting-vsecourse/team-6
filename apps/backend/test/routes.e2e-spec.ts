@@ -7,7 +7,7 @@ import { createTestApp } from './create-test-app';
 import { signedInUser, type SignedInUser } from './sign-in';
 
 jest.mock('@/core/email/render', () => ({
-  renderEmail: () => Promise.resolve(''),
+  renderEmail: (): Promise<string> => Promise.resolve(''),
 }));
 
 /** Who may call a route. Each one needs everything the one before it needs; `admin` stands apart. */

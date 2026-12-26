@@ -1,9 +1,10 @@
-import type { ReactNode } from "react"
 import { Trans, useTranslation } from "react-i18next"
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { SUPPORT_EMAIL } from "@/config/support"
 import { formatCalendarDate } from "@/lib/date"
+
+import { PrivacySection } from "./PrivacySection"
 
 // Move this forward whenever the text of the notice changes.
 const LAST_UPDATED = new Date(2026, 11, 26)
@@ -60,15 +61,6 @@ const LINKS = {
   uoou: externalLink("https://uoou.gov.cz"),
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="flex flex-col gap-3 border-t border-border pt-5 md:pt-6">
-      <h2 className="text-h3">{title}</h2>
-      {children}
-    </section>
-  )
-}
-
 /**
  * The privacy notice (GDPR Art. 13). Every sentence describes what the code does today: a change
  * to what is stored, who sees it, how long it stays or which outside service is called updates the
@@ -91,7 +83,7 @@ export function PrivacyPage() {
           </p>
         </header>
 
-        <Section title={t("privacy.controller.title")}>
+        <PrivacySection title={t("privacy.controller.title")}>
           {/* TODO(controller): not decided yet. Replace the placeholder with the controller's name,
               address and contact (every locale file) before the pilot launches. */}
           <Alert
@@ -112,9 +104,9 @@ export function PrivacyPage() {
               components={LINKS}
             />
           </p>
-        </Section>
+        </PrivacySection>
 
-        <Section title={t("privacy.data.title")}>
+        <PrivacySection title={t("privacy.data.title")}>
           <p>{t("privacy.data.required")}</p>
           <div className="flex flex-col divide-y divide-border">
             {DATA_KINDS.map((kind) => (
@@ -130,21 +122,21 @@ export function PrivacyPage() {
               </div>
             ))}
           </div>
-        </Section>
+        </PrivacySection>
 
-        <Section title={t("privacy.sensitive.title")}>
+        <PrivacySection title={t("privacy.sensitive.title")}>
           <p>{t("privacy.sensitive.text")}</p>
-        </Section>
+        </PrivacySection>
 
-        <Section title={t("privacy.visibility.title")}>
+        <PrivacySection title={t("privacy.visibility.title")}>
           <ul className="flex list-disc flex-col gap-2 pl-5">
             {VISIBILITY.map((item) => (
               <li key={item}>{t(`privacy.visibility.${item}`)}</li>
             ))}
           </ul>
-        </Section>
+        </PrivacySection>
 
-        <Section title={t("privacy.services.title")}>
+        <PrivacySection title={t("privacy.services.title")}>
           <ul className="flex list-disc flex-col gap-2 pl-5">
             {SERVICES.map((item) => (
               <li key={item}>
@@ -155,26 +147,26 @@ export function PrivacyPage() {
               </li>
             ))}
           </ul>
-        </Section>
+        </PrivacySection>
 
-        <Section title={t("privacy.browser.title")}>
+        <PrivacySection title={t("privacy.browser.title")}>
           <p>{t("privacy.browser.text")}</p>
-        </Section>
+        </PrivacySection>
 
-        <Section title={t("privacy.ranking.title")}>
+        <PrivacySection title={t("privacy.ranking.title")}>
           <p>{t("privacy.ranking.how")}</p>
           <p>{t("privacy.ranking.effect")}</p>
-        </Section>
+        </PrivacySection>
 
-        <Section title={t("privacy.retention.title")}>
+        <PrivacySection title={t("privacy.retention.title")}>
           <ul className="flex list-disc flex-col gap-2 pl-5">
             {RETENTION.map((item) => (
               <li key={item}>{t(`privacy.retention.${item}`)}</li>
             ))}
           </ul>
-        </Section>
+        </PrivacySection>
 
-        <Section title={t("privacy.rights.title")}>
+        <PrivacySection title={t("privacy.rights.title")}>
           <ul className="flex list-disc flex-col gap-2 pl-5">
             {RIGHTS.map((item) => (
               <li key={item}>
@@ -187,16 +179,16 @@ export function PrivacyPage() {
             ))}
           </ul>
           <p>{t("privacy.rights.answer")}</p>
-        </Section>
+        </PrivacySection>
 
-        <Section title={t("privacy.complaint.title")}>
+        <PrivacySection title={t("privacy.complaint.title")}>
           <p>
             <Trans
               i18nKey="privacy.complaint.text"
               components={LINKS}
             />
           </p>
-        </Section>
+        </PrivacySection>
       </article>
     </div>
   )
