@@ -1,8 +1,10 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import { HTTPError } from "ky"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
+import i18n from "@/i18n"
 import { api } from "@/lib/api-client"
 
 import { BillingDemo } from "./BillingDemo"
@@ -37,6 +39,26 @@ describe("BillingDemo", () => {
     expect(api.post).toHaveBeenCalledWith("admin/billing-demo", {
       json: { email: "jana@example.com" },
     })
+  })
+
+  it.each([
+    [{ code: "billing_demo_account_not_found" }, "There is no account with this e-mail."],
+    [
+      { code: "validation_failed", errors: [{ field: "email", code: "maxLength" }] },
+      i18n.t("validation.maxLength"),
+    ],
+  ])("shows what the server refuses under the field: %o", async (data, message) => {
+    vi.mocked(api.post).mockRejectedValue(
+      Object.assign(Object.create(HTTPError.prototype) as HTTPError, { data }),
+    )
+    renderSection([])
+
+    await userEvent.type(screen.getByLabelText("Account e-mail"), "nobody@example.com")
+    await userEvent.click(screen.getByRole("button", { name: "Turn on" }))
+
+    await vi.waitFor(() =>
+      expect(screen.getByLabelText("Account e-mail")).toHaveAccessibleDescription(message),
+    )
   })
 
   it("turns it off", async () => {
