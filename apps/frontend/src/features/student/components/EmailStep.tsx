@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button"
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -55,7 +56,7 @@ export function EmailStep({ emailRef, onSent, enterCode }: EmailStepProps) {
       <form
         noValidate
         onSubmit={submit}
-        className="flex flex-col gap-3"
+        className="flex w-full flex-col gap-3"
       >
         <FormField
           control={form.control}
@@ -68,6 +69,8 @@ export function EmailStep({ emailRef, onSent, enterCode }: EmailStepProps) {
                   type="email"
                   autoComplete="email"
                   placeholder={t("student.emailPlaceholder")}
+                  // 16px on a phone (Figma: 15px): iOS zooms in on a smaller field.
+                  className="h-11.5 px-3.5 md:text-compact"
                   {...field}
                   ref={(input) => {
                     field.ref(input)
@@ -75,6 +78,7 @@ export function EmailStep({ emailRef, onSent, enterCode }: EmailStepProps) {
                   }}
                 />
               </FormControl>
+              <FormDescription className="text-small">{t("student.privacy")}</FormDescription>
               <FormMessage />
             </FormItem>
           )}
@@ -89,6 +93,7 @@ export function EmailStep({ emailRef, onSent, enterCode }: EmailStepProps) {
             type="submit"
             variant="outline"
             disabled={request.isPending}
+            className="h-11"
           >
             {request.isPending ? <Loader2 className="size-4 animate-spin" /> : null}
             {t("student.sendCode")}
