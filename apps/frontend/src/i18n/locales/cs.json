@@ -87,7 +87,7 @@
       "paymentFailed": "Platba selhala",
       "students": "Studenti (zdarma)",
       "title": "Předplatné",
-      "waitingForCard": "čeká se na novou kartu"
+      "waitingForCard": "čeká se na platnou platební metodu"
     },
     "tiles": {
       "activeToday": "Dnes aktivní",
