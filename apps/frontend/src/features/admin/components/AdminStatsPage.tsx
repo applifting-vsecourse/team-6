@@ -10,6 +10,7 @@ import { formatNumber, formatTime } from "@/lib/date"
 import { getErrorMessage } from "@/lib/errorMessage"
 
 import { adminStatsQueryOptions } from "@/features/admin/api/adminStatsQueryOptions"
+import { BillingDemo } from "@/features/admin/components/BillingDemo"
 import { ExportGroup } from "@/features/admin/components/stats/ExportGroup"
 import { Funnel } from "@/features/admin/components/stats/Funnel"
 import { KvintetList } from "@/features/admin/components/stats/KvintetList"
@@ -119,6 +120,8 @@ export function AdminStatsPage({ venues }: { venues?: ReactNode }) {
       )}
 
       <TrialInvites />
+
+      <BillingDemo />
 
       <ExportGroup />
     </div>

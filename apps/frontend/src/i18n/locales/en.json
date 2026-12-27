@@ -11,6 +11,16 @@
     "deleteSuccess": "Your account has been deleted successfully."
   },
   "admin": {
+    "demo": {
+      "description": "The accounts below see the paywall and a simulated subscription, with no real payment. It works only while Stripe is not switched on.",
+      "disable": "Turn off",
+      "disableFor": "Turn off for {{email}}",
+      "email": "Account e-mail",
+      "empty": "No demo accounts yet. An account you turn the demo on for appears here.",
+      "enable": "Turn on",
+      "enabling": "Turning on…",
+      "title": "Payment demo"
+    },
     "error": {
       "retry": "Try again",
       "title": "The numbers could not be loaded"
@@ -143,6 +153,22 @@
     }
   },
   "billing": {
+    "demo": {
+      "back": "Back without a change",
+      "badge": "Payment demo",
+      "cancel": "Cancel subscription",
+      "description": "This page only simulates the payment for a presentation. It takes no card and no money.",
+      "fail": "Simulate a failed payment",
+      "pay": "Simulate payment",
+      "renew": "Renew subscription",
+      "restart": "Start over, unpaid",
+      "title": {
+        "ACTIVE": "Your subscription",
+        "CANCELLED": "Your subscription is cancelled",
+        "NONE": "Subscribe to Kvintet",
+        "PAYMENT_FAILED": "Your payment did not go through"
+      }
+    },
     "details": "Invoices, card and company details are in the subscription settings on Stripe.",
     "loadError": "We couldn't load your subscription.",
     "manage": "Manage subscription",
@@ -314,6 +340,8 @@
       "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL": "You already have an account with this email. Try signing in."
     },
     "bad_request": "The request was not valid.",
+    "billing_demo_account_not_found": "There is no account with this e-mail.",
+    "billing_demo_off": "The payment demo is not on for this account.",
     "billing_disabled": "Payments are not switched on yet.",
     "billing_unavailable": "We can't cancel your subscription right now, so your account was not deleted. Please try again later.",
     "conflict": "This conflicts with existing data.",

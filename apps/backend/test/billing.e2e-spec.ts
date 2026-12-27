@@ -153,6 +153,7 @@ describe('billing (#253) against a real Postgres', () => {
       via: null,
       subscription: null,
       trialEndsAt: null,
+      demo: false,
     });
   });
 
@@ -198,6 +199,7 @@ describe('billing (#253) against a real Postgres', () => {
       via: 'free',
       subscription: null,
       trialEndsAt: null,
+      demo: false,
     });
   });
 

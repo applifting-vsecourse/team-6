@@ -8,7 +8,7 @@ export type SubscriptionState = {
 export type AccessVia = 'student' | 'subscription' | 'free' | 'trial';
 
 export type BillingStatus = {
-  /** False while Stripe is not configured: then nobody is asked to pay. */
+  /** False while Stripe is not configured: then nobody but a demo account is asked to pay. */
   enabled: boolean;
   hasAccess: boolean;
   via: AccessVia | null;
@@ -18,6 +18,45 @@ export type BillingStatus = {
   > | null;
   /** End of the invite trial (#256) while it runs, else null. */
   trialEndsAt: Date | null;
+  /** The subscription is simulated: no Stripe, no money. */
+  demo: boolean;
+};
+
+export const DEMO_STATES = [
+  'NONE',
+  'ACTIVE',
+  'CANCELLED',
+  'PAYMENT_FAILED',
+] as const;
+
+export type DemoState = (typeof DEMO_STATES)[number];
+
+/** Shown to demo accounts, which have no Stripe price to read. */
+export const DEMO_PRICE = { amount: 990, currency: 'CZK' };
+
+/**
+ * What a demo account sees. Only the simulated state decides, not student status or a free month,
+ * so any account can present the paywall.
+ */
+export const demoStatus = (state: DemoState, now: Date): BillingStatus => {
+  const hasAccess = state === 'ACTIVE' || state === 'CANCELLED';
+  const periodEnd = new Date(now);
+  periodEnd.setUTCFullYear(periodEnd.getUTCFullYear() + 1);
+  return {
+    enabled: true,
+    hasAccess,
+    via: hasAccess ? 'subscription' : null,
+    subscription:
+      state === 'NONE'
+        ? null
+        : {
+            status: state === 'PAYMENT_FAILED' ? 'past_due' : 'active',
+            periodEnd,
+            cancelAtPeriodEnd: state === 'CANCELLED',
+          },
+    trialEndsAt: null,
+    demo: true,
+  };
 };
 
 /** One calendar month on (#256); the 31 January gives the last day of February, not 3 March. */

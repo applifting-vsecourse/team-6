@@ -15,6 +15,8 @@ export const billingStatusSchema = z.object({
     })
     .nullable(),
   trialEndsAt: z.string().nullable(),
+  /** Simulated for a presentation; missing from a backend older than this page. */
+  demo: z.boolean().default(false),
 })
 
 export type BillingStatus = z.infer<typeof billingStatusSchema>
@@ -53,6 +55,12 @@ export const trialInviteQueryOptions = (code: string) =>
       inviteSchema.parse(await api.get(`trial-invites/${encodeURIComponent(code)}`).json()),
     staleTime: Infinity,
   })
+
+export type DemoState = "NONE" | "ACTIVE" | "CANCELLED" | "PAYMENT_FAILED"
+
+export async function setDemoState(state: DemoState): Promise<void> {
+  await api.put("me/billing/demo", { json: { state } })
+}
 
 const redirectSchema = z.object({ url: z.string().url() })
 

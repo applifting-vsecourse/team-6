@@ -22,7 +22,8 @@ export class SubscriptionDto {
 
 export class BillingStatusDto {
   @ApiProperty({
-    description: 'False while Stripe is not configured; then nobody pays',
+    description:
+      'False while Stripe is not configured (unless a demo account); then nobody pays',
   })
   enabled!: boolean;
 
@@ -47,6 +48,9 @@ export class BillingStatusDto {
     format: 'date-time',
   })
   trialEndsAt!: Date | null;
+
+  @ApiProperty({ description: 'The subscription is simulated: no Stripe' })
+  demo!: boolean;
 }
 
 export class PriceDto {

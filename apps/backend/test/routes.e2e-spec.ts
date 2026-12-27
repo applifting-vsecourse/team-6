@@ -134,6 +134,14 @@ const ROUTES: RouteCase[] = [
     // `billing_disabled`: there are no Stripe keys here, and no test may reach Stripe.
     status: 404,
   },
+  {
+    route: 'PUT /me/billing/demo',
+    access: 'signed in',
+    as: 'newcomer',
+    // `billing_demo_off`: an admin has to switch it on first.
+    status: 404,
+    body: () => ({ state: 'ACTIVE' }),
+  },
 
   {
     route: 'GET /kvintets/membership',
@@ -386,6 +394,26 @@ const ROUTES: RouteCase[] = [
     as: 'admin',
     status: 204,
     params: ({ invite }) => ({ id: invite.id }),
+  },
+  {
+    route: 'GET /admin/billing-demo',
+    access: 'admin',
+    as: 'admin',
+    status: 200,
+  },
+  {
+    route: 'POST /admin/billing-demo',
+    access: 'admin',
+    as: 'admin',
+    status: 204,
+    body: ({ newcomer }) => ({ email: `${newcomer.id}@example.com` }),
+  },
+  {
+    route: 'DELETE /admin/billing-demo/:userId',
+    access: 'admin',
+    as: 'admin',
+    status: 204,
+    params: ({ newcomer }) => ({ userId: newcomer.id }),
   },
 ];
 

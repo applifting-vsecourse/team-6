@@ -22,6 +22,22 @@ const json = (body: unknown) => ({ json: () => Promise.resolve(body) })
 const apiError = (code: string) =>
   Object.assign(Object.create(HTTPError.prototype) as HTTPError, { data: { code } })
 
+const mockBilling = (isDemo: boolean) =>
+  apiGet.mockImplementation((path: string) =>
+    json(
+      path === "billing/price"
+        ? { amount: 149, currency: "CZK" }
+        : {
+            enabled: true,
+            hasAccess: false,
+            via: null,
+            subscription: null,
+            trialEndsAt: null,
+            demo: isDemo,
+          },
+    ),
+  )
+
 const renderDialog = () =>
   render(
     <QueryClientProvider
@@ -44,7 +60,7 @@ const failMutation = (error: Error) =>
 describe("PaywallDialog", () => {
   beforeEach(() => {
     vi.resetAllMocks()
-    apiGet.mockReturnValue(json({ amount: 149, currency: "CZK" }))
+    mockBilling(false)
   })
 
   afterEach(() => {
@@ -95,6 +111,23 @@ describe("PaywallDialog", () => {
     await vi.waitFor(() =>
       expect(assign).toHaveBeenCalledWith("https://checkout.stripe.com/c/pay/cs_test"),
     )
+  })
+
+  it("sends a demo account to the simulated payment, never to Stripe", async () => {
+    const assign = vi.fn()
+    vi.stubGlobal("location", { ...window.location, href: "http://app/kvintet/feed", assign })
+    mockBilling(true)
+    renderDialog()
+    await failMutation(apiError("subscription_required"))
+
+    await userEvent.click(await screen.findByRole("button", { name: "Subscribe" }))
+
+    await vi.waitFor(() =>
+      expect(assign).toHaveBeenCalledWith(
+        "/billing-demo?returnTo=http%3A%2F%2Fapp%2Fkvintet%2Ffeed",
+      ),
+    )
+    expect(apiPost).not.toHaveBeenCalled()
   })
 })
 

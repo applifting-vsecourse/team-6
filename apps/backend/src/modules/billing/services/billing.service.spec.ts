@@ -1,4 +1,5 @@
 import { SubscriptionState } from '@/modules/billing/domain/billing';
+import { BillingDemoRepository } from '@/modules/billing/repositories/billing-demo.repository';
 import { BillingRepository } from '@/modules/billing/repositories/billing.repository';
 import { StudentService } from '@/modules/student/services/student.service';
 import { StripeClient } from '@/shared/auth/config/better-auth.config';
@@ -19,6 +20,7 @@ const active: SubscriptionState = {
 
 describe('BillingService', () => {
   const repository = mock<BillingRepository>();
+  const demoRepository = mock<BillingDemoRepository>();
   const studentService = mock<StudentService>();
   const cancel = jest.fn();
   const retrievePrice = jest.fn();
@@ -32,6 +34,7 @@ describe('BillingService', () => {
     new BillingService(
       config(billingEnabled),
       repository,
+      demoRepository,
       studentService,
       billingEnabled ? stripe : null,
     );
@@ -39,6 +42,7 @@ describe('BillingService', () => {
   beforeEach(() => {
     jest.resetAllMocks();
     repository.findSubscriptions.mockResolvedValue([]);
+    demoRepository.findState.mockResolvedValue(null);
     repository.findGrants.mockResolvedValue({
       freeAccess: false,
       trialEndsAt: null,
@@ -58,6 +62,7 @@ describe('BillingService', () => {
         via: null,
         subscription: null,
         trialEndsAt: null,
+        demo: false,
       });
       expect(repository.findSubscriptions).not.toHaveBeenCalled();
     });
@@ -82,6 +87,7 @@ describe('BillingService', () => {
         via: 'free',
         subscription: null,
         trialEndsAt: null,
+        demo: false,
       });
     });
 
@@ -97,6 +103,7 @@ describe('BillingService', () => {
         via: 'trial',
         subscription: null,
         trialEndsAt,
+        demo: false,
       });
     });
 
@@ -154,6 +161,7 @@ describe('BillingService', () => {
           cancelAtPeriodEnd: false,
         },
         trialEndsAt: null,
+        demo: false,
       });
     });
 
@@ -190,6 +198,51 @@ describe('BillingService', () => {
     });
   });
 
+  describe('demo account', () => {
+    it.each([
+      ['NONE', false, null],
+      ['ACTIVE', true, { status: 'active', cancelAtPeriodEnd: false }],
+      ['CANCELLED', true, { status: 'active', cancelAtPeriodEnd: true }],
+      [
+        'PAYMENT_FAILED',
+        false,
+        { status: 'past_due', cancelAtPeriodEnd: false },
+      ],
+    ] as const)(
+      'simulates %s without Stripe',
+      async (state, hasAccess, shown) => {
+        demoRepository.findState.mockResolvedValue(state);
+        expect(await service(false).getStatus('u1', now)).toEqual({
+          enabled: true,
+          hasAccess,
+          via: hasAccess ? 'subscription' : null,
+          subscription: shown && {
+            ...shown,
+            periodEnd: new Date('2027-12-10T12:00:00Z'),
+          },
+          trialEndsAt: null,
+          demo: true,
+        });
+      },
+    );
+
+    it('has a price to show without Stripe', async () => {
+      demoRepository.findState.mockResolvedValue('NONE');
+      expect(await service(false).getPrice('u1')).toEqual({
+        amount: 990,
+        currency: 'CZK',
+      });
+    });
+
+    it('is ignored once Stripe is configured: a simulated payment opens nothing', async () => {
+      demoRepository.findState.mockResolvedValue('ACTIVE');
+      expect(await service().getStatus('u1', now)).toMatchObject({
+        hasAccess: false,
+        demo: false,
+      });
+    });
+  });
+
   describe('getPrice', () => {
     const recurring = { interval: 'year' };
 
@@ -199,7 +252,7 @@ describe('BillingService', () => {
         currency: 'czk',
         recurring,
       });
-      expect(await service().getPrice()).toEqual({
+      expect(await service().getPrice('u1')).toEqual({
         amount: 990,
         currency: 'CZK',
       });
@@ -212,7 +265,7 @@ describe('BillingService', () => {
         currency: 'jpy',
         recurring,
       });
-      expect((await service().getPrice()).amount).toBe(500);
+      expect((await service().getPrice('u1')).amount).toBe(500);
     });
 
     it('refuses to show a price without a flat amount rather than 0', async () => {
@@ -221,7 +274,7 @@ describe('BillingService', () => {
         currency: 'czk',
         recurring,
       });
-      await expect(service().getPrice()).rejects.toMatchObject({
+      await expect(service().getPrice('u1')).rejects.toMatchObject({
         response: { code: 'billing_misconfigured' },
       });
     });
@@ -232,13 +285,13 @@ describe('BillingService', () => {
         currency: 'czk',
         recurring: { interval: 'month' },
       });
-      await expect(service().getPrice()).rejects.toMatchObject({
+      await expect(service().getPrice('u1')).rejects.toMatchObject({
         response: { code: 'billing_misconfigured' },
       });
     });
 
     it('is 404 billing_disabled while billing is not configured', async () => {
-      await expect(service(false).getPrice()).rejects.toMatchObject({
+      await expect(service(false).getPrice('u1')).rejects.toMatchObject({
         status: 404,
         response: { code: 'billing_disabled' },
       });

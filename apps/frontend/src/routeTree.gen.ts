@@ -17,6 +17,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as ProtectedPagesAdminRouteImport } from './routes/_ProtectedPages/admin'
+import { Route as ProtectedPagesBillingDemoRouteImport } from './routes/_ProtectedPages/billing-demo'
 import { Route as ProtectedPagesOnboardingRouteImport } from './routes/_ProtectedPages/onboarding'
 import { Route as ProtectedPagesOverviewRouteImport } from './routes/_ProtectedPages/overview'
 import { Route as ProtectedPagesProfileRouteImport } from './routes/_ProtectedPages/profile'
@@ -67,6 +68,12 @@ const ProtectedPagesAdminRoute = ProtectedPagesAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => ProtectedPagesRoute,
 } as any)
+const ProtectedPagesBillingDemoRoute =
+  ProtectedPagesBillingDemoRouteImport.update({
+    id: '/billing-demo',
+    path: '/billing-demo',
+    getParentRoute: () => ProtectedPagesRoute,
+  } as any)
 const ProtectedPagesOnboardingRoute =
   ProtectedPagesOnboardingRouteImport.update({
     id: '/onboarding',
@@ -134,6 +141,7 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/signup': typeof SignupRoute
   '/admin': typeof ProtectedPagesAdminRoute
+  '/billing-demo': typeof ProtectedPagesBillingDemoRoute
   '/onboarding': typeof ProtectedPagesOnboardingRoute
   '/overview': typeof ProtectedPagesOverviewRoute
   '/profile': typeof ProtectedPagesProfileRoute
@@ -153,6 +161,7 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/signup': typeof SignupRoute
   '/admin': typeof ProtectedPagesAdminRoute
+  '/billing-demo': typeof ProtectedPagesBillingDemoRoute
   '/onboarding': typeof ProtectedPagesOnboardingRoute
   '/overview': typeof ProtectedPagesOverviewRoute
   '/profile': typeof ProtectedPagesProfileRoute
@@ -174,6 +183,7 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/signup': typeof SignupRoute
   '/_ProtectedPages/admin': typeof ProtectedPagesAdminRoute
+  '/_ProtectedPages/billing-demo': typeof ProtectedPagesBillingDemoRoute
   '/_ProtectedPages/onboarding': typeof ProtectedPagesOnboardingRoute
   '/_ProtectedPages/overview': typeof ProtectedPagesOverviewRoute
   '/_ProtectedPages/profile': typeof ProtectedPagesProfileRoute
@@ -195,6 +205,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/signup'
     | '/admin'
+    | '/billing-demo'
     | '/onboarding'
     | '/overview'
     | '/profile'
@@ -214,6 +225,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/signup'
     | '/admin'
+    | '/billing-demo'
     | '/onboarding'
     | '/overview'
     | '/profile'
@@ -234,6 +246,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/signup'
     | '/_ProtectedPages/admin'
+    | '/_ProtectedPages/billing-demo'
     | '/_ProtectedPages/onboarding'
     | '/_ProtectedPages/overview'
     | '/_ProtectedPages/profile'
@@ -314,6 +327,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedPagesAdminRouteImport
       parentRoute: typeof ProtectedPagesRoute
     }
+    '/_ProtectedPages/billing-demo': {
+      id: '/_ProtectedPages/billing-demo'
+      path: '/billing-demo'
+      fullPath: '/billing-demo'
+      preLoaderRoute: typeof ProtectedPagesBillingDemoRouteImport
+      parentRoute: typeof ProtectedPagesRoute
+    }
     '/_ProtectedPages/onboarding': {
       id: '/_ProtectedPages/onboarding'
       path: '/onboarding'
@@ -389,6 +409,7 @@ declare module '@tanstack/react-router' {
 
 interface ProtectedPagesRouteChildren {
   ProtectedPagesAdminRoute: typeof ProtectedPagesAdminRoute
+  ProtectedPagesBillingDemoRoute: typeof ProtectedPagesBillingDemoRoute
   ProtectedPagesOnboardingRoute: typeof ProtectedPagesOnboardingRoute
   ProtectedPagesOverviewRoute: typeof ProtectedPagesOverviewRoute
   ProtectedPagesProfileRoute: typeof ProtectedPagesProfileRoute
@@ -403,6 +424,7 @@ interface ProtectedPagesRouteChildren {
 
 const ProtectedPagesRouteChildren: ProtectedPagesRouteChildren = {
   ProtectedPagesAdminRoute: ProtectedPagesAdminRoute,
+  ProtectedPagesBillingDemoRoute: ProtectedPagesBillingDemoRoute,
   ProtectedPagesOnboardingRoute: ProtectedPagesOnboardingRoute,
   ProtectedPagesOverviewRoute: ProtectedPagesOverviewRoute,
   ProtectedPagesProfileRoute: ProtectedPagesProfileRoute,
