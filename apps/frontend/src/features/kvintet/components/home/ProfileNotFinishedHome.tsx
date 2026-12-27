@@ -6,7 +6,8 @@ import { ROUTES } from "@/app/routes"
 import { GazeBlobatar } from "@/components/GazeBlobatar"
 import { Button } from "@/components/ui/button"
 
-import { HeroPanel, HomeHero } from "@/features/kvintet/components/home/HomeHero"
+import { HeroPanel } from "@/features/kvintet/components/home/HeroPanel"
+import { HomeHero } from "@/features/kvintet/components/home/HomeHero"
 
 const STEPS = [
   { key: "role", isDone: true },

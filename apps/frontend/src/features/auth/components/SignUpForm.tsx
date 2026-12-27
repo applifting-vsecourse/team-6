@@ -1,16 +1,13 @@
 import { useMemo, useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Link } from "@tanstack/react-router"
-import type { TFunction } from "i18next"
 import { Loader2 } from "lucide-react"
 import { useForm } from "react-hook-form"
 import { Trans, useTranslation } from "react-i18next"
-import { z } from "zod"
 
 import { ROUTES } from "@/app/routes"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
 import {
   Form,
   FormControl,
@@ -23,45 +20,14 @@ import {
 import { Input } from "@/components/ui/input"
 import { applyFieldErrors } from "@/lib/errorMessage"
 
-const PASSWORD_MIN_LENGTH = 8
-
-const createSchema = (t: TFunction) =>
-  z
-    .object({
-      email: z
-        .string()
-        .trim()
-        .min(1, t("auth.validation.emailRequired"))
-        .email(t("auth.validation.emailInvalid")),
-      name: z.string().trim().min(1, t("auth.validation.nameRequired")),
-      username: z.string().trim().min(1, t("auth.validation.usernameRequired")),
-      password: z
-        .string()
-        .trim()
-        .min(PASSWORD_MIN_LENGTH, t("auth.validation.passwordMin", { count: PASSWORD_MIN_LENGTH })),
-      passwordConfirmation: z
-        .string()
-        .trim()
-        .min(1, t("auth.validation.passwordConfirmationRequired")),
-      acceptCodeOfConduct: z.boolean().refine((isAccepted) => isAccepted, {
-        message: t("auth.validation.codeOfConductRequired"),
-      }),
-    })
-    .refine((values) => values.password === values.passwordConfirmation, {
-      message: t("auth.validation.passwordsMatch"),
-      path: ["passwordConfirmation"],
-    })
-
-type FormValues = z.infer<ReturnType<typeof createSchema>>
-
-const defaultValues: FormValues = {
-  email: "",
-  name: "",
-  username: "",
-  password: "",
-  passwordConfirmation: "",
-  acceptCodeOfConduct: false,
-}
+import { AcceptRulesField } from "@/features/auth/components/AcceptRulesField"
+import { PasswordField } from "@/features/auth/components/PasswordField"
+import {
+  createSignUpSchema,
+  PASSWORD_MIN_LENGTH,
+  signUpDefaults,
+  type SignUpValues,
+} from "@/features/auth/lib/signUpSchema"
 
 type SignUpFormProps = {
   isLoading: boolean
@@ -70,7 +36,7 @@ type SignUpFormProps = {
   /** The avatar looks away while a password is typed. */
   onPasswordFocusChange?: (isFocused: boolean) => void
   /** Rejects when the sign-up fails; the form shows why, under the field it is about if it can. */
-  onSubmit: (values: FormValues) => void | Promise<void>
+  onSubmit: (values: SignUpValues) => void | Promise<void>
 }
 
 export function SignUpForm({
@@ -80,14 +46,14 @@ export function SignUpForm({
   onSubmit,
 }: SignUpFormProps) {
   const { t } = useTranslation()
-  const schema = useMemo(() => createSchema(t), [t])
-  const form = useForm<FormValues>({
+  const schema = useMemo(() => createSignUpSchema(t), [t])
+  const form = useForm<SignUpValues>({
     resolver: zodResolver(schema),
-    defaultValues,
+    defaultValues: signUpDefaults,
   })
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
-  const handleSubmit = async (values: FormValues) => {
+  const handleSubmit = async (values: SignUpValues) => {
     setErrorMessage(null)
     try {
       await onSubmit(values)
@@ -162,90 +128,22 @@ export function SignUpForm({
           )}
         />
 
-        <FormField
+        <PasswordField
           control={form.control}
           name="password"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{t("auth.password")}</FormLabel>
-              <FormControl>
-                <Input
-                  type="password"
-                  autoComplete="new-password"
-                  {...field}
-                  onFocus={() => onPasswordFocusChange?.(true)}
-                  onBlur={() => {
-                    field.onBlur()
-                    onPasswordFocusChange?.(false)
-                  }}
-                />
-              </FormControl>
-              <FormDescription>
-                {t("auth.passwordHint", { count: PASSWORD_MIN_LENGTH })}
-              </FormDescription>
-              <FormMessage />
-            </FormItem>
-          )}
+          label={t("auth.password")}
+          hint={t("auth.passwordHint", { count: PASSWORD_MIN_LENGTH })}
+          onFocusChange={onPasswordFocusChange}
         />
 
-        <FormField
+        <PasswordField
           control={form.control}
           name="passwordConfirmation"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{t("auth.confirmPassword")}</FormLabel>
-              <FormControl>
-                <Input
-                  type="password"
-                  autoComplete="new-password"
-                  {...field}
-                  onFocus={() => onPasswordFocusChange?.(true)}
-                  onBlur={() => {
-                    field.onBlur()
-                    onPasswordFocusChange?.(false)
-                  }}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
+          label={t("auth.confirmPassword")}
+          onFocusChange={onPasswordFocusChange}
         />
 
-        <FormField
-          control={form.control}
-          name="acceptCodeOfConduct"
-          render={({ field }) => (
-            <FormItem>
-              <div className="flex items-start gap-3">
-                <FormControl>
-                  <Checkbox
-                    checked={field.value}
-                    onCheckedChange={(checked) => field.onChange(checked === true)}
-                    onBlur={field.onBlur}
-                    ref={field.ref}
-                    className="mt-0.5"
-                  />
-                </FormControl>
-                {/* block: the base label is flex, which would split the sentence around the link */}
-                <FormLabel className="block leading-snug font-normal">
-                  <Trans
-                    i18nKey="auth.acceptCodeOfConduct"
-                    components={{
-                      coc: (
-                        <Link
-                          to={ROUTES.codeOfConduct}
-                          target="_blank"
-                          className="font-medium text-foreground underline underline-offset-4"
-                        />
-                      ),
-                    }}
-                  />
-                </FormLabel>
-              </div>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+        <AcceptRulesField control={form.control} />
 
         {/* Information, not consent: no checkbox. A new tab keeps what is typed in the form. */}
         <p className="text-small text-muted-foreground">

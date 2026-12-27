@@ -3,12 +3,13 @@ import { Link } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 
 import { ROUTES } from "@/app/routes"
-import { Face } from "@/components/AnonymousBlobatar"
+import { Face } from "@/components/Face"
 import { Button } from "@/components/ui/button"
 import { formatRelative } from "@/lib/date"
 
 import type { KvintetDetails } from "@/features/kvintet/api/kvintetApi"
-import { KvintetPageLayout, META_LABEL } from "@/features/kvintet/components/KvintetPageLayout"
+import { KvintetPageLayout } from "@/features/kvintet/components/KvintetPageLayout"
+import { META_LABEL } from "@/features/kvintet/lib/pageStyles"
 
 const ICEBREAKER_KEYS = [
   "overview.active.icebreaker.q1",

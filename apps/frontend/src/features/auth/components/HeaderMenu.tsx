@@ -1,12 +1,10 @@
 import { Link } from "@tanstack/react-router"
-import { sleepy } from "blobatar/expression"
-import { ChevronRight, LogOut, Sparkles, User } from "lucide-react"
+import { LogOut, Sparkles, User } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 import { ROUTES } from "@/app/routes"
 import { GazeBlobatar } from "@/components/GazeBlobatar"
 import { useMascotAnchor, useMascotContext } from "@/components/Mascot/MascotContext"
-import { Blobatar } from "@/components/ui/blobatar"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -16,18 +14,11 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { SheetClose } from "@/components/ui/sheet"
 import { cn } from "@/lib/utils"
 
 import { useSession } from "@/features/auth/hooks/useSession"
 import { useSignOut } from "@/features/auth/hooks/useSignOut"
-
-// A person is always drawn from the same string, so the header, the menus and the chat agree.
-// An empty username falls back to the id, hence `||` and not `??`.
-const seedOf = (user: { id: string; username: string }) => user.username || user.id
-
-// Decorative faces for the signed-out menu: the three shapes and colours the Figma shows.
-const GUEST_SEEDS = ["jana", "petr", "eva"] as const
+import { seedOf } from "@/features/auth/lib/seedOf"
 
 export function HeaderMenu({ hasTabBar = false }: { hasTabBar?: boolean }) {
   const { t } = useTranslation()
@@ -155,128 +146,5 @@ export function HeaderMenu({ hasTabBar = false }: { hasTabBar?: boolean }) {
         </DropdownMenuContent>
       </DropdownMenu>
     </>
-  )
-}
-
-/** Onboarding header: nothing but a way out. The mobile menu has its own sign out. */
-export function OnboardingSignOut() {
-  const { t } = useTranslation()
-  const signOut = useSignOut()
-
-  return (
-    <Button
-      variant="ghost"
-      onClick={() => signOut.mutate()}
-      disabled={signOut.isPending}
-      className="hidden h-auto p-0 text-label font-normal text-muted-foreground hover:bg-transparent hover:text-foreground md:inline-flex"
-    >
-      {t("auth.signOut")}
-    </Button>
-  )
-}
-
-/** Top of the mobile menu: who is signed in, or an invitation to join. */
-export function MobileAccount() {
-  const { t } = useTranslation()
-  const { user } = useSession()
-
-  if (!user) {
-    return (
-      <div className="flex flex-col items-center gap-3 rounded-lg border border-border bg-card p-4.5">
-        <div
-          aria-hidden
-          className="flex items-center"
-        >
-          {GUEST_SEEDS.map((seed) => (
-            <Blobatar
-              key={seed}
-              name={seed}
-              className="-mr-2 size-10 last:mr-0"
-              blobatar={{ expression: sleepy }}
-            />
-          ))}
-        </div>
-        <p className="text-lg font-semibold text-foreground">{t("layout.findYourKvintet")}</p>
-        <div className="flex w-full flex-col gap-2.5">
-          <SheetClose asChild>
-            <Button asChild>
-              <Link to={ROUTES.signup}>{t("layout.createAccount")}</Link>
-            </Button>
-          </SheetClose>
-          <SheetClose asChild>
-            <Button
-              asChild
-              variant="outline"
-            >
-              <Link to={ROUTES.login}>{t("auth.signIn")}</Link>
-            </Button>
-          </SheetClose>
-        </div>
-      </div>
-    )
-  }
-
-  // The card is the way to the profile on a phone: the desktop user menu is hidden there.
-  return (
-    <SheetClose asChild>
-      <Link
-        to={ROUTES.profile}
-        className="flex items-center gap-4 rounded-lg border border-border bg-card p-4 short:py-2.5"
-      >
-        <GazeBlobatar
-          name={seedOf(user)}
-          animate="always"
-          className="size-12 shrink-0"
-        />
-        <div className="flex min-w-0 flex-1 flex-col">
-          <p className="truncate font-semibold text-foreground">{user.name}</p>
-          <p className="truncate text-sm text-muted-foreground">{t("layout.viewProfile")}</p>
-        </div>
-        <ChevronRight
-          aria-hidden
-          className="size-4 text-muted-foreground"
-        />
-      </Link>
-    </SheetClose>
-  )
-}
-
-/** The desktop user menu's "Replay the tour", for the phone; signed in only. */
-export function MobileReplayTour() {
-  const { t } = useTranslation()
-  const { user } = useSession()
-  const replayTour = useMascotContext()?.replayTour
-
-  if (!user || !replayTour) return null
-
-  return (
-    <SheetClose asChild>
-      <Button
-        variant="outline"
-        onClick={replayTour}
-      >
-        <Sparkles className="size-4" />
-        {t("tour.replay")}
-      </Button>
-    </SheetClose>
-  )
-}
-
-/** Bottom of the mobile menu, signed in only. */
-export function MobileSignOut() {
-  const { t } = useTranslation()
-  const { user } = useSession()
-  const signOut = useSignOut()
-
-  if (!user) return null
-
-  return (
-    <Button
-      variant="outline"
-      onClick={() => signOut.mutate()}
-      disabled={signOut.isPending}
-    >
-      {t("auth.signOut")}
-    </Button>
   )
 }

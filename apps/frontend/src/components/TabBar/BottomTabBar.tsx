@@ -1,13 +1,15 @@
-import { useId, type ReactNode } from "react"
+import type { ReactNode } from "react"
 import { Link, useRouterState } from "@tanstack/react-router"
 import { House, LayoutGrid, MessageCircle, User, Users, type LucideIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
-import { toast } from "sonner"
 
 import { ROUTES } from "@/app/routes"
 import { formatNumber } from "@/lib/date"
 import { useIsKeyboardOpen } from "@/lib/useVisualViewportVars"
-import { cn } from "@/lib/utils"
+
+import { DisabledTab } from "./DisabledTab"
+import { TAB_CLASS } from "./tab"
+import { TabFace } from "./TabFace"
 
 type BottomTabBarProps = {
   // In a kvintet: the "Kvintet" and "Chat" tabs, and no feed (members can't browse it).
@@ -17,8 +19,6 @@ type BottomTabBarProps = {
   // False while a member's kvintet is still forming: the tab stays in place and says why.
   isChatOpen?: boolean
 }
-
-const TAB = "flex min-w-0 flex-1 flex-col items-center gap-1 rounded-lg"
 
 /**
  * The navigation of a signed-in person on a phone (Figma `Bottom tab bar`), in place of the
@@ -55,7 +55,7 @@ export function BottomTabBar({
       to={to}
       activeOptions={{ exact: true }}
       aria-current={currentOf(to, under)}
-      className={TAB}
+      className={TAB_CLASS}
     >
       <TabFace
         icon={icon}
@@ -110,71 +110,5 @@ export function BottomTabBar({
       )}
       {tab(ROUTES.profile, t("nav.profile"), User, [ROUTES.admin])}
     </nav>
-  )
-}
-
-function TabFace({
-  icon: Icon,
-  label,
-  isCurrent,
-  badge,
-}: {
-  icon: LucideIcon
-  label: string
-  isCurrent: boolean
-  badge?: ReactNode
-}) {
-  return (
-    <>
-      <span
-        className={cn(
-          "relative grid h-8 w-14 place-items-center rounded-full",
-          isCurrent ? "bg-highlight-soft text-highlight" : "text-muted-foreground",
-        )}
-      >
-        <Icon
-          aria-hidden
-          className="size-6"
-        />
-        {badge}
-      </span>
-      <span
-        className={cn(
-          "max-w-full truncate",
-          isCurrent ? "text-label font-medium text-highlight" : "text-small text-muted-foreground",
-        )}
-      >
-        {label}
-      </span>
-    </>
-  )
-}
-
-/** A tooltip does not open on a tap, so the reason is a toast, and a description for readers. */
-function DisabledTab({ icon, label, reason }: { icon: LucideIcon; label: string; reason: string }) {
-  const reasonId = useId()
-
-  return (
-    <>
-      <button
-        type="button"
-        aria-disabled="true"
-        aria-describedby={reasonId}
-        onClick={() => toast.info(reason, { id: "tab-disabled" })}
-        className={cn(TAB, "opacity-60")}
-      >
-        <TabFace
-          icon={icon}
-          label={label}
-          isCurrent={false}
-        />
-      </button>
-      <span
-        id={reasonId}
-        className="sr-only"
-      >
-        {reason}
-      </span>
-    </>
   )
 }

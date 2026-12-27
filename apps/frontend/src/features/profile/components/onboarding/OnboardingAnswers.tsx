@@ -1,20 +1,17 @@
 import { useTranslation } from "react-i18next"
 
 import { RadioGroup } from "@/components/ui/radio-group"
-import { Textarea } from "@/components/ui/textarea"
-import { formatNumber } from "@/lib/date"
 import type { ReferenceTag } from "@/lib/reference"
-import { cn } from "@/lib/utils"
 
 import type { MeetingFrequency } from "@/features/profile/api/profileApi"
 import { LocationMapPicker } from "@/features/profile/components/LocationMapPicker"
 import { ChoiceTile } from "@/features/profile/components/onboarding/ChoiceTile"
+import { NoteAnswer } from "@/features/profile/components/onboarding/NoteAnswer"
 import { OnboardingSummary } from "@/features/profile/components/onboarding/OnboardingSummary"
 import { RoleSelector } from "@/features/profile/components/RoleSelector"
 import { TagSelector } from "@/features/profile/components/TagSelector"
-import { NOTE_MAX_LENGTH, type OnboardingDraft } from "@/features/profile/lib/onboardingDraft"
+import type { OnboardingDraft } from "@/features/profile/lib/onboardingDraft"
 import type { OnboardingPageId } from "@/features/profile/lib/onboardingPages"
-import { softFieldClass } from "@/features/profile/lib/optionStyles"
 
 type OnboardingAnswersProps = {
   page: OnboardingPageId
@@ -180,32 +177,12 @@ export function OnboardingAnswers({
           ))}
         </RadioGroup>
       )
-    case "note": {
-      const isOver = draft.note.length > NOTE_MAX_LENGTH
+    case "note":
       return (
-        <div className="flex flex-col gap-2.5">
-          <Textarea
-            value={draft.note}
-            onChange={(event) => onChange({ note: event.target.value })}
-            placeholder={t("onboarding.note.placeholder")}
-            aria-label={t("onboarding.note.label")}
-            aria-invalid={isOver}
-            rows={5}
-            className={cn("min-h-35 resize-none py-3.5 md:min-h-40", softFieldClass)}
-          />
-          <p
-            className={cn(
-              "text-right font-mono text-meta tracking-meta uppercase",
-              isOver ? "text-destructive" : "text-muted-foreground",
-            )}
-          >
-            {t("onboarding.note.counter", {
-              count: formatNumber(draft.note.length),
-              max: formatNumber(NOTE_MAX_LENGTH),
-            })}
-          </p>
-        </div>
+        <NoteAnswer
+          note={draft.note}
+          onChange={(note) => onChange({ note })}
+        />
       )
-    }
   }
 }

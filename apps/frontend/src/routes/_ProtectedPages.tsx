@@ -2,7 +2,7 @@ import { createFileRoute, Outlet, redirect, useMatch } from "@tanstack/react-rou
 
 import { ROUTES } from "@/app/routes"
 import { SiteHeader } from "@/app/SiteHeader"
-import { NotFoundContent } from "@/components/Error/NotFound"
+import { NotFoundContent } from "@/components/Error/NotFoundContent"
 import { PageLayout } from "@/components/PageLayout"
 import { Seo } from "@/components/Seo"
 

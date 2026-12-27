@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 
-import { Face } from "@/components/AnonymousBlobatar"
+import { Face } from "@/components/Face"
 import { formatPollDay } from "@/lib/date"
 import { cn } from "@/lib/utils"
 

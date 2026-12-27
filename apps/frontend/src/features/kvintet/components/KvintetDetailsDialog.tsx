@@ -1,7 +1,6 @@
 import { Loader2 } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
-import { AnonymousBlobatar, FreeSeat } from "@/components/AnonymousBlobatar"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -17,12 +16,12 @@ import { formatNumber } from "@/lib/date"
 import { cn } from "@/lib/utils"
 
 import type { FeedKvintet } from "@/features/kvintet/api/kvintetFeedQueryOptions"
-import { ClampedText } from "@/features/kvintet/components/ClampedText"
-import { FeedKvintetCover } from "@/features/kvintet/components/KvintetCover"
-import { MemberTags } from "@/features/kvintet/components/MemberTags"
+import { DetailsMembers } from "@/features/kvintet/components/DetailsMembers"
+import { FeedKvintetCover } from "@/features/kvintet/components/FeedKvintetCover"
 import { describeReason } from "@/features/kvintet/lib/describeReason"
 import { formatSharedPreferences } from "@/features/kvintet/lib/formatPreferences"
-import { roleLabel, useSlugLabel } from "@/features/kvintet/lib/useSlugLabel"
+import { META_LABEL } from "@/features/kvintet/lib/pageStyles"
+import { useSlugLabel } from "@/features/kvintet/lib/useSlugLabel"
 
 type KvintetDetailsDialogProps = {
   kvintet: FeedKvintet
@@ -36,8 +35,6 @@ type KvintetDetailsDialogProps = {
   /** Text of the button that opens it; "View" unless the card says otherwise. */
   triggerLabel?: string
 }
-
-const metaLabel = "font-mono text-meta tracking-meta text-muted-foreground uppercase"
 
 /**
  * The details view of a kvintet (Figma K2, M8c): the card is a teaser, this is where the whole
@@ -56,7 +53,6 @@ export function KvintetDetailsDialog({
 }: KvintetDetailsDialogProps) {
   const { t } = useTranslation()
   const label = useSlugLabel()
-  const freeSeats = Math.max(kvintet.capacity - kvintet.members.length, 0)
 
   return (
     <Dialog>
@@ -102,7 +98,7 @@ export function KvintetDetailsDialog({
                   </span>
                 ))}
               </div>
-              <span className={cn(metaLabel, "shrink-0 pt-2")}>
+              <span className={cn(META_LABEL, "shrink-0 pt-2")}>
                 {t("kvintet.details.seats", {
                   filled: formatNumber(kvintet.members.length),
                   total: formatNumber(kvintet.capacity),
@@ -121,7 +117,7 @@ export function KvintetDetailsDialog({
             </DialogHeader>
 
             <section className="flex flex-col gap-1">
-              <h3 className={metaLabel}>{t("kvintet.details.whenWhere")}</h3>
+              <h3 className={META_LABEL}>{t("kvintet.details.whenWhere")}</h3>
               <p className="text-compact text-foreground">
                 {formatSharedPreferences(kvintet, t) || t("kvintet.preferences.nothingShared")}
               </p>
@@ -129,7 +125,7 @@ export function KvintetDetailsDialog({
 
             {kvintet.reasons.length ? (
               <section className="flex flex-col gap-2 max-sm:order-last">
-                <h3 className={metaLabel}>{t("kvintet.details.whyFits")}</h3>
+                <h3 className={META_LABEL}>{t("kvintet.details.whyFits")}</h3>
                 <ul className="flex flex-wrap gap-2">
                   {kvintet.reasons.map((reason) => {
                     const text = describeReason(reason, t, label)
@@ -147,49 +143,7 @@ export function KvintetDetailsDialog({
             ) : null}
           </div>
 
-          <section className="flex min-w-0 flex-col">
-            <h3 className={metaLabel}>{t("kvintet.details.whoIsIn")}</h3>
-            {/* The feed never carries a name, so the faces are grey and seeded by the seat. */}
-            <ul className="flex flex-col">
-              {kvintet.members.map((member, index) => (
-                <li
-                  key={index}
-                  className="flex gap-3 border-b border-border py-3.5"
-                >
-                  <AnonymousBlobatar
-                    seed={`${kvintet.id}-seat-${index}`}
-                    motion="hover"
-                    className="size-11 shrink-0"
-                  />
-                  <div className="flex min-w-0 flex-1 flex-col gap-2">
-                    {/* Up to twenty roles: two lines, tap for the rest. */}
-                    <ClampedText
-                      text={
-                        member.position ? roleLabel(member.position, label) : t("kvintet.member")
-                      }
-                      clamp="line-clamp-2"
-                      className="text-compact font-medium text-foreground"
-                    />
-                    <MemberTags
-                      teach={member.teach}
-                      learn={member.learn}
-                      interests={member.interests}
-                    />
-                  </div>
-                </li>
-              ))}
-            </ul>
-            {freeSeats ? (
-              <div className="flex items-center gap-3 pt-2.5">
-                {Array.from({ length: freeSeats }, (_, index) => (
-                  <FreeSeat key={index} />
-                ))}
-                <span className="text-small text-muted-foreground">
-                  {t("kvintet.freeSeats", { count: freeSeats })}
-                </span>
-              </div>
-            ) : null}
-          </section>
+          <DetailsMembers kvintet={kvintet} />
         </div>
 
         <DialogFooter className="border-t border-border max-sm:px-4 max-sm:pt-3 max-sm:pb-6 sm:items-center sm:gap-3 sm:px-8 sm:py-4">

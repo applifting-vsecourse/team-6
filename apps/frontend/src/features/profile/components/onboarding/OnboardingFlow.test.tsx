@@ -10,7 +10,8 @@ import { stubMatchMedia } from "@/test/matchMedia"
 import type * as ProfileApi from "@/features/profile/api/profileApi"
 import type { OnboardingPageId } from "@/features/profile/lib/onboardingPages"
 
-import { OnboardingFlow, type LivePreviewProps } from "./OnboardingFlow"
+import { OnboardingFlow } from "./OnboardingFlow"
+import type { LivePreviewProps } from "./OnboardingFlowPages"
 
 vi.mock("@/features/profile/components/LocationMapPicker", () => ({
   LocationMapPicker: ({
