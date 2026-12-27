@@ -1,6 +1,8 @@
 import { useTranslation } from "react-i18next"
 
-import { AnonymousBlobatar, Face, FreeSeat } from "@/components/AnonymousBlobatar"
+import { AnonymousBlobatar } from "@/components/AnonymousBlobatar"
+import { Face } from "@/components/Face"
+import { FreeSeat } from "@/components/FreeSeat"
 
 import type { AdminKvintet } from "@/features/admin/api/adminStatsQueryOptions"
 

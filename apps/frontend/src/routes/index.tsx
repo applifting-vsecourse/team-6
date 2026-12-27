@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react"
 import { createFileRoute, Link } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 
+import { ClosingSignUp } from "@/app/landing/ClosingSignUp"
+import { StickySignUp } from "@/app/landing/StickySignUp"
 import { ROUTES } from "@/app/routes"
 import { SiteHeader } from "@/app/SiteHeader"
 import { CoreIdeaAnimation } from "@/components/CoreIdeaAnimation/CoreIdeaAnimation"
@@ -165,55 +167,11 @@ function LandingPage() {
             </section>
 
             {/* Not on a phone: the pinned bar already offers the same button at the end. */}
-            <section className="flex flex-col gap-4 max-md:hidden md:gap-5">
-              <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between md:gap-6">
-                <div className="flex flex-col gap-1.5">
-                  <h2 className="text-h3">{t("landing.ready.title")}</h2>
-                  <p className="text-compact text-muted-foreground">{t("landing.ready.text")}</p>
-                </div>
-                <Button asChild>
-                  {user ? (
-                    <Link to={ROUTES.overview}>{t("landing.goToOverview")}</Link>
-                  ) : (
-                    <Link to={ROUTES.signup}>{t("landing.createAccount")}</Link>
-                  )}
-                </Button>
-              </div>
-              <p className="text-small text-muted-foreground">
-                {t("landing.rules.text")}{" "}
-                <Link
-                  to={ROUTES.codeOfConduct}
-                  className="text-foreground underline underline-offset-4"
-                >
-                  {t("landing.rules.link")}
-                </Link>
-              </p>
-            </section>
+            <ClosingSignUp isSignedIn={Boolean(user)} />
           </div>
         </div>
         {isHeroPast ? <StickySignUp isSignedIn={Boolean(user)} /> : null}
       </PageLayout>
     </>
-  )
-}
-
-/**
- * On a phone, once the hero's buttons have scrolled out (Figma M1b). Sticky rather than fixed, so
- * at the end of the page it comes to rest above the footer instead of covering it. It sticks above
- * the tab bar of an onboarded person.
- */
-function StickySignUp({ isSignedIn }: { isSignedIn: boolean }) {
-  const { t } = useTranslation()
-  return (
-    <div className="sticky bottom-[var(--tab-bar-h,0px)] z-30 flex items-center gap-3 border-t border-border bg-card px-4 pt-3 pb-6 shadow-lg animate-in fade-in slide-in-from-bottom-4 motion-reduce:animate-none md:hidden">
-      <p className="min-w-0 flex-1 text-compact font-medium">{t("landing.sticky.title")}</p>
-      <Button asChild>
-        {isSignedIn ? (
-          <Link to={ROUTES.overview}>{t("landing.goToOverview")}</Link>
-        ) : (
-          <Link to={ROUTES.signup}>{t("landing.createAccount")}</Link>
-        )}
-      </Button>
-    </div>
   )
 }

@@ -5,8 +5,10 @@ import { ROUTES } from "@/app/routes"
 import { Blobatar } from "@/components/ui/blobatar"
 import { Button } from "@/components/ui/button"
 
-import { HeroPanel, HomeHero } from "@/features/kvintet/components/home/HomeHero"
-import { InfoBlock, InfoBlocks } from "@/features/kvintet/components/home/InfoBlocks"
+import { HeroPanel } from "@/features/kvintet/components/home/HeroPanel"
+import { HomeHero } from "@/features/kvintet/components/home/HomeHero"
+import { InfoBlock } from "@/features/kvintet/components/home/InfoBlock"
+import { InfoBlocks } from "@/features/kvintet/components/home/InfoBlocks"
 
 /** Home could not load (Figma H6, M25): try again, or look around in the feed, which loads apart. */
 export function HomeError({ onRetry }: { onRetry: () => void }) {

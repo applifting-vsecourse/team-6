@@ -1,10 +1,12 @@
 import type { ReactNode } from "react"
-import { Link, type LinkProps } from "@tanstack/react-router"
-import { ChevronRight, Menu, X } from "lucide-react"
+import { Link } from "@tanstack/react-router"
+import { Menu, X } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 import { ROUTES } from "@/app/routes"
 import { DisabledNavItem } from "@/components/Header/DisabledNavItem"
+import { MenuLink } from "@/components/Header/MenuLink"
+import { MENU_DOT, MENU_ROW } from "@/components/Header/menuRow"
 import { navItemsFor, type NavDisabled } from "@/components/Header/nav"
 import { SettingsCard } from "@/components/Header/SettingsCard"
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
@@ -26,39 +28,7 @@ type MobileMenuProps = {
   top?: ReactNode
   bottom?: ReactNode
 }
-
-const ROW =
-  "group flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-compact font-medium text-foreground short:py-2"
-const DOT = "size-2 shrink-0 rounded-full bg-input"
 const META_LABEL = "font-mono text-meta tracking-meta text-muted-foreground uppercase"
-
-/** One row of a menu list: a dot, the label and a chevron. Closes the menu. */
-function MenuLink({
-  children,
-  isNav = false,
-  ...props
-}: LinkProps & { children: ReactNode; isNav?: boolean }) {
-  return (
-    <SheetClose asChild>
-      <Link
-        activeOptions={{ exact: true }}
-        {...props}
-        // Only the "Go to" rows show where you are; the data-status attribute is set by the router.
-        className={cn(ROW, isNav && "data-[status=active]:bg-accent")}
-      >
-        <span
-          aria-hidden
-          className={cn(DOT, isNav && "group-data-[status=active]:bg-highlight")}
-        />
-        <span className="flex-1">{children}</span>
-        <ChevronRight
-          aria-hidden
-          className="size-4 text-muted-foreground"
-        />
-      </Link>
-    </SheetClose>
-  )
-}
 
 export function MobileMenu({
   hasNav = false,
@@ -121,11 +91,11 @@ export function MobileMenu({
                   <DisabledNavItem
                     key={item.to}
                     reason={reason}
-                    className={cn(ROW, "text-muted-foreground")}
+                    className={cn(MENU_ROW, "text-muted-foreground")}
                   >
                     <span
                       aria-hidden
-                      className={DOT}
+                      className={MENU_DOT}
                     />
                     {t(item.labelKey)}
                   </DisabledNavItem>

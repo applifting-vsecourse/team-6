@@ -6,13 +6,11 @@ import { Header } from "@/components/Header/Header"
 import type { NavDisabled, PhoneNav } from "@/components/Header/nav"
 import { Button } from "@/components/ui/button"
 
-import {
-  HeaderMenu,
-  MobileAccount,
-  MobileReplayTour,
-  MobileSignOut,
-  OnboardingSignOut,
-} from "@/features/auth/components/HeaderMenu"
+import { HeaderMenu } from "@/features/auth/components/HeaderMenu"
+import { MobileAccount } from "@/features/auth/components/MobileAccount"
+import { MobileReplayTour } from "@/features/auth/components/MobileReplayTour"
+import { MobileSignOut } from "@/features/auth/components/MobileSignOut"
+import { OnboardingSignOut } from "@/features/auth/components/OnboardingSignOut"
 import { useSession } from "@/features/auth/hooks/useSession"
 
 type AppHeaderProps = {

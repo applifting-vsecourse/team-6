@@ -9,20 +9,18 @@ import { useMascotContext } from "@/components/Mascot/MascotContext"
 import { Button } from "@/components/ui/button"
 import { SUPPORT_EMAIL } from "@/config/support"
 
-import { MobileSignOut } from "@/features/auth/components/HeaderMenu"
+import { MobileSignOut } from "@/features/auth/components/MobileSignOut"
 import { useSession } from "@/features/auth/hooks/useSession"
 
 const ROW =
   "flex min-h-11 items-center justify-between gap-3 px-3.5 py-2.5 text-compact text-foreground"
 
-function Chevron() {
-  return (
-    <ChevronRight
-      aria-hidden
-      className="size-4 shrink-0 text-muted-foreground"
-    />
-  )
-}
+const chevron = (
+  <ChevronRight
+    aria-hidden
+    className="size-4 shrink-0 text-muted-foreground"
+  />
+)
 
 /**
  * Settings on the profile page, on a phone only: with the bottom tab bar there is no menu, so
@@ -61,7 +59,7 @@ export function PhoneSettings() {
               className={ROW}
             >
               {link.label}
-              <Chevron />
+              {chevron}
             </Link>
           </li>
         ))}
@@ -71,7 +69,7 @@ export function PhoneSettings() {
             className={ROW}
           >
             {t("layout.support")}
-            <Chevron />
+            {chevron}
           </a>
         </li>
       </ul>

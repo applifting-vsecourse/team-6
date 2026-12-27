@@ -1,7 +1,9 @@
 import { fireEvent, render } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"
 
-import { AnonymousBlobatar, Face, FreeSeat } from "@/components/AnonymousBlobatar"
+import { AnonymousBlobatar } from "@/components/AnonymousBlobatar"
+import { Face } from "@/components/Face"
+import { FreeSeat } from "@/components/FreeSeat"
 
 // The gaze driver needs browser APIs jsdom lacks (matchMedia, ResizeObserver).
 vi.mock("@blobatar/react/gaze", () => ({ useGaze: () => ({ ref: vi.fn() }) }))

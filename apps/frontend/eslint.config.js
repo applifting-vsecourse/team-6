@@ -180,7 +180,7 @@ export default [
     },
   },
   {
-    // A component does one thing. Warnings, not errors: some older files are still over.
+    // A component does one thing. Warnings, not errors.
     files: ["src/**/*.tsx"],
     ignores: ["src/**/*.test.tsx"],
     rules: {

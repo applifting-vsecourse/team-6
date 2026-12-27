@@ -6,12 +6,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import { MascotProvider, useMascotContext } from "@/components/Mascot/MascotContext"
 import { Sheet } from "@/components/ui/sheet"
 
-import {
-  HeaderMenu,
-  MobileAccount,
-  MobileReplayTour,
-  MobileSignOut,
-} from "@/features/auth/components/HeaderMenu"
+import { HeaderMenu } from "@/features/auth/components/HeaderMenu"
+import { MobileAccount } from "@/features/auth/components/MobileAccount"
+import { MobileReplayTour } from "@/features/auth/components/MobileReplayTour"
+import { MobileSignOut } from "@/features/auth/components/MobileSignOut"
 
 // The gaze driver needs browser APIs jsdom lacks (matchMedia, ResizeObserver).
 vi.mock("@blobatar/react/gaze", () => ({ useGaze: () => ({ ref: vi.fn() }) }))

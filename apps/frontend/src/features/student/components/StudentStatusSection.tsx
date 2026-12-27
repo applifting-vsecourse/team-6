@@ -1,111 +1,16 @@
-import { useId, useMemo, useRef, useState, type ReactNode, type RefObject } from "react"
-import { zodResolver } from "@hookform/resolvers/zod"
+import { useId, useRef, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
-import type { TFunction } from "i18next"
-import { Loader2 } from "lucide-react"
-import { useForm } from "react-hook-form"
 import { useTranslation } from "react-i18next"
-import { z } from "zod"
 
-import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form"
-import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { formatLongDate } from "@/lib/date"
-import { getErrorMessage } from "@/lib/errorMessage"
 
 import { studentStatusQueryOptions } from "@/features/student/api/studentApi"
+import { EmailStep } from "@/features/student/components/EmailStep"
 import { StudentCodeDialog } from "@/features/student/components/StudentCodeDialog"
-import { useRequestStudentCode } from "@/features/student/hooks/useStudentVerification"
 
 const TEXT = "text-small text-muted-foreground md:text-compact"
-
-const createEmailSchema = (t: TFunction) =>
-  z.object({
-    email: z
-      .string()
-      .trim()
-      .min(1, t("student.validation.emailRequired"))
-      .email(t("student.validation.emailInvalid")),
-  })
-
-type EmailStepProps = {
-  emailRef: RefObject<HTMLInputElement | null>
-  onSent: (email: string) => void
-  /** The way back to a code that was already sent; left out before the first one. */
-  enterCode: ReactNode
-}
-
-function EmailStep({ emailRef, onSent, enterCode }: EmailStepProps) {
-  const { t } = useTranslation()
-  const schema = useMemo(() => createEmailSchema(t), [t])
-  const form = useForm<z.infer<typeof schema>>({
-    resolver: zodResolver(schema),
-    defaultValues: { email: "" },
-  })
-  const request = useRequestStudentCode()
-
-  const submit = form.handleSubmit(({ email }) =>
-    request.mutate(email, { onSuccess: () => onSent(email) }),
-  )
-
-  return (
-    <Form {...form}>
-      <form
-        noValidate
-        onSubmit={submit}
-        className="flex flex-col gap-3"
-      >
-        <FormField
-          control={form.control}
-          name="email"
-          render={({ field }) => (
-            <FormItem className="gap-1.5">
-              <FormLabel>{t("student.email")}</FormLabel>
-              <FormControl>
-                <Input
-                  type="email"
-                  autoComplete="email"
-                  placeholder={t("student.emailPlaceholder")}
-                  {...field}
-                  ref={(input) => {
-                    field.ref(input)
-                    emailRef.current = input
-                  }}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        {request.isError ? (
-          <Alert variant="destructive">
-            <AlertDescription>{getErrorMessage(request.error)}</AlertDescription>
-          </Alert>
-        ) : null}
-        <div className="flex flex-wrap gap-2">
-          <Button
-            type="submit"
-            variant="outline"
-            disabled={request.isPending}
-          >
-            {request.isPending ? <Loader2 className="size-4 animate-spin" /> : null}
-            {t("student.sendCode")}
-          </Button>
-          {enterCode}
-        </div>
-      </form>
-    </Form>
-  )
-}
 
 /**
  * Student status on the profile page (story #257): students of Czech universities use Kvintet

@@ -1,18 +1,15 @@
 import { Fragment, useLayoutEffect, useRef, useState } from "react"
 
-import {
-  AnonymousBlobatar,
-  Face,
-  FreeSeat,
-  type BlobatarMotion,
-} from "@/components/AnonymousBlobatar"
+import { AnonymousBlobatar } from "@/components/AnonymousBlobatar"
+import { Face, type BlobatarMotion } from "@/components/Face"
+import { FreeSeat } from "@/components/FreeSeat"
 import { ThemedImage } from "@/components/ThemedImage"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { useTheme } from "@/lib/theme"
 import { cn } from "@/lib/utils"
 
-import type { FeedKvintet } from "@/features/kvintet/api/kvintetFeedQueryOptions"
-import { SeatTooltip, type SeatMember } from "@/features/kvintet/components/KvintetSeats"
+import type { SeatMember } from "@/features/kvintet/components/KvintetSeats"
+import { SeatTooltip } from "@/features/kvintet/components/SeatTooltip"
 import { blobBottom } from "@/features/kvintet/lib/blobBottom"
 import { coverLayout, memberOfSeat, SEAT_BOX, SEAT_ORDER } from "@/features/kvintet/lib/coverLayout"
 
@@ -33,7 +30,7 @@ export const sceneUrl = (cover: string, theme: "light" | "dark"): string =>
 // Sky colour of every scene, so a very wide cover continues the picture sideways.
 export const SKY = { light: "#e8eefc", dark: "#141d36" }
 
-type KvintetCoverProps = {
+export type KvintetCoverProps = {
   /** Category slug that names the scene: the `cover` field of the API. */
   cover: string
   /** At most five, members first; the rest of the seats are shown free. */
@@ -46,28 +43,12 @@ type KvintetCoverProps = {
   className?: string
 }
 
-// Anything with an id, a cover and one entry per member: the feed and the landing preview both fit.
-type FeedCoverProps = Omit<KvintetCoverProps, "cover" | "members"> & {
-  kvintet: Pick<FeedKvintet, "id" | "cover"> & { members: readonly unknown[] }
-}
-
 /** Grey seats for the members of a kvintet one may not name yet; the same ones wherever it shows. */
 export const anonymousSeats = (kvintetId: string, count: number): SeatMember[] =>
   Array.from({ length: count }, (_, index) => ({
     seed: `${kvintetId}-seat-${index}`,
     anonymous: true,
   }))
-
-/** The cover of a kvintet as the feed lists it: no names, so every face is a grey seat. */
-export function FeedKvintetCover({ kvintet, ...props }: FeedCoverProps) {
-  return (
-    <KvintetCover
-      cover={kvintet.cover}
-      members={anonymousSeats(kvintet.id, kvintet.members.length)}
-      {...props}
-    />
-  )
-}
 
 /** Size of the element in px, kept up to date. Zero until the first measurement. */
 function useSize<T extends HTMLElement>() {

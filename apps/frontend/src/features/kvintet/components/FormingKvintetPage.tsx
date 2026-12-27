@@ -4,9 +4,10 @@ import { Button } from "@/components/ui/button"
 import { formatNumber } from "@/lib/date"
 
 import type { KvintetDetails } from "@/features/kvintet/api/kvintetApi"
-import { KvintetPageLayout, META_LABEL } from "@/features/kvintet/components/KvintetPageLayout"
+import { KvintetPageLayout } from "@/features/kvintet/components/KvintetPageLayout"
 import { VoteBar } from "@/features/kvintet/components/VoteBar"
 import { useMyKvintet } from "@/features/kvintet/hooks/useMyKvintet"
+import { META_LABEL } from "@/features/kvintet/lib/pageStyles"
 
 /** The kvintet page while it forms (Figma KP1, KP1b): vote to start, or wait for people. */
 export function FormingKvintetPage({

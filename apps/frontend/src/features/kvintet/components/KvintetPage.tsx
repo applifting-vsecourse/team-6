@@ -8,10 +8,8 @@ import {
   type LastMessagePreview,
 } from "@/features/kvintet/components/ActiveKvintetPage"
 import { FormingKvintetPage } from "@/features/kvintet/components/FormingKvintetPage"
-import {
-  KvintetPageError,
-  KvintetPageLoading,
-} from "@/features/kvintet/components/KvintetPageStates"
+import { KvintetPageError } from "@/features/kvintet/components/KvintetPageError"
+import { KvintetPageLoading } from "@/features/kvintet/components/KvintetPageLoading"
 import { useMyKvintet } from "@/features/kvintet/hooks/useMyKvintet"
 
 type KvintetPageProps = {
