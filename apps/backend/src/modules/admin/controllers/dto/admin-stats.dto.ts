@@ -23,6 +23,41 @@ export class AdminUserStatsDto {
   inActiveKvintet!: number;
 }
 
+export class AdminSubscriptionStatsDto {
+  @ApiProperty({
+    example: 38,
+    description: 'Users whose active or trialing subscription gives access',
+  })
+  paying!: number;
+
+  @ApiProperty({
+    example: 5,
+    description: 'Of those paying, subscribed in the last 7 days',
+  })
+  payingThisWeek!: number;
+
+  @ApiProperty({
+    example: 21,
+    description: 'Users on a running invite trial who have not subscribed',
+  })
+  freeMonth!: number;
+
+  @ApiProperty({
+    example: 9,
+    description: 'Of those on a free month, signed up in the last 7 days',
+  })
+  freeMonthThisWeek!: number;
+
+  @ApiProperty({ example: 64, description: 'Valid student verifications' })
+  students!: number;
+
+  @ApiProperty({
+    example: 2,
+    description: 'Users without access whose subscription is past due',
+  })
+  paymentFailed!: number;
+}
+
 export class AdminKvintetDto {
   @ApiProperty({ format: 'uuid' })
   id!: string;
@@ -55,6 +90,9 @@ export class AdminKvintetDto {
 export class AdminStatsDto {
   @ApiProperty({ type: AdminUserStatsDto })
   users!: AdminUserStatsDto;
+
+  @ApiProperty({ type: AdminSubscriptionStatsDto })
+  subscriptions!: AdminSubscriptionStatsDto;
 
   @ApiProperty({
     example: 250,

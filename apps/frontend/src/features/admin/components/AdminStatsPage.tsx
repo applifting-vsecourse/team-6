@@ -13,6 +13,7 @@ import { adminStatsQueryOptions } from "@/features/admin/api/adminStatsQueryOpti
 import { ExportGroup } from "@/features/admin/components/stats/ExportGroup"
 import { Funnel } from "@/features/admin/components/stats/Funnel"
 import { KvintetList } from "@/features/admin/components/stats/KvintetList"
+import { SubscriptionTiles } from "@/features/admin/components/stats/SubscriptionTiles"
 import { TrialInvites } from "@/features/admin/components/TrialInvites"
 
 /** `venues` is the partner venues section, another feature: it shows even when the numbers fail. */
@@ -85,6 +86,7 @@ export function AdminStatsPage({ venues }: { venues?: ReactNode }) {
               }
             />
           </div>
+          <SubscriptionTiles subscriptions={stats.data?.subscriptions} />
         </>
       )}
 

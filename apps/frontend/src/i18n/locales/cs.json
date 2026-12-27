@@ -79,6 +79,16 @@
       "today": "dnes",
       "truncated": "Zobrazuje se nejnovějších {{shown}} z {{total}} kvintetů; počty výše platí jen pro ně."
     },
+    "subscriptions": {
+      "confirmedEmail": "ověřený e-mail",
+      "freeMonth": "Měsíc zdarma",
+      "fromLinks": "{{n}} z odkazů tento týden",
+      "paying": "Platící",
+      "paymentFailed": "Platba selhala",
+      "students": "Studenti (zdarma)",
+      "title": "Předplatné",
+      "waitingForCard": "čeká se na platnou platební metodu"
+    },
     "tiles": {
       "activeToday": "Dnes aktivní",
       "inKvintet": "V kvintetu",

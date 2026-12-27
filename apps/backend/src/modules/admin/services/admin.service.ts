@@ -22,7 +22,7 @@ export class AdminService {
     today.setUTCHours(0, 0, 0, 0);
     const weekAgo = new Date(now.getTime() - 7 * 24 * 3_600_000);
 
-    return this.repository.getStats(today, weekAgo);
+    return this.repository.getStats(today, weekAgo, now);
   }
 
   async exportCsv(dataset: ExportDataset): Promise<string> {

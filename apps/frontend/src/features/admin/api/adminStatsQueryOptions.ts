@@ -12,6 +12,14 @@ const adminStatsSchema = z.object({
     inKvintet: z.number(),
     inActiveKvintet: z.number(),
   }),
+  subscriptions: z.object({
+    paying: z.number(),
+    payingThisWeek: z.number(),
+    freeMonth: z.number(),
+    freeMonthThisWeek: z.number(),
+    students: z.number(),
+    paymentFailed: z.number(),
+  }),
   kvintetsTotal: z.number(),
   kvintets: z.array(
     z.object({

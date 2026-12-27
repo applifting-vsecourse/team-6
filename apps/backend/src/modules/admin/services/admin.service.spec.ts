@@ -19,6 +19,14 @@ describe('AdminService', () => {
         inKvintet: 9,
         inActiveKvintet: 5,
       },
+      subscriptions: {
+        paying: 5,
+        payingThisWeek: 1,
+        freeMonth: 3,
+        freeMonthThisWeek: 2,
+        students: 7,
+        paymentFailed: 1,
+      },
       kvintetsTotal: 0,
       kvintets: [],
     };
@@ -26,9 +34,10 @@ describe('AdminService', () => {
 
     await expect(service.getStats()).resolves.toBe(stats);
 
-    const [since, weekAgo] = repository.getStats.mock.calls[0];
+    const [since, weekAgo, now] = repository.getStats.mock.calls[0];
     expect(since.toISOString()).toMatch(/T00:00:00\.000Z$/);
-    expect(Date.now() - weekAgo.getTime()).toBeCloseTo(7 * 24 * 3_600_000, -4);
+    expect(now.getTime() - weekAgo.getTime()).toBe(7 * 24 * 3_600_000);
+    expect(Date.now() - now.getTime()).toBeLessThan(10_000);
   });
 
   describe('exportCsv', () => {
