@@ -54,6 +54,12 @@ export function SuggestedPlace({ place, date, onDetails }: SuggestedPlaceProps) 
               {t("venue.openInMaps")}
             </a>
           </Button>
+          <Button
+            variant="ghost"
+            onClick={onDetails}
+          >
+            {t("venue.details")}
+          </Button>
         </div>
         <p className="text-small text-muted-foreground">{t("venue.agreed.hint")}</p>
       </WhereToMeetCard>

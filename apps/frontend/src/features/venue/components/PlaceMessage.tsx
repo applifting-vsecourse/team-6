@@ -1,3 +1,4 @@
+import { useState } from "react"
 import { Link } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 
@@ -11,6 +12,7 @@ import { getErrorMessage } from "@/lib/errorMessage"
 import { venuePhotoUrl } from "@/features/venue/api/venueSchema"
 import { usePlace, useVotePlace } from "@/features/venue/hooks/usePlace"
 
+import { VenueDetailsDialog } from "./VenueDetailsDialog"
 import { VenuePill } from "./VenuePill"
 import { VenueSummary } from "./VenueSummary"
 
@@ -22,6 +24,7 @@ export function PlaceMessage({ placeId }: { placeId: number }) {
   const { t } = useTranslation()
   const { data: place, isError } = usePlace(placeId)
   const vote = useVotePlace(placeId)
+  const [isDetailsOpen, setIsDetailsOpen] = useState(false)
 
   if (!place) {
     return isError ? (
@@ -39,6 +42,14 @@ export function PlaceMessage({ placeId }: { placeId: number }) {
   const myVote = place.myVote === null ? "" : place.myVote ? "works" : "elsewhere"
   const titleId = `place-${placeId}-title`
 
+  const details = (
+    <Button
+      variant="ghost"
+      onClick={() => setIsDetailsOpen(true)}
+    >
+      {t("venue.details")}
+    </Button>
+  )
   const footnote = {
     VOTING: t("venue.chat.voting", {
       voted: formatNumber(place.worksCount + place.elsewhereCount),
@@ -70,6 +81,7 @@ export function PlaceMessage({ placeId }: { placeId: number }) {
       />
 
       {status === "VOTING" ? (
+        <div className="flex flex-wrap items-center justify-between gap-2">
         <ToggleGroup
           type="single"
           variant="outline"
@@ -94,21 +106,26 @@ export function PlaceMessage({ placeId }: { placeId: number }) {
             {t("venue.chat.elsewhere", { votes: elsewhere })}
           </ToggleGroupItem>
         </ToggleGroup>
+        {details}
+        </div>
       ) : null}
       {status === "AGREED" ? (
         <div className="flex flex-wrap items-center justify-between gap-2">
           <VenuePill tone="ok">{t("venue.agreed.pill", { count: works, total })}</VenuePill>
-          <Button
-            asChild
-            variant="outline"
-          >
-            <Link
-              to={ROUTES.kvintetDiscount}
-              search={{ place: place.id }}
+          <div className="flex flex-wrap gap-2">
+            {details}
+            <Button
+              asChild
+              variant="outline"
             >
-              {t("venue.showDiscount")}
-            </Link>
-          </Button>
+              <Link
+                to={ROUTES.kvintetDiscount}
+                search={{ place: place.id }}
+              >
+                {t("venue.showDiscount")}
+              </Link>
+            </Button>
+          </div>
         </div>
       ) : null}
       {status === "DECLINED" ? (
@@ -129,6 +146,11 @@ export function PlaceMessage({ placeId }: { placeId: number }) {
         </p>
       ) : null}
       <p className="text-small text-muted-foreground">{footnote}</p>
+      <VenueDetailsDialog
+        venue={venue}
+        isOpen={isDetailsOpen}
+        onOpenChange={setIsDetailsOpen}
+      />
     </div>
   )
 }

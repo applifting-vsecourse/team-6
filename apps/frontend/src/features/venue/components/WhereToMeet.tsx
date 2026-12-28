@@ -102,7 +102,8 @@ export function WhereToMeet({ kvintetId, onSuggested }: WhereToMeetProps) {
           action={
             missingLocation === "me" ? (
               <Link
-                to={ROUTES.profile}
+                to={ROUTES.onboarding}
+                search={{ page: "place", from: "profile" }}
                 className="text-small text-highlight underline"
               >
                 {t("venue.missingLocation.action")}

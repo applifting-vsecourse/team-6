@@ -29,7 +29,15 @@ vi.mock("@/lib/api-client", () => ({
 
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),
-  Link: ({ children, to }: { children?: ReactNode; to: string }) => <a href={to}>{children}</a>,
+  Link: ({
+    children,
+    to,
+    search,
+  }: {
+    children?: ReactNode
+    to: string
+    search?: Record<string, string>
+  }) => <a href={search ? `${to}?${new URLSearchParams(search)}` : to}>{children}</a>,
 }))
 
 const card = (over: Partial<Card> = {}): Card => ({
@@ -97,14 +105,14 @@ describe("WhereToMeet (#293)", () => {
     expect(within(dialog).getByRole("button", { name: "Suggest in chat" })).toBeInTheDocument()
   })
 
-  it("asks a member without a location to set it in the profile", async () => {
+  it("sends a member without a location straight to the place question", async () => {
     apiGet.mockResolvedValue(card({ venue: null, missingLocation: "me" }))
     renderCard()
 
     expect(await screen.findByText(/^Set your location/)).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "Set my location" })).toHaveAttribute(
       "href",
-      "/profile",
+      "/onboarding?page=place&from=profile",
     )
   })
 
@@ -150,6 +158,8 @@ describe("WhereToMeet (#293)", () => {
 
     expect(await screen.findByText("You meet at Café Lajka")).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "Show discount" })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "Details" }))
+    expect(screen.getByRole("dialog", { name: "Café Lajka" })).toBeInTheDocument()
   })
 
   it("steps back when the group prefers another place, until someone asks for the tip", async () => {
