@@ -82,31 +82,31 @@ export function PlaceMessage({ placeId }: { placeId: number }) {
 
       {status === "VOTING" ? (
         <div className="flex flex-wrap items-center justify-between gap-2">
-        <ToggleGroup
-          type="single"
-          variant="outline"
-          spacing={2}
-          value={myVote}
-          disabled={!place.canVote || vote.isPending}
-          aria-labelledby={titleId}
-          className="flex-wrap"
-          // "" is a second press of the same chip: a vote cannot be taken back, only changed.
-          onValueChange={(value) => vote.mutate((value || myVote) === "works")}
-        >
-          <ToggleGroupItem
-            value="works"
-            className={CHIP}
+          <ToggleGroup
+            type="single"
+            variant="outline"
+            spacing={2}
+            value={myVote}
+            disabled={!place.canVote || vote.isPending}
+            aria-labelledby={titleId}
+            className="flex-wrap"
+            // "" is a second press of the same chip: a vote cannot be taken back, only changed.
+            onValueChange={(value) => vote.mutate((value || myVote) === "works")}
           >
-            {t("venue.chat.works", { votes: works })}
-          </ToggleGroupItem>
-          <ToggleGroupItem
-            value="elsewhere"
-            className={CHIP}
-          >
-            {t("venue.chat.elsewhere", { votes: elsewhere })}
-          </ToggleGroupItem>
-        </ToggleGroup>
-        {details}
+            <ToggleGroupItem
+              value="works"
+              className={CHIP}
+            >
+              {t("venue.chat.works", { votes: works })}
+            </ToggleGroupItem>
+            <ToggleGroupItem
+              value="elsewhere"
+              className={CHIP}
+            >
+              {t("venue.chat.elsewhere", { votes: elsewhere })}
+            </ToggleGroupItem>
+          </ToggleGroup>
+          {details}
         </div>
       ) : null}
       {status === "AGREED" ? (
