@@ -67,7 +67,11 @@ export class PlaceService {
       return { ...NO_CARD, meeting, place };
     }
 
-    const venue = await this.repository.findVenue(kvintetId, now);
+    const venue = await this.repository.findVenue(
+      kvintetId,
+      meeting.pollId,
+      now,
+    );
     if (place) return { ...NO_CARD, meeting, venue, place };
 
     const hidden = await this.repository.findHidden(meeting.pollId);
@@ -75,7 +79,12 @@ export class PlaceService {
       // A group that hid the tip is not asked for anything to get it back.
       const missingLocation = hidden
         ? null
-        : await this.repository.findMissingLocation(kvintetId, userId, now);
+        : await this.repository.findMissingLocation(
+            kvintetId,
+            meeting.pollId,
+            userId,
+            now,
+          );
       return { ...NO_CARD, meeting, missingLocation };
     }
     if (hidden) return { ...NO_CARD, meeting, hidden };
@@ -158,7 +167,7 @@ export class PlaceService {
   async vote(
     userId: string,
     id: number,
-    works: boolean,
+    works: boolean | null,
     now = new Date(),
   ): Promise<Place> {
     const kvintetId = await this.kvintetOf(userId);

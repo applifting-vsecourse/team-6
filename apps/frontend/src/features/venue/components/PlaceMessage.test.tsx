@@ -89,6 +89,18 @@ describe("PlaceMessage (#293)", () => {
     )
   })
 
+  it("takes the vote back on a second press", async () => {
+    apiGet.mockResolvedValueOnce(testPlace({ myVote: true }))
+    const taken = testPlace({ worksCount: 1 })
+    apiGet.mockResolvedValue(taken)
+    apiPut.mockResolvedValue(taken)
+    renderPlace()
+    await userEvent.click(await screen.findByRole("radio", { name: "Works for me · 2" }))
+
+    expect(apiPut).toHaveBeenCalledWith("kvintets/mine/places/3/vote", { json: { works: null } })
+    expect(await screen.findByRole("radio", { name: "Works for me · 1" })).not.toBeChecked()
+  })
+
   it("says why a vote failed", async () => {
     apiGet.mockResolvedValue(testPlace())
     apiPut.mockRejectedValue(new Error("boom"))

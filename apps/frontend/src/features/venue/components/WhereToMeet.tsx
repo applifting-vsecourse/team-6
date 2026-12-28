@@ -35,7 +35,7 @@ export function WhereToMeet({ kvintetId, onSuggested }: WhereToMeetProps) {
   const suggest = useSuggestPlace(kvintetId)
   const hide = useSetTipHidden(kvintetId)
   const [isDetailsOpen, setIsDetailsOpen] = useState(false)
-  // Which declined card the member looked past to see the tip again; a newer one counts afresh.
+  // Which declined card the member looked past to see the next tip; a newer one counts afresh.
   const [passedPlaceId, setPassedPlaceId] = useState<number | null>(null)
 
   if (!data?.meeting) return null
@@ -82,7 +82,7 @@ export function WhereToMeet({ kvintetId, onSuggested }: WhereToMeetProps) {
                 className={LINK}
                 onClick={() => setPassedPlaceId(place.id)}
               >
-                {t("venue.declined.showAgain")}
+                {t("venue.declined.showAnother")}
               </Button>
             ) : null
           }

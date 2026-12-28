@@ -1,5 +1,11 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsBoolean, IsNotEmpty, IsString, MaxLength } from 'class-validator';
+import {
+  IsBoolean,
+  IsNotEmpty,
+  IsString,
+  MaxLength,
+  ValidateIf,
+} from 'class-validator';
 import { VenueDto } from './venue.dto';
 
 export class SuggestPlaceDto {
@@ -12,10 +18,14 @@ export class SuggestPlaceDto {
 
 export class VotePlaceDto {
   @ApiProperty({
-    description: 'true = "Works for me", false = "Somewhere else"',
+    type: Boolean,
+    nullable: true,
+    description:
+      'true = "Works for me", false = "Somewhere else", null takes the vote back',
   })
+  @ValidateIf((_, value) => value !== null)
   @IsBoolean()
-  works!: boolean;
+  works!: boolean | null;
 }
 
 export class HideVenueTipDto {

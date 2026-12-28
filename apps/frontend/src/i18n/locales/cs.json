@@ -1464,7 +1464,7 @@
     },
     "decide": "Rozhodnou {{needed}} z {{total}}.",
     "declined": {
-      "showAgain": "Znovu ukázat partnerský tip",
+      "showAnother": "Ukázat jiný partnerský tip",
       "text": "Skupina se chce sejít jinde. Ať se setkání vydaří!"
     },
     "details": "Podrobnosti",

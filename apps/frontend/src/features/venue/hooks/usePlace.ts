@@ -36,7 +36,7 @@ export function useVotePlace(placeId: number) {
   const queryClient = useQueryClient()
   const queryKey = venueKeys.place(placeId)
   return useMutation({
-    mutationFn: (isWorking: boolean) => votePlace({ placeId, isWorking }),
+    mutationFn: (isWorking: boolean | null) => votePlace({ placeId, isWorking }),
     onMutate: () => queryClient.cancelQueries({ queryKey }),
     onSuccess: (place) => queryClient.setQueryData<Place>(queryKey, place),
     onSettled: () => queryClient.invalidateQueries({ queryKey }),

@@ -27,6 +27,17 @@ import { Injectable } from '@nestjs/common';
 import { toPartnership, toVenue, venueSelect } from './venue-row';
 
 type Db = PrismaService | TransactionClient;
+
+const suggestedEvent = (
+  kvintetId: string,
+  pollId: number,
+  venueId: string,
+): Prisma.VenueEventCreateManyInput => ({
+  key: `suggested:${pollId}:${venueId}`,
+  kind: 'SUGGESTED',
+  venueId,
+  kvintetId,
+});
 type Denied = { result: 'not_member' } | { result: 'not_active' };
 
 const placeInclude = {
@@ -105,23 +116,32 @@ export class PlaceRepository {
     };
   }
 
+  /** The tip for a meeting; a venue the group turned down for it is left out. */
   async findVenue(
     kvintetId: string,
+    pollId: number,
     now: Date,
     db: Db = this.prisma,
   ): Promise<Venue | null> {
-    const { venues, members } = await this.findCandidates(kvintetId, now, db);
+    const { venues, members } = await this.findCandidates(
+      kvintetId,
+      pollId,
+      now,
+      db,
+    );
     return pickVenue(venues, members);
   }
 
   /** Asked only when there is no tip: whether a member's missing place is the reason. */
   async findMissingLocation(
     kvintetId: string,
+    pollId: number,
     userId: string,
     now: Date,
   ): Promise<MissingLocation | null> {
     const { venues, members } = await this.findCandidates(
       kvintetId,
+      pollId,
       now,
       this.prisma,
     );
@@ -130,6 +150,7 @@ export class PlaceRepository {
 
   private async findCandidates(
     kvintetId: string,
+    pollId: number,
     now: Date,
     db: Db,
   ): Promise<{
@@ -138,7 +159,14 @@ export class PlaceRepository {
   }> {
     const [venues, members] = await Promise.all([
       db.partnerVenue.findMany({
-        where: { paused: false, endedAt: null },
+        where: {
+          paused: false,
+          endedAt: null,
+          // A declined card becomes REPLACED once the next venue is suggested.
+          places: {
+            none: { pollId, status: { in: ['DECLINED', 'REPLACED'] } },
+          },
+        },
         select: venueSelect,
       }),
       db.kvintetMember.findMany({
@@ -252,7 +280,7 @@ export class PlaceRepository {
         return { result: 'already_suggested' };
       }
       // The server picks the venue; the client only says which one its button showed.
-      const venue = await this.findVenue(kvintetId, now, tx);
+      const venue = await this.findVenue(kvintetId, pollId, now, tx);
       if (venue?.id !== venueId) return { result: 'not_available' };
 
       await tx.kvintetPlace.updateMany({
@@ -271,6 +299,11 @@ export class PlaceRepository {
           placeId: place.id,
         },
       });
+      // After a declined card the page offers the next venue without counting it.
+      await tx.venueEvent.createMany({
+        data: suggestedEvent(kvintetId, pollId, venueId),
+        skipDuplicates: true,
+      });
       return { result: 'created', placeId: place.id };
     });
   }
@@ -279,7 +312,7 @@ export class PlaceRepository {
     kvintetId: string,
     userId: string,
     placeId: number,
-    works: boolean,
+    works: boolean | null,
     now: Date,
   ): Promise<VotePlaceOutcome> {
     return this.prisma.$transaction(async (tx) => {
@@ -289,18 +322,18 @@ export class PlaceRepository {
       if (!place) return { result: 'not_found' };
       if (!canVoteOnPlace(place, now)) return { result: 'closed' };
 
-      await tx.kvintetPlaceVote.upsert({
-        where: { placeId_userId: { placeId, userId } },
-        create: { placeId, kvintetId, userId, works },
-        update: { works },
-      });
-      const status = decide(
-        [
-          ...place.votes.filter((vote) => vote.userId !== userId),
-          { userId, works },
-        ],
-        place.memberCount,
-      );
+      const votes = place.votes.filter((vote) => vote.userId !== userId);
+      if (works === null) {
+        await tx.kvintetPlaceVote.deleteMany({ where: { placeId, userId } });
+      } else {
+        await tx.kvintetPlaceVote.upsert({
+          where: { placeId_userId: { placeId, userId } },
+          create: { placeId, kvintetId, userId, works },
+          update: { works },
+        });
+        votes.push({ userId, works });
+      }
+      const status = decide(votes, place.memberCount);
       if (status !== 'VOTING') {
         await tx.kvintetPlace.update({
           where: { id: placeId },
@@ -329,12 +362,7 @@ export class PlaceRepository {
     venueId: string,
   ): Promise<void> {
     await this.prisma.venueEvent.createMany({
-      data: {
-        key: `suggested:${pollId}:${venueId}`,
-        kind: 'SUGGESTED',
-        venueId,
-        kvintetId,
-      },
+      data: suggestedEvent(kvintetId, pollId, venueId),
       skipDuplicates: true,
     });
   }
