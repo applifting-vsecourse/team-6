@@ -112,7 +112,7 @@ describe("WhereToMeet (#293)", () => {
     expect(await screen.findByText(/^Set your location/)).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "Set my location" })).toHaveAttribute(
       "href",
-      "/onboarding?page=place&from=profile",
+      "/onboarding?page=place&from=kvintet",
     )
   })
 

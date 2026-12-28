@@ -665,6 +665,7 @@
     "profile": "Profil"
   },
   "onboarding": {
+    "backToKvintet": "Zpět na kvintet",
     "backToProfile": "Zpět na profil",
     "days": {
       "weekdays": "Všední dny",
@@ -1474,6 +1475,7 @@
     },
     "discount": {
       "back": "Zpět na kvintet",
+      "backToChat": "Zpět do chatu",
       "closedText": "Vrať se sem {{date}} přímo na místě.",
       "closedTitle": "Sleva se otevře v den setkání.",
       "errorTitle": "Slevu se nepodařilo načíst",

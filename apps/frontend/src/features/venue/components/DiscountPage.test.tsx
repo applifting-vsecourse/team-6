@@ -31,13 +31,14 @@ vi.mock("@tanstack/react-router", () => ({
   Link: ({ children, to }: { children?: ReactNode; to: string }) => <a href={to}>{children}</a>,
 }))
 
-const renderPage = () =>
+const renderPage = (from?: "chat") =>
   render(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
     >
       <DiscountPage
         placeId={3}
+        from={from}
         holder={{ name: "Jana Nováková", seed: "jana", kvintetTitle: "AI at work" }}
       />
     </QueryClientProvider>,
@@ -69,6 +70,17 @@ describe("DiscountPage (#293)", () => {
     expect(await screen.findByText("The discount opens on the meeting day.")).toBeInTheDocument()
     expect(screen.queryByText(/Live time/)).not.toBeInTheDocument()
     expect(apiPost).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    [undefined, "← Back to kvintet", "/kvintet"],
+    ["chat", "← Back to chat", "/kvintet/messages"],
+  ] as const)("leads back where it was opened from (%s)", async (from, back, href) => {
+    apiGet.mockResolvedValue(testPlace({ status: "AGREED", isDiscountOpen: true }))
+    renderPage(from)
+
+    expect(await screen.findByRole("link", { name: back })).toHaveAttribute("href", href)
+    expect(screen.getByRole("link", { name: "Done" })).toHaveAttribute("href", href)
   })
 
   it("shows no discount for a place the group has not agreed on", async () => {

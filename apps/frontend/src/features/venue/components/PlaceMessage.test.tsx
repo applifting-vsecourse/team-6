@@ -28,7 +28,15 @@ vi.mock("@/lib/api-client", () => ({
 
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),
-  Link: ({ children, to }: { children?: ReactNode; to: string }) => <a href={to}>{children}</a>,
+  Link: ({
+    children,
+    to,
+    search,
+  }: {
+    children?: ReactNode
+    to: string
+    search?: Record<string, string>
+  }) => <a href={search ? `${to}?${new URLSearchParams(search)}` : to}>{children}</a>,
 }))
 
 const renderPlace = () =>
@@ -69,6 +77,16 @@ describe("PlaceMessage (#293)", () => {
     const dialog = screen.getByRole("dialog", { name: "Café Lajka" })
     expect(within(dialog).getByText("Open 8:00–22:00")).toBeInTheDocument()
     expect(within(dialog).queryByRole("button", { name: "Suggest in chat" })).toBeNull()
+  })
+
+  it("opens the discount so that it leads back to the chat", async () => {
+    apiGet.mockResolvedValue(testPlace({ status: "AGREED" }))
+    renderPlace()
+
+    expect(await screen.findByRole("link", { name: "Show discount" })).toHaveAttribute(
+      "href",
+      "/kvintet/discount?place=3&from=chat",
+    )
   })
 
   it("says why a vote failed", async () => {

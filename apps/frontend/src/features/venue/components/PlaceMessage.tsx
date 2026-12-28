@@ -120,7 +120,7 @@ export function PlaceMessage({ placeId }: { placeId: number }) {
             >
               <Link
                 to={ROUTES.kvintetDiscount}
-                search={{ place: place.id }}
+                search={{ place: place.id, from: "chat" }}
               >
                 {t("venue.showDiscount")}
               </Link>
