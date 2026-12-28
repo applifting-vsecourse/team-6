@@ -191,7 +191,14 @@ describe("AdminStatsPage", () => {
   })
 
   it("says the numbers failed to load and retries on request", async () => {
-    respondWith(() => Promise.reject(new Error("boom")))
+    // Only the numbers fail; the other sections have an error state of their own.
+    vi.mocked(api.get).mockImplementation(
+      (path) =>
+        ({
+          json: () =>
+            path === "admin/stats" ? Promise.reject(new Error("boom")) : Promise.resolve([]),
+        }) as never,
+    )
     renderPage()
 
     expect(await screen.findByRole("alert")).toHaveTextContent("The numbers could not be loaded")

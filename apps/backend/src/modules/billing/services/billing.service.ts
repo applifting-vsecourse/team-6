@@ -1,10 +1,13 @@
 import {
   BillingStatus,
+  DEMO_PRICE,
+  demoStatus,
   isChargeable,
   isTrialRunning,
   relevantSubscription,
   subscriptionGrantsAccess,
 } from '@/modules/billing/domain/billing';
+import { BillingDemoRepository } from '@/modules/billing/repositories/billing-demo.repository';
 import { BillingRepository } from '@/modules/billing/repositories/billing.repository';
 import { StudentService } from '@/modules/student/services/student.service';
 import { StripeClient } from '@/shared/auth/config/better-auth.config';
@@ -48,6 +51,7 @@ export class BillingService {
   constructor(
     private readonly config: Config,
     private readonly billingRepository: BillingRepository,
+    private readonly demoRepository: BillingDemoRepository,
     private readonly studentService: StudentService,
     @Inject(STRIPE_CLIENT) private readonly stripe: StripeClient | null,
   ) {}
@@ -55,12 +59,15 @@ export class BillingService {
   /** What the paywall asks: decided here on every request, never by the client (#253). */
   async getStatus(userId: string, now = new Date()): Promise<BillingStatus> {
     if (!this.config.billingEnabled) {
+      const demo = await this.demoRepository.findState(userId);
+      if (demo) return demoStatus(demo, now);
       return {
         enabled: false,
         hasAccess: true,
         via: null,
         subscription: null,
         trialEndsAt: null,
+        demo: false,
       };
     }
     const grants = await this.billingRepository.findGrants(userId);
@@ -83,6 +90,7 @@ export class BillingService {
         via: 'subscription',
         subscription: shown,
         trialEndsAt,
+        demo: false,
       };
     }
     if (grants.freeAccess) {
@@ -92,6 +100,7 @@ export class BillingService {
         via: 'free',
         subscription: shown,
         trialEndsAt,
+        demo: false,
       };
     }
     if (trialEndsAt) {
@@ -101,6 +110,7 @@ export class BillingService {
         via: 'trial',
         subscription: shown,
         trialEndsAt,
+        demo: false,
       };
     }
     const student = await this.studentService.getStatus(userId, now);
@@ -110,6 +120,7 @@ export class BillingService {
       via: student.status === 'verified' ? 'student' : null,
       subscription: shown,
       trialEndsAt: null,
+      demo: false,
     };
   }
 
@@ -117,7 +128,13 @@ export class BillingService {
     return (await this.getStatus(userId)).hasAccess;
   }
 
-  async getPrice(): Promise<Price> {
+  async getPrice(userId: string): Promise<Price> {
+    if (
+      !this.config.billingEnabled &&
+      (await this.demoRepository.findState(userId))
+    ) {
+      return DEMO_PRICE;
+    }
     if (!this.stripe || !this.config.stripePriceId) {
       throw new NotFoundException({
         code: 'billing_disabled',

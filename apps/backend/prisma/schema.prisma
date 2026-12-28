@@ -107,6 +107,9 @@ model User {
   // #254: access without paying for team accounts; set by hand in the database, never through the API.
   freeAccess Boolean @default(false)
 
+  // Simulated subscription for presentations, switched on by an admin; null = off. Ignored once Stripe is configured.
+  billingDemo BillingDemo?
+
   // #256: a month free from a trial invite, granted at sign-up only; "is it running" is computed when read.
   trialEndsAt   DateTime?
   trialInviteId String?
@@ -116,6 +119,16 @@ model User {
   @@unique([username])
   @@index([trialInviteId])
   @@map("user")
+}
+
+/// What a demo account's simulated subscription looks like; NONE = the demo is on, nothing paid yet.
+enum BillingDemo {
+  NONE
+  ACTIVE
+  CANCELLED
+  PAYMENT_FAILED
+
+  @@map("billing_demo")
 }
 
 enum KvintetStatus {

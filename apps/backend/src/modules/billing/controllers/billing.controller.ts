@@ -36,7 +36,7 @@ export class BillingController {
   @ApiOperation({ summary: 'The yearly price, as set in Stripe' })
   @ApiOkResponse({ type: PriceDto })
   @ApiNotFoundResponse({ description: 'billing_disabled' })
-  getPrice(): Promise<PriceDto> {
-    return this.billingService.getPrice();
+  getPrice(@User() user: Identity): Promise<PriceDto> {
+    return this.billingService.getPrice(user.id);
   }
 }
