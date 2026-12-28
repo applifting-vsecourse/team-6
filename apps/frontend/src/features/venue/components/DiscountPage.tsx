@@ -88,7 +88,7 @@ export function DiscountPage({ placeId, holder }: DiscountPageProps) {
         </>
       )}
       <Button asChild>
-        <Link to={ROUTES.kvintet}>{t("common.finish")}</Link>
+        <Link to={ROUTES.kvintet}>{t("common.close")}</Link>
       </Button>
     </div>
   )
