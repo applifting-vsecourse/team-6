@@ -9,39 +9,39 @@ const VENUES = [
     id: 'demo-cafe-lajka',
     name: 'Café Lajka',
     type: 'CAFE',
-    features: 'Big tables for five · Wi-Fi and sockets · Quiet back room',
-    openingHours: 'Mon–Fri 8:00–22:00, Sat–Sun 9:00–20:00',
+    features: 'Velké stoly pro pět · Wi-Fi a zásuvky · Tichý zadní salonek',
+    openingHours: 'Po–Pá 8:00–22:00, So–Ne 9:00–20:00',
     address: 'Sokolovská 87, Praha 8 – Karlín',
     latitude: 50.0921,
     longitude: 14.4507,
-    nearestStop: '4 min from Křižíkova',
-    offer: '−15 % on drinks',
+    nearestStop: '4 min od Křižíkovy',
+    offer: '−15 % na nápoje',
     monthlyFee: 1500,
   },
   {
     id: 'demo-brno-cafe',
     name: 'Kavárna Pod Petrovem',
     type: 'CAFE',
-    features: 'Quiet room · Wi-Fi',
+    features: 'Tichá místnost · Wi-Fi',
     openingHours: '9:00–21:00',
     address: 'Masarykova 10, Brno – střed',
     latitude: 49.1935,
     longitude: 16.6093,
-    nearestStop: '3 min from Hlavní nádraží',
-    offer: '−20 % on coffee',
+    nearestStop: '3 min od hlavního nádraží',
+    offer: '−20 % na kávu',
     monthlyFee: 1200,
   },
   {
     id: 'demo-dilna',
     name: 'Dílna Vinohrady',
     type: 'COWORKING',
-    features: 'Meeting room · Whiteboard',
+    features: 'Zasedačka · Tabule',
     openingHours: '8:00–23:00',
     address: 'Vinohradská 40, Praha 2 – Vinohrady',
     latitude: 50.0755,
     longitude: 14.45,
-    nearestStop: '5 min from Náměstí Míru',
-    offer: 'First hour free',
+    nearestStop: '5 min od Náměstí Míru',
+    offer: 'První hodina zdarma',
     monthlyFee: 2000,
   },
 ] satisfies Prisma.PartnerVenueCreateManyInput[];
@@ -64,14 +64,14 @@ const KARLIN = { latitude: 50.0921, longitude: 14.4507 };
 const GROUPS: VenueGroup[] = [
   {
     login: 'tip',
-    title: 'Venue demo: a tip near everyone',
+    title: 'Ukázka podniků: tip poblíž všech',
     place: KARLIN,
     daysAhead: 3,
     names: ['Klára Tichá', 'Marek Tichý', 'Ivana Malá'],
   },
   {
     login: 'vote',
-    title: 'Venue demo: the group is voting',
+    title: 'Ukázka podniků: skupina hlasuje',
     place: { latitude: 49.1951, longitude: 16.6068 },
     daysAhead: 3,
     names: ['Jana Brněnská', 'Tomáš Moravec', 'Eva Veselá'],
@@ -79,7 +79,7 @@ const GROUPS: VenueGroup[] = [
   },
   {
     login: 'deal',
-    title: 'Venue demo: the discount works today',
+    title: 'Ukázka podniků: sleva platí dnes',
     place: { latitude: 50.0755, longitude: 14.45 },
     daysAhead: 0,
     names: ['Hana Dvorská', 'David Vlk', 'Nina Horká'],
@@ -87,7 +87,7 @@ const GROUPS: VenueGroup[] = [
   },
   {
     login: 'nomap',
-    title: 'Venue demo: a location is missing',
+    title: 'Ukázka podniků: chybí poloha',
     place: KARLIN,
     daysAhead: 3,
     names: ['Olga Nová', 'Pavel Mapa', 'Zita Lesná'],
@@ -216,7 +216,13 @@ export async function createDemoVenueKvintets(
   console.log('Creating demo partner venues');
 
   await removeDemoVenueKvintets(prisma);
-  await prisma.partnerVenue.createMany({ data: VENUES, skipDuplicates: true });
+  for (const venue of VENUES) {
+    await prisma.partnerVenue.upsert({
+      where: { id: venue.id },
+      create: venue,
+      update: venue,
+    });
+  }
 
   for (const group of GROUPS) {
     const userIds: string[] = [];
@@ -233,7 +239,7 @@ export async function createDemoVenueKvintets(
     await createDemoKvintets(prisma, [
       {
         title: group.title,
-        description: 'A demo group for trying partner venues.',
+        description: 'Ukázková skupina na vyzkoušení partnerských podniků.',
         categories: ['software-development'],
         active: true,
         votes: userIds.length,
