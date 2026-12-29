@@ -80,7 +80,7 @@ describe("DiscountPage (#293)", () => {
     renderPage(from)
 
     expect(await screen.findByRole("link", { name: back })).toHaveAttribute("href", href)
-    expect(screen.getByRole("link", { name: "Done" })).toHaveAttribute("href", href)
+    expect(screen.getByRole("link", { name: "Close" })).toHaveAttribute("href", href)
   })
 
   it("shows no discount for a place the group has not agreed on", async () => {

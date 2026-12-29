@@ -91,7 +91,7 @@ export function DiscountPage({ placeId, from, holder }: DiscountPageProps) {
         </>
       )}
       <Button asChild>
-        <Link to={backTo}>{t("common.finish")}</Link>
+        <Link to={backTo}>{t("common.close")}</Link>
       </Button>
     </div>
   )
