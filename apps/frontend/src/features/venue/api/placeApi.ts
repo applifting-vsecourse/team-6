@@ -62,7 +62,14 @@ export const placeQueryOptions = (placeId: number) =>
 export const suggestPlace = async (venueId: string) =>
   placeSchema.parse(await api.post("kvintets/mine/places", { json: { venueId } }).json<unknown>())
 
-export const votePlace = async ({ placeId, isWorking }: { placeId: number; isWorking: boolean }) =>
+export const votePlace = async ({
+  placeId,
+  isWorking,
+}: {
+  placeId: number
+  /** Null takes the vote back. */
+  isWorking: boolean | null
+}) =>
   placeSchema.parse(
     await api
       .put(`kvintets/mine/places/${placeId}/vote`, { json: { works: isWorking } })

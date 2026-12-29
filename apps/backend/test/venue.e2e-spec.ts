@@ -148,7 +148,7 @@ describe('partner venues against a real Postgres', () => {
   const vote = (
     member: Member,
     id: number,
-    works: boolean,
+    works: boolean | null,
   ): Promise<Response> =>
     call(member, 'PUT', `/kvintets/mine/places/${id}/vote`, { works });
 
@@ -347,7 +347,35 @@ describe('partner venues against a real Postgres', () => {
       );
     });
 
-    it('can be suggested again after three prefer somewhere else', async () => {
+    it('lets a member take a vote back while the group is voting', async () => {
+      const venue = await addVenue();
+      await settleDate();
+      const { id } = await suggested(venue.id);
+      await voteAll(id, true, [members[0], members[1]]);
+
+      const taken = await vote(members[0], id, null);
+      expect(taken.status).toBe(200);
+      expect(await taken.json()).toMatchObject({
+        worksCount: 1,
+        myVote: null,
+        status: 'VOTING',
+      });
+      // Nothing to take back is fine too, but a missing answer is not.
+      expect((await vote(members[4], id, null)).status).toBe(200);
+      const missing = await call(
+        members[0],
+        'PUT',
+        `/kvintets/mine/places/${id}/vote`,
+        {},
+      );
+      expect(missing.status).toBe(400);
+
+      await voteAll(id, true, [members[2], members[3]]);
+      const late = await vote(members[1], id, null);
+      expect(await codeOf(late)).toBe('place_closed');
+    });
+
+    it('is not offered again for the meeting after three prefer somewhere else', async () => {
       const venue = await addVenue();
       await settleDate();
       const { id } = await suggested(venue.id);
@@ -356,14 +384,28 @@ describe('partner venues against a real Postgres', () => {
       const declined = await voteAll(id, false, members.slice(0, 3));
       expect(declined.status).toBe('DECLINED');
       expect(await card()).toMatchObject({
-        venue: { id: venue.id },
+        venue: null,
         place: { status: 'DECLINED' },
       });
+      expect(await codeOf(await suggest(venue.id))).toBe('venue_not_available');
 
-      const next = await suggested(venue.id);
-      expect(next.id).not.toBe(id);
+      // The next closest one takes over.
+      const second = await addVenue({ latitude: 50.1 });
+      expect((await card()).venue?.id).toBe(second.id);
+      const next = await suggested(second.id);
       const old = await call(members[0], 'GET', `/kvintets/mine/places/${id}`);
       expect(await old.json()).toMatchObject({ status: 'REPLACED' });
+      expect(
+        await prisma.venueEvent.count({
+          where: { kind: 'SUGGESTED', venueId: second.id },
+        }),
+      ).toBe(1);
+
+      // Turning that one down does not bring the first one back; a new date does.
+      await voteAll(next.id, false, members.slice(0, 3));
+      expect((await card()).venue).toBeNull();
+      await settleDate(5);
+      expect((await card()).venue?.id).toBe(venue.id);
     });
 
     it('stops the vote, but not an agreement, when the venue is paused', async () => {

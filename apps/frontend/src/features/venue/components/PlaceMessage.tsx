@@ -90,8 +90,8 @@ export function PlaceMessage({ placeId }: { placeId: number }) {
             disabled={!place.canVote || vote.isPending}
             aria-labelledby={titleId}
             className="flex-wrap"
-            // "" is a second press of the same chip: a vote cannot be taken back, only changed.
-            onValueChange={(value) => vote.mutate((value || myVote) === "works")}
+            // "" is a second press of the same chip: it takes the vote back.
+            onValueChange={(value) => vote.mutate(value ? value === "works" : null)}
           >
             <ToggleGroupItem
               value="works"

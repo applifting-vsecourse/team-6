@@ -1420,7 +1420,7 @@
     },
     "decide": "{{needed}} of {{total}} decide.",
     "declined": {
-      "showAgain": "Show the partner tip again",
+      "showAnother": "Show another partner tip",
       "text": "Your group agreed to meet somewhere else. Have a good meeting!"
     },
     "details": "Details",

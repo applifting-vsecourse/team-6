@@ -156,7 +156,7 @@ export class PlaceController {
   @ApiOperation({
     summary: 'Vote on a place card',
     description:
-      'Can be changed until a majority of the members (3 of 5) picks one side.',
+      'Can be changed or taken back until a majority of the members (3 of 5) picks one side.',
   })
   @ApiOkResponse({ type: PlaceDto })
   @ApiNotFoundResponse({ description: 'place_not_found' })

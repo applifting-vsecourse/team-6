@@ -168,7 +168,7 @@ describe("WhereToMeet (#293)", () => {
 
     expect(await screen.findByText(/agreed to meet somewhere else/)).toBeInTheDocument()
     expect(screen.queryByText("Café Lajka")).not.toBeInTheDocument()
-    await userEvent.click(screen.getByRole("button", { name: "Show the partner tip again" }))
+    await userEvent.click(screen.getByRole("button", { name: "Show another partner tip" }))
     expect(screen.getByRole("button", { name: "Suggest in chat" })).toBeInTheDocument()
   })
 })
