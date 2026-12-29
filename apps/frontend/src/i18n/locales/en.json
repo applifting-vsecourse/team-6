@@ -645,6 +645,7 @@
     "profile": "Profile"
   },
   "onboarding": {
+    "backToKvintet": "Back to kvintet",
     "backToProfile": "Back to profile",
     "days": {
       "weekdays": "Weekdays",
@@ -1430,6 +1431,7 @@
     },
     "discount": {
       "back": "Back to kvintet",
+      "backToChat": "Back to chat",
       "closedText": "Come back here on {{date}} at the café.",
       "closedTitle": "The discount opens on the meeting day.",
       "errorTitle": "The discount could not be loaded",

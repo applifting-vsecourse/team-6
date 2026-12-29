@@ -6,6 +6,9 @@ import { FIRST_ONBOARDING_PAGE, ONBOARDING_PAGE_IDS } from "@/features/profile/l
 // Anything that is not a page (or missing) starts at the first one.
 export const onboardingSearchSchema = z.object({
   page: z.enum(ONBOARDING_PAGE_IDS).default(FIRST_ONBOARDING_PAGE).catch(FIRST_ONBOARDING_PAGE),
-  // Set by the profile's "Edit": that one page is edited, then the person goes back to the profile.
-  from: z.literal("profile").optional().catch(undefined),
+  // Set by the profile's "Edit" and the kvintet's "Set my location": that one page is edited, then
+  // the person goes back where they came from.
+  from: z.enum(["profile", "kvintet"]).optional().catch(undefined),
 })
+
+export type OnboardingOrigin = z.infer<typeof onboardingSearchSchema>["from"]

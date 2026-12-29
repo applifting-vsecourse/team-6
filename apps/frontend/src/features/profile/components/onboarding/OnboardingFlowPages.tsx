@@ -28,6 +28,7 @@ import {
   previousPage,
   type OnboardingPageId,
 } from "@/features/profile/lib/onboardingPages"
+import type { OnboardingOrigin } from "@/features/profile/lib/onboardingSearch"
 
 // Long enough that typing or dragging the radius asks once, not on every step.
 const PREVIEW_DEBOUNCE_MS = 500
@@ -47,10 +48,15 @@ export type OnboardingFlowProps = {
   seed?: string
   /** The page lives in the URL (the header shows its step too), so the route owns it. */
   page: OnboardingPageId
-  /** Came from the profile's "Edit": this one page is edited, then the person returns there. */
-  from?: "profile"
+  /** Came from the profile or the kvintet: this one page is edited, then the person returns there. */
+  from?: OnboardingOrigin
   onPageChange: (page: OnboardingPageId) => void
 }
+
+const RETURN_TO = {
+  profile: { to: ROUTES.profile, label: "onboarding.backToProfile" },
+  kvintet: { to: ROUTES.kvintet, label: "onboarding.backToKvintet" },
+} as const
 
 /** Pages that only have a question when the required answer is there; the others can be left empty. */
 const PAGES_WITH_ERROR = ["role", "days", "time", "place", "frequency", "note"] as const
@@ -83,6 +89,7 @@ export function OnboardingFlowPages({
   const { t } = useTranslation()
   const navigate = useNavigate()
   const saveProfile = useSaveProfile(userId)
+  const returnTo = from && RETURN_TO[from]
 
   // The draft starts as the saved profile, and each Continue saves the page's answers.
   const [draft, setDraft] = useState<OnboardingDraft>(() => draftFromProfile(profile))
@@ -94,7 +101,7 @@ export function OnboardingFlowPages({
   // The preview is for someone still going through onboarding, not for editing one answer from the
   // profile. Decided once: the last Continue finishes the onboarding while this is still on screen.
   const [isNewcomer] = useState(() => !profile?.onboardingCompletedAt)
-  const Preview = isNewcomer && from !== "profile" ? LivePreview : undefined
+  const Preview = isNewcomer && !from ? LivePreview : undefined
   const isWide = useMediaQuery("(min-width: 64rem)")
   const settledDraft = useDebouncedValue(draft, PREVIEW_DEBOUNCE_MS)
   const answers = useMemo(() => previewInputOf(settledDraft), [settledDraft])
@@ -137,8 +144,8 @@ export function OnboardingFlowPages({
       }
     }
 
-    if (from === "profile") {
-      await navigate({ to: ROUTES.profile })
+    if (returnTo) {
+      await navigate({ to: returnTo.to })
       return
     }
 
@@ -162,14 +169,13 @@ export function OnboardingFlowPages({
       ? t("onboarding.guide.place.hintBeforePick")
       : t(`onboarding.guide.${page}.hint`)
 
-  const continueLabel =
-    from === "profile"
-      ? t("onboarding.saveAndReturn")
-      : page === "summary"
-        ? t("onboarding.summary.next")
-        : page === LAST_ONBOARDING_PAGE
-          ? t("common.finish")
-          : t("common.continue")
+  const continueLabel = returnTo
+    ? t("onboarding.saveAndReturn")
+    : page === "summary"
+      ? t("onboarding.summary.next")
+      : page === LAST_ONBOARDING_PAGE
+        ? t("common.finish")
+        : t("common.continue")
 
   // One tree for both widths, so turning a tablet does not remount the answers.
   return (
@@ -190,13 +196,13 @@ export function OnboardingFlowPages({
         expression={page === "summary" ? happy : undefined}
         shakeKey={shakeKey}
         onBack={
-          from === "profile"
-            ? () => void navigate({ to: ROUTES.profile })
+          returnTo
+            ? () => void navigate({ to: returnTo.to })
             : previous
               ? () => goTo(previous)
               : undefined
         }
-        backLabel={from === "profile" ? t("onboarding.backToProfile") : undefined}
+        backLabel={returnTo ? t(returnTo.label) : undefined}
         onContinue={() => void handleContinue()}
         continueLabel={continueLabel}
         isSaving={saveProfile.isPending}

@@ -17,14 +17,17 @@ import { DiscountTicket, type DiscountHolder } from "./DiscountTicket"
 
 type DiscountPageProps = {
   placeId: number
+  /** Opened from the card in the chat, so it leads back there. */
+  from?: "chat"
   /** Null while the session or the kvintet is loading. */
   holder: DiscountHolder | null
 }
 
 /** The screen a member shows at the counter; it needs a place the group agreed on. */
-export function DiscountPage({ placeId, holder }: DiscountPageProps) {
+export function DiscountPage({ placeId, from, holder }: DiscountPageProps) {
   const { t } = useTranslation()
   const { data: place, error, isError, refetch } = usePlace(placeId)
+  const backTo = from === "chat" ? ROUTES.kvintetMessages : ROUTES.kvintet
   const isAgreed = place?.status === "AGREED"
   const canUse = Boolean(isAgreed && place.isDiscountOpen)
 
@@ -37,10 +40,10 @@ export function DiscountPage({ placeId, holder }: DiscountPageProps) {
     <div className="mx-auto flex w-full max-w-110 flex-col gap-4 px-4 pt-5 pb-8 md:py-12">
       <Seo title={t("venue.discount.pageTitle")} />
       <Link
-        to={ROUTES.kvintet}
+        to={backTo}
         className="self-start text-small text-muted-foreground hover:text-foreground"
       >
-        ← {t("venue.discount.back")}
+        ← {t(from === "chat" ? "venue.discount.backToChat" : "venue.discount.back")}
       </Link>
       {isError && !place ? (
         <StateAlert
@@ -88,7 +91,7 @@ export function DiscountPage({ placeId, holder }: DiscountPageProps) {
         </>
       )}
       <Button asChild>
-        <Link to={ROUTES.kvintet}>{t("common.close")}</Link>
+        <Link to={backTo}>{t("common.close")}</Link>
       </Button>
     </div>
   )

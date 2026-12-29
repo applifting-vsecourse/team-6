@@ -1,8 +1,10 @@
 import type { ReactNode } from "react"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { render, screen, waitFor } from "@testing-library/react"
+import { render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
+
+import { stubMatchMedia } from "@/test/matchMedia"
 
 import { testPlace } from "@/features/venue/lib/testVenue"
 
@@ -26,7 +28,15 @@ vi.mock("@/lib/api-client", () => ({
 
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),
-  Link: ({ children, to }: { children?: ReactNode; to: string }) => <a href={to}>{children}</a>,
+  Link: ({
+    children,
+    to,
+    search,
+  }: {
+    children?: ReactNode
+    to: string
+    search?: Record<string, string>
+  }) => <a href={search ? `${to}?${new URLSearchParams(search)}` : to}>{children}</a>,
 }))
 
 const renderPlace = () =>
@@ -39,7 +49,10 @@ const renderPlace = () =>
   )
 
 describe("PlaceMessage (#293)", () => {
-  beforeEach(() => vi.clearAllMocks())
+  beforeEach(() => {
+    vi.clearAllMocks()
+    stubMatchMedia(false)
+  })
 
   it("sends the vote and shows the new counts", async () => {
     apiGet.mockResolvedValueOnce(testPlace())
@@ -54,6 +67,26 @@ describe("PlaceMessage (#293)", () => {
 
     expect(apiPut).toHaveBeenCalledWith("kvintets/mine/places/3/vote", { json: { works: false } })
     expect(await screen.findByRole("radio", { name: "Somewhere else · 1" })).toBeChecked()
+  })
+
+  it.each(["VOTING", "AGREED"] as const)("opens the venue details when %s", async (status) => {
+    apiGet.mockResolvedValue(testPlace({ status }))
+    renderPlace()
+    await userEvent.click(await screen.findByRole("button", { name: "Details" }))
+
+    const dialog = screen.getByRole("dialog", { name: "Café Lajka" })
+    expect(within(dialog).getByText("Open 8:00–22:00")).toBeInTheDocument()
+    expect(within(dialog).queryByRole("button", { name: "Suggest in chat" })).toBeNull()
+  })
+
+  it("opens the discount so that it leads back to the chat", async () => {
+    apiGet.mockResolvedValue(testPlace({ status: "AGREED" }))
+    renderPlace()
+
+    expect(await screen.findByRole("link", { name: "Show discount" })).toHaveAttribute(
+      "href",
+      "/kvintet/discount?place=3&from=chat",
+    )
   })
 
   it("says why a vote failed", async () => {
@@ -77,6 +110,9 @@ describe("PlaceMessage (#293)", () => {
     expect(await screen.findByText(title)).toBeInTheDocument()
     expect(screen.getByText(text)).toBeInTheDocument()
     expect(screen.queryByRole("radio")).not.toBeInTheDocument()
+    expect(screen.queryAllByRole("button", { name: "Details" })).toHaveLength(
+      status === "AGREED" ? 1 : 0,
+    )
     await waitFor(() =>
       expect(screen.queryAllByRole("link", { name: "Show discount" })).toHaveLength(
         status === "AGREED" ? 1 : 0,
