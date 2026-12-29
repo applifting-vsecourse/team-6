@@ -3,17 +3,15 @@ import { Link, Navigate } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 
 import { ROUTES } from "@/app/routes"
-import { Face } from "@/components/AnonymousBlobatar"
+import { Face } from "@/components/Face"
 import { Seo } from "@/components/Seo"
 import { Button } from "@/components/ui/button"
 import { formatDayAndMonth, formatTime } from "@/lib/date"
 
 import { HomeHero } from "@/features/kvintet/components/home/HomeHero"
 import { KvintetCover } from "@/features/kvintet/components/KvintetCover"
-import {
-  KvintetPageError,
-  KvintetPageLoading,
-} from "@/features/kvintet/components/KvintetPageStates"
+import { KvintetPageError } from "@/features/kvintet/components/KvintetPageError"
+import { KvintetPageLoading } from "@/features/kvintet/components/KvintetPageLoading"
 import { useMarkBeginsSeen } from "@/features/kvintet/hooks/useMarkBeginsSeen"
 import { useMyKvintet } from "@/features/kvintet/hooks/useMyKvintet"
 import { seatSeed, youFirst } from "@/features/kvintet/lib/memberSeats"

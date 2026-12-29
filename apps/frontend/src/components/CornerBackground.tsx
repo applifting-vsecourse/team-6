@@ -1,37 +1,6 @@
 import type { CSSProperties } from "react"
 
-import { cn } from "@/lib/utils"
-
-/**
- * Decorative corner background, Figma "Decor/Corners", variant B "Warm, quiet": two big blobs
- * bleeding off the top-right and bottom-left corners, plus small ones in the side margins.
- * Plain shapes, no faces: nobody mistakes them for people (DESIGN.md, "People are blobatars").
- * Colours are the `corner-*` tokens; opacities are the Figma ones, scaled by `--corner-strength`.
- *
- * Mount it as the first child of a `relative isolate overflow-clip` box.
- * It is aria-hidden, takes no clicks, has no motion, and never makes the page scroll sideways.
- */
-
-type ShapeProps = { d: string[]; w: number; h: number; className: string; style: CSSProperties }
-
-// Sizes and offsets below are Figma px at 1440 wide; `--s` scales the big blobs down to phone size (Figma M-frames).
-function Shape({ d, w, h, className, style }: ShapeProps) {
-  return (
-    <svg
-      viewBox={`0 0 ${w} ${h}`}
-      className={cn("absolute", className)}
-      style={{ width: `calc(${w}px * var(--s))`, height: `calc(${h}px * var(--s))`, ...style }}
-    >
-      {d.map((p) => (
-        <path
-          key={p}
-          d={p}
-          fill="currentColor"
-        />
-      ))}
-    </svg>
-  )
-}
+import { CornerShape } from "@/components/CornerShape"
 
 const LUCIE =
   "M506.764 231.287C508.696 287.748 450.08 368.874 397.853 407.58C345.626 446.211 253.654 476.448 193.478 463.224C133.376 450 67.1086 384.921 36.7978 328.237C6.56128 271.552 -14.2403 177.425 11.9102 122.97C38.1351 68.5145 131.593 10.4187 193.998 1.3552C256.403 -7.70833 334.26 30.2545 386.412 68.5888C438.49 106.923 504.832 174.751 506.764 231.287Z"
@@ -55,6 +24,15 @@ const JANA = [
   "M8.8094 0.00340008H16.6362V17.6188H8.8094V0.00340008Z",
 ]
 
+/**
+ * Decorative corner background, Figma "Decor/Corners", variant B "Warm, quiet": two big blobs
+ * bleeding off the top-right and bottom-left corners, plus small ones in the side margins.
+ * Plain shapes, no faces: nobody mistakes them for people (DESIGN.md, "People are blobatars").
+ * Colours are the `corner-*` tokens; opacities are the Figma ones, scaled by `--corner-strength`.
+ *
+ * Mount it as the first child of a `relative isolate overflow-clip` box.
+ * It is aria-hidden, takes no clicks, has no motion, and never makes the page scroll sideways.
+ */
 export function CornerBackground() {
   return (
     <div
@@ -62,7 +40,7 @@ export function CornerBackground() {
       data-testid="corner-background"
       className="pointer-events-none absolute inset-0 -z-10 overflow-clip opacity-(--corner-strength) [--s:0.383] md:[--s:1]"
     >
-      <Shape
+      <CornerShape
         d={[LUCIE]}
         w={506.811}
         h={466.378}
@@ -73,7 +51,7 @@ export function CornerBackground() {
           rotate: "-10deg",
         }}
       />
-      <Shape
+      <CornerShape
         d={EVA}
         w={440.048}
         h={435.122}
@@ -86,21 +64,21 @@ export function CornerBackground() {
       />
       {/* Small ones only where the side margins are wide enough (1440 and up), so they never sit behind content. */}
       <div className="hidden min-[1440px]:block">
-        <Shape
+        <CornerShape
           d={PETR}
           w={90.324}
           h={73.7201}
           className="text-corner-lilac opacity-40"
           style={{ right: 10, top: 600, "--s": 1 } as CSSProperties}
         />
-        <Shape
+        <CornerShape
           d={[ONDREJ]}
           w={40.2304}
           h={41.2272}
           className="text-corner-coral opacity-60"
           style={{ left: 52, top: 308, "--s": 1 } as CSSProperties}
         />
-        <Shape
+        <CornerShape
           d={JANA}
           w={25.4456}
           h={17.6188}

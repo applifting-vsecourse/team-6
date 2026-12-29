@@ -17,13 +17,17 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as ProtectedPagesAdminRouteImport } from './routes/_ProtectedPages/admin'
+import { Route as ProtectedPagesBillingDemoRouteImport } from './routes/_ProtectedPages/billing-demo'
 import { Route as ProtectedPagesOnboardingRouteImport } from './routes/_ProtectedPages/onboarding'
 import { Route as ProtectedPagesOverviewRouteImport } from './routes/_ProtectedPages/overview'
 import { Route as ProtectedPagesProfileRouteImport } from './routes/_ProtectedPages/profile'
 import { Route as ProtectedPagesKvintetIndexRouteImport } from './routes/_ProtectedPages/kvintet.index'
 import { Route as ProtectedPagesKvintetBeginsRouteImport } from './routes/_ProtectedPages/kvintet.begins'
+import { Route as ProtectedPagesKvintetDiscountRouteImport } from './routes/_ProtectedPages/kvintet.discount'
 import { Route as ProtectedPagesKvintetFeedRouteImport } from './routes/_ProtectedPages/kvintet.feed'
 import { Route as ProtectedPagesKvintetMessagesRouteImport } from './routes/_ProtectedPages/kvintet.messages'
+import { Route as ProtectedPagesAdminVenuesIdRouteImport } from './routes/_ProtectedPages/admin_.venues.$id'
+import { Route as ProtectedPagesAdminVenuesNewRouteImport } from './routes/_ProtectedPages/admin_.venues.new'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -64,6 +68,12 @@ const ProtectedPagesAdminRoute = ProtectedPagesAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => ProtectedPagesRoute,
 } as any)
+const ProtectedPagesBillingDemoRoute =
+  ProtectedPagesBillingDemoRouteImport.update({
+    id: '/billing-demo',
+    path: '/billing-demo',
+    getParentRoute: () => ProtectedPagesRoute,
+  } as any)
 const ProtectedPagesOnboardingRoute =
   ProtectedPagesOnboardingRouteImport.update({
     id: '/onboarding',
@@ -92,6 +102,12 @@ const ProtectedPagesKvintetBeginsRoute =
     path: '/kvintet/begins',
     getParentRoute: () => ProtectedPagesRoute,
   } as any)
+const ProtectedPagesKvintetDiscountRoute =
+  ProtectedPagesKvintetDiscountRouteImport.update({
+    id: '/kvintet/discount',
+    path: '/kvintet/discount',
+    getParentRoute: () => ProtectedPagesRoute,
+  } as any)
 const ProtectedPagesKvintetFeedRoute =
   ProtectedPagesKvintetFeedRouteImport.update({
     id: '/kvintet/feed',
@@ -104,6 +120,18 @@ const ProtectedPagesKvintetMessagesRoute =
     path: '/kvintet/messages',
     getParentRoute: () => ProtectedPagesRoute,
   } as any)
+const ProtectedPagesAdminVenuesIdRoute =
+  ProtectedPagesAdminVenuesIdRouteImport.update({
+    id: '/admin_/venues/$id',
+    path: '/admin/venues/$id',
+    getParentRoute: () => ProtectedPagesRoute,
+  } as any)
+const ProtectedPagesAdminVenuesNewRoute =
+  ProtectedPagesAdminVenuesNewRouteImport.update({
+    id: '/admin_/venues/new',
+    path: '/admin/venues/new',
+    getParentRoute: () => ProtectedPagesRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -113,13 +141,17 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/signup': typeof SignupRoute
   '/admin': typeof ProtectedPagesAdminRoute
+  '/billing-demo': typeof ProtectedPagesBillingDemoRoute
   '/onboarding': typeof ProtectedPagesOnboardingRoute
   '/overview': typeof ProtectedPagesOverviewRoute
   '/profile': typeof ProtectedPagesProfileRoute
   '/kvintet/begins': typeof ProtectedPagesKvintetBeginsRoute
+  '/kvintet/discount': typeof ProtectedPagesKvintetDiscountRoute
   '/kvintet/feed': typeof ProtectedPagesKvintetFeedRoute
   '/kvintet/messages': typeof ProtectedPagesKvintetMessagesRoute
   '/kvintet/': typeof ProtectedPagesKvintetIndexRoute
+  '/admin/venues/$id': typeof ProtectedPagesAdminVenuesIdRoute
+  '/admin/venues/new': typeof ProtectedPagesAdminVenuesNewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -129,13 +161,17 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/signup': typeof SignupRoute
   '/admin': typeof ProtectedPagesAdminRoute
+  '/billing-demo': typeof ProtectedPagesBillingDemoRoute
   '/onboarding': typeof ProtectedPagesOnboardingRoute
   '/overview': typeof ProtectedPagesOverviewRoute
   '/profile': typeof ProtectedPagesProfileRoute
   '/kvintet/begins': typeof ProtectedPagesKvintetBeginsRoute
+  '/kvintet/discount': typeof ProtectedPagesKvintetDiscountRoute
   '/kvintet/feed': typeof ProtectedPagesKvintetFeedRoute
   '/kvintet/messages': typeof ProtectedPagesKvintetMessagesRoute
   '/kvintet': typeof ProtectedPagesKvintetIndexRoute
+  '/admin/venues/$id': typeof ProtectedPagesAdminVenuesIdRoute
+  '/admin/venues/new': typeof ProtectedPagesAdminVenuesNewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -147,13 +183,17 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/signup': typeof SignupRoute
   '/_ProtectedPages/admin': typeof ProtectedPagesAdminRoute
+  '/_ProtectedPages/billing-demo': typeof ProtectedPagesBillingDemoRoute
   '/_ProtectedPages/onboarding': typeof ProtectedPagesOnboardingRoute
   '/_ProtectedPages/overview': typeof ProtectedPagesOverviewRoute
   '/_ProtectedPages/profile': typeof ProtectedPagesProfileRoute
   '/_ProtectedPages/kvintet/begins': typeof ProtectedPagesKvintetBeginsRoute
+  '/_ProtectedPages/kvintet/discount': typeof ProtectedPagesKvintetDiscountRoute
   '/_ProtectedPages/kvintet/feed': typeof ProtectedPagesKvintetFeedRoute
   '/_ProtectedPages/kvintet/messages': typeof ProtectedPagesKvintetMessagesRoute
   '/_ProtectedPages/kvintet/': typeof ProtectedPagesKvintetIndexRoute
+  '/_ProtectedPages/admin_/venues/$id': typeof ProtectedPagesAdminVenuesIdRoute
+  '/_ProtectedPages/admin_/venues/new': typeof ProtectedPagesAdminVenuesNewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -165,13 +205,17 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/signup'
     | '/admin'
+    | '/billing-demo'
     | '/onboarding'
     | '/overview'
     | '/profile'
     | '/kvintet/begins'
+    | '/kvintet/discount'
     | '/kvintet/feed'
     | '/kvintet/messages'
     | '/kvintet/'
+    | '/admin/venues/$id'
+    | '/admin/venues/new'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -181,13 +225,17 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/signup'
     | '/admin'
+    | '/billing-demo'
     | '/onboarding'
     | '/overview'
     | '/profile'
     | '/kvintet/begins'
+    | '/kvintet/discount'
     | '/kvintet/feed'
     | '/kvintet/messages'
     | '/kvintet'
+    | '/admin/venues/$id'
+    | '/admin/venues/new'
   id:
     | '__root__'
     | '/'
@@ -198,13 +246,17 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/signup'
     | '/_ProtectedPages/admin'
+    | '/_ProtectedPages/billing-demo'
     | '/_ProtectedPages/onboarding'
     | '/_ProtectedPages/overview'
     | '/_ProtectedPages/profile'
     | '/_ProtectedPages/kvintet/begins'
+    | '/_ProtectedPages/kvintet/discount'
     | '/_ProtectedPages/kvintet/feed'
     | '/_ProtectedPages/kvintet/messages'
     | '/_ProtectedPages/kvintet/'
+    | '/_ProtectedPages/admin_/venues/$id'
+    | '/_ProtectedPages/admin_/venues/new'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -275,6 +327,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedPagesAdminRouteImport
       parentRoute: typeof ProtectedPagesRoute
     }
+    '/_ProtectedPages/billing-demo': {
+      id: '/_ProtectedPages/billing-demo'
+      path: '/billing-demo'
+      fullPath: '/billing-demo'
+      preLoaderRoute: typeof ProtectedPagesBillingDemoRouteImport
+      parentRoute: typeof ProtectedPagesRoute
+    }
     '/_ProtectedPages/onboarding': {
       id: '/_ProtectedPages/onboarding'
       path: '/onboarding'
@@ -310,6 +369,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedPagesKvintetBeginsRouteImport
       parentRoute: typeof ProtectedPagesRoute
     }
+    '/_ProtectedPages/kvintet/discount': {
+      id: '/_ProtectedPages/kvintet/discount'
+      path: '/kvintet/discount'
+      fullPath: '/kvintet/discount'
+      preLoaderRoute: typeof ProtectedPagesKvintetDiscountRouteImport
+      parentRoute: typeof ProtectedPagesRoute
+    }
     '/_ProtectedPages/kvintet/feed': {
       id: '/_ProtectedPages/kvintet/feed'
       path: '/kvintet/feed'
@@ -324,29 +390,51 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedPagesKvintetMessagesRouteImport
       parentRoute: typeof ProtectedPagesRoute
     }
+    '/_ProtectedPages/admin_/venues/$id': {
+      id: '/_ProtectedPages/admin_/venues/$id'
+      path: '/admin/venues/$id'
+      fullPath: '/admin/venues/$id'
+      preLoaderRoute: typeof ProtectedPagesAdminVenuesIdRouteImport
+      parentRoute: typeof ProtectedPagesRoute
+    }
+    '/_ProtectedPages/admin_/venues/new': {
+      id: '/_ProtectedPages/admin_/venues/new'
+      path: '/admin/venues/new'
+      fullPath: '/admin/venues/new'
+      preLoaderRoute: typeof ProtectedPagesAdminVenuesNewRouteImport
+      parentRoute: typeof ProtectedPagesRoute
+    }
   }
 }
 
 interface ProtectedPagesRouteChildren {
   ProtectedPagesAdminRoute: typeof ProtectedPagesAdminRoute
+  ProtectedPagesBillingDemoRoute: typeof ProtectedPagesBillingDemoRoute
   ProtectedPagesOnboardingRoute: typeof ProtectedPagesOnboardingRoute
   ProtectedPagesOverviewRoute: typeof ProtectedPagesOverviewRoute
   ProtectedPagesProfileRoute: typeof ProtectedPagesProfileRoute
   ProtectedPagesKvintetBeginsRoute: typeof ProtectedPagesKvintetBeginsRoute
+  ProtectedPagesKvintetDiscountRoute: typeof ProtectedPagesKvintetDiscountRoute
   ProtectedPagesKvintetFeedRoute: typeof ProtectedPagesKvintetFeedRoute
   ProtectedPagesKvintetMessagesRoute: typeof ProtectedPagesKvintetMessagesRoute
   ProtectedPagesKvintetIndexRoute: typeof ProtectedPagesKvintetIndexRoute
+  ProtectedPagesAdminVenuesIdRoute: typeof ProtectedPagesAdminVenuesIdRoute
+  ProtectedPagesAdminVenuesNewRoute: typeof ProtectedPagesAdminVenuesNewRoute
 }
 
 const ProtectedPagesRouteChildren: ProtectedPagesRouteChildren = {
   ProtectedPagesAdminRoute: ProtectedPagesAdminRoute,
+  ProtectedPagesBillingDemoRoute: ProtectedPagesBillingDemoRoute,
   ProtectedPagesOnboardingRoute: ProtectedPagesOnboardingRoute,
   ProtectedPagesOverviewRoute: ProtectedPagesOverviewRoute,
   ProtectedPagesProfileRoute: ProtectedPagesProfileRoute,
   ProtectedPagesKvintetBeginsRoute: ProtectedPagesKvintetBeginsRoute,
+  ProtectedPagesKvintetDiscountRoute: ProtectedPagesKvintetDiscountRoute,
   ProtectedPagesKvintetFeedRoute: ProtectedPagesKvintetFeedRoute,
   ProtectedPagesKvintetMessagesRoute: ProtectedPagesKvintetMessagesRoute,
   ProtectedPagesKvintetIndexRoute: ProtectedPagesKvintetIndexRoute,
+  ProtectedPagesAdminVenuesIdRoute: ProtectedPagesAdminVenuesIdRoute,
+  ProtectedPagesAdminVenuesNewRoute: ProtectedPagesAdminVenuesNewRoute,
 }
 
 const ProtectedPagesRouteWithChildren = ProtectedPagesRoute._addFileChildren(

@@ -2,7 +2,8 @@ import { render, screen, within } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 
 import { HomeHero } from "@/features/kvintet/components/home/HomeHero"
-import { InfoBlock, InfoBlocks } from "@/features/kvintet/components/home/InfoBlocks"
+import { InfoBlock } from "@/features/kvintet/components/home/InfoBlock"
+import { InfoBlocks } from "@/features/kvintet/components/home/InfoBlocks"
 
 describe("HomeHero", () => {
   it("is one region named by its title, with the eyebrow, text, actions and media", () => {

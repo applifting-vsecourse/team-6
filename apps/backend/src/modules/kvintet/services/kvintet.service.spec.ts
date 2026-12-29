@@ -345,7 +345,6 @@ describe('KvintetService.formingPreview', () => {
       cover: 'software-development',
       capacity: 5,
       memberCount: 2,
-      meetingFrequency: 'WEEKLY',
       members: [
         { position: 'Backend developer' },
         { position: 'Backend developer' },

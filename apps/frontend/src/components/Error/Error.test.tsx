@@ -2,8 +2,10 @@ import type { ReactNode } from "react"
 import { render, screen } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"
 
-import { NotFound, NotFoundContent } from "@/components/Error/NotFound"
+import { NotFound } from "@/components/Error/NotFound"
 import { RootErrorBoundary } from "@/components/Error/RootErrorBoundary"
+
+import { NotFoundContent } from "./NotFoundContent"
 
 vi.mock("@blobatar/react/gaze", () => ({ useGaze: () => ({ ref: vi.fn() }) }))
 vi.mock("@tanstack/react-router", () => ({

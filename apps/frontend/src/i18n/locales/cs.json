@@ -11,6 +11,16 @@
     "deleteSuccess": "Tvůj účet byl úspěšně smazán."
   },
   "admin": {
+    "demo": {
+      "description": "Účty níže uvidí výzvu k předplatnému a simulované předplatné, bez skutečné platby. Funguje, jen dokud není zapnutý Stripe.",
+      "disable": "Vypnout",
+      "disableFor": "Vypnout pro {{email}}",
+      "email": "E-mail účtu",
+      "empty": "Zatím žádné demo účty. Účet, kterému demo zapnete, se objeví tady.",
+      "enable": "Zapnout",
+      "enabling": "Zapínám…",
+      "title": "Demo plateb"
+    },
     "error": {
       "retry": "Zkusit znovu",
       "title": "Čísla se nepodařilo načíst"
@@ -28,6 +38,27 @@
       "onboarded": "Dokončili profil",
       "registered": "Registrovaní",
       "title": "Od registrace k aktivnímu kvintetu"
+    },
+    "invites": {
+      "copied": "Odkaz zkopírován.",
+      "copy": "Kopírovat odkaz",
+      "copyFailed": "Odkaz se nepodařilo zkopírovat. Označte ho a zkopírujte ručně.",
+      "create": "Vytvořit odkaz",
+      "creating": "Vytvářím…",
+      "dayRequired": "Vyberte poslední den, kdy odkaz platí.",
+      "description": "Kdo si přes odkaz založí účet, dostane měsíc zdarma, dokud odkaz platí. Stávající účty nedostanou nic.",
+      "empty": "Zatím žádné odkazy. Vytvořený odkaz se objeví tady, připravený ke zkopírování.",
+      "expire": "Ukončit",
+      "expired": "Odkaz už neplatí. Už rozdané měsíce zdarma zůstávají.",
+      "expiredOn": "Vypršel {{date}}",
+      "pickDay": "Vyberte poslední den",
+      "signUps_few": "{{n}} registrace",
+      "signUps_many": "{{n}} registrace",
+      "signUps_one": "{{n}} registrace",
+      "signUps_other": "{{n}} registrací",
+      "title": "Odkazy na měsíc zdarma",
+      "validTo": "Platí do {{date}}",
+      "validUntil": "Odkaz platí do"
     },
     "list": {
       "age_few": "{{count}} dny",
@@ -57,6 +88,16 @@
       "title": "Kvintety",
       "today": "dnes",
       "truncated": "Zobrazuje se nejnovějších {{shown}} z {{total}} kvintetů; počty výše platí jen pro ně."
+    },
+    "subscriptions": {
+      "confirmedEmail": "ověřený e-mail",
+      "freeMonth": "Měsíc zdarma",
+      "fromLinks": "{{n}} z odkazů tento týden",
+      "paying": "Platící",
+      "paymentFailed": "Platba selhala",
+      "students": "Studenti (zdarma)",
+      "title": "Předplatné",
+      "waitingForCard": "čeká se na platnou platební metodu"
     },
     "tiles": {
       "activeToday": "Dnes aktivní",
@@ -117,6 +158,63 @@
       "usernameRequired": "Zadej uživatelské jméno"
     }
   },
+  "billing": {
+    "demo": {
+      "back": "Zpět beze změny",
+      "badge": "Demo plateb",
+      "cancel": "Zrušit předplatné",
+      "description": "Tato stránka platbu jen simuluje pro prezentaci. Nechce kartu a nestrhne žádné peníze.",
+      "fail": "Simulovat neúspěšnou platbu",
+      "pay": "Simulovat platbu",
+      "renew": "Obnovit předplatné",
+      "restart": "Začít znovu bez předplatného",
+      "title": {
+        "ACTIVE": "Tvoje předplatné",
+        "CANCELLED": "Tvoje předplatné je zrušené",
+        "NONE": "Předplať si Kvintet",
+        "PAYMENT_FAILED": "Platba neprošla"
+      }
+    },
+    "details": "Faktury, kartu a firemní údaje najdeš v nastavení předplatného na Stripe.",
+    "loadError": "Předplatné se nepodařilo načíst.",
+    "manage": "Spravovat předplatné",
+    "paywall": {
+      "company": "Platíš za firmu? Na platební stránce zvol nákup na firmu a vyplň firemní údaje; objeví se na faktuře.",
+      "description": "Přidat se do kvintetu nebo ho založit jde s ročním předplatným. Platíš kartou na zabezpečené stránce Stripe a můžeš ho kdykoli zrušit; přístup ti zůstane do konce zaplaceného roku.",
+      "price": "{{price}} ročně",
+      "student": "Jsem student: zdarma",
+      "title": "Předplať si Kvintet a přidej se"
+    },
+    "pill": {
+      "active": "Aktivní",
+      "cancelled": "Zrušené",
+      "ended": "Skončilo",
+      "free": "Zdarma – tým",
+      "paymentFailed": "Platba neprošla",
+      "student": "Zdarma – student",
+      "trial": "Měsíc zdarma"
+    },
+    "priceNote": "ročně · zrušíš kdykoli",
+    "redirecting": "Otevírám platební stránku…",
+    "retry": "Zkusit znovu",
+    "status": {
+      "active": "Tvoje roční předplatné se obnoví {{date}}.",
+      "cancelled": "Předplatné je zrušené. Do kvintetů se můžeš přidávat a zakládat je do {{date}}.",
+      "ended": "Předplatné skončilo. Předplať si ho znovu a zase se můžeš přidat do kvintetu nebo ho založit.",
+      "free": "Kvintet máš zdarma jako člen týmu Kvintetu.",
+      "none": "Přidat se do kvintetu nebo ho založit jde s ročním předplatným. Studenti českých vysokých škol mají Kvintet zdarma: potvrď svůj univerzitní e-mail výše.",
+      "paymentFailed": "Poslední platba neprošla. Aktualizuj kartu a zase se můžeš přidat do kvintetu nebo ho založit.",
+      "student": "Kvintet máš zdarma jako ověřený student.",
+      "trial": "Máš měsíc zdarma do {{date}}. Když si předplatné objednáš už teď, první platba se strhne až po jeho skončení."
+    },
+    "subscribe": "Předplatit",
+    "title": "Předplatné",
+    "trial": {
+      "banner": "Máš měsíc zdarma: do {{date}} se můžeš přidávat do kvintetů a zakládat je, bez karty.",
+      "invite": "Tahle pozvánka ti dává měsíc Kvintetu zdarma. Karta není potřeba a po skončení se nic nestrhne.",
+      "signUpAnyway": "Účet si i tak můžeš založit; přidat se do kvintetu nebo ho založit pak půjde s předplatným."
+    }
+  },
   "categories": {
     "business": "Podnikání",
     "cloud-security": "Cloud a bezpečnost",
@@ -140,6 +238,9 @@
     "members": "Členové kvintetu",
     "newMessages": "Nové zprávy",
     "pageTitle": "Zprávy",
+    "place": {
+      "preview": "Návrh místa setkání"
+    },
     "poll": {
       "anyoneFrom": "Od {{date}} může termín potvrdit kdokoli.",
       "chosen": "Vybráno: {{date}}",
@@ -149,7 +250,7 @@
       "findDate": "Najít termín",
       "hint": "Zaškrtni všechny termíny, které ti vyhovují.",
       "preview": "Nové hlasování o termínu",
-      "progress": "Hlasovalo {{voted}} z {{total}}",
+      "progress": "Hlasovalo {{voted}}\u00a0z\u00a0{{total}}",
       "sheet": {
         "add": "Přidat termín",
         "cancel": "Zrušit",
@@ -253,14 +354,23 @@
       "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL": "Účet s tímto e-mailem už máš. Zkus se přihlásit."
     },
     "bad_request": "Požadavek nebyl platný.",
+    "billing_demo_account_not_found": "Účet s tímto e-mailem neexistuje.",
+    "billing_demo_off": "Demo plateb není pro tento účet zapnuté.",
+    "billing_disabled": "Platby zatím nejsou zapnuté.",
+    "billing_unavailable": "Předplatné teď nejde zrušit, a proto jsme účet nesmazali. Zkuste to prosím později.",
     "conflict": "Tohle je v rozporu s existujícími daty.",
+    "discount_not_open": "Sleva platí jen v den setkání.",
     "forbidden": "Nemáš k tomu přístup.",
     "internal_error": "Na naší straně se něco pokazilo. Zkus to prosím znovu.",
     "kvintet_not_active": "Chat se otevře, až kvintet začne.",
     "kvintet_not_open": "Tento kvintet je plný nebo už začal.",
+    "no_meeting_date": "Kvintet nemá domluvený žádný termín.",
     "not_found": "Nepodařilo se najít, co hledáš.",
     "pageNotFound": "Tahle stránka neexistuje",
     "pageNotFoundDescription": "Tenhle odkaz nikam nevede.",
+    "place_already_suggested": "O místě se už v chatu hlasuje. Přidej svůj hlas tam.",
+    "place_closed": "Hlasování o tomhle místě už skončilo.",
+    "place_not_found": "Tenhle návrh místa už neexistuje.",
     "poll_already_open": "Jedno hlasování už běží. Nejdřív ho uzavři.",
     "poll_closed": "Toto hlasování je už uzavřené.",
     "poll_no_votes": "Zatím nikdo nehlasoval.",
@@ -273,10 +383,18 @@
     "student_code_invalid": "Kód je špatně nebo už vypršel. Zkontroluj ho, nebo si pošli nový.",
     "student_email_domain_not_allowed": "Tohle není e-mail české vysoké školy, kterou známe. Použij svůj univerzitní e-mail, nebo nám napiš, pokud tvoje škola chybí.",
     "student_email_taken": "Tenhle univerzitní e-mail už potvrzuje jiný účet v Kvintetu.",
+    "subscription_required": "Přidat se do kvintetu nebo ho založit jde s předplatným nebo s potvrzeným studentským e-mailem.",
     "too_many_requests": "Příliš mnoho požadavků. Zpomal prosím a zkus to za chvíli znovu.",
+    "trial_invite_expired": "Platnost pozvánky vypršela, měsíc zdarma už nedává.",
+    "trial_invite_expiry_past": "Vyberte den, který ještě nebyl.",
+    "trial_invite_not_found": "Tuhle pozvánku neznáme, měsíc zdarma nedává.",
     "unauthorized": "Nejdřív se musíš přihlásit.",
     "unexpected": "Došlo k neočekávané chybě.",
     "validation_failed": "Některé zadané hodnoty nejsou platné.",
+    "venue_not_available": "Tohle místo už kvintetu nedoporučujeme.",
+    "venue_not_found": "Tenhle partnerský podnik už neexistuje.",
+    "venue_photo_small": "Fotka musí mít aspoň 800 × 600 px.",
+    "venue_photo_type": "Fotka musí být obrázek JPG nebo PNG.",
     "voting_not_open": "Hlasovat teď nejde. Buď se změnili členové, nebo kvintet už začal."
   },
   "howItWorks": {
@@ -547,6 +665,7 @@
     "profile": "Profil"
   },
   "onboarding": {
+    "backToKvintet": "Zpět na kvintet",
     "backToProfile": "Zpět na profil",
     "days": {
       "weekdays": "Všední dny",
@@ -915,9 +1034,14 @@
         "what": "Jméno, uživatelské jméno, e-mail a otisk hesla (nikdy samotné heslo), kdy účet vznikl a kdy se změnil a kdy a v jaké verzi proběhl Váš souhlas s pravidly komunity.",
         "why": "Pro Vaše přihlášení a vedení Vašeho účtu. Právní základ: smlouva s Vámi o používání Kvintetu (čl. 6 odst. 1 písm. b GDPR)."
       },
+      "billing": {
+        "title": "Předplatné",
+        "what": "Jen pokud si Kvintet předplatíte: Vaše zákaznické číslo u Stripe, stav předplatného (například aktivní, platba neprošla nebo zrušené), zaplacené období a zda jste předplatné zrušili. Kartu, fakturační adresu a firemní údaje zadáváte na stránce Stripe a uchovává je Stripe, ne Kvintet. Pokud jste si účet založili přes pozvánku na měsíc zdarma: kdy tento měsíc končí a kterou pozvánku jste použili.",
+        "why": "Aby se předplatitelé mohli přidávat do kvintetů a zakládat je, a abychom mohli účtovat roční poplatek. Právní základ: naše smlouva s Vámi (čl. 6 odst. 1 písm. b). Předplatné je dobrovolné; studenti českých vysokých škol mají Kvintet zdarma."
+      },
       "kvintet": {
         "title": "Kvintety a chat",
-        "what": "Ve kterém kvintetu jste a od kdy, Váš hlas, kam až máte přečtený chat, zda se Vám už ukázalo, že Váš kvintet začal, téma a popis, které napíšete při založení kvintetu, a Vaše zprávy v chatu.",
+        "what": "Ve kterém kvintetu jste a od kdy, Váš hlas, kam až máte přečtený chat, zda se Vám už ukázalo, že Váš kvintet začal, téma a popis, které napíšete při založení kvintetu, Vaše zprávy v chatu a místa setkání, která jste navrhli, o kterých jste hlasovali nebo jejichž tip jste skryli. Když otevřete partnerskou slevu, započítáme ji bez Vašeho jména a účtu; podnik od nás dostává jen čísla, nikdy to, kdo jste.",
         "why": "Aby Váš kvintet fungoval. Právní základ: smlouva s Vámi (čl. 6 odst. 1 písm. b)."
       },
       "matching": {
@@ -955,8 +1079,9 @@
     },
     "retention": {
       "account": "Účet a profil: dokud účet nesmažete. Nepoužívané účty se automaticky nemažou.",
-      "deletion": "Smazáním účtu se odstraní účet, profil, záznamy o přihlášení, studentský status, Vaše místo v kvintetu a hlas. Zprávy v chatu a popisy kvintetů zůstanou, dokud kvintet existuje, a to včetně všeho, co do nich napíšete; u zpráv se už neukazuje Vaše jméno. Záznamy o párování zůstanou bez identifikátoru účtu, jména a e-mailu, zatím bez časového omezení. Ve spojení s tím, co si pamatují ostatní, na Vás mohou ve výjimečných případech stále ukazovat.",
-      "kvintet": "Vaše místo v kvintetu: dokud neodejdete. Váš hlas: dokud neodejdete; dokud se kvintet skládá, také jen do změny členů. Kvintet, jeho popis a chat: dokud neodejde poslední člen.",
+      "billing": "Předplatné: záznam uchováváme, dokud účet nesmažete. Smazání účtu běžící předplatné okamžitě zruší, bez vrácení peněz za zbytek roku. Stripe uchovává záznamy o platbách a faktury tak dlouho, jak vyžaduje zákon.",
+      "deletion": "Smazáním účtu se odstraní účet, profil, záznamy o přihlášení, studentský status, záznam o předplatném, Vaše místo v kvintetu a hlas. Zprávy v chatu a popisy kvintetů zůstanou, dokud kvintet existuje, a to včetně všeho, co do nich napíšete; u zpráv se už neukazuje Vaše jméno. Záznamy o párování zůstanou bez identifikátoru účtu, jména a e-mailu, zatím bez časového omezení. Ve spojení s tím, co si pamatují ostatní, na Vás mohou ve výjimečných případech stále ukazovat.",
+      "kvintet": "Vaše místo v kvintetu: dokud neodejdete. Váš hlas: dokud neodejdete; dokud se kvintet skládá, také jen do změny členů. Váš hlas o místě setkání: dokud neodejdete. Kvintet, jeho popis a chat: dokud neodejde poslední člen.",
       "matching": "Záznamy o párování: uchováváme jen 50 posledních podob Vaší nabídky. Záznam o tom, kdy proběhlo Vaše přidání do kvintetu a odchod z něj, zatím nemá časové omezení.",
       "other": "Pro záznamy serveru, e-maily podpoře a případné zálohy zatím není stanovená doba uchování a smazání účtu je neodstraní.",
       "sessions": "Záznamy o přihlášení: přihlášení platí jeden den. Přihlášení vytvořené spolu s novým účtem platí sedm dní a při používání se prodlužuje. Odhlášením se záznam smaže. Záznam, kterému vypršela platnost, může zůstat, dokud nesmažete účet.",
@@ -980,6 +1105,7 @@
       "hosting": "Aplikace a její databáze běží na hostingu v EU.",
       "logs": "Záznamy serveru jsou sdílené v rámci kurzu, který pilot hostuje, takže je mohou vidět i další lidé z kurzu.",
       "map": "Mapu, na které vybíráte místo, poskytuje OpenStreetMap. Váš prohlížeč se k jeho serverům připojuje přímo, takže získají Vaši IP adresu, údaje o prohlížeči a zařízení, adresu tohoto webu, čas a část mapy, kterou si prohlížíte. OpenStreetMap Foundation sídlí ve Spojeném království a mapu doručují servery po celém světě, které mohou být i mimo EU. Přečtěte si jejich <osm>zásady ochrany soukromí</osm>.",
+      "payments": "Platby zpracovává Stripe (Stripe Payments Europe, Ltd., Irsko). Když si Kvintet předplatíte, Stripe získá Vaše jméno a e-mail a údaje o kartě, adrese a firmě, které zadáte na jeho stránce, a nakládá s nimi podle <stripe>zásad ochrany soukromí Stripe</stripe>. Číslo Vaší karty Kvintet nikdy nevidí.",
       "title": "Kam se Vaše údaje dostávají",
       "tracking": "Kvintet nepoužívá reklamu, analytické ani sledovací nástroje a písma načítá z vlastního serveru."
     },
@@ -992,7 +1118,7 @@
       "forming": "Dokud se Váš kvintet skládá, jeho členové vidí Vaši roli, Vaše témata a to, zda od Vás přišel hlas pro start, ale ne Vaše jméno ani uživatelské jméno.",
       "hidden": "Ostatním se neukazuje Váš e-mail, bod na mapě ani poznámka.",
       "operators": "Lidé, kteří provozují Kvintet a jeho server, mají technický přístup k databázi a záznamům. Kdo vyřizuje adresu podpory, čte, co na ni pošlete.",
-      "started": "Jakmile začne, vidí také Vaše jméno, uživatelské jméno a zprávy v chatu. Pokud kvintet opustíte, Vaše zprávy v něm zůstanou i se jménem a v chatu se objeví, že v něm už nejste.",
+      "started": "Jakmile začne, vidí také Vaše jméno, uživatelské jméno, zprávy v chatu a to, že od Vás je návrh místa setkání nebo skrytí tipu na něj. Pokud kvintet opustíte, Vaše zprávy v něm zůstanou i se jménem a v chatu se objeví, že v něm už nejste.",
       "title": "Kdo Vaše údaje vidí"
     }
   },
@@ -1097,20 +1223,30 @@
     "ux-ui-designer": "UX/UI designér"
   },
   "student": {
+    "cancel": "Zrušit",
     "changeEmail": "Použít jinou adresu",
     "code": "Kód z e-mailu",
+    "codeResent": "Poslali jsme nový kód.",
     "codeSent": "Na {{email}} jsme poslali šestimístný kód. Platí 10 minut.",
+    "codeTitle": "Podívej se do univerzitního e-mailu",
     "confirm": "Potvrdit",
+    "done": "Hotovo",
     "email": "Univerzitní e-mail",
     "emailPlaceholder": "jan.novak@student.cuni.cz",
+    "enterCode": "Zadat kód",
     "expired": "Tvoje studentské potvrzení přes {{domain}} vypršelo {{date}}. Potvrď univerzitní e-mail znovu, ať máš Kvintet dál zdarma.",
     "intro": "Studenti českých vysokých škol mají Kvintet zdarma. Potvrď, že ti chodí pošta na tvůj univerzitní e-mail.",
     "loadError": "Studentský status se nepodařilo načíst.",
+    "nowFree": "Kvintet máš teď zdarma – přidej se do kvintetu nebo založ vlastní, kdykoli chceš.",
+    "pill": {
+      "expired": "Vypršelo",
+      "verified": "Potvrzeno"
+    },
     "privacy": "Uchováváme jen doménu tvé školy a otisk adresy, nikdy adresu samotnou.",
     "retry": "Zkusit znovu",
     "sendAgain": "Poslat nový kód",
     "sendCode": "Poslat kód",
-    "success": "Studentský status je potvrzený.",
+    "success": "Studentský status je potvrzený",
     "title": "Studentský status",
     "validation": {
       "codeInvalid": "Kód má 6 číslic.",
@@ -1244,7 +1380,270 @@
     "maxLength": "Hodnota je příliš dlouhá",
     "minLength": "Hodnota je příliš krátká",
     "mustBeFuture": "Vyber termíny v budoucnosti",
+    "untilBeforeFrom": "Poslední den nesmí být před prvním",
     "whitelistValidation": "Neočekávané pole"
+  },
+  "venue": {
+    "admin": {
+      "add": "Přidat podnik",
+      "cancel": "Zrušit",
+      "columns": {
+        "area": "Čtvrť",
+        "chosen": "Vybráno",
+        "offer": "Nabídka pro kvintety",
+        "status": "Stav",
+        "suggested": "Doporučeno",
+        "venue": "Podnik"
+      },
+      "description": "Kavárny a coworkingy, které platí za doporučení jako místo setkání. Kvintet podnik vidí, jen když je v dosahu všech členů.",
+      "done": {
+        "end": "Partnerství skončilo.",
+        "pause": "Pozastaveno. Kvintety podnik už nevidí.",
+        "resume": "Zapnuto. Kvintety v okolí podnik zase vidí."
+      },
+      "editNamed": "Upravit {{name}}",
+      "empty": "Zatím žádné partnerské podniky. Dokud nějaký nepřidáte, kvintety žádný tip neuvidí.",
+      "endedOn": "Skončil {{date}}",
+      "errorTitle": "Partnerské podniky se nepodařilo načíst",
+      "note": "„Doporučeno“ počítá kvintety, které kartu podniku viděly, jednou za setkání. „Vybráno“ počítá hlasování, ve kterých se skupina domluvila. Obojí od začátku; měsíční čísla pro partnera najdete na stránce podniku.",
+      "pause": "Pozastavit",
+      "pauseDialog": {
+        "agreed": "Skupinám, které se tam už domluvily, sleva na to setkání zůstane.",
+        "confirm": "Pozastavit podnik",
+        "resume": "Kdykoli ho můžete znovu zapnout. Čísla zůstanou.",
+        "tip": "Kvintety ho hned přestanou vidět jako tip.",
+        "title": "Pozastavit {{name}}?",
+        "voting": "U návrhů, o kterých se ještě hlasuje, se ukáže „Už není partner“."
+      },
+      "pauseNamed": "Pozastavit {{name}}",
+      "renew": "Obnovit",
+      "renewNamed": "Obnovit {{name}}",
+      "resume": "Zapnout",
+      "resumeNamed": "Zapnout {{name}}",
+      "status": {
+        "ACTIVE": "Aktivní",
+        "ENDED": "Ukončený",
+        "PAUSED": "Pozastavený",
+        "SCHEDULED": "Ještě nezačal"
+      },
+      "tiles": {
+        "active": "Aktivní partneři",
+        "chosen": "Vybráno tento měsíc",
+        "inactive": "{{paused}} pozastaveno · {{ended}} ukončeno",
+        "income": "Od partnerů",
+        "ofSuggestions": "{{percent}} doporučení",
+        "perMonth": "měsíčně",
+        "perMonthEach": "měsíčně · každý {{fee}}",
+        "suggested": "Doporučeno tento měsíc",
+        "toKvintets_few": "{{n}} kvintetům s domluveným termínem",
+        "toKvintets_many": "{{n}} kvintetu s domluveným termínem",
+        "toKvintets_one": "{{n}} kvintetu s domluveným termínem",
+        "toKvintets_other": "{{n}} kvintetům s domluveným termínem"
+      },
+      "title": "Partnerské podniky"
+    },
+    "agreed": {
+      "heading": "Sejdete se tady: {{name}}",
+      "hint": "Obrazovku se slevou ukaž u pokladny. V den setkání platí pro každého z kvintetu.",
+      "pill": "Domluveno · {{count}} z {{total}}",
+      "title": "Místo setkání"
+    },
+    "chat": {
+      "agreed": "Partnerský podnik – placené doporučení. K domluvě stačí {{needed}}\u00a0z\u00a0{{total}}.",
+      "agreedTitle": "Sejdeme se {{date}} tady: {{name}}",
+      "declined": "Většina z vás chce radši jiné místo. Domluvte se na něm v chatu.",
+      "declinedPill": "Radši jinde · {{votes}} z {{total}}",
+      "elsewhere": "Radši jinde · {{votes}}",
+      "error": "Navržené místo se nepodařilo načíst.",
+      "partnerEnded": "{{name}} už není partnerem Kvintetu a nestihli jste se domluvit, takže sleva neplatí. Sejít se tam ale můžete.",
+      "partnerEndedPill": "Už není partner",
+      "replaced": "Tenhle návrh nahradil novější.",
+      "title": "Kde se {{date}} sejdeme?",
+      "voting": "Partnerský podnik – placené doporučení. Hlasovalo {{voted}}\u00a0z\u00a0{{total}}.",
+      "works": "Vyhovuje mi · {{votes}}"
+    },
+    "decide": "Rozhodnou {{needed}}\u00a0z\u00a0{{total}}.",
+    "declined": {
+      "showAnother": "Ukázat jiný partnerský tip",
+      "text": "Skupina se chce sejít jinde. Ať se setkání vydaří!"
+    },
+    "details": "Podrobnosti",
+    "dialog": {
+      "howToUse": "Až se na místě domluvíte, ukaž v den setkání u pokladny obrazovku se slevou.",
+      "open": "Otevřeno {{hours}}",
+      "why": "Proč to vidíš: {{name}} platí Kvintetu za doporučení. Doporučujeme jen partnery ve vzdálenosti, kterou máte všichni nastavenou v profilu, a vždycky se můžete sejít jinde."
+    },
+    "discount": {
+      "back": "Zpět na kvintet",
+      "backToChat": "Zpět do chatu",
+      "closedText": "Vrať se sem {{date}} přímo na místě.",
+      "closedTitle": "Sleva se otevře v den setkání.",
+      "errorTitle": "Slevu se nepodařilo načíst",
+      "eyebrow": "Partnerská sleva Kvintet",
+      "hintClosed": "Domluvili jste se na místě {{name}}. Sleva platí v den setkání pro každého z kvintetu.",
+      "hintOpen": "Ukaž tuhle obrazovku u pokladny. Jedna sleva na člověka v den setkání.",
+      "kvintet": "Kvintet",
+      "live": "Čas běží – obsluha vidí, že to není snímek obrazovky",
+      "member": "Jméno",
+      "notAgreed": "Na tomhle místě se kvintet nedomluvil, takže tu žádná sleva není.",
+      "only": "Jen {{date}}",
+      "pageTitle": "Partnerská sleva",
+      "today": "Dnes, {{date}}",
+      "valid": "Platí",
+      "validOn": "Platí"
+    },
+    "end": {
+      "confirmTitle": "Ukončit partnerství s podnikem {{name}}?",
+      "text": "{{name}} se kvintetům hned přestane ukazovat. Skupinám, které se tam už domluvily, sleva na to setkání zůstane. Podnik i jeho čísla zůstanou v seznamu jako „Ukončený“.",
+      "title": "Ukončit partnerství"
+    },
+    "firstMeeting": "první setkání · {{date}}",
+    "form": {
+      "active": "Aktivní – kvintety ho vidí",
+      "addSubtitle": "Vyplňte, co kvintety uvidí, kde podnik je a podrobnosti partnerství. Pole s * jsou povinná.",
+      "addTitle": "Přidat partnerský podnik",
+      "address": "Adresa *",
+      "addressFound": "Našli jsme ji – zkontrolujte bod a případně ho přetáhněte.",
+      "addressHint": "Adresu najdeme a umístíme bod na mapu.",
+      "addressPlaceholder": "např. Sokolovská 87, Praha 8 – Karlín",
+      "addressSearching": "Hledáme adresu…",
+      "adminsOnly": "Vidí jen administrátoři",
+      "afterSaving": "Po uložení",
+      "claimText": "U pokladny ukážou obrazovku se slevou: podnik, nabídka, jméno a běžící čas. Funguje jen v den setkání, na kterém se skupina domluvila.",
+      "claimTitle": "Jak ji členové uplatní",
+      "conditions": "Podmínky (nepovinné)",
+      "contactEmail": "E-mail",
+      "contactEmailHint": "Sem posílejte měsíční čísla.",
+      "contactName": "Kontaktní osoba",
+      "contactPhone": "Telefon (nepovinný)",
+      "editSubtitle": "Změny kvintety uvidí hned po uložení.",
+      "editTitle": "Upravit {{name}}",
+      "editTitleLoading": "Upravit partnerský podnik",
+      "endedSubtitle": "Tohle partnerství skončilo. Uložením ho obnovíte.",
+      "errors": {
+        "address": "Zadejte adresu.",
+        "addressNotFound": "Tuhle adresu jsme nenašli. Zkontrolujte ji, nebo umístěte bod do mapy.",
+        "features": "Uveďte nejvýš 3 body.",
+        "monthlyFee": "Zadejte celé koruny, např. 1500.",
+        "name": "Zadejte název podniku.",
+        "notSaved": "Podnik se neuložil",
+        "offer": "Napište, co kvintety dostanou, např. „−15 % na nápoje“.",
+        "required": "Název, adresa a nabídka jsou povinné.",
+        "summary_few": "Před uložením opravte {{count}} pole",
+        "summary_many": "Před uložením opravte {{count}} pole",
+        "summary_one": "Před uložením opravte {{count}} pole",
+        "summary_other": "Před uložením opravte {{count}} polí",
+        "tooLong": "Použijte nejvýš {{max}} znaků.",
+        "untilPast": "Vyberte den, který ještě nebyl.",
+        "website": "Zadejte webovou adresu, např. cafelajka.cz."
+      },
+      "features": "Co tam je",
+      "featuresHint": "Nejvýš 3 krátké body oddělené „·“.",
+      "featuresPlaceholder": "např. Velké stoly · Wi-Fi a zásuvky",
+      "loadError": "Podnik se nepodařilo načíst",
+      "location": "Poloha",
+      "locationHint": "Kvintet podnik uvidí, jen když je v dosahu všech členů (podle bodu a vzdálenosti z jejich profilu).",
+      "map": "Podnik na mapě",
+      "monthlyFee": "Měsíční poplatek (Kč)",
+      "name": "Název *",
+      "namePlaceholder": "např. Café Lajka",
+      "nearestStop": "Nejbližší zastávka",
+      "nearestStopHint": "Ukazuje se pod názvem.",
+      "nearestStopPlaceholder": "např. 4 min od Křižíkovy",
+      "neverSee": "Měsíční poplatek, dobu partnerství, kontaktní osobu a interní poznámku.",
+      "neverSeeTitle": "Kvintety nikdy neuvidí",
+      "noDay": "Nenastaveno",
+      "noPin": "Zatím bez bodu – napište adresu nebo klikněte do mapy",
+      "note": "Interní poznámka",
+      "offer": "Nabídka *",
+      "offerDescription": "Co členové dostanou. Ukazuje se na kartě, v chatu a na obrazovce se slevou.",
+      "offerHint": "Krátce – nejvýš {{max}} znaků. {{length}} / {{max}}",
+      "offerPlaceholder": "např. −15 % na nápoje",
+      "offerTitle": "Nabídka pro kvintety",
+      "openingHours": "Otevírací doba",
+      "openingHoursPlaceholder": "např. Po–Pá 8:00–22:00",
+      "partnerFrom": "Partnerem od",
+      "partnerUntil": "Partnerem do",
+      "partnerUntilHint": "Po tomto dni ho kvintety přestanou vidět.",
+      "partnership": "Partnerství",
+      "partnershipHint": "Kvintetům ani členům se nikdy neukazuje.",
+      "paused": "Pozastavený – uložit, ale zatím neukazovat",
+      "period": "Partnerem od {{from}} do {{until}}.",
+      "periodFrom": "Partnerem od {{from}}.",
+      "periodUntil": "Partnerem do {{until}}.",
+      "photo": "Fotka",
+      "photoChoose": "Vybrat soubor",
+      "photoDrop": "Přetáhněte sem fotku nebo vyberte soubor",
+      "photoFailed": "Podnik je uložený, ale fotka ne. {{reason}}",
+      "photoHint": "Nepovinná. Bez fotky kvintety uvidí obrázek hrnku.",
+      "photoProblems": {
+        "size": "Fotka je větší než 5 MB.",
+        "small": "Fotka je menší než 800 × 600 px.",
+        "type": "Tenhle soubor není obrázek JPG ani PNG."
+      },
+      "photoRemove": "Odebrat",
+      "photoReplace": "Vybrat jinou",
+      "photoRules": "JPG nebo PNG, aspoň 800 × 600 px, nejvýš 5 MB",
+      "pin": "Bod {{position}} – přetažením ho upravíte",
+      "preview": "Co uvidí kvintety",
+      "previewAddress": "Adresa",
+      "previewName": "Název podniku",
+      "previewOffer": "Vaše nabídka",
+      "renew": "Obnovit partnerství",
+      "saveChanges": "Uložit změny",
+      "saveNew": "Uložit podnik",
+      "saved": "Podnik je uložený.",
+      "status": "Stav",
+      "type": "Typ",
+      "venue": "Podnik",
+      "venueHint": "Kvintety vidí název, typ, popis a otevírací dobu.",
+      "website": "Web (nepovinné)"
+    },
+    "hidden": {
+      "by": "Partnerský tip je pro celý kvintet skrytý (skrývá ho {{name}}). Teď ho nevidí nikdo ze skupiny.",
+      "bySomeone": "Partnerský tip je pro celý kvintet skrytý. Teď ho nevidí nikdo ze skupiny.",
+      "showAgain": "Znovu ukázat"
+    },
+    "missingLocation": {
+      "action": "Nastavit polohu",
+      "me": "Nastav si v profilu polohu a zkusíme vám navrhnout místo, kam to nikdo nemá daleko.",
+      "others": "Někdo z kvintetu ještě nemá v profilu polohu. Až ji budete mít všichni, zkusíme vám navrhnout místo, kam to nikdo nemá daleko."
+    },
+    "offerForGroup": "{{offer}} pro váš kvintet",
+    "openInMaps": "Otevřít v mapách",
+    "partner": "Partner",
+    "report": {
+      "chosen": "vybráno",
+      "copied": "Přehled zkopírován.",
+      "copy": "Kopírovat měsíční přehled",
+      "copyFailed": "Přehled se nepodařilo zkopírovat. Opište čísla ručně.",
+      "copyTitle": "Kvintet a {{name}}: {{month}}",
+      "discountsShown": "ukázané slevy",
+      "privacy": "Jen čísla – nikdy jména kvintetů ani členů.",
+      "suggested": "doporučeno",
+      "title": "{{month}} – co hlásíme partnerovi"
+    },
+    "showDiscount": "Ukázat slevu",
+    "suggest": "Navrhnout v chatu",
+    "suggested": {
+      "by": "Návrh: {{name}}, {{when}}.",
+      "bySomeone": "Navrženo {{when}}.",
+      "byYou": "Tvůj návrh, {{when}}.",
+      "pill": "V chatu · souhlasí {{count}} z {{total}}"
+    },
+    "suggestedToast": "Místo je v chatu. Teď o něm kvintet hlasuje.",
+    "tip": {
+      "disclosure": "Partnerské podniky platí Kvintetu za to, že je tu doporučíme. Sejít se můžete klidně i jinde.",
+      "heading": "Hledáte místo? Tady je tip, kam to nikdo z vás nemá daleko",
+      "hide": "Skrýt tip"
+    },
+    "title": "Kde se sejít",
+    "types": {
+      "CAFE": "Kavárna",
+      "COWORKING": "Coworking",
+      "OTHER": "Jiné",
+      "RESTAURANT": "Restaurace"
+    }
   },
   "videoPlayer": {
     "captions": "Titulky",

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import { Navigate } from "@tanstack/react-router"
 
 import { ROUTES } from "@/app/routes"
@@ -7,10 +8,8 @@ import {
   type LastMessagePreview,
 } from "@/features/kvintet/components/ActiveKvintetPage"
 import { FormingKvintetPage } from "@/features/kvintet/components/FormingKvintetPage"
-import {
-  KvintetPageError,
-  KvintetPageLoading,
-} from "@/features/kvintet/components/KvintetPageStates"
+import { KvintetPageError } from "@/features/kvintet/components/KvintetPageError"
+import { KvintetPageLoading } from "@/features/kvintet/components/KvintetPageLoading"
 import { useMyKvintet } from "@/features/kvintet/hooks/useMyKvintet"
 
 type KvintetPageProps = {
@@ -20,6 +19,7 @@ type KvintetPageProps = {
   unreadCount: number
   onSendIcebreaker: (question: string) => void
   isSendingIcebreaker: boolean
+  whereToMeet?: ReactNode
 }
 
 /**

@@ -8,6 +8,8 @@ import { api } from "@/lib/api-client"
 import { AdminStatsPage } from "./AdminStatsPage"
 
 vi.mock("@/lib/api-client", () => ({ api: { get: vi.fn() } }))
+// Its own query and tests (TrialInvites.test.tsx).
+vi.mock("./TrialInvites", () => ({ TrialInvites: () => null }))
 
 const kvintet = (id: string, status: "FORMING" | "ACTIVE", members: number, title: string) => ({
   id,
@@ -27,6 +29,14 @@ const stats = {
     activeToday: 12,
     inKvintet: 29,
     inActiveKvintet: 22,
+  },
+  subscriptions: {
+    paying: 38,
+    payingThisWeek: 5,
+    freeMonth: 21,
+    freeMonthThisWeek: 9,
+    students: 64,
+    paymentFailed: 2,
   },
   kvintetsTotal: 3,
   kvintets: [
@@ -65,6 +75,22 @@ describe("AdminStatsPage", () => {
         .getAllByRole("listitem")
         .map((r) => r.textContent),
     ).toEqual(["Registered48", "Finished onboarding24", "In a kvintet29", "In an active kvintet22"])
+  })
+
+  it("shows the subscription tiles between the tiles and the funnel", async () => {
+    respondWith(() => Promise.resolve(stats))
+    renderPage()
+
+    expect(await screen.findByText("+5 this week")).toBeInTheDocument()
+    const section = screen.getByRole("region", { name: "Subscriptions" })
+    expect(
+      [...section.querySelectorAll("[data-slot=card]")].map((tile) => tile.textContent),
+    ).toEqual([
+      "Paying38+5 this week",
+      "On a free month219 from links this week",
+      "Students (free)64confirmed e-mail",
+      "Payment failed2waiting for a new card",
+    ])
   })
 
   it("has a top-level heading for assistive technology", async () => {
@@ -121,6 +147,14 @@ describe("AdminStatsPage", () => {
           inKvintet: 0,
           inActiveKvintet: 0,
         },
+        subscriptions: {
+          paying: 0,
+          payingThisWeek: 0,
+          freeMonth: 0,
+          freeMonthThisWeek: 0,
+          students: 0,
+          paymentFailed: 0,
+        },
         kvintetsTotal: 0,
         kvintets: [],
       }),
@@ -157,7 +191,14 @@ describe("AdminStatsPage", () => {
   })
 
   it("says the numbers failed to load and retries on request", async () => {
-    respondWith(() => Promise.reject(new Error("boom")))
+    // Only the numbers fail; the other sections have an error state of their own.
+    vi.mocked(api.get).mockImplementation(
+      (path) =>
+        ({
+          json: () =>
+            path === "admin/stats" ? Promise.reject(new Error("boom")) : Promise.resolve([]),
+        }) as never,
+    )
     renderPage()
 
     expect(await screen.findByRole("alert")).toHaveTextContent("The numbers could not be loaded")

@@ -1,14 +1,15 @@
-import { useState } from "react"
+import { useState, type ReactNode } from "react"
 import { Link } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 
 import { ROUTES } from "@/app/routes"
-import { Face } from "@/components/AnonymousBlobatar"
+import { Face } from "@/components/Face"
 import { Button } from "@/components/ui/button"
 import { formatRelative } from "@/lib/date"
 
 import type { KvintetDetails } from "@/features/kvintet/api/kvintetApi"
-import { KvintetPageLayout, META_LABEL } from "@/features/kvintet/components/KvintetPageLayout"
+import { KvintetPageLayout } from "@/features/kvintet/components/KvintetPageLayout"
+import { META_LABEL } from "@/features/kvintet/lib/pageStyles"
 
 const ICEBREAKER_KEYS = [
   "overview.active.icebreaker.q1",
@@ -39,6 +40,8 @@ type ActiveKvintetPageProps = {
   /** Sends the question to the chat; the page that owns the chat decides what happens next. */
   onSendIcebreaker: (question: string) => void
   isSendingIcebreaker: boolean
+  /** The place for the next meeting, right under the common time; it belongs to another feature. */
+  whereToMeet?: ReactNode
 }
 
 /** The kvintet page once it is active (Figma KP2): the chat first, then when to meet. */
@@ -50,6 +53,7 @@ export function ActiveKvintetPage({
   unreadCount,
   onSendIcebreaker,
   isSendingIcebreaker,
+  whereToMeet,
 }: ActiveKvintetPageProps) {
   const { t } = useTranslation()
   const [icebreakerIndex, setIcebreakerIndex] = useState(0)
@@ -117,6 +121,7 @@ export function ActiveKvintetPage({
         </section>
       }
     >
+      {whereToMeet}
       <section className="flex flex-col items-start gap-2.5 rounded-lg border border-border bg-card p-5 md:p-6">
         <h2 className={`w-full border-b border-border pb-1.5 font-medium ${META_LABEL}`}>
           {t("overview.active.forGroup")}

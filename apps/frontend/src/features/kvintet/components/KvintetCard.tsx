@@ -4,7 +4,7 @@ import { Card } from "@/components/ui/card"
 import { formatNumber } from "@/lib/date"
 
 import type { FeedKvintet } from "@/features/kvintet/api/kvintetFeedQueryOptions"
-import { FeedKvintetCover } from "@/features/kvintet/components/KvintetCover"
+import { FeedKvintetCover } from "@/features/kvintet/components/FeedKvintetCover"
 import { KvintetDetailsDialog } from "@/features/kvintet/components/KvintetDetailsDialog"
 import { describeReason } from "@/features/kvintet/lib/describeReason"
 import { formatSharedPreferences } from "@/features/kvintet/lib/formatPreferences"

@@ -17,6 +17,9 @@ import { ExecutionContext, ForbiddenException } from '@nestjs/common';
 import type { Response } from 'express';
 import { mock } from 'jest-mock-extended';
 
+// BillingService → StudentService loads a .tsx e-mail template, which unit specs do not.
+jest.mock('@/modules/student/services/student-code-email', () => ({}));
+
 const matchProfile = (overrides: Partial<MatchProfile> = {}): MatchProfile => ({
   ...emptyMatchProfile(),
   ...overrides,
@@ -114,16 +117,15 @@ describe('KvintetController', () => {
     expect(Object.keys(item).sort()).toEqual([
       'capacity',
       'categories',
-      'commonAvailability',
       'cover',
-      'description',
       'id',
-      'meetingFrequency',
       'memberCount',
       'members',
       'title',
     ]);
     expect(item.members).toEqual([{ position: 'Backend developer' }]);
+    // Free text stays behind the sign-in (#280).
+    expect(JSON.stringify(preview)).not.toContain('Prompts that actually help');
   });
 
   it('answers the feed with an allow-list of fields and nothing else', async () => {

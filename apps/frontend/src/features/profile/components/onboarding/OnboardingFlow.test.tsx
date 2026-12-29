@@ -9,8 +9,10 @@ import { stubMatchMedia } from "@/test/matchMedia"
 
 import type * as ProfileApi from "@/features/profile/api/profileApi"
 import type { OnboardingPageId } from "@/features/profile/lib/onboardingPages"
+import type { OnboardingOrigin } from "@/features/profile/lib/onboardingSearch"
 
-import { OnboardingFlow, type LivePreviewProps } from "./OnboardingFlow"
+import { OnboardingFlow } from "./OnboardingFlow"
+import type { LivePreviewProps } from "./OnboardingFlowPages"
 
 vi.mock("@/features/profile/components/LocationMapPicker", () => ({
   LocationMapPicker: ({
@@ -91,7 +93,7 @@ const wrapper = ({ children }: { children: ReactNode }) => (
 )
 
 // The route owns the page (it lives in the URL); this stands in for it.
-function Flow({ start = "role", from }: { start?: OnboardingPageId; from?: "profile" }) {
+function Flow({ start = "role", from }: { start?: OnboardingPageId; from?: OnboardingOrigin }) {
   const [page, setPage] = useState<OnboardingPageId>(start)
   return (
     <OnboardingFlow
@@ -105,7 +107,7 @@ function Flow({ start = "role", from }: { start?: OnboardingPageId; from?: "prof
   )
 }
 
-const open = async (start: OnboardingPageId = "role", from?: "profile") => {
+const open = async (start: OnboardingPageId = "role", from?: OnboardingOrigin) => {
   render(
     <Flow
       start={start}
@@ -285,6 +287,14 @@ describe("OnboardingFlow", () => {
 
       expect(saveProfile).not.toHaveBeenCalled()
       expect(navigate).toHaveBeenCalledWith({ to: "/profile" })
+    })
+
+    it("returns to the kvintet when it was opened from there", async () => {
+      await open("teach", "kvintet")
+
+      await press("Save")
+      await waitFor(() => expect(navigate).toHaveBeenLastCalledWith({ to: "/kvintet" }))
+      expect(screen.getByRole("button", { name: "Back to kvintet" })).toBeInTheDocument()
     })
 
     it("still asks for a missing required answer and stays", async () => {

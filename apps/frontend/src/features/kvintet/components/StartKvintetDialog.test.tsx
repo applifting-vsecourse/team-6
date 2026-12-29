@@ -1,10 +1,11 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { render, screen, waitFor, within } from "@testing-library/react"
+import { render, renderHook, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { HTTPError } from "ky"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { api } from "@/lib/api-client"
+import { closePaywall, usePaywallOpen } from "@/lib/paywall"
 
 import { StartKvintetDialog } from "@/features/kvintet/components/StartKvintetDialog"
 
@@ -51,6 +52,23 @@ beforeEach(() => {
 })
 
 describe("StartKvintetDialog", () => {
+  it("asks someone without access to subscribe before showing the form", async () => {
+    vi.mocked(api.get).mockImplementation(
+      (path) =>
+        ({
+          json: () => Promise.resolve(path === "me/billing" ? { hasAccess: false } : reference),
+        }) as never,
+    )
+    const paywall = renderHook(() => usePaywallOpen())
+
+    renderDialog()
+
+    await waitFor(() => expect(paywall.result.current).toBe(true))
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+    closePaywall()
+  })
+
   it("offers the categories as chips and sends the chosen ones as a list", async () => {
     renderDialog()
     await typeTopicAndDescription()

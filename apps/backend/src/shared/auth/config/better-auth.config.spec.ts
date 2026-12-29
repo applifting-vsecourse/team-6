@@ -29,6 +29,18 @@ describe('betterAuthCoreConfig', () => {
       expect(devPlugins.some((p) => p.id === 'open-api')).toBe(true);
       expect(devPlugins.some((p) => p.id === 'username')).toBe(true);
     });
+
+    it('loads the Stripe plugin only with Stripe settings (#253)', () => {
+      expect(
+        resolveBetterAuthPlugins('production').some((p) => p.id === 'stripe'),
+      ).toBe(false);
+      const withStripe = resolveBetterAuthPlugins('production', {
+        secretKey: 'sk_test_x',
+        webhookSecret: 'whsec_x',
+        priceId: 'price_x',
+      });
+      expect(withStripe.some((p) => p.id === 'stripe')).toBe(true);
+    });
   });
 
   describe('resolveRateLimitEnabled', () => {

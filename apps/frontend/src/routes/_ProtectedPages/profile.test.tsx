@@ -52,6 +52,10 @@ vi.mock("@/features/auth/components/PhoneSettings", () => ({
 vi.mock("@/features/student/components/StudentStatusSection", () => ({
   StudentStatusSection: () => null,
 }))
+// Fetches its own status; covered by BillingSection.test.tsx.
+vi.mock("@/features/billing/components/BillingSection", () => ({
+  BillingSection: () => null,
+}))
 
 const jana = { id: "u-1", name: "Jana Nováková", username: "jana.novakova" }
 let user = jana

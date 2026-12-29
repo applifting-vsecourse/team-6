@@ -1,24 +1,11 @@
 import { useMemo, useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { useQuery } from "@tanstack/react-query"
-import type { TFunction } from "i18next"
 import { Loader2 } from "lucide-react"
 import { useForm } from "react-hook-form"
 import { useTranslation } from "react-i18next"
-import { z } from "zod"
 
 import { GazeBlobatar } from "@/components/GazeBlobatar"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -37,45 +24,19 @@ import {
   FormMessage,
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
-import { formatNumber } from "@/lib/date"
 import { applyFieldErrors } from "@/lib/errorMessage"
-import { referenceQueryOptions } from "@/lib/reference"
+import { usePaywallInsteadOf } from "@/lib/paywall"
 import { useMediaQuery } from "@/lib/useMediaQuery"
-import { cn } from "@/lib/utils"
 
+import { CategoryField } from "@/features/kvintet/components/CategoryField"
+import { DescriptionField } from "@/features/kvintet/components/DescriptionField"
+import { DiscardDraftDialog } from "@/features/kvintet/components/DiscardDraftDialog"
 import { useStartKvintet } from "@/features/kvintet/hooks/useStartKvintet"
-import { useSlugLabel } from "@/features/kvintet/lib/useSlugLabel"
-
-// Same limits as the backend DTO; the server stays the authority.
-const TITLE_MAX = 120
-const DESCRIPTION_MIN = 10
-const DESCRIPTION_MAX = 280
-const CATEGORIES_MAX = 3
-
-const createSchema = (t: TFunction) =>
-  z.object({
-    title: z
-      .string()
-      .trim()
-      .min(1, t("kvintet.validation.titleRequired"))
-      .max(TITLE_MAX, t("kvintet.validation.titleTooLong", { max: TITLE_MAX })),
-    categorySlugs: z
-      .array(z.string())
-      .min(1, t("kvintet.validation.categoryRequired"))
-      .max(CATEGORIES_MAX),
-    description: z
-      .string()
-      .trim()
-      .min(1, t("kvintet.validation.descriptionRequired"))
-      .min(DESCRIPTION_MIN, t("kvintet.validation.descriptionTooShort", { min: DESCRIPTION_MIN }))
-      .max(DESCRIPTION_MAX, t("kvintet.validation.descriptionTooLong", { max: DESCRIPTION_MAX })),
-  })
-
-type FormValues = z.infer<ReturnType<typeof createSchema>>
-
-const defaultValues: FormValues = { title: "", categorySlugs: [], description: "" }
+import {
+  createStartKvintetSchema,
+  startKvintetDefaults,
+  type StartKvintetValues,
+} from "@/features/kvintet/lib/startKvintetSchema"
 
 type StartKvintetDialogProps = {
   isOpen: boolean
@@ -86,13 +47,15 @@ type StartKvintetDialogProps = {
 
 export function StartKvintetDialog({ isOpen, onOpenChange, avatarSeed }: StartKvintetDialogProps) {
   const { t } = useTranslation()
-  const label = useSlugLabel()
   // Same breakpoint as the bottom-sheet layout below (Tailwind `sm` = 40rem).
   const isPhone = useMediaQuery("(max-width: 39.99rem)")
-  const schema = useMemo(() => createSchema(t), [t])
-  const form = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues })
-  const { data: reference } = useQuery(referenceQueryOptions())
+  const schema = useMemo(() => createStartKvintetSchema(t), [t])
+  const form = useForm<StartKvintetValues>({
+    resolver: zodResolver(schema),
+    defaultValues: startKvintetDefaults,
+  })
   const start = useStartKvintet()
+  const isBlocked = usePaywallInsteadOf(isOpen, onOpenChange)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   const [isDiscardOpen, setIsDiscardOpen] = useState(false)
@@ -115,7 +78,7 @@ export function StartKvintetDialog({ isOpen, onOpenChange, avatarSeed }: StartKv
     else discard()
   }
 
-  const handleSubmit = (values: FormValues) => {
+  const handleSubmit = (values: StartKvintetValues) => {
     setErrorMessage(null)
     start.mutate(
       {
@@ -129,7 +92,7 @@ export function StartKvintetDialog({ isOpen, onOpenChange, avatarSeed }: StartKv
 
   return (
     <Dialog
-      open={isOpen}
+      open={isOpen && !isBlocked}
       onOpenChange={handleOpenChange}
     >
       {/* Below `sm` the dialog sits at the bottom like the mobile design's sheet. */}
@@ -188,79 +151,9 @@ export function StartKvintetDialog({ isOpen, onOpenChange, avatarSeed }: StartKv
               )}
             />
 
-            <FormField
-              control={form.control}
-              name="categorySlugs"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t("kvintet.dialog.category")}</FormLabel>
-                  <FormControl>
-                    <ToggleGroup
-                      type="multiple"
-                      variant="outline"
-                      spacing={2}
-                      role="group"
-                      aria-label={t("kvintet.dialog.category")}
-                      value={field.value}
-                      onValueChange={field.onChange}
-                      className="w-auto flex-wrap justify-start"
-                    >
-                      {reference?.categories.map(({ slug }) => (
-                        <ToggleGroupItem
-                          key={slug}
-                          value={slug}
-                          // A fourth cannot be picked; the chosen ones stay pressable to undo.
-                          disabled={
-                            !field.value.includes(slug) && field.value.length >= CATEGORIES_MAX
-                          }
-                          className="h-8 rounded-full border-input px-3 font-semibold text-foreground data-[state=on]:border-primary data-[state=on]:bg-primary data-[state=on]:text-primary-foreground data-[state=on]:hover:bg-primary/90"
-                        >
-                          {label("categories", slug)}
-                        </ToggleGroupItem>
-                      ))}
-                    </ToggleGroup>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <CategoryField control={form.control} />
 
-            <FormField
-              control={form.control}
-              name="description"
-              render={({ field }) => {
-                const isAtLimit = field.value.length >= DESCRIPTION_MAX
-                return (
-                  <FormItem>
-                    <FormLabel>{t("kvintet.dialog.details")}</FormLabel>
-                    <FormControl>
-                      <Textarea
-                        className={cn(
-                          "resize-none bg-card",
-                          isAtLimit &&
-                            "border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20",
-                        )}
-                        placeholder={t("kvintet.dialog.detailsPlaceholder")}
-                        maxLength={DESCRIPTION_MAX}
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormDescription
-                      className={cn(
-                        "justify-self-end font-mono text-meta",
-                        isAtLimit && "text-destructive",
-                      )}
-                    >
-                      {t("kvintet.dialog.detailsCount", {
-                        length: formatNumber(field.value.length),
-                        max: formatNumber(DESCRIPTION_MAX),
-                      })}
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )
-              }}
-            />
+            <DescriptionField control={form.control} />
 
             <p className="text-small text-muted-foreground">{t("kvintet.dialog.note")}</p>
 
@@ -290,28 +183,11 @@ export function StartKvintetDialog({ isOpen, onOpenChange, avatarSeed }: StartKv
         </Form>
 
         {/* Inside the dialog, so that using it does not count as a click outside. */}
-        <AlertDialog
-          open={isDiscardOpen}
+        <DiscardDraftDialog
+          isOpen={isDiscardOpen}
           onOpenChange={setIsDiscardOpen}
-        >
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>{t("kvintet.dialog.discardTitle")}</AlertDialogTitle>
-              <AlertDialogDescription>
-                {t("kvintet.dialog.discardDescription")}
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>{t("kvintet.dialog.discardCancel")}</AlertDialogCancel>
-              <AlertDialogAction
-                variant="destructive"
-                onClick={discard}
-              >
-                {t("kvintet.dialog.discardConfirm")}
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+          onDiscard={discard}
+        />
       </DialogContent>
     </Dialog>
   )

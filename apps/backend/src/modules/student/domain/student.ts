@@ -43,6 +43,13 @@ export const studentStatus = (
   };
 };
 
+/** Verifications newer than this still count: `studentStatus` turned around, for counting in the database. */
+export const verifiedSince = (now: Date): Date => {
+  const since = new Date(now);
+  since.setUTCFullYear(since.getUTCFullYear() - 1);
+  return since;
+};
+
 // Keyed so the database alone cannot tell which address verified an account (principle 4).
 export const studentEmailHash = (secret: string, email: string): string =>
   createHmac('sha256', secret)

@@ -172,9 +172,15 @@ export class KvintetService {
     );
     return {
       items: kvintets.map((kvintet) => {
-        const { members, ...item } = toFeedItem(kvintet);
+        const { id, title, categories, cover, capacity, memberCount, members } =
+          toFeedItem(kvintet);
         return {
-          ...item,
+          id,
+          title,
+          categories,
+          cover,
+          capacity,
+          memberCount,
           members: members.map(({ position }) => ({ position })),
         };
       }),

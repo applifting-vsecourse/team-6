@@ -11,6 +11,7 @@ const system = (body: string): ChatMessage => ({
   id: 1,
   kind: "SYSTEM",
   pollId: null,
+  placeId: null,
   authorId: null,
   authorName: null,
   authorUsername: null,

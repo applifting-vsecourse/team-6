@@ -21,9 +21,10 @@ describe("onboardingSearchSchema", () => {
     },
   )
 
-  it("keeps `from=profile` and drops any other `from`", () => {
+  it("keeps `from=profile` and `from=kvintet` and drops any other `from`", () => {
     const fromOf = (search: unknown) => onboardingSearchSchema.parse(search).from
     expect(fromOf({ page: "teach", from: "profile" })).toBe("profile")
+    expect(fromOf({ page: "place", from: "kvintet" })).toBe("kvintet")
     expect(fromOf({ page: "teach" })).toBeUndefined()
     expect(fromOf({ page: "teach", from: "/overview" })).toBeUndefined()
     expect(pageOf({ page: "teach", from: "/overview" })).toBe("teach")

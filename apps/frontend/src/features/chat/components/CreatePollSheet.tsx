@@ -1,11 +1,9 @@
 import { useState } from "react"
-import { CalendarIcon, Loader2, Plus, X } from "lucide-react"
-import { cs, enUS } from "react-day-picker/locale"
+import { Loader2, Plus } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import { Calendar } from "@/components/ui/calendar"
 import {
   Dialog,
   DialogContent,
@@ -13,23 +11,18 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import { formatLongDate } from "@/lib/date"
 import { getErrorMessage } from "@/lib/errorMessage"
 
 import { POLL_MAX_OPTIONS, POLL_MIN_OPTIONS } from "@/features/chat/api/pollApi"
+import { PollOptionRow, type PollRow } from "@/features/chat/components/PollOptionRow"
 import { useCreatePoll } from "@/features/chat/hooks/usePoll"
 
-type Row = { key: number; date: Date | undefined; time: string }
-
 const DEFAULT_TIME = "18:00"
-const newRow = (key: number): Row => ({ key, date: undefined, time: DEFAULT_TIME })
-const initialRows = (): Row[] => [newRow(1), newRow(2)]
+const newRow = (key: number): PollRow => ({ key, date: undefined, time: DEFAULT_TIME })
+const initialRows = (): PollRow[] => [newRow(1), newRow(2)]
 
 /** The picked day and time on the caller's clock; undefined while either is missing or not a valid HH:MM. */
-const toDate = ({ date, time }: Row) => {
+const toDate = ({ date, time }: PollRow) => {
   if (!date || !/^\d{2}:\d{2}$/.test(time)) return undefined
   const [hours, minutes] = time.split(":").map(Number)
   const picked = new Date(date.getFullYear(), date.getMonth(), date.getDate(), hours, minutes)
@@ -43,13 +36,13 @@ type CreatePollSheetProps = {
 }
 
 export function CreatePollSheet({ kvintetId, isOpen, onOpenChange }: CreatePollSheetProps) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const create = useCreatePoll(kvintetId)
-  const [rows, setRows] = useState<Row[]>(initialRows)
+  const [rows, setRows] = useState<PollRow[]>(initialRows)
   const [nextKey, setNextKey] = useState(3)
   const [problem, setProblem] = useState<string>()
 
-  const update = (key: number, change: Partial<Row>) =>
+  const update = (key: number, change: Partial<PollRow>) =>
     setRows((current) => current.map((row) => (row.key === key ? { ...row, ...change } : row)))
 
   const handleOpenChange = (isNextOpen: boolean) => {
@@ -111,63 +104,18 @@ export function CreatePollSheet({ kvintetId, isOpen, onOpenChange }: CreatePollS
         >
           <ul className="flex flex-col gap-3">
             {rows.map((row, index) => (
-              <li
+              <PollOptionRow
                 key={row.key}
-                className="flex items-end gap-2"
-              >
-                <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                  <Label>{t("chat.poll.sheet.day", { number: index + 1 })}</Label>
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        className="h-11 w-full justify-start bg-card font-normal"
-                      >
-                        <CalendarIcon aria-hidden="true" />
-                        {row.date ? formatLongDate(row.date) : t("chat.poll.sheet.pickDay")}
-                      </Button>
-                    </PopoverTrigger>
-                    <PopoverContent
-                      align="start"
-                      className="w-auto p-0"
-                    >
-                      <Calendar
-                        mode="single"
-                        selected={row.date}
-                        onSelect={(date) => update(row.key, { date })}
-                        locale={i18n.resolvedLanguage === "cs" ? cs : enUS}
-                        weekStartsOn={1}
-                        disabled={{ before: new Date() }}
-                      />
-                    </PopoverContent>
-                  </Popover>
-                </div>
-                <div className="flex w-28 flex-col gap-1.5">
-                  <Label htmlFor={`poll-time-${row.key}`}>
-                    {t("chat.poll.sheet.time", { number: index + 1 })}
-                  </Label>
-                  <Input
-                    id={`poll-time-${row.key}`}
-                    type="time"
-                    value={row.time}
-                    onChange={(event) => update(row.key, { time: event.target.value })}
-                  />
-                </div>
-                {/* Two are the least a poll needs, so there is nothing to remove until a third is added. */}
-                {rows.length > POLL_MIN_OPTIONS ? (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="size-11 shrink-0"
-                    aria-label={t("chat.poll.sheet.remove", { number: index + 1 })}
-                    onClick={() => setRows((current) => current.filter((r) => r.key !== row.key))}
-                  >
-                    <X aria-hidden="true" />
-                  </Button>
-                ) : null}
-              </li>
+                row={row}
+                number={index + 1}
+                onChange={(change) => update(row.key, change)}
+                // Two are the least a poll needs, so there is nothing to remove until a third is added.
+                onRemove={
+                  rows.length > POLL_MIN_OPTIONS
+                    ? () => setRows((current) => current.filter((r) => r.key !== row.key))
+                    : undefined
+                }
+              />
             ))}
           </ul>
 

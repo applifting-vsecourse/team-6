@@ -82,6 +82,15 @@ describe('GET /admin/stats against a real Postgres', () => {
         }),
       ),
     );
+    await prisma.subscription.create({
+      data: {
+        id: 'sub-a',
+        plan: 'yearly',
+        referenceId: a.id,
+        status: 'active',
+        periodEnd: new Date(Date.now() + 24 * 3_600_000),
+      },
+    });
     await prisma.profile.create({
       data: { userId: a.id, onboardingCompletedAt: new Date() },
     });
@@ -110,6 +119,7 @@ describe('GET /admin/stats against a real Postgres', () => {
     expect(res.status).toBe(200);
     const body = (await res.json()) as {
       users: Record<string, number>;
+      subscriptions: Record<string, number>;
       kvintets: Record<string, unknown>[];
     };
     // 3 plain users + the admin; the admin signed in today and has no profile.
@@ -120,6 +130,14 @@ describe('GET /admin/stats against a real Postgres', () => {
       activeToday: 1,
       inKvintet: 3,
       inActiveKvintet: 2,
+    });
+    expect(body.subscriptions).toEqual({
+      paying: 1,
+      payingThisWeek: 1,
+      freeMonth: 0,
+      freeMonthThisWeek: 0,
+      students: 0,
+      paymentFailed: 0,
     });
     expect(
       body.kvintets.map((k) => [k.title, k.status, k.members, k.category]),

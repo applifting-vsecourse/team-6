@@ -12,14 +12,15 @@ import {
   kvintetFeedQueryOptions,
   suggestedKvintets,
 } from "@/features/kvintet/api/kvintetFeedQueryOptions"
+import { FeedKvintetCover } from "@/features/kvintet/components/FeedKvintetCover"
 import { AlsoForYou } from "@/features/kvintet/components/home/AlsoForYou"
 import { HomeError } from "@/features/kvintet/components/home/HomeError"
 import { HomeHero } from "@/features/kvintet/components/home/HomeHero"
 import { HomeLoading } from "@/features/kvintet/components/home/HomeLoading"
 import { OverviewHeading } from "@/features/kvintet/components/home/OverviewHeading"
+import { ReasonChips } from "@/features/kvintet/components/home/ReasonChips"
 import { SwipeDeck } from "@/features/kvintet/components/home/SwipeDeck"
-import { ReasonChips, WhoIsIn } from "@/features/kvintet/components/home/TeaserFacts"
-import { FeedKvintetCover } from "@/features/kvintet/components/KvintetCover"
+import { WhoIsIn } from "@/features/kvintet/components/home/WhoIsIn"
 import { KvintetDetailsDialog } from "@/features/kvintet/components/KvintetDetailsDialog"
 import { StartKvintetDialog } from "@/features/kvintet/components/StartKvintetDialog"
 import { useJoinKvintet } from "@/features/kvintet/hooks/useJoinKvintet"

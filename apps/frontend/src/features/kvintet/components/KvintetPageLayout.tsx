@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from "react"
+import { useState, type ReactNode } from "react"
 import { useNavigate } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 
@@ -10,17 +10,12 @@ import { formatNumber } from "@/lib/date"
 import { useMediaQuery } from "@/lib/useMediaQuery"
 
 import type { KvintetDetails } from "@/features/kvintet/api/kvintetApi"
-import { ClampedText } from "@/features/kvintet/components/ClampedText"
 import { CommonTimeGrid } from "@/features/kvintet/components/CommonTimeGrid"
-import { KvintetCover } from "@/features/kvintet/components/KvintetCover"
-import { KvintetDescription } from "@/features/kvintet/components/KvintetDescription"
+import { KvintetPageHero } from "@/features/kvintet/components/KvintetPageHero"
 import { LeaveKvintetDialog } from "@/features/kvintet/components/LeaveKvintetDialog"
 import { MemberRows } from "@/features/kvintet/components/MemberRows"
 import { useLeftKvintet } from "@/features/kvintet/hooks/useLeftKvintet"
 import { useMyKvintet } from "@/features/kvintet/hooks/useMyKvintet"
-import { seatSeed, youFirst } from "@/features/kvintet/lib/memberSeats"
-
-export const META_LABEL = "font-mono text-meta tracking-meta text-muted-foreground uppercase"
 
 // `bg-highlight-soft!`: the kit's own `dark:` classes would otherwise win in the dark theme.
 const TAB_CLASS =
@@ -54,7 +49,6 @@ export function KvintetPageLayout({
   const myKvintet = useMyKvintet()
   const { remember } = useLeftKvintet()
   const isWide = useMediaQuery("(min-width: 768px)")
-  const titleId = useId()
   const [isLeaveDialogOpen, setIsLeaveDialogOpen] = useState(false)
   const isActive = kvintet.status === "ACTIVE"
   const count = kvintet.members.length
@@ -72,49 +66,10 @@ export function KvintetPageLayout({
   }
 
   const hero = (
-    <section
-      aria-labelledby={titleId}
-      className="overflow-hidden rounded-lg border border-border bg-card"
-    >
-      <KvintetCover
-        cover={kvintet.cover}
-        members={youFirst(kvintet.members).map((member, index) =>
-          seatSeed(kvintet, member, index, ownSeed),
-        )}
-        motion="always"
-        className="aspect-8/5 w-full"
-      />
-      <div className="flex flex-col gap-2.5 p-5 lg:px-7">
-        <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <p className={META_LABEL}>{t("kvintet.page.eyebrow")}</p>
-            <h1
-              id={titleId}
-              className="text-h2 font-semibold text-foreground md:text-h1"
-            >
-              <ClampedText
-                text={kvintet.title}
-                clamp="line-clamp-3 md:line-clamp-2"
-              />
-            </h1>
-          </div>
-          {isActive ? null : (
-            <div className="flex shrink-0 items-center gap-2.5 lg:flex-col lg:items-end lg:gap-1.5">
-              <p className="rounded-full border border-highlight bg-highlight-soft px-3 py-1.5 text-small text-highlight">
-                {t("kvintet.page.forming")}
-              </p>
-              <p className="text-compact text-muted-foreground">
-                {t("kvintet.page.seats", {
-                  seats: formatNumber(count),
-                  capacity: formatNumber(kvintet.capacity),
-                })}
-              </p>
-            </div>
-          )}
-        </div>
-        {kvintet.description ? <KvintetDescription text={kvintet.description} /> : null}
-      </div>
-    </section>
+    <KvintetPageHero
+      kvintet={kvintet}
+      ownSeed={ownSeed}
+    />
   )
 
   const members = (

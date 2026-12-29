@@ -24,11 +24,17 @@ vi.mock("@tanstack/react-router", () => ({
 const kvintet = (id: string, overrides: Partial<FormingPreviewItem> = {}): FormingPreviewItem => ({
   id,
   title: `Kvintet ${id}`,
-  description: "We swap prompts that save time.",
   categories: ["software-development", "business", "data-ai"],
   cover: "software-development",
   capacity: 5,
   memberCount: 2,
+  members: [{ position: "Backend developer" }, { position: null }],
+  ...overrides,
+})
+
+// What the signed-in feed carries on top of the public preview, for the details view.
+const feedDetails = {
+  description: "We swap prompts that save time.",
   meetingFrequency: "WEEKLY",
   commonAvailability: {
     weekdays: true,
@@ -37,9 +43,7 @@ const kvintet = (id: string, overrides: Partial<FormingPreviewItem> = {}): Formi
     afternoons: false,
     evenings: true,
   },
-  members: [{ position: "Backend developer" }, { position: null }],
-  ...overrides,
-})
+}
 
 const renderStrip = (items: FormingPreviewItem[] | Error, canJoin = false) => {
   api.get.mockReturnValue({
@@ -101,6 +105,7 @@ describe("FormingStrip", () => {
     const user = userEvent.setup()
     const items = ["a", "b", "c", "d"].map((id) => ({
       ...kvintet(id),
+      ...feedDetails,
       members: [{ position: "Backend developer", teach: [], learn: [], interests: [] }],
       reasons: [],
       matches: true,
@@ -117,6 +122,7 @@ describe("FormingStrip", () => {
 
   const feedItem = (id: string, isMatch: boolean) => ({
     ...kvintet(id),
+    ...feedDetails,
     members: [{ position: "Backend developer", teach: [], learn: [], interests: [] }],
     reasons: [],
     matches: isMatch,

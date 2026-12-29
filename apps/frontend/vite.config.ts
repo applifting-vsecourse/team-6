@@ -11,7 +11,12 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [
-      TanStackRouterVite({ target: "react", autoCodeSplitting: true }),
+      TanStackRouterVite({
+        target: "react",
+        autoCodeSplitting: true,
+        // Tests sit next to the routes they cover; they are not routes.
+        routeFileIgnorePattern: "\\.test\\.tsx?$",
+      }),
       react(),
       tailwindcss(),
       svgr(),

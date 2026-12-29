@@ -1,13 +1,10 @@
-import type { ReactNode } from "react"
-
-import {
-  AnonymousBlobatar,
-  Face,
-  FreeSeat,
-  type BlobatarMotion,
-} from "@/components/AnonymousBlobatar"
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
+import { AnonymousBlobatar } from "@/components/AnonymousBlobatar"
+import { Face, type BlobatarMotion } from "@/components/Face"
+import { FreeSeat } from "@/components/FreeSeat"
+import { TooltipProvider } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
+
+import { SeatTooltip } from "@/features/kvintet/components/SeatTooltip"
 
 const SEATS = 5
 
@@ -26,31 +23,6 @@ export type SeatMember = {
   label?: string
   /** Shown on hover, e.g. the name; leave out where the name is not known. */
   tooltip?: string
-}
-
-/**
- * Names a blobatar on hover and on keyboard focus. Without text it is the blobatar itself,
- * untouched. It needs a `TooltipProvider` above it (`KvintetSeats` mounts one).
- */
-export function SeatTooltip({ text, children }: { text?: string; children: ReactNode }) {
-  if (!text) return children
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        {/* Focusable on purpose: the name must be reachable by keyboard, as in DisabledNavItem. */}
-        <span
-          role="img"
-          aria-label={text}
-          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-          tabIndex={0}
-          className="block size-full rounded-full"
-        >
-          {children}
-        </span>
-      </TooltipTrigger>
-      <TooltipContent>{text}</TooltipContent>
-    </Tooltip>
-  )
 }
 
 type KvintetSeatsProps = {

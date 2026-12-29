@@ -1,14 +1,11 @@
 import { useTranslation } from "react-i18next"
 
-import { Badge } from "@/components/ui/badge"
-import { Blobatar } from "@/components/ui/blobatar"
 import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
 import { Skeleton } from "@/components/ui/skeleton"
 import { formatPollDay, formatPollOption } from "@/lib/date"
 import { getErrorMessage } from "@/lib/errorMessage"
-import { cn } from "@/lib/utils"
 
+import { PollOption } from "@/features/chat/components/PollOption"
 import { useClosePoll, usePoll, useVotePoll } from "@/features/chat/hooks/usePoll"
 
 /** How a member is drawn: the same seed as in the message list, or one person turns into two faces. */
@@ -72,62 +69,18 @@ export function PollMessage({ pollId, kvintetId, currentUserId, members }: PollM
 
       <ul className="flex flex-col gap-2">
         {poll.options.map((option) => {
-          const count = option.voterIds.length
-          const isChosen = isClosed && option.startsAt === poll.chosenStartsAt
-          const id = `poll-${pollId}-option-${option.id}`
           return (
-            <li key={option.id}>
-              <label
-                htmlFor={id}
-                className={cn(
-                  "relative flex min-h-11 items-center gap-3 overflow-hidden rounded-md border bg-card px-3 py-2",
-                  isClosed ? "cursor-default" : "cursor-pointer",
-                  option.mine || isChosen ? "border-highlight" : "border-border",
-                  isClosed && !isChosen && "opacity-70",
-                )}
-              >
-                {/* Share of the group that ticked it; decorative, the count is written out. */}
-                <span
-                  aria-hidden="true"
-                  className="absolute inset-y-0 left-0 bg-highlight-soft"
-                  style={{ width: `${(count / Math.max(1, poll.memberCount)) * 100}%` }}
-                />
-                <Checkbox
-                  id={id}
-                  checked={option.mine}
-                  disabled={isClosed}
-                  onCheckedChange={(checked) => toggle(option.id, checked === true)}
-                  className="relative"
-                />
-                <span className="relative min-w-0 flex-1 text-compact font-medium text-foreground">
-                  {formatPollOption(option.startsAt)}
-                </span>
-                {isTied && leaders.includes(option) ? (
-                  <Badge
-                    variant="secondary"
-                    className="relative bg-highlight-soft text-highlight"
-                  >
-                    {t("chat.poll.tied")}
-                  </Badge>
-                ) : null}
-                <span
-                  aria-hidden="true"
-                  className="relative flex gap-1"
-                >
-                  {option.voterIds.map((userId) => (
-                    <Blobatar
-                      key={userId}
-                      name={seedOf.get(userId) ?? userId}
-                      className="size-5 shrink-0"
-                    />
-                  ))}
-                </span>
-                <span className="relative w-4 text-right font-mono text-meta text-highlight">
-                  <span aria-hidden="true">{count}</span>
-                  <span className="sr-only">{t("chat.poll.votes", { count })}</span>
-                </span>
-              </label>
-            </li>
+            <PollOption
+              key={option.id}
+              id={`poll-${pollId}-option-${option.id}`}
+              option={option}
+              memberCount={poll.memberCount}
+              seedOf={seedOf}
+              isClosed={isClosed}
+              isChosen={isClosed && option.startsAt === poll.chosenStartsAt}
+              isTied={isTied && leaders.includes(option)}
+              onToggle={(isTicked) => toggle(option.id, isTicked)}
+            />
           )
         })}
       </ul>

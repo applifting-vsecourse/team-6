@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react"
-import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router"
+import { createFileRoute, Link, redirect, useNavigate, useSearch } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
+import { z } from "zod"
 
 import { ROUTES } from "@/app/routes"
 import { AuthLayout } from "@/components/AuthLayout"
@@ -13,9 +14,16 @@ import { AppHeader } from "@/features/auth/components/AppHeader"
 import { SignUpForm } from "@/features/auth/components/SignUpForm"
 import { SignUpPreview } from "@/features/auth/components/SignUpPreview"
 import { useSignUp } from "@/features/auth/hooks/useSignUp"
+import { TrialInviteNotice } from "@/features/billing/components/TrialInviteNotice"
+
+// `invite`: a trial link from the team (#256), `/signup?invite=<code>`.
+const signUpSearchParamsSchema = z.object({
+  invite: z.string().optional(),
+})
 
 export const Route = createFileRoute("/signup")({
   component: SignUpPage,
+  validateSearch: signUpSearchParamsSchema,
   loader: async ({ context }) => {
     const session = await context.queryClient.ensureQueryData(authSessionQueryOptions())
     if (!session) return
@@ -29,6 +37,7 @@ const AVATAR_DEBOUNCE_MS = 250
 function SignUpPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const { invite } = useSearch({ from: "/signup" })
   const signUp = useSignUp()
   const [username, setUsername] = useState("")
   const [isPasswordFocused, setIsPasswordFocused] = useState(false)
@@ -68,6 +77,7 @@ function SignUpPage() {
       name: values.name,
       username: values.username,
       acceptCodeOfConduct: values.acceptCodeOfConduct,
+      inviteCode: invite,
     })
     await navigate({ to: ROUTES.onboarding })
   }
@@ -109,6 +119,11 @@ function SignUpPage() {
           </>
         }
       >
+        {invite ? (
+          <div className="mb-5">
+            <TrialInviteNotice code={invite} />
+          </div>
+        ) : null}
         <SignUpForm
           isLoading={signUp.isPending}
           onUsernameChange={setUsername}
